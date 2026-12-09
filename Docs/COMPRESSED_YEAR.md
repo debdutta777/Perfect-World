@@ -115,11 +115,11 @@ Time budget to check at the owner session (proposed): lead-in 15 to 20 minutes, 
 
 1. **Q1. Five or six decisions, and where.** Accept the five (six with the terminal) and their approximate weeks, or move/replace any. Constraint: at most one stop per week (`WeekMaxInterrupts`).
 2. **Q2. The default week.** For weeks the tester orders nothing, is "attend, keep the rota, sleep" the right disclosed default? The alternative is stopping every week, which defeats compression.
-3. **Q3. Conduct feeding awakening.** Today conduct is written only inside the dungeon. Do you want the year's decisions to leave an additional, disclosed conduct-like mark, or keep the current split (year shapes stats and relationships; dungeon reads the person)? This proposal assumes the current split.
-4. **Q4. The sacrifice record.** Accept a read-only "what I set aside" view over existing receipts and threads, or require a dedicated obligation ledger (new rules, schema, save bump)? Affects M4-17.
-5. **Q5. Length.** Is a 35 to 45 minute pre-Awakening lead acceptable for a blind-test session, given M4-20's session length is also open?
+3. **Q3. Conduct feeding awakening.** Today conduct is written only inside the dungeon. Do you want the year's decisions to leave an additional, disclosed conduct-like mark, or keep the current split (year shapes stats and relationships; dungeon reads the person)? This proposal assumes the current split. *Answered 2026-12-09 (GAME_PLAN §10): the year also leaves a disclosed conduct mark; §3 of this document must be revised.*
+4. **Q4. The sacrifice record.** Accept a read-only "what I set aside" view over existing receipts and threads, or require a dedicated obligation ledger (new rules, schema, save bump)? Affects M4-17. *Answered 2026-12-09: a dedicated obligation ledger.*
+5. **Q5. Length.** Is a 35 to 45 minute pre-Awakening lead acceptable for a blind-test session, given M4-20's session length is also open? *Answered 2026-12-09: acceptable.*
 6. **Q6. Replay as the reproducible start.** Accept replay-sourced reference lives instead of hand-authored saves, and label them as such to testers?
-7. **Q7. Year compression.** The slice chains weeks. Do you accept that, or hold the slice until M5's season/year compression exists?
+7. **Q7. Year compression.** The slice chains weeks. Do you accept that, or hold the slice until M5's season/year compression exists? *Answered 2026-12-09: wait for the M5 season/year compression; do not chain weeks.*
 8. **Q8. Care-home ten days.** Authorise the missing rank-0 countdown obligation variant, or leave rank 0 to the year's scenes only for this slice.
 
 ## 8. Related documents
