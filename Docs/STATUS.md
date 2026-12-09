@@ -2449,3 +2449,21 @@ v0.9.2 is queued to merge these, run Rung 1, compile, package and run 13 scenari
 - From 2026-11-22 the host powers off every 20 to 60 minutes.
 - The pipelines resume from their stage files. A scenario cut by a power-off reports INCOMPLETE and is rerun; release notes say so.
 - `rung1.ps1` now builds with `--parallel 6`, which cut Rung 1 from about 30 minutes to about 8.
+
+## Checkpoint — v0.9.5 published, Phase 6 planned (2026-12-09)
+
+**Published:** v0.9.5-alpha at `22e59b6` (post-exam week playable; 21 of 22 packaged scenarios PASS; the one failure was the middle-week test script).
+
+**Not published:** v0.9.6-alpha. Every packaged run crashed at exit (0xC0000005) from the P5-09 session log's static teardown. Fixed in `b1f9dea`.
+
+**In progress, not yet verified:** v0.9.7-alpha at `8ac69c9` (P5-09 session log, P5-15 tower cohort recalibration, exit-crash fix). Portable core 243/243, editor compiled, packaged. Packaged scenarios: 14 of 23 PASS when this was written, 9 still to run (`D:\PWWork\resume_v097.ps1` resumes; results in `D:\PWWork\smoke\v0.9.7-alpha_8ac69c9`). Do not publish until all 23 have a recorded result.
+
+**Implemented and portable-verified, packaged evidence pending with v0.9.7:** P5-09 (session log; reader script), P5-15 (cohort: perfect play strong, one recovered mistake per floor middle, all second-best poor, ejection poor).
+
+**Planned only:** Phase 6 (`Docs/PHASE6_PLAN_2026-12-09.md`, GPT-6 astra): season/year compression, year conduct, obligation ledger, authored Class XI year, one save change (15/11), slice checkpoints, acceptance. P6-01 contract (`Docs/PHASE6_CONTRACT.md`, Claude Opus) is on branch `docs/p601-contract` and is **not ready**: astra's critique (`Docs/reviews/2026-12-09_astra_phase6_contract_critique.md`) lists seven defects, and the revision was unfinished at this checkpoint (WIP commit `9df3962`). No P6 implementation order may start before the contract is revised and re-reviewed.
+
+**Draft:** `Docs/SLICE_TEST_KIT.md` (Claude Sonnet). Unverified in it: the session log path in a packaged build, tower route IDs.
+
+**Owner decisions recorded** in `GAME_PLAN.md` §10 (2026-11-22 cohort row; three 2026-12-09 rows). **Open for the owner:** Q6 (replay-derived reference lives), certification hardware and eight blind testers, whether the optional sixth year decision leaves no conduct mark, the care-home and parent obligation text.
+
+**Pipeline lessons:** the packaged target has no C++ exceptions and is monolithic (no `try`/`catch`, no `FModuleManager::GetModuleFilename`); nothing destroyed at static teardown may touch engine services; `auto_release.ps1` now fetches branches from the D: clone and fails on a missing branch instead of skipping it.
