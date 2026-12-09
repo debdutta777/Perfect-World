@@ -2456,7 +2456,7 @@ v0.9.2 is queued to merge these, run Rung 1, compile, package and run 13 scenari
 
 **Not published:** v0.9.6-alpha. Every packaged run crashed at exit (0xC0000005) from the P5-09 session log's static teardown. Fixed in `b1f9dea`.
 
-**In progress, not yet verified:** v0.9.7-alpha at `8ac69c9` (P5-09 session log, P5-15 tower cohort recalibration, exit-crash fix). Portable core 243/243, editor compiled, packaged. Packaged scenarios: 14 of 23 PASS when this was written, 9 still to run (`D:\PWWork\resume_v097.ps1` resumes; results in `D:\PWWork\smoke\v0.9.7-alpha_8ac69c9`). Do not publish until all 23 have a recorded result.
+**In progress, not yet verified:** v0.9.7-alpha at `8ac69c9` (P5-09 session log, P5-15 tower cohort recalibration, exit-crash fix). Portable core 243/243, editor compiled, packaged. Packaged scenarios: 14 of 23 PASS when this was written, 9 still to run (`D:\PWWork\resume_v097.ps1` resumes; results in `D:\PWWork\smoke\v0.9.7-alpha_8ac69c9`). Do not publish until all 23 have a recorded result. *Result, 2026-12-10:* 22 of 23 PASS; published as v0.9.7-alpha. `session_log_round10` FAIL: all 26 driver steps ran and the process exited 0, but the harness found no screenshot evidence (test fault; add a screenshot step).
 
 **Implemented and portable-verified, packaged evidence pending with v0.9.7:** P5-09 (session log; reader script), P5-15 (cohort: perfect play strong, one recovered mistake per floor middle, all second-best poor, ejection poor).
 
