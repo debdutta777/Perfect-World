@@ -1,0 +1,19 @@
+{
+ "about": "Surfaces only the school family needs. Same row format as surfaces.json. school_flag is a blank cloth: the game maps the national flag onto it (UV0 runs 0..1.8 along the fly from the hoist and 0..1.2 up).",
+ "surfaces": [
+  {"id": "school_chalkboard", "set": "plaster_interior", "tile_m": 2.5, "tint": [52, 66, 60], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "WetResponse": 0.0, "MacroVariation": 0.10}},
+  {"id": "school_chalk", "kind": "plain", "tint": [226, 226, 218], "roughness": 0.95, "metallic": 0.0},
+  {"id": "school_paper", "kind": "plain", "tint": [234, 230, 216], "roughness": 0.85, "metallic": 0.0},
+  {"id": "school_paper_buff", "kind": "plain", "tint": [222, 196, 140], "roughness": 0.88, "metallic": 0.0},
+  {"id": "school_paper_blue", "kind": "plain", "tint": [158, 186, 204], "roughness": 0.88, "metallic": 0.0},
+  {"id": "school_print", "kind": "plain", "tint": [74, 76, 84], "roughness": 0.85, "metallic": 0.0},
+  {"id": "school_cork", "kind": "plain", "tint": [158, 118, 80], "roughness": 0.96, "metallic": 0.0},
+  {"id": "school_enamel_grey", "kind": "plain", "tint": [118, 130, 134], "roughness": 0.42, "metallic": 0.0},
+  {"id": "school_enamel_green", "kind": "plain", "tint": [46, 78, 64], "roughness": 0.4, "metallic": 0.0},
+  {"id": "school_door_paint", "kind": "plain", "tint": [86, 112, 104], "roughness": 0.5, "metallic": 0.0},
+  {"id": "school_lino", "kind": "plain", "tint": [44, 70, 60], "roughness": 0.55, "metallic": 0.0},
+  {"id": "school_red", "kind": "plain", "tint": [158, 42, 34], "roughness": 0.45, "metallic": 0.0},
+  {"id": "school_net", "kind": "plain", "tint": [218, 216, 204], "roughness": 0.9, "metallic": 0.0},
+  {"id": "school_flag", "kind": "plain", "tint": [234, 230, 222], "roughness": 0.85, "metallic": 0.0}
+ ]
+}
