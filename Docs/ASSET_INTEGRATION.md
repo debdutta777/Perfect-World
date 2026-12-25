@@ -1,5 +1,7 @@
 # Asset integration
 
+> **Direction changed on 2026-12-25 (`GAME_PLAN.md` §10): realistic 3D during development.** The §9 tests (a), (b) and (c) run for each area as its art lands; a baseline is recorded before each area instead of one freeze after M8.
+
 **Document status:** part of `ASSET_PIPELINE.md`, split out on 2026-09-23 for length. How real art gets in: both import routes, AI-generated asset provenance, coverage and the M9 art validation. `ASSET_PIPELINE.md` holds the block style, block characters, asset IDs, placeholder generation, the resolver, audio and source control.
 
 ## 6. Integration route A — drop folder

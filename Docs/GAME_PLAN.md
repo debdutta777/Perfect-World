@@ -91,7 +91,11 @@ Defined once here; detailed in the documents named.
 
 ## 3. Presentation
 
-### Voxel blocks for the whole of development
+### Realistic 3D, built during development
+
+Every visual is realistic: physically based materials, real proportions, natural light (owner, 2026-12-25, §10). Real art lands area by area behind asset IDs. A block or plain shape is a temporary fallback, never the look. Read "block" in the numbered rules below as "fallback shape"; the rules about IDs, collision and measurement stand for real art too. Order of work: `REALISM_AND_COMBAT_PLAN.md`.
+
+**Earlier text, superseded 2026-12-25:**
 
 Every visual is built from blocks — cuboids with low-resolution pixel textures — until the game is complete. Real art arrives at M9. The block look is the game's working identity for years, so it is designed, not improvised.
 
@@ -279,10 +283,10 @@ Every milestone is playable and ends with a gate. `ROADMAP.md` breaks each into 
 | **M6** | The living nation | Demotion, re-encounter, cohort replacement and causal attribution hold across decades |
 | **M7** | The world | The player's standing moves India's rating understandably — and a player with negligible influence still feels the world |
 | **M8** | Breadth | Complete lives with fresh testers across the scenario matrix: stable ordinary life, homemaking and care, late career switch, hybrid career, summit pursuit, recovery after serious failure |
-| **M9** | Art integration | Three separate tests: asset coverage and provenance; no unintended change to rules, saves, collision contracts or outcomes; final-presentation acceptance for readability, contact, comfort, performance, accessibility and tone. Includes a scheduled presentation-adjustment period |
+| **M9** | Art completion (the three tests also run per area from 2026-12-25) | Three separate tests: asset coverage and provenance; no unintended change to rules, saves, collision contracts or outcomes; final-presentation acceptance for readability, contact, comfort, performance, accessibility and tone. Includes a scheduled presentation-adjustment period |
 | **M10** | Ship | Final certification. Performance, accessibility, localisation support and cooked builds began at their earlier milestones |
 
-**Playtest findings are labelled** by what they establish — rules comprehension, pacing, block readability, or final presentation — so block-era comfort and emotional findings are retested at M9 rather than assumed.
+**Playtest findings are labelled** by what they establish — rules comprehension, pacing, block readability, or final presentation — so block-era comfort and emotional findings are retested when that area receives realistic art rather than assumed.
 
 ---
 
@@ -301,13 +305,13 @@ Every milestone is playable and ends with a gate. `ROADMAP.md` breaks each into 
 | 2026-09-19 | Kolkata, fictional Nabapara and Nabapara Vidyalaya; age exactly 16, Class XI; 1,000 creation points across twenty traits; Unreal 5.7, C++ |
 | 2026-09-20 | Five household templates; three JSON save slots, `USaveGame` wrapper deferred |
 | 2026-09-20 | Household Resources rank 0 means growing up in institutional care |
-| 2026-09-20 | Fully 3D; stylised final art, **not** MetaHuman; Windows first, Android eventually |
+| 2026-09-20 | Fully 3D; stylised final art, **not** MetaHuman; Windows first, Android eventually *(superseded 2026-12-25)* |
 | 2026-09-20 | Free-roam world; one real minute is one game hour |
 | 2026-09-20 | Unified Awakening ten days before a virtual-tower national examination, through a school tutorial dungeon |
 | 2026-09-20 | World-level scope: thirty nations, national and world competitions, rankings, Country Level *(raised to fifty on 2026-09-25)* |
 | 2026-09-20 | Full life freedom; the supernatural is optional; plan at full scope and build in layers while tooling improves |
 | 2026-09-20 | Appearance: colour sliders plus discrete part pickers, stored as engine-neutral data |
-| 2026-09-23 | **Voxel block visuals for the whole of development**; real art integrated only after the game is complete |
+| 2026-09-23 | **Voxel block visuals for the whole of development**; real art integrated only after the game is complete *(superseded 2026-12-25)* |
 | 2026-09-23 | **First-person camera by default, switchable to third person** |
 | 2026-09-23 | **Real art from Blender/FBX/GLB and AI-generated sources**, through both a drop folder and editor import |
 | 2026-09-23 | No `Co-Authored-By` trailers on commits |
@@ -315,7 +319,7 @@ Every milestone is playable and ends with a gate. `ROADMAP.md` breaks each into 
 | 2026-09-25 | **§12 A: the awakening cannot be refused.** It is universal and involuntary; everything after it, including the examination and all supernatural practice, stays optional (§1) |
 | 2026-09-25 | **§12 B: fifty real countries**, up from thirty. Countries, cities and places are real; people are invented, or inspired by real roles and archetypes without being identifiable as any real person. The roster and rules are in `GLOBAL_WORLD.md` §8 |
 | 2026-09-28 | **Full shift to 3D block gameplay.** The flat Slate front end (title, load, settings, appearance and creator panels), the 2D concept art and the superseded documents are deleted. The portable rules (creation, appearance record, saves, clock) stay. Menus return later as part of the 3D game |
-| 2026-09-28 | **World scale:** many real world cities built as block cities, plus fictional places, plus a dungeon realm ten times bigger than Earth's total surface. Real art is still added after the game is complete (M9). Detail and the proposed build approach in `WORLD_SCALE.md` |
+| 2026-09-28 | **World scale:** many real world cities built as block cities, plus fictional places, plus a dungeon realm ten times bigger than Earth's total surface. Real art is still added after the game is complete (M9) *(this clause superseded 2026-12-25)*. Detail and the proposed build approach in `WORLD_SCALE.md` |
 | 2026-09-28 | **India first, defined properly:** five cities (Kolkata, Delhi, Mumbai, Bengaluru, Chennai) with Gates and dungeon anchors, schools of every level and universities, social strata and resources (`INDIA_STAGE_ONE.md`); awakened grades F–S with ten stages each, promotion only by assessment (`AWAKENED_GRADES.md`). The owner delegated the world-scale answers W1–W4 (`WORLD_SCALE.md` §7) |
 | 2026-09-23 | GPT-6 review adopted: time contract, persistent identity at first reference, hazard onset versus consequence, presentation contracts, M9 as a three-part validation, early lifecycle proof, repetition gate, phase completeness rule, freedom acceptance rule |
 | 2026-11-22 | **Examination: one sitting per life** (owner, answering proposed questions I, J, K and M). Supersedes the annual retakes up to twenty in §1 and `AWAKENING_AND_EXAM.md`, because a second sitting would give an unfair advantage. (1) The 60-minute late-entry window stands: entry until 07:00, with the hall finish unchanged and a reduced allowance. (2) Each awakened candidate has exactly one sitting. Entering the tower uses it, whatever the result (strong, middle, poor, withdrawn, ejected or time called). Declining uses it. Missing the entry window uses it. (3) Defer is allowed once: the single sitting moves to a later annual sitting (2 February, 06:00), still within age twenty. A deferred candidate cannot defer again. (4) A later sitting is otherwise open only to a student who was not awakened by the first sitting (for example absent on Awakening Day), after they awaken. (5) R6 slice start: a compressed year (a fast-forward of Class XI with a few key choices) leads into Awakening Day, not a prepared late-year save. |
@@ -323,6 +327,7 @@ Every milestone is playable and ends with a gate. `ROADMAP.md` breaks each into 
 | 2026-12-09 | **Compressed year: four owner answers** (`COMPRESSED_YEAR.md` §7, Q3, Q4, Q5, Q7). (Q3) The year's decisions **also leave a disclosed conduct mark** that feeds the Awakening; the tutorial dungeon is no longer the only writer of conduct. New rules, tests and a save change are accepted. (Q4) Sacrifices are recorded in a **dedicated obligation ledger** (new rules, schema and save change), not a read-only view over receipts. (Q5) A 35 to 45 minute pre-Awakening lead is acceptable for a blind-test session. (Q7) The slice does **not** chain weeks: the compressed year **waits for the real season/year compression** planned for M5, so that system is pulled ahead of the slice lead-in, and P5-07/08 checkpoints and blind testing (M4-20) wait on it. Q1, Q2, Q6 and Q8 remain open. |
 | 2026-12-09 | **Phase 6 decisions** (owner, answering `PHASE6_PLAN_2026-12-09.md` "Questions for the owner"). (Q1, Q2) The compressed year has **five decisions plus one optional final one, anchored to calendar dates**; days without orders use the disclosed default of attending school, keeping the household rota and sleeping, and any uncovered consequential choice still stops the year. (Q8) A **care-home version of the ten-day countdown obligations is built before blind testing**, so rank 0 has parity. **Conduct weighting:** year and dungeon conduct take **equal, bounded shares** when both are observed, normalised over observed sources only, within the existing fixed capability budget. **Sacrifice definition:** only an accepted or assigned, disclosed commitment can be sacrificed; a foregone optional activity is not an obligation. Q6 (replay-derived reference lives) and the certification resources (hardware, eight testers, session allowance) remain open. |
 | 2026-12-09 | **Phase 6 contract answers** (owner, on `PHASE6_CONTRACT.md` "Needs owner"). (1) The compressed year's decision dates are accepted: Mon 2 Jun 2042 20:00, Sat 19 Jul 18:00, Fri 14 Nov 16:00, Mon 1 Dec 19:00, Mon 5 Jan 2043 19:00, and the optional Sat 17 Jan 2043 09:00. (2) A missed deadline is recorded as **missed**, separately; a **sacrifice** is only a chosen release of a commitment. (3) **Every origin has three ten-day countdown obligations**: family households without an adult sibling gain a third (to a parent or guardian), alongside the new care-home obligation. (4) An older save already past the first decision date cannot start the compressed year and continues in ordinary play. |
+| 2026-12-25 | **Realistic 3D now, and real fight scenes** (owner: "make this games fully with proper realistic 3d instead of blocks also plan properly with functionlity fight scenes"). Supersedes voxel blocks for the whole of development (2026-09-23), stylised final art (2026-09-20) and the real-art-after-completion clauses of 2026-09-28. Every visual is built as realistic 3D during development, area by area; a block remains only as a temporary fallback for an ID with no art yet. M9 becomes art completion and final acceptance, and its three tests run on each area as it lands. Unchanged: asset IDs, collision and gameplay data independent of meshes, first person by default with third person at any time, real metric scale, dignity, provenance, no real people or brands, and freedom never to fight. **Defaults chosen by the project head, open to the owner's correction:** Lumen and Nanite within measured budgets and with a tested lower setting; World Partition stays out; MetaHuman permitted for principal characters but not required; the first fight is a supervised padded bout at the neighbourhood club, then the tower's ridge sentinels, each with a non-combat route. Still open: content rating, target hardware, art storage and Android. Plan: `REALISM_AND_COMBAT_PLAN.md` |
 
 ---
 
@@ -330,7 +335,7 @@ Every milestone is playable and ends with a gate. `ROADMAP.md` breaks each into 
 
 **As of 2026-09-28**, built, compiling on Unreal 5.8 and covered by the portable test suite (225,395 creation checks, 16,857 clock checks): character-creation rules (ledger, households, rank-0 care, opening-home plan); an engine-neutral appearance record; save rules for three JSON slots at schema version 4 with migration from 1–3 and resume points; the game clock; and the `UPWCharacterCreatorSubsystem` bridge that reads and writes the slot files.
 
-**Nothing is on screen.** The flat Slate front end was deleted on 2026-09-28 (§10) before it was ever verified in a launched window. No world, room, character model, NPC, activity or gameplay exists yet. The CC0 furniture packs in `Content/Fab/Downloads/` are superseded by the block approach.
+**Out of date since the first playable releases; see `STATUS.md` for what exists.** Nothing was on screen at that date. The flat Slate front end was deleted on 2026-09-28 (§10) before it was ever verified in a launched window. No world, room, character model, NPC, activity or gameplay exists yet. The CC0 furniture packs in `Content/Fab/Downloads/` are superseded by the block approach.
 
 ---
 

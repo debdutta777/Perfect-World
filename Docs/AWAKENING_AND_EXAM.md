@@ -128,7 +128,7 @@ These are corrections to be made, not open questions:
 3. The five-band lifecycle plan stands, but the **examination becomes the hinge** between Higher Secondary and everything after.
 4. The `Tattva` system stands unchanged and now attaches to the awakened profile.
 5. Time scale is confirmed unchanged: **one real minute is one game hour**, matching the existing one-real-second-to-one-game-minute rate.
-6. Presentation is **fully 3D, stylized, not photoreal**; MetaHuman was considered and rejected on 2026-09-20 as stylistically wrong for the setting and too heavy for a large NPC cast with an eventual Android target.
+6. **Superseded 2026-12-25: presentation is realistic 3D** (`GAME_PLAN.md` §10); the cost concern below still applies to a large cast. Earlier text: presentation is **fully 3D, stylized, not photoreal**; MetaHuman was considered and rejected on 2026-09-20 as stylistically wrong for the setting and too heavy for a large NPC cast with an eventual Android target.
 
 ## Open questions
 

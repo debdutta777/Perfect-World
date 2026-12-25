@@ -1,5 +1,7 @@
 # Asset pipeline
 
+> **Direction changed on 2026-12-25 (`GAME_PLAN.md` §10): realistic 3D during development.** The block style in §1 now describes only the temporary fallback. Still binding: reference dimensions, reserved Gate colours, camera, targeting, text and sign rules, tone tags, asset IDs, contracts and provenance. Lighting stays fully dynamic, now with Lumen and a tested lower setting. In §12, "real art only after the game is complete" is closed and art storage is decided earlier. See `REALISM_AND_COMBAT_PLAN.md`.
+
 **Document status:** plan, 2026-09-23. Authoritative, under `GAME_PLAN.md`, for the block style, asset IDs, presentation contracts, the asset registry, placeholder generation, the resolver, both import routes, provenance and the M9 art validation. **Nothing here is implemented.** Where `ART_PROVENANCE.md` or the art-direction and architecture documents deleted on 2026-09-28 describe 2D layered sprites, an isometric camera, baked lighting or `CH_`/`ENV_` prefixes, this document supersedes them for development-time assets.
 
 **The contract in one paragraph.** Gameplay names every visual and sound by asset ID. The ID's registry entry holds real-metric dimensions, a presentation contract, gameplay data (collision, anchors, seats, sockets) and a block model, so every ID is visible and playable the moment it is defined. Real art fills empty slots at M9, through a drop folder or the editor, under one validator. Stable IDs preserve references; contracts preserve perception; M9 proves both by test rather than assumption.

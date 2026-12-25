@@ -19,7 +19,8 @@ Current scope, decided 2026-09-20, 2026-09-23 and 2026-09-25 (the full decision 
 - **Unified Awakening** ten days before a virtual-tower national examination, through a school tutorial dungeon. **It cannot be refused**; everything after it is optional.
 - **1,000 creation points.** Identity and appearance are free. No paid point purchases and no bought supernatural class. Household Resources rank 0 means growing up in institutional care.
 - **First-person camera by default, switchable to third person.**
-- **Voxel block visuals for the whole of development.** Real art is integrated only after the game is complete (milestone M9). Gameplay never depends on meshes; everything visual is referenced by asset ID (`Docs/ASSET_PIPELINE.md`).
+- **Realistic 3D now** (owner, 2026-12-25; replaces voxel blocks). Art lands area by area; a block is only a temporary fallback. Gameplay never depends on meshes; everything visual is referenced by asset ID (`Docs/REALISM_AND_COMBAT_PLAN.md`, `Docs/ASSET_PIPELINE.md`).
+- **Fight scenes are playable and optional.** Every fight has a non-combat route.
 
 ## Implementation
 

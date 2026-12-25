@@ -229,7 +229,7 @@ flowchart TD
 | **M6** | NPC tiers 1–3 and crystallisation → national competitions and rankings → generated events and the twelve mechanisms → Gates live → changing world (institutions, businesses) |
 | **M7** | Fifty nations and Country Level live → the Convergence → tensions → first foreign location → global notable figures |
 | **M8** | All paths → enterprises → retirement → changing world across decades → the epilogue |
-| **M9** | Resolver swap only |
+| **M9** | Art completion |
 | **M10** | Performance, accessibility, localisation (`Data/Text`) |
 
 ---
@@ -347,7 +347,7 @@ The reference PC is for the owner to nominate. These budgets assume a 6-core 201
 | Interior load behind a door | ≤ 200 ms |
 | Hitches | At most one frame over 33 ms per 10 minutes |
 
-**Lighting and features:** one movable sun with 3 cascades to 80 m, a sky light, and at most 8 shadow-casting lights per interior. No Lumen, Nanite, World Partition or MetaHuman (`MASTER_PLAN.md` §4). Measure before changing any of this.
+**Lighting and features:** one movable sun with 3 cascades to 80 m, a sky light, and at most 8 shadow-casting lights per interior. Lumen and Nanite are allowed within the measured budgets, each with a tested lower setting (2026-12-25). MetaHuman per `GAME_PLAN.md` §10. No World Partition: the project streamer stays. Measure before changing any of this.
 
 ---
 

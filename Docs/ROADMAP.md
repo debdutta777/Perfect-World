@@ -43,7 +43,7 @@ Every milestone opens with its **goal**, its **gate** and the **playable result*
 - One clock. Portable commands change validated state; actors only present it. No persistent change is made from a frame tick.
 - Every save-schema change bumps the version and adds migration tests from every supported older version (`DEVELOPMENT_WORKFLOW.md` §8).
 - From M1-10 on, every visual and sound resolves through an asset ID, and gameplay data (collision, anchors, seats, navigation) lives in data, not in meshes.
-- No Lumen, Nanite, World Partition or MetaHuman. Keep every file under 500 lines. No `Co-Authored-By` trailers. Agents do not commit; the integrating session does.
+- Lumen and Nanite are allowed within the measured budgets, each with a tested lower setting (2026-12-25). MetaHuman per `GAME_PLAN.md` §10. No World Partition: the project streamer stays. Keep every file under 500 lines. No `Co-Authored-By` trailers. Agents do not commit; the integrating session does.
 - Player-facing text goes through string tables from M1-14 on. Numbers such as cases, durations and thresholds are data unless a step says otherwise.
 
 ### 1.5 What this replaces
@@ -309,7 +309,7 @@ Full step tables are in [`ROADMAP_LATER.md`](ROADMAP_LATER.md). Gates are copied
 | M6 | The living nation | *Demotion, re-encounter, cohort replacement and causal attribution hold across decades* | 10 |
 | M7 | The world | *The player's standing moves India's rating understandably — and a player with negligible influence still feels the world* | 9 |
 | M8 | Breadth | *Complete lives with fresh testers across the scenario matrix: stable ordinary life, homemaking and care, late career switch, hybrid career, summit pursuit, recovery after serious failure* | 10 |
-| M9 | Art integration | *Three separate tests: asset coverage and provenance; no unintended change to rules, saves, collision contracts or outcomes; final-presentation acceptance for readability, contact, comfort, performance, accessibility and tone. Includes a scheduled presentation-adjustment period* | 8 |
+| M9 | Art completion | *Three separate tests: asset coverage and provenance; no unintended change to rules, saves, collision contracts or outcomes; final-presentation acceptance for readability, contact, comfort, performance, accessibility and tone. Includes a scheduled presentation-adjustment period* | 8 |
 | M10 | Ship | *Final certification. Performance, accessibility, localisation support and cooked builds began at their earlier milestones* | 7 |
 
 ---

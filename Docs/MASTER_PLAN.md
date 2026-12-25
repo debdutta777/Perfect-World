@@ -1,5 +1,7 @@
 # Master production plan
 
+> **Direction changed on 2026-12-25 (`GAME_PLAN.md` §10).** Where this document says "stylized", or bans Lumen, Nanite and MetaHuman, the newer decision wins: realistic 3D, Lumen and Nanite within measured budgets, MetaHuman permitted. The World Partition ban stands. Combat is a full, optional activity with authored fight scenes; the game stays a life simulation.
+
 **Document status:** production authority, 2026-09-20. Synthesised from a GPT-6 (`gpt-6-astra`) design critique and a GPT-5.6 Sol production review, reconciled against the owner's stated goal. It superseded the old production plan, which was deleted on 2026-09-28.
 
 **Owner's stated goal:** a generational game at AAAA scale, 2–3 years acceptable, artists hired later, free or generated art until then. Working part-time, most evenings.
