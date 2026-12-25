@@ -1,0 +1,647 @@
+{
+ "about": "Every surface the game can use. 'set' names a texture set, 'tile_m' the real size one tile covers, 'tint' the average sRGB colour wanted. Mesh material slots and block colours refer to 'id'.",
+ "surfaces": [
+  {
+   "id": "wall_ochre",
+   "set": "limewash_aged",
+   "tile_m": 3.0,
+   "tint": [
+    204,
+    160,
+    92
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "wall_terracotta",
+   "set": "limewash_aged",
+   "tile_m": 3.0,
+   "tint": [
+    176,
+    98,
+    72
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "wall_teal",
+   "set": "plaster_painted",
+   "tile_m": 3.0,
+   "tint": [
+    96,
+    148,
+    146
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "wall_cream",
+   "set": "limewash_aged",
+   "tile_m": 3.0,
+   "tint": [
+    226,
+    212,
+    176
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "wall_pink",
+   "set": "plaster_painted",
+   "tile_m": 3.0,
+   "tint": [
+    212,
+    148,
+    152
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "wall_butter",
+   "set": "limewash_aged",
+   "tile_m": 3.0,
+   "tint": [
+    224,
+    196,
+    112
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "wall_sage",
+   "set": "limewash_aged",
+   "tile_m": 3.0,
+   "tint": [
+    150,
+    168,
+    130
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "wall_dusty_blue",
+   "set": "plaster_painted",
+   "tile_m": 3.0,
+   "tint": [
+    128,
+    150,
+    178
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "trim_light",
+   "set": "plaster_painted",
+   "tile_m": 3.0,
+   "tint": [
+    234,
+    226,
+    206
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "trim_dark",
+   "set": "cement_render",
+   "tile_m": 3.0,
+   "tint": [
+    74,
+    62,
+    56
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "plinth",
+   "set": "cement_render",
+   "tile_m": 3.0,
+   "tint": [
+    98,
+    86,
+    74
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "concrete",
+   "set": "cement_render",
+   "tile_m": 3.0,
+   "tint": [
+    152,
+    150,
+    144
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "brick",
+   "set": "brick_exposed",
+   "tile_m": 2.0,
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "asphalt",
+   "set": "asphalt_lane",
+   "tile_m": 3.0,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.16
+   }
+  },
+  {
+   "id": "footpath",
+   "set": "footpath_slab",
+   "tile_m": 2.4,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "plaster_warm",
+   "set": "plaster_interior",
+   "tile_m": 2.5,
+   "tint": [
+    232,
+    205,
+    160
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.1,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.05
+   }
+  },
+  {
+   "id": "plaster_pale",
+   "set": "plaster_interior",
+   "tile_m": 2.5,
+   "tint": [
+    186,
+    206,
+    190
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.1,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.05
+   }
+  },
+  {
+   "id": "ceiling_white",
+   "set": "plaster_interior",
+   "tile_m": 2.5,
+   "tint": [
+    240,
+    236,
+    226
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.1,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.05
+   }
+  },
+  {
+   "id": "floor_oxide",
+   "set": "red_oxide_floor",
+   "tile_m": 2.4,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.1,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.05
+   }
+  },
+  {
+   "id": "floor_mosaic",
+   "set": "mosaic_floor",
+   "tile_m": 1.2,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.1,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.05
+   }
+  },
+  {
+   "id": "teak",
+   "set": "teak_oiled",
+   "tile_m": 1.2,
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "wood_dark",
+   "set": "teak_oiled",
+   "tile_m": 1.2,
+   "tint": [
+    82,
+    50,
+    34
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "wood_pale",
+   "set": "teak_oiled",
+   "tile_m": 1.2,
+   "tint": [
+    172,
+    130,
+    86
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "paint_shutter",
+   "set": "shutter_paint",
+   "tile_m": 1.0,
+   "tint": [
+    52,
+    104,
+    76
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.15,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "paint_frame",
+   "set": "shutter_paint",
+   "tile_m": 1.0,
+   "tint": [
+    214,
+    208,
+    192
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.15,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "steel_grey",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    122,
+    136,
+    144
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "steel_green",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    56,
+    78,
+    66
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "steel_cream",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    208,
+    210,
+    200
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "steel_yellow",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    234,
+    180,
+    26
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "steel_black",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    30,
+    31,
+    33
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "cloth",
+   "set": "cotton_weave",
+   "tile_m": 0.25,
+   "tint": [
+    214,
+    206,
+    190
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "cloth_red",
+   "set": "cotton_weave",
+   "tile_m": 0.25,
+   "tint": [
+    168,
+    48,
+    44
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "cloth_blue",
+   "set": "cotton_weave",
+   "tile_m": 0.25,
+   "tint": [
+    54,
+    94,
+    152
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "cloth_green",
+   "set": "cotton_weave",
+   "tile_m": 0.25,
+   "tint": [
+    60,
+    130,
+    94
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "cloth_mustard",
+   "set": "cotton_weave",
+   "tile_m": 0.25,
+   "tint": [
+    214,
+    160,
+    48
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "glass_window",
+   "kind": "glass",
+   "tint": [
+    196,
+    212,
+    214
+   ]
+  },
+  {
+   "id": "lamp_warm",
+   "kind": "emissive",
+   "tint": [
+    255,
+    206,
+    140
+   ],
+   "strength": 6
+  },
+  {
+   "id": "lamp_cool",
+   "kind": "emissive",
+   "tint": [
+    226,
+    236,
+    255
+   ],
+   "strength": 6
+  },
+  {
+   "id": "brass",
+   "kind": "plain",
+   "tint": [
+    196,
+    152,
+    78
+   ],
+   "roughness": 0.32,
+   "metallic": 1.0
+  },
+  {
+   "id": "steel_bare",
+   "kind": "plain",
+   "tint": [
+    176,
+    178,
+    180
+   ],
+   "roughness": 0.34,
+   "metallic": 1.0
+  },
+  {
+   "id": "iron_dark",
+   "kind": "plain",
+   "tint": [
+    58,
+    56,
+    54
+   ],
+   "roughness": 0.55,
+   "metallic": 0.9
+  },
+  {
+   "id": "rubber",
+   "kind": "plain",
+   "tint": [
+    28,
+    28,
+    30
+   ],
+   "roughness": 0.85,
+   "metallic": 0.0
+  },
+  {
+   "id": "plastic_white",
+   "kind": "plain",
+   "tint": [
+    226,
+    226,
+    220
+   ],
+   "roughness": 0.42,
+   "metallic": 0.0
+  },
+  {
+   "id": "plastic_black",
+   "kind": "plain",
+   "tint": [
+    26,
+    26,
+    28
+   ],
+   "roughness": 0.46,
+   "metallic": 0.0
+  },
+  {
+   "id": "ceramic",
+   "kind": "plain",
+   "tint": [
+    232,
+    230,
+    224
+   ],
+   "roughness": 0.18,
+   "metallic": 0.0
+  },
+  {
+   "id": "terracotta",
+   "kind": "plain",
+   "tint": [
+    178,
+    98,
+    66
+   ],
+   "roughness": 0.86,
+   "metallic": 0.0
+  },
+  {
+   "id": "glass_lit",
+   "kind": "emissive",
+   "tint": [
+    255,
+    196,
+    120
+   ],
+   "strength": 2.2
+  }
+ ]
+}
