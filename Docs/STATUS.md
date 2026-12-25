@@ -1,3 +1,11 @@
+# Realistic 3D and combat: checkpoint, 25 December 2026
+
+- **Direction:** realistic 3D during development and optional, playable fight scenes (`GAME_PLAN.md` §10, 2026-12-25). Plan: `REALISM_AND_COMBAT_PLAN.md`, revised after the GPT-6 Astra critique in `reviews/REALISM_PLAN_ASTRA_2026-12-25.md`.
+- **Verified:** portable core at `9bab1d8` rebuilt from an empty folder on the restored toolchain, **243 of 243 tests passed** (991 s of tests).
+- **Written, not compiled:** sky, sun, haze and exposure that follow the life's clock, and the Windows renderer layer (branch `realism/world`).
+- **In progress:** mesh families, scanned textures, box-to-mesh game code, `CombatRules`, generated sounds.
+- **Not run:** any Unreal compile, render, package or scenario since the D: drive was wiped. Unreal 5.8 is being reinstalled.
+
 # Front-end redesign phase 1 — 11 October 2026
 
 - **Implemented in source, uncommitted:** cancellable delayed focus with hidden/disabled subtree rejection; Cancel-first save-slot selection and explicit replacement confirmation; pause departure confirmations; in-session save recovery; responsive creator shell with a persistent stepper/footer and one scrolling body; shared palette, typography, controls and dialog shadow; title scrim, save-aware primary action, Credits and bounded camera drift.
