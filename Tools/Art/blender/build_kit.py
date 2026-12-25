@@ -4,6 +4,7 @@
           [--only kit.window.louvre,...] [--sheet sheet.png] [--textures <dir of T_*.png>] [--samples 48]
 """
 import argparse
+import glob
 import importlib
 import json
 import math
@@ -149,8 +150,10 @@ def main():
     for name in a.modules.split(","):
         importlib.import_module(name)
     wanted = [p for p in a.only.split(",") if p] or list(pwkit.PIECES)
-    with open(os.path.join(HERE, "..", "surfaces.json"), encoding="utf-8") as f:
-        rows = json.load(f)["surfaces"]
+    rows = []
+    for path in sorted(glob.glob(os.path.join(HERE, "..", "surfaces*.json"))):  # the base list, then each family's own
+        with open(path, encoding="utf-8") as f:
+            rows += json.load(f)["surfaces"]
     known = {r["id"] for r in rows}
     report, objects, bad = [], [], []
     for pid in wanted:
