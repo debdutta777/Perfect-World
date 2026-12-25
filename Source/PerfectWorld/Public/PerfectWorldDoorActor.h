@@ -139,6 +139,8 @@ private:
     /** Starts moving to a signed angle (0 closed). */
     void BeginMove(float NewTargetAngle);
     void ApplyAngle();
+    /** Draws the kit's door leaf in place of the block leaf and handles, or the blocks when that mesh is not installed. */
+    void ShowArt();
     /** True if nothing that blocks the Pawn channel stands in the volume the leaf sweeps between the two signed angles. */
     bool IsSweepClear(float FromAngle, float ToAngle) const;
     /** True if the leaf posed at one signed angle overlaps anything that blocks the Pawn channel or any pawn. */
@@ -160,6 +162,9 @@ private:
     TObjectPtr<USceneComponent> Pivot;
     UPROPERTY()
     TObjectPtr<UStaticMeshComponent> Leaf;
+    /** The modelled leaf. Decoration only: Leaf keeps the collision, and is hidden while this has a mesh. */
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> LeafMesh;
     UPROPERTY()
     TObjectPtr<UStaticMeshComponent> HandleInside;
     UPROPERTY()

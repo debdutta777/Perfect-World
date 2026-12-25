@@ -7,6 +7,7 @@
 #include "GameFramework/Pawn.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "PerfectWorldArt.h"
 #include "PerfectWorldDoorBell.h"
 #include "PerfectWorldLaneLifeSubsystem.h"
 #include "UObject/ConstructorHelpers.h"
@@ -79,6 +80,13 @@ APWDoorActor::APWDoorActor()
         (Side == 0 ? HandleInside : HandleOutside) = Handle;
     }
 
+    // The modelled leaf, handles included, for when the art is installed (ShowArt). Its pivot is the hinge at floor level, so it needs no offset.
+    LeafMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeafMesh"));
+    LeafMesh->SetMobility(EComponentMobility::Movable);
+    LeafMesh->SetupAttachment(Pivot);
+    LeafMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    LeafMesh->SetCanEverAffectNavigation(false);
+
     if (Cube.Succeeded())
     {
         Leaf->SetStaticMesh(Cube.Object);
@@ -105,12 +113,27 @@ void APWDoorActor::PostInitializeComponents()
     }
 }
 
+void APWDoorActor::ShowArt()
+{
+    // A door between two rooms swings both ways and is a plain flush leaf; a front door opens one way and is panelled.
+    UStaticMesh* Mesh = PWArt::Piece(FName(bTwoWay ? TEXT("kit.facade.door_leaf_flush") : TEXT("kit.facade.door_leaf_panel")));
+    LeafMesh->SetStaticMesh(Mesh);
+    // The block leaf always stays as the collision; it is only drawn when there is no mesh.
+    Leaf->SetVisibility(Mesh == nullptr);
+    HandleInside->SetVisibility(Mesh == nullptr);
+    HandleOutside->SetVisibility(Mesh == nullptr);
+}
+
 void APWDoorActor::Configure(FName InDoorId, float InPreferredSwing, bool bInTwoWay)
 {
     DoorId = InDoorId;
     PreferredSwing = InPreferredSwing >= 0.0f ? 1.0f : -1.0f;
     bTwoWay = bInTwoWay;
     OpenSign = PreferredSwing;
+    if (HasActorBegunPlay())
+    {
+        ShowArt(); // configured after it was spawned: the kind of leaf may have changed
+    }
 }
 
 void APWDoorActor::ApplyAngle()
@@ -199,6 +222,7 @@ void APWDoorActor::Tick(float DeltaSeconds)
 void APWDoorActor::BeginPlay()
 {
     Super::BeginPlay();
+    ShowArt();
     // The core owns whether this door is open; take its start state (and have an unknown id reported).
     if (UPWLaneLifeSubsystem* Life = UPWLaneLifeSubsystem::Get(this))
     {

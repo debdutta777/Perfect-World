@@ -256,6 +256,7 @@ void CareBuildStreet(FLaneBlocks& K, const FLaneFrame& F, const FLaneBuilding& B
 /** A ceiling fan: rod, hub and three blades whose underside is 244 cm above the floor (the hub's is 240, the contract's minimum). */
 void CareAddFan(FLaneBlocks& K, const FLaneFrame& F, const FHomeFanSpec& Fan)
 {
+    const FLanePieceScope Art(K, CeilingFanPiece(F, Fan.U, Fan.V, HomeCeilingW));
     K.Box(ELaneColour::TrimDark, F.Pt(Fan.U - 2.0, Fan.V - 2.0, 268.0), F.Pt(Fan.U + 2.0, Fan.V + 2.0, HomeCeilingW));
     K.Box(ELaneColour::TrimDark, F.Pt(Fan.U - 9.0, Fan.V - 9.0, 255.0), F.Pt(Fan.U + 9.0, Fan.V + 9.0, 268.0));
     for (int32 Blade = 0; Blade < 3; ++Blade)
@@ -269,6 +270,7 @@ void CareAddFan(FLaneBlocks& K, const FLaneFrame& F, const FHomeFanSpec& Fan)
 /** A ceiling fitting and its published light (the spec goes into Scene.RoomLights; the integrator spawns the actor). */
 void CareAddCeilingLight(FLaneScene& S, const FLaneFrame& F, const FHomeLightSpec& Spec)
 {
+    const FLanePieceScope Art(S.Blocks, CeilingLightPiece(F, Spec.U, Spec.V, HomeCeilingW));
     S.Blocks.Box(ELaneColour::TrimLight, F.Pt(Spec.U - 11.0, Spec.V - 11.0, 285.0), F.Pt(Spec.U + 11.0, Spec.V + 11.0, HomeCeilingW));
     S.Blocks.Box(ELaneColour::GlassLit, F.Pt(Spec.U - 8.0, Spec.V - 8.0, 281.0), F.Pt(Spec.U + 8.0, Spec.V + 8.0, 285.0));
     FLaneRoomLight Light;
@@ -284,6 +286,7 @@ void CareFurnish(FLaneScene& S, const FLaneFrame& F, TArray<FHomeSolid>* Log)
     FLaneBlocks& K = S.Blocks;
     for (const FCarePiece& P : CareData::PieceTable)
     {
+        const FLanePieceScope Art(K, ObjectPieces(CareData::ObjectTable, P.Object, F, HomeFloorW), true);
         F.Add(K, P.Colour, P.U0, P.U1, P.V0, P.V1, HomeFloorW + P.H0, HomeFloorW + P.H1);
         if (!P.bSolid)
         {

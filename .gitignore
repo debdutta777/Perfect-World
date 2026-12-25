@@ -15,3 +15,10 @@ __pycache__/
 
 # Imported art kits stay local for now; see STATUS for the LFS decision.
 Content/Fab/
+
+# Built or imported art, made again from Tools/Art.
+Content/PW/
+Content/Characters/Mannequins/
+Content/Variant_Combat/
+Content/MetaHumans/
+Content/_Staging/

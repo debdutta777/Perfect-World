@@ -215,12 +215,14 @@ FScSpawnResult SpawnSchoolCampus(UWorld& World, const PWLane::FLaneScene& /*Scen
         return Result;
     }
 
+    ScDressCampus(*Built);
     TSet<const AActor*> Before;
     for (TActorIterator<AActor> It(&World); It; ++It)
     {
         Before.Add(*It);
     }
     Result.Components = Built->Blocks.Commit(World, *Cube, Paint, Result.Instances);
+    Result.Art = Built->Blocks.LastArt();
     for (TActorIterator<AActor> It(&World); It; ++It)
     {
         if (!Before.Contains(*It) && It->FindComponentByClass<UInstancedStaticMeshComponent>() != nullptr)

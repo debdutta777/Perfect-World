@@ -1,5 +1,6 @@
 #include "PerfectWorldNeighbourhoodFacade.h"
 
+#include "PerfectWorldLaneFacadeParts.h"
 #include "PerfectWorldNeighbourhoodText.h"
 
 namespace PWNs
@@ -52,16 +53,21 @@ int32 NsGroundShutterShop(FNsSink& K, const FLaneFrame& F, const FNsFacade& S)
     K.Add(F, ELaneColour::Plinth, 0.0, P, -2.0, 0.0, PWLane::FootpathHeight, 75.0);
     K.Add(F, ELaneColour::Plinth, W - P, W, -2.0, 0.0, PWLane::FootpathHeight, 75.0);
     // The closed roller shutter, its slats, its housing and a padlock hasp.
-    K.Add(F, Shutter, P + 3.0, W - P - 3.0, 8.0, 15.0, PWLane::FootpathHeight, NsShutterHeight);
-    for (int32 Slat = 1; Slat < 10; ++Slat)
     {
-        const double Z = PWLane::FootpathHeight + Slat * 24.0;
-        K.Add(F, ELaneColour::ShutterStripe, P + 3.0, W - P - 3.0, 6.0, 8.0, Z - 1.0, Z + 1.0);
+        FLaneFrame Bay = F;
+        Bay.Origin = F.Pt(0.0, 18.0, 0.0); // the recessed wall the shutter hangs on
+        const FLanePieceScope ShutterArt(K.GetBlocks(), PWLane::ShutterPieces(Bay, P + 3.0, W - P - 3.0, PWLane::FootpathHeight, NsShutterHeight));
+        K.Add(F, Shutter, P + 3.0, W - P - 3.0, 8.0, 15.0, PWLane::FootpathHeight, NsShutterHeight);
+        for (int32 Slat = 1; Slat < 10; ++Slat)
+        {
+            const double Z = PWLane::FootpathHeight + Slat * 24.0;
+            K.Add(F, ELaneColour::ShutterStripe, P + 3.0, W - P - 3.0, 6.0, 8.0, Z - 1.0, Z + 1.0);
+        }
+        const double Mid = 0.5 * W;
+        K.Add(F, ELaneColour::Chrome, Mid - 6.0, Mid + 6.0, 4.0, 8.0, 44.0, 52.0);
+        K.Add(F, ELaneColour::TrimDark, Mid - 10.0, Mid + 10.0, 2.0, 4.0, 40.0, 56.0);
     }
     K.Add(F, ELaneColour::ShutterStripe, P, W - P, -4.0, 0.0, NsShutterHeight, NsShutterHeight + 12.0);
-    const double Mid = 0.5 * W;
-    K.Add(F, ELaneColour::Chrome, Mid - 6.0, Mid + 6.0, 4.0, 8.0, 44.0, 52.0);
-    K.Add(F, ELaneColour::TrimDark, Mid - 10.0, Mid + 10.0, 2.0, 4.0, 40.0, 56.0);
 
     // The signboard on the lintel: a board colour and an ink colour by seed, and a fictional name that fits.
     static const ELaneColour Boards[] = {ELaneColour::SignBlue, ELaneColour::SignRed, ELaneColour::SignGreen, ELaneColour::TrimLight};
@@ -76,6 +82,7 @@ int32 NsGroundShutterShop(FNsSink& K, const FLaneFrame& F, const FNsFacade& S)
     if ((S.Seed >> 9) % 3u == 0u)
     {
         const double U = P + 14.0;
+        const FLanePieceScope Art(K.GetBlocks(), PWArt::PlacePiece(TEXT("kit.facade.blade_sign"), F.Env(U, U + 5.0, 0.0, 0.0, 262.0, 309.0), F.Front()));
         K.Add(F, Boards[(Pick + 1) % 4u], U, U + 5.0, -66.0, -4.0, 262.0, 306.0);
         K.Add(F, ELaneColour::TrimDark, U - 1.0, U + 6.0, -66.0, -4.0, 306.0, 309.0);
     }
@@ -91,21 +98,30 @@ void NsGroundHouse(FNsSink& K, const FLaneFrame& F, const FNsFacade& S)
 
     // A wooden double door in a dark frame, with a transom, a lamp and a doorstep.
     const double Uc = W * (0.28 + 0.44 * NsUnit(NsHash(S.Seed, 31)));
-    K.Add(F, ELaneColour::TrimDark, Uc - 55.0, Uc + 55.0, -4.0, 0.0, PWLane::FootpathHeight, 238.0);
-    K.Add(F, ELaneColour::DoorWood, Uc - 48.0, Uc + 48.0, -6.0, -4.0, PWLane::FootpathHeight, 228.0);
-    K.Add(F, ELaneColour::TrimDark, Uc - 1.5, Uc + 1.5, -8.0, -6.0, PWLane::FootpathHeight, 228.0);
-    K.Add(F, ELaneColour::TrimDark, Uc - 38.0, Uc - 6.0, -7.0, -6.0, 120.0, 215.0);
-    K.Add(F, ELaneColour::TrimDark, Uc + 6.0, Uc + 38.0, -7.0, -6.0, 120.0, 215.0);
-    K.Add(F, ELaneColour::GlassDusk, Uc - 40.0, Uc + 40.0, -6.0, -4.0, 232.0, 250.0);
+    {
+        const FLanePieceScope Art(K.GetBlocks(), PWArt::PlacePiece(TEXT("kit.facade.house_door_double"),
+                                                                   F.Env(Uc - 55.0, Uc + 55.0, 0.0, 0.0, PWLane::FootpathHeight, 238.0), F.Front()));
+        K.Add(F, ELaneColour::TrimDark, Uc - 55.0, Uc + 55.0, -4.0, 0.0, PWLane::FootpathHeight, 238.0);
+        K.Add(F, ELaneColour::DoorWood, Uc - 48.0, Uc + 48.0, -6.0, -4.0, PWLane::FootpathHeight, 228.0);
+        K.Add(F, ELaneColour::TrimDark, Uc - 1.5, Uc + 1.5, -8.0, -6.0, PWLane::FootpathHeight, 228.0);
+        K.Add(F, ELaneColour::TrimDark, Uc - 38.0, Uc - 6.0, -7.0, -6.0, 120.0, 215.0);
+        K.Add(F, ELaneColour::TrimDark, Uc + 6.0, Uc + 38.0, -7.0, -6.0, 120.0, 215.0);
+        K.Add(F, ELaneColour::GlassDusk, Uc - 40.0, Uc + 40.0, -6.0, -4.0, 232.0, 250.0);
+        K.Add(F, ELaneColour::Concrete, Uc - 62.0, Uc + 62.0, -14.0, 0.0, 0.0, PWLane::FootpathHeight + 6.0);
+    }
     K.Add(F, ELaneColour::GlassLit, Uc - 7.0, Uc + 7.0, -16.0, -6.0, 240.0, 252.0);
-    K.Add(F, ELaneColour::Concrete, Uc - 62.0, Uc + 62.0, -14.0, 0.0, 0.0, PWLane::FootpathHeight + 6.0);
 
     // A barred window beside it when there is room.
     const double Ub = Uc > 0.5 * W ? Uc - 190.0 : Uc + 190.0;
     if (Ub > 80.0 && Ub < W - 80.0)
     {
+        const bool bLit = ((S.Seed >> 6) & 1u) != 0u;
+        // The mesh has dark glass only, so a lit window keeps its glowing block.
+        const FLanePieceScope Art(K.GetBlocks(), bLit ? PWArt::FPiece()
+                                                      : PWArt::PlacePiece(TEXT("kit.facade.window_barred"),
+                                                                          F.Env(Ub - 62.0, Ub + 62.0, 0.0, 0.0, 92.0, 215.0), F.Front()));
         K.Add(F, ELaneColour::TrimDark, Ub - 55.0, Ub + 55.0, -3.0, 0.0, 100.0, 215.0);
-        K.Add(F, ((S.Seed >> 6) & 1u) != 0u ? ELaneColour::GlassLit : ELaneColour::GlassDusk, Ub - 49.0, Ub + 49.0, -5.0, -3.0, 106.0, 209.0);
+        K.Add(F, bLit ? ELaneColour::GlassLit : ELaneColour::GlassDusk, Ub - 49.0, Ub + 49.0, -5.0, -3.0, 106.0, 209.0);
         for (int32 Bar = 0; Bar < 8; ++Bar)
         {
             const double U = Ub - 45.0 + Bar * 13.0;

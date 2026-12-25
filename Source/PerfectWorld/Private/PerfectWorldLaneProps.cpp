@@ -28,6 +28,9 @@ const double ArmOffsets[3] = {-60.0, 0.0, 60.0};
 void AddPole(FLaneBlocks& K, const FPole& P)
 {
     const double Y = P.Side * PoleOffsetY;
+    // The arm runs across the lane (mesh X), so the front looks along it, toward the start of the lane.
+    const FLanePieceScope Art(K, PWArt::PlacePieceAt(P.bTransformer ? TEXT("kit.street.pole_transformer") : TEXT("kit.street.pole_power"),
+                                                     FVector(P.X, Y, GZ), FVector(-1.0, 0.0, 0.0)));
     K.Box(ELaneColour::Concrete, FVector(P.X - 14.0, Y - 14.0, GZ), FVector(P.X + 14.0, Y + 14.0, GZ + PoleHeight));
     K.Box(ELaneColour::TrimDark, FVector(P.X - 7.0, Y - 75.0, GZ + 825.0), FVector(P.X + 7.0, Y + 75.0, GZ + 837.0));
     for (const double Offset : ArmOffsets)
@@ -100,6 +103,7 @@ void AddBunting(FLaneScene& S, double X)
     const FVector From(X, -S.FrontAbsY(-1, X), GZ + 610.0);
     const FVector To(X + 60.0, S.FrontAbsY(1, X + 60.0), GZ + 590.0);
     const double Sag = 55.0;
+    const FLanePieceScope Art(S.Blocks, PWArt::PlaceSpan(TEXT("kit.street.bunting_line_300"), From, To, Sag));
     S.Blocks.SaggingWire(ELaneColour::WireBlack, From, To, Sag, 1.6, 12);
     const int32 Count = 17;
     for (int32 I = 0; I < Count; ++I)
@@ -115,6 +119,7 @@ void AddBunting(FLaneScene& S, double X)
 void AddTree(FLaneBlocks& K, double X, int32 Side)
 {
     const double Y = Side * TreeOffsetY;
+    const FLanePieceScope Art(K, PWArt::PlaceTree(FVector(X, Y, GZ), LaneHash(static_cast<int32>(X), Side, 71)));
     K.Box(ELaneColour::Trunk, FVector(X - 13.0, Y - 13.0, GZ), FVector(X + 13.0, Y + 13.0, GZ + 330.0));
     // The trunk is solid to the player and the camera. The canopy starts above head height and is foliage: it has no collision.
     K.PropCollision(FVector(X - 13.0, Y - 13.0, GZ), FVector(X + 13.0, Y + 13.0, GZ + 330.0));
@@ -132,6 +137,8 @@ void AddTree(FLaneBlocks& K, double X, int32 Side)
  */
 void AddTaxi(FLaneBlocks& K, double X, double Y)
 {
+    const FLanePieceScope Art(K, PWArt::PlacePiece(TEXT("kit.vehicle.taxi_static"),
+                                                   FBox(FVector(X - 217.5, Y - 82.5, GZ), FVector(X + 217.5, Y + 82.5, GZ + 155.0)), FVector(1.0, 0.0, 0.0)));
     K.Box(ELaneColour::TaxiYellow, FVector(X - 210.0, Y - 82.5, GZ + 25.0), FVector(X + 210.0, Y + 82.5, GZ + 85.0));
     K.Box(ELaneColour::TaxiGlass, FVector(X - 120.0, Y - 77.0, GZ + 85.0), FVector(X + 95.0, Y + 77.0, GZ + 147.0));
     K.Box(ELaneColour::TaxiYellow, FVector(X - 125.0, Y - 79.0, GZ + 147.0), FVector(X + 100.0, Y + 79.0, GZ + 155.0));
@@ -163,6 +170,8 @@ void AddScooter(FLaneBlocks& K, double X, double Y, ELaneColour Body)
 {
     constexpr double Axle = 66.5;
     constexpr double Tyre = 50.0;
+    const FLanePieceScope Art(K, PWArt::PlacePiece(Body == ELaneColour::ClothTeal ? TEXT("kit.vehicle.scooter_teal") : TEXT("kit.vehicle.scooter"),
+                                                   FBox(FVector(X - 91.5, Y - 34.5, GZ), FVector(X + 91.5, Y + 34.5, GZ + 113.0)), FVector(1.0, 0.0, 0.0)));
     K.Box(Body, FVector(X - 86.0, Y - 18.0, GZ + 28.0), FVector(X + 60.0, Y + 18.0, GZ + 62.0));
     K.Box(ELaneColour::TankBlack, FVector(X - 70.0, Y - 16.0, GZ + 62.0), FVector(X - 5.0, Y + 16.0, GZ + 74.0));
     K.Box(Body, FVector(X + 52.0, Y - 14.0, GZ + 62.0), FVector(X + 64.0, Y + 14.0, GZ + 105.0));
@@ -184,11 +193,14 @@ void AddScooter(FLaneBlocks& K, double X, double Y, ELaneColour Body)
  */
 void AddHandcart(FLaneBlocks& K, double X, double Y)
 {
-    K.Box(ELaneColour::ShutterBlue, FVector(X - 90.0, Y - 45.0, GZ + 45.0), FVector(X + 90.0, Y + 45.0, GZ + 60.0));
-    K.Box(ELaneColour::TankBlack, FVector(X - 30.0, Y - 52.0, GZ), FVector(X + 30.0, Y - 46.0, GZ + 60.0));
-    K.Box(ELaneColour::TankBlack, FVector(X - 30.0, Y + 46.0, GZ), FVector(X + 30.0, Y + 52.0, GZ + 60.0));
-    K.Box(ELaneColour::WoodLight, FVector(X - 150.0, Y - 30.0, GZ + 56.0), FVector(X - 90.0, Y - 24.0, GZ + 62.0));
-    K.Box(ELaneColour::WoodLight, FVector(X - 150.0, Y + 24.0, GZ + 56.0), FVector(X - 90.0, Y + 30.0, GZ + 62.0));
+    {
+        const FLanePieceScope Art(K, PWArt::PlacePieceAt(TEXT("kit.street.handcart"), FVector(X, Y, GZ), FVector(0.0, 1.0, 0.0)));
+        K.Box(ELaneColour::ShutterBlue, FVector(X - 90.0, Y - 45.0, GZ + 45.0), FVector(X + 90.0, Y + 45.0, GZ + 60.0));
+        K.Box(ELaneColour::TankBlack, FVector(X - 30.0, Y - 52.0, GZ), FVector(X + 30.0, Y - 46.0, GZ + 60.0));
+        K.Box(ELaneColour::TankBlack, FVector(X - 30.0, Y + 46.0, GZ), FVector(X + 30.0, Y + 52.0, GZ + 60.0));
+        K.Box(ELaneColour::WoodLight, FVector(X - 150.0, Y - 30.0, GZ + 56.0), FVector(X - 90.0, Y - 24.0, GZ + 62.0));
+        K.Box(ELaneColour::WoodLight, FVector(X - 150.0, Y + 24.0, GZ + 56.0), FVector(X - 90.0, Y + 30.0, GZ + 62.0));
+    }
     // Solid to the player and the camera: deck, wheels, handles and each crate.
     K.PropCollision(FVector(X - 90.0, Y - 45.0, GZ + 45.0), FVector(X + 90.0, Y + 45.0, GZ + 60.0));
     K.PropCollision(FVector(X - 30.0, Y - 52.0, GZ), FVector(X + 30.0, Y - 46.0, GZ + 60.0));

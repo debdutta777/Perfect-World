@@ -292,7 +292,8 @@ bool FScSchoolCampusSpawnTest::RunTest(const FString& Parameters)
             Counted += Comp->GetInstanceCount();
         }
     }
-    TestEqual(TEXT("every built box is an instance"), Counted, Spawned.Instances);
+    // Where the art is installed a mesh instance stands in for the decoration boxes it replaces; without it both numbers are zero.
+    TestEqual(TEXT("every built box is an instance"), Counted, Spawned.Instances - Spawned.Art.Replaced + Spawned.Art.Meshes);
 
     int32 Signs = 0;
     bool bEnglish = false;

@@ -117,6 +117,9 @@ void NsVendorStall(FNsSink& K, FNsContext& Ctx, const PerfectWorld::Neighbourhoo
 void NsAuto(FNsSink& K, const FLaneFrame& F, double U, double V0, ELaneColour Body)
 {
     const double V1 = V0 + 264.0;
+    // Fitted by plan only: the blocks stop at 132, a real auto's canopy at 170. The collision stays as it was.
+    const double Foot = PWLane::FootpathHeight;
+    const FLanePieceScope Art(K.GetBlocks(), PWArt::PlacePiece(TEXT("kit.vehicle.auto_rickshaw_static"), F.Env(U - 62.0, U + 62.0, V0, V1, Foot, Foot), F.Front()));
     K.Add(F, Body, U - 62.0, U + 62.0, V0 + 10.0, V1, 22.0, 72.0);
     K.Add(F, ELaneColour::ShutterGreen, U - 60.0, U + 60.0, V0 + 60.0, V1 - 6.0, 124.0, 132.0);
     for (const double Du : {-56.0, 56.0})
@@ -138,6 +141,8 @@ void NsAuto(FNsSink& K, const FLaneFrame& F, double U, double V0, ELaneColour Bo
 /** A cycle rickshaw van: a front wheel and saddle, a passenger bench under a hood at the back. */
 void NsRickshaw(FNsSink& K, const FLaneFrame& F, double U, double V0)
 {
+    const double Foot = PWLane::FootpathHeight;
+    const FLanePieceScope Art(K.GetBlocks(), PWArt::PlacePiece(TEXT("kit.vehicle.cycle_rickshaw"), F.Env(U - 46.0, U + 46.0, V0, V0 + 334.0, Foot, Foot), F.Front()));
     K.Add(F, ELaneColour::Rail, U - 3.0, U + 3.0, V0, V0 + 150.0, 62.0, 68.0);           // the frame bar
     K.Add(F, ELaneColour::TankBlack, U - 3.0, U + 3.0, V0, V0 + 46.0, PWLane::FootpathHeight, 62.0); // front wheel
     K.Add(F, ELaneColour::TankBlack, U - 10.0, U + 10.0, V0 + 70.0, V0 + 96.0, 68.0, 76.0);          // saddle

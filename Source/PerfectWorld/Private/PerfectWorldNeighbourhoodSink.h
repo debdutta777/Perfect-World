@@ -8,6 +8,7 @@ namespace PWNs
 using PWLane::ELaneColour;
 using PWLane::FLaneBlocks;
 using PWLane::FLaneFrame;
+using PWLane::FLanePieceScope;
 
 constexpr double NsGround = PWLane::GroundZ;                                  // road top, -200
 constexpr double NsPath = PWLane::GroundZ + PWLane::FootpathHeight;           // footpath top, -185
@@ -101,6 +102,8 @@ public:
     }
 
     const TArray<FNsBox>* GetLog() const { return Log; }
+    /** The blocks behind the sink, for FLanePieceScope. Emit through the sink, not through these. */
+    FLaneBlocks& GetBlocks() { return *Blocks; }
 
 private:
     void Record(ELaneColour Colour, const FVector& A, const FVector& B)

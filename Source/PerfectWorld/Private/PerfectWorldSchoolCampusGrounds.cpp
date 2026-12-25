@@ -117,6 +117,8 @@ void ScBuildGoal(FScBuilt& B, const TCHAR* Id, double Cx, double Y, double Facin
     constexpr double Height = 244.0;
     const double XLeft = Cx - 0.5 * Mouth;
     const double XRight = Cx + 0.5 * Mouth;
+    // The stays are wires without a part record, so the goal is scoped here and not in ScDressCampus. The mesh's posts stand 54 in front of its pivot.
+    const PWLane::FLanePieceScope Art(B.Blocks, PWArt::PlacePieceAt(TEXT("kit.school.goal_post"), FVector(Cx, Y + Facing * 54.0, G), FVector(0.0, -Facing, 0.0)));
     for (const double X : {XLeft, XRight})
     {
         const FString Post = FString::Printf(TEXT("%s.post_%d"), Id, X < Cx ? 0 : 1);

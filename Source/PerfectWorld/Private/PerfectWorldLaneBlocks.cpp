@@ -9,6 +9,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Math/RotationMatrix.h"
+#include "PerfectWorldArt.h"
 
 namespace PWLane
 {
@@ -89,7 +90,145 @@ const FLaneColourSpec ColourTable[] = {
 };
 
 static_assert(UE_ARRAY_COUNT(ColourTable) == ColourCount, "ColourTable must have one row per ELaneColour");
+
+/** The material of one colour's visible boxes: its real surface when that is installed, otherwise the tinted BasicShapeMaterial. */
+UMaterialInterface* LbPaint(ELaneColour Colour, UMaterialInterface* BaseMaterial, AActor& Owner)
+{
+    if (UMaterialInterface* Surface = PWArt::Surface(Colour))
+    {
+        return Surface;
+    }
+    if (BaseMaterial == nullptr)
+    {
+        return nullptr;
+    }
+    const FLinearColor Linear = LaneTint(Colour);
+    // BasicShapeMaterial exposes its base colour as the vector parameter "Color". "BaseColor" is set too
+    // so a differently named parameter would still pick the colour up; unknown names are ignored.
+    UMaterialInstanceDynamic* Paint = UMaterialInstanceDynamic::Create(BaseMaterial, &Owner);
+    Paint->SetVectorParameterValue(TEXT("Color"), Linear);
+    Paint->SetVectorParameterValue(TEXT("BaseColor"), Linear);
+    return Paint;
+}
+
+void LbSetCollision(UInstancedStaticMeshComponent& Blocks, ELaneCollision Collision)
+{
+    switch (Collision)
+    {
+    case ELaneCollision::None:
+        Blocks.SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        break;
+    case ELaneCollision::Boundary:
+        // Invisible fence: blocks the walking player only. Cameras, traces and everything else pass through.
+        Blocks.SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        Blocks.SetCollisionObjectType(ECC_WorldStatic);
+        Blocks.SetCollisionResponseToAllChannels(ECR_Ignore);
+        Blocks.SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+        break;
+    case ELaneCollision::Prop:
+        // Invisible collision hugging a visible solid prop: blocks the player, the camera boom and traces.
+        Blocks.SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        Blocks.SetCollisionObjectType(ECC_WorldStatic);
+        Blocks.SetCollisionResponseToAllChannels(ECR_Ignore);
+        Blocks.SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+        Blocks.SetCollisionResponseToChannel(ECC_Camera, ECR_Block);
+        Blocks.SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+        break;
+    case ELaneCollision::World:
+        // Walls, ground, road and footpath: block the player, the camera boom and traces. Queries only, nothing simulates.
+        Blocks.SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+        Blocks.SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        break;
+    }
+}
+
+/** One instanced component, set up but not yet registered: the instances go in first, in bulk. */
+UInstancedStaticMeshComponent* LbMakeComponent(AActor& Lane, const FString& Name, UStaticMesh& Mesh)
+{
+    UInstancedStaticMeshComponent* Blocks = NewObject<UInstancedStaticMeshComponent>(&Lane, FName(*Name));
+    Blocks->SetStaticMesh(&Mesh);
+    Blocks->SetMobility(EComponentMobility::Static);
+    Blocks->SetupAttachment(Lane.GetRootComponent());
+    Blocks->SetCanEverAffectNavigation(false);
+    return Blocks;
+}
+
+/** Collision that hugs a prop, and the lane's fences: they never go away with the blocks they belong to. */
+bool LbIsInvisible(ELaneColour Colour)
+{
+    const ELaneCollision Collision = ColourTable[static_cast<int32>(Colour)].Collision;
+    return Collision == ELaneCollision::Prop || Collision == ELaneCollision::Boundary;
+}
+
+/** A group replaces its boxes as a whole or not at all. */
+bool LbIsUsable(const TArray<PWArt::FPiece>& Group)
+{
+    return !Group.IsEmpty() && !Group.ContainsByPredicate([](const PWArt::FPiece& Piece) { return !Piece.IsSet(); });
+}
+
+/** The cubes of one colour. bHidden: a mesh is drawn instead, and only the collision is wanted. */
+void LbAddCubes(AActor& Lane, ELaneColour Colour, UStaticMesh& Cube, UMaterialInterface* BaseMaterial, const TArray<FTransform>& List, bool bHidden)
+{
+    const FLaneColourSpec& Spec = ColourTable[static_cast<int32>(Colour)];
+    const FString Name = FString(TEXT("Lane_")) + Spec.Name + (bHidden ? TEXT("_Kept") : TEXT(""));
+    UInstancedStaticMeshComponent* Blocks = LbMakeComponent(Lane, Name, Cube);
+    Blocks->SetCastShadow(Spec.bCastShadow && !bHidden);
+    LbSetCollision(*Blocks, Spec.Collision);
+    if (bHidden || LbIsInvisible(Colour))
+    {
+        Blocks->SetVisibility(false);
+        Blocks->SetHiddenInGame(true);
+    }
+    else if (UMaterialInterface* Paint = LbPaint(Colour, BaseMaterial, Lane))
+    {
+        Blocks->SetMaterial(0, Paint);
+    }
+    Blocks->AddInstances(List, false, false, false);
+    Blocks->RegisterComponent();
+}
+
+/** Every use of one mesh piece: decoration only, with the tint of each instance in custom data 0..2 (all zero: the mesh's own colours). */
+void LbAddMeshes(AActor& Lane, FName Id, UStaticMesh& Mesh, const TArray<const PWArt::FPiece*>& Pieces)
+{
+    UInstancedStaticMeshComponent* Meshes =
+        LbMakeComponent(Lane, TEXT("Mesh_") + Id.ToString().Replace(TEXT("."), TEXT("_")), Mesh);
+    Meshes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Meshes->SetNumCustomDataFloats(3);
+    TArray<FTransform> List;
+    List.Reserve(Pieces.Num());
+    for (const PWArt::FPiece* Piece : Pieces)
+    {
+        List.Add(Piece->At);
+    }
+    Meshes->AddInstances(List, false, false, false);
+    for (int32 I = 0; I < Pieces.Num(); ++I)
+    {
+        const FLinearColor& Tint = Pieces[I]->Tint;
+        if (Tint.R + Tint.G + Tint.B > 0.0f)
+        {
+            Meshes->SetCustomDataValue(I, 0, Tint.R, false);
+            Meshes->SetCustomDataValue(I, 1, Tint.G, false);
+            Meshes->SetCustomDataValue(I, 2, Tint.B, false);
+        }
+    }
+    Meshes->RegisterComponent();
+}
 } // namespace
+
+const TCHAR* LaneColourName(ELaneColour Colour)
+{
+    return ColourTable[static_cast<int32>(Colour)].Name;
+}
+
+FColor LaneColourSrgb(ELaneColour Colour)
+{
+    return ColourTable[static_cast<int32>(Colour)].Colour;
+}
+
+FLinearColor LaneTint(ELaneColour Colour)
+{
+    return FLinearColor::FromSRGBColor(LaneColourSrgb(Colour));
+}
 
 double FLaneScene::FrontAbsY(int32 Side, double X) const
 {
@@ -103,6 +242,67 @@ double FLaneScene::FrontAbsY(int32 Side, double X) const
     return FootpathOuter;
 }
 
+void FLaneBlocks::Push(ELaneColour Colour, const FTransform& Transform)
+{
+    const int32 Index = static_cast<int32>(Colour);
+    Instances[Index].Add(Transform);
+    Tags[Index].Add(LbIsInvisible(Colour) ? INDEX_NONE : OpenGroup);
+}
+
+void FLaneBlocks::ReplaceBoxes(TConstArrayView<TPair<ELaneColour, int32>> Boxes, TArray<PWArt::FPiece> Group)
+{
+    if (Boxes.IsEmpty() || !LbIsUsable(Group))
+    {
+        return;
+    }
+    const int32 Index = Groups.Add(MoveTemp(Group));
+    for (const TPair<ELaneColour, int32>& Box : Boxes)
+    {
+        TArray<int32>& Tag = Tags[static_cast<int32>(Box.Key)];
+        if (!LbIsInvisible(Box.Key) && Tag.IsValidIndex(Box.Value))
+        {
+            Tag[Box.Value] = Index;
+        }
+    }
+}
+
+FLanePieceScope::FLanePieceScope(FLaneBlocks& InBlocks, const PWArt::FPiece& Piece) : Blocks(InBlocks), Outer(InBlocks.OpenGroup)
+{
+    TArray<PWArt::FPiece> Group;
+    Group.Add(Piece);
+    Open(MoveTemp(Group), false);
+}
+
+FLanePieceScope::FLanePieceScope(FLaneBlocks& InBlocks, TArray<PWArt::FPiece> Group, bool bAgain)
+    : Blocks(InBlocks), Outer(InBlocks.OpenGroup)
+{
+    Open(MoveTemp(Group), bAgain);
+}
+
+FLanePieceScope::~FLanePieceScope()
+{
+    Blocks.OpenGroup = Outer;
+}
+
+void FLanePieceScope::Open(TArray<PWArt::FPiece>&& Group, bool bAgain)
+{
+    if (!LbIsUsable(Group))
+    {
+        return;
+    }
+    if (bAgain)
+    {
+        const int32 Earlier = Blocks.Groups.IndexOfByPredicate([&Group](const TArray<PWArt::FPiece>& Other)
+                                                               { return Other[0].Id == Group[0].Id && Other[0].At.Equals(Group[0].At, 0.01); });
+        if (Earlier != INDEX_NONE)
+        {
+            Blocks.OpenGroup = Earlier;
+            return;
+        }
+    }
+    Blocks.OpenGroup = Blocks.Groups.Add(MoveTemp(Group));
+}
+
 void FLaneBlocks::Box(ELaneColour Colour, const FVector& CornerA, const FVector& CornerB)
 {
     const FVector Min(FMath::Min(CornerA.X, CornerB.X), FMath::Min(CornerA.Y, CornerB.Y), FMath::Min(CornerA.Z, CornerB.Z));
@@ -113,7 +313,7 @@ void FLaneBlocks::Box(ELaneColour Colour, const FVector& CornerA, const FVector&
         return;
     }
     // The engine cube is 100 cm on a side, centred on its pivot.
-    Instances[static_cast<int32>(Colour)].Add(FTransform(FQuat::Identity, (Min + Max) * 0.5, Size / 100.0));
+    Push(Colour, FTransform(FQuat::Identity, (Min + Max) * 0.5, Size / 100.0));
 #if !UE_BUILD_SHIPPING
     if (Colour == ELaneColour::PropBlock || Colour == ELaneColour::Barrier)
     {
@@ -124,7 +324,7 @@ void FLaneBlocks::Box(ELaneColour Colour, const FVector& CornerA, const FVector&
 
 void FLaneBlocks::Tilted(ELaneColour Colour, const FVector& Centre, const FVector& Size, const FRotator& Rotation)
 {
-    Instances[static_cast<int32>(Colour)].Add(FTransform(Rotation, Centre, Size / 100.0));
+    Push(Colour, FTransform(Rotation, Centre, Size / 100.0));
 }
 
 void FLaneBlocks::Wire(ELaneColour Colour, const FVector& From, const FVector& To, double Thickness)
@@ -136,8 +336,7 @@ void FLaneBlocks::Wire(ELaneColour Colour, const FVector& From, const FVector& T
         return;
     }
     const FRotator Rotation = FRotationMatrix::MakeFromX(Delta).Rotator();
-    Instances[static_cast<int32>(Colour)].Add(
-        FTransform(Rotation, (From + To) * 0.5, FVector(Length / 100.0, Thickness / 100.0, Thickness / 100.0)));
+    Push(Colour, FTransform(Rotation, (From + To) * 0.5, FVector(Length / 100.0, Thickness / 100.0, Thickness / 100.0)));
 }
 
 void FLaneBlocks::SaggingWire(ELaneColour Colour, const FVector& From, const FVector& To, double Sag, double Thickness, int32 Segments)
@@ -153,10 +352,13 @@ void FLaneBlocks::SaggingWire(ELaneColour Colour, const FVector& From, const FVe
     }
 }
 
-int32 FLaneBlocks::Commit(UWorld& World, UStaticMesh& Cube, UMaterialInterface* BaseMaterial, int32& OutInstances)
+int32 FLaneBlocks::Commit(UWorld& World, UStaticMesh& Cube, UMaterialInterface* BaseMaterial, int32& OutInstances,
+                          AActor** OutActor)
 {
     OutInstances = 0;
+    ArtStats = FLaneArtStats();
     AActor* Lane = World.SpawnActor<AActor>();
+    if (OutActor) *OutActor = Lane;
     if (Lane == nullptr)
     {
         return 0;
@@ -165,74 +367,88 @@ int32 FLaneBlocks::Commit(UWorld& World, UStaticMesh& Cube, UMaterialInterface* 
     Root->SetMobility(EComponentMobility::Static);
     Lane->SetRootComponent(Root);
     Root->RegisterComponent();
-
     int32 Components = 0;
+
+    // The groups whose every mesh is installed. Half a group would leave a hole, so it is all or nothing.
+    TArray<bool> Resolved;
+    Resolved.Init(false, Groups.Num());
+    for (int32 G = 0; G < Groups.Num(); ++G)
+    {
+        bool bAll = true;
+        for (const PWArt::FPiece& Piece : Groups[G])
+        {
+            bAll = PWArt::Piece(Piece.Id) != nullptr && bAll; // no short cut: every missing piece is logged once
+        }
+        Resolved[G] = bAll;
+    }
+    TArray<int32> Uses; // boxes tagged with each group: a scope that drew nothing (a box thinner than 0.5 cm) places no mesh
+    Uses.Init(0, Groups.Num());
+
     for (int32 Index = 0; Index < ColourCount; ++Index)
     {
         const TArray<FTransform>& List = Instances[Index];
-        if (List.IsEmpty())
-        {
-            continue;
-        }
-        const FLaneColourSpec& Spec = ColourTable[Index];
-
-        UInstancedStaticMeshComponent* Blocks =
-            NewObject<UInstancedStaticMeshComponent>(Lane, FName(*FString::Printf(TEXT("Lane_%s"), Spec.Name)));
-        Blocks->SetStaticMesh(&Cube);
-        Blocks->SetMobility(EComponentMobility::Static);
-        Blocks->SetupAttachment(Root);
-        Blocks->SetCastShadow(Spec.bCastShadow);
-        Blocks->SetCanEverAffectNavigation(false);
-        const bool bInvisible = Spec.Collision == ELaneCollision::Prop || Spec.Collision == ELaneCollision::Boundary;
-        switch (Spec.Collision)
-        {
-        case ELaneCollision::None:
-            Blocks->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            break;
-        case ELaneCollision::Boundary:
-            // Invisible fence: blocks the walking player only. Cameras, traces and everything else pass through.
-            Blocks->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-            Blocks->SetCollisionObjectType(ECC_WorldStatic);
-            Blocks->SetCollisionResponseToAllChannels(ECR_Ignore);
-            Blocks->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
-            break;
-        case ELaneCollision::Prop:
-            // Invisible collision hugging a visible solid prop: blocks the player, the camera boom and traces.
-            Blocks->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-            Blocks->SetCollisionObjectType(ECC_WorldStatic);
-            Blocks->SetCollisionResponseToAllChannels(ECR_Ignore);
-            Blocks->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
-            Blocks->SetCollisionResponseToChannel(ECC_Camera, ECR_Block);
-            Blocks->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
-            break;
-        case ELaneCollision::World:
-            // Walls, ground, road and footpath: block the player, the camera boom and traces. Queries only, nothing simulates.
-            Blocks->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
-            Blocks->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-            break;
-        }
-        if (bInvisible)
-        {
-            Blocks->SetVisibility(false);
-            Blocks->SetHiddenInGame(true);
-        }
-        if (BaseMaterial != nullptr && !bInvisible)
-        {
-            // BasicShapeMaterial exposes its base colour as the vector parameter "Color". "BaseColor" is set too
-            // so a differently named parameter would still pick the colour up; unknown names are ignored.
-            UMaterialInstanceDynamic* Paint = UMaterialInstanceDynamic::Create(BaseMaterial, Lane);
-            const FLinearColor Linear = FLinearColor::FromSRGBColor(Spec.Colour);
-            Paint->SetVectorParameterValue(TEXT("Color"), Linear);
-            Paint->SetVectorParameterValue(TEXT("BaseColor"), Linear);
-            Blocks->SetMaterial(0, Paint);
-        }
-        Blocks->RegisterComponent();
-        for (const FTransform& Transform : List)
-        {
-            Blocks->AddInstance(Transform);
-        }
+        const TArray<int32>& Tag = Tags[Index];
         OutInstances += List.Num();
-        ++Components;
+        TArray<FTransform> Drawn;
+        TArray<FTransform> Kept;
+        for (int32 I = 0; I < List.Num(); ++I)
+        {
+            if (Tag[I] == INDEX_NONE || !Resolved[Tag[I]])
+            {
+                Drawn.Add(List[I]);
+                continue;
+            }
+            ++Uses[Tag[I]];
+            if (ColourTable[Index].Collision == ELaneCollision::World)
+            {
+                Kept.Add(List[I]);
+            }
+        }
+        const int32 Swapped = List.Num() - Drawn.Num();
+        ArtStats.Hidden += Kept.Num();
+        ArtStats.Replaced += Swapped - Kept.Num();
+        if (!Drawn.IsEmpty())
+        {
+            LbAddCubes(*Lane, static_cast<ELaneColour>(Index), Cube, BaseMaterial, Drawn, false);
+            ++Components;
+        }
+        if (!Kept.IsEmpty())
+        {
+            LbAddCubes(*Lane, static_cast<ELaneColour>(Index), Cube, BaseMaterial, Kept, true);
+            ++Components;
+        }
+    }
+
+    TArray<const PWArt::FPiece*> Pieces;
+    for (int32 G = 0; G < Groups.Num(); ++G)
+    {
+        for (const PWArt::FPiece& Piece : Groups[G])
+        {
+            if (Uses[G] > 0)
+            {
+                Pieces.Add(&Piece);
+            }
+        }
+    }
+    ArtStats.Meshes = Pieces.Num();
+    return Components + AddPieceMeshes(*Lane, Pieces);
+}
+
+int32 AddPieceMeshes(AActor& Owner, TConstArrayView<const PWArt::FPiece*> Pieces)
+{
+    TMap<FName, TArray<const PWArt::FPiece*>> ByMesh;
+    for (const PWArt::FPiece* Piece : Pieces)
+    {
+        ByMesh.FindOrAdd(Piece->Id).Add(Piece);
+    }
+    int32 Components = 0;
+    for (const TPair<FName, TArray<const PWArt::FPiece*>>& Row : ByMesh)
+    {
+        if (UStaticMesh* Mesh = PWArt::Piece(Row.Key))
+        {
+            LbAddMeshes(Owner, Row.Key, *Mesh, Row.Value);
+            ++Components;
+        }
     }
     return Components;
 }

@@ -1,6 +1,7 @@
 #include "PerfectWorldLaneStationeryShop.h"
 
 #include "Math/RotationMatrix.h"
+#include "PerfectWorldLaneFurniturePieces.h"
 #include "PerfectWorldLaneNpcBindings.h"
 
 namespace PWLane
@@ -74,6 +75,7 @@ void StDressShelf(FLaneScene& S, const FLaneBuilding& B, const LI::InteriorLayou
     {
         return;
     }
+    const FLanePieceScope Art(S.Blocks, FurniturePieces(B, L, P), true); // the mesh comes with its own stock
     const bool bFrontV = SideV != 0;
     const int32 Lat0 = bFrontV ? P.Footprint.U0 : P.Footprint.V0;
     const int32 Lat1 = bFrontV ? P.Footprint.U1 : P.Footprint.V1;
@@ -132,7 +134,7 @@ void StDressCounter(FLaneScene& S, const FLaneBuilding& B, const LI::Furniture& 
 }
 
 /** Pens on the display table (standing in cups), and parcels, tape and wrapping paper on the packing desk. */
-void StDressTop(FLaneScene& S, const FLaneBuilding& B, const LI::Furniture& P)
+void StDressTop(FLaneScene& S, const FLaneBuilding& B, const LI::InteriorLayout& L, const LI::Furniture& P)
 {
     const double Top = P.H1;
     if (P.Kind == LI::FurnitureKind::Display)
@@ -145,6 +147,7 @@ void StDressTop(FLaneScene& S, const FLaneBuilding& B, const LI::Furniture& P)
         }
         return;
     }
+    const FLanePieceScope Art(S.Blocks, FurniturePieces(B, L, P), true); // the packing desk's mesh has its own parcels
     const int32 U = P.Footprint.U0;
     const int32 V = P.Footprint.V0;
     StBlock(S, B, ELaneColour::GoodsYellow, U + 12, U + 48, V + 8, V + 34, Top, Top + 14);
@@ -249,7 +252,7 @@ void BuildStationeryShop(FLaneScene& S, const FLaneBuilding& B)
         case LI::FurnitureKind::Rack: StDressShelf(S, B, Layout, P, false); break;
         case LI::FurnitureKind::Counter: StDressCounter(S, B, P); break;
         case LI::FurnitureKind::Display:
-        case LI::FurnitureKind::Desk: StDressTop(S, B, P); break;
+        case LI::FurnitureKind::Desk: StDressTop(S, B, Layout, P); break;
         default: break;
         }
     }
