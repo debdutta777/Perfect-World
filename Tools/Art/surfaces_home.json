@@ -1,0 +1,30 @@
+{
+ "about": "Surfaces only the home family uses: stone tops, clean appliance enamel, chrome, mirror, paper, leather, moulded plastic, coir and net.",
+ "surfaces": [
+  { "id": "home_stone_black", "kind": "plain", "tint": [40, 41, 44], "roughness": 0.2, "metallic": 0.0 },
+  { "id": "home_stone_pale", "kind": "plain", "tint": [206, 198, 182], "roughness": 0.28, "metallic": 0.0 },
+  { "id": "home_tile", "kind": "plain", "tint": [222, 220, 206], "roughness": 0.16, "metallic": 0.0 },
+  { "id": "home_tile_green", "kind": "plain", "tint": [96, 138, 116], "roughness": 0.16, "metallic": 0.0 },
+  { "id": "home_enamel", "kind": "plain", "tint": [218, 224, 220], "roughness": 0.26, "metallic": 0.0 },
+  { "id": "home_enamel_blue", "kind": "plain", "tint": [118, 152, 164], "roughness": 0.26, "metallic": 0.0 },
+  { "id": "home_steel_paint", "kind": "plain", "tint": [92, 110, 98], "roughness": 0.4, "metallic": 0.0 },
+  { "id": "home_chrome", "kind": "plain", "tint": [206, 209, 212], "roughness": 0.14, "metallic": 1.0 },
+  { "id": "home_mirror", "kind": "plain", "tint": [226, 230, 230], "roughness": 0.03, "metallic": 1.0 },
+  { "id": "home_glass_dark", "kind": "plain", "tint": [22, 26, 28], "roughness": 0.06, "metallic": 0.0 },
+  { "id": "home_aluminium", "kind": "plain", "tint": [186, 187, 186], "roughness": 0.4, "metallic": 1.0 },
+  { "id": "home_paper", "kind": "plain", "tint": [226, 216, 194], "roughness": 0.9, "metallic": 0.0 },
+  { "id": "home_newsprint", "kind": "plain", "tint": [198, 194, 182], "roughness": 0.92, "metallic": 0.0 },
+  { "id": "home_leather", "kind": "plain", "tint": [104, 62, 36], "roughness": 0.52, "metallic": 0.0 },
+  { "id": "home_leather_black", "kind": "plain", "tint": [30, 28, 28], "roughness": 0.34, "metallic": 0.0 },
+  { "id": "home_plastic_blue", "kind": "plain", "tint": [44, 98, 158], "roughness": 0.36, "metallic": 0.0 },
+  { "id": "home_plastic_red", "kind": "plain", "tint": [172, 46, 40], "roughness": 0.36, "metallic": 0.0 },
+  { "id": "home_cane", "kind": "plain", "tint": [198, 160, 104], "roughness": 0.5, "metallic": 0.0 },
+  { "id": "home_cover_maroon", "kind": "plain", "tint": [104, 42, 42], "roughness": 0.6, "metallic": 0.0 },
+  { "id": "home_cover_navy", "kind": "plain", "tint": [44, 58, 86], "roughness": 0.6, "metallic": 0.0 },
+  { "id": "home_cover_olive", "kind": "plain", "tint": [98, 100, 68], "roughness": 0.62, "metallic": 0.0 },
+  { "id": "home_cover_tan", "kind": "plain", "tint": [172, 142, 104], "roughness": 0.62, "metallic": 0.0 },
+  { "id": "home_cover_slate", "kind": "plain", "tint": [84, 104, 110], "roughness": 0.55, "metallic": 0.0 },
+  { "id": "home_coir", "set": "cotton_weave", "tile_m": 0.12, "tint": [150, 108, 62], "scalars": { "UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.06 } },
+  { "id": "home_net", "set": "cotton_weave", "tile_m": 0.2, "tint": [202, 218, 212], "scalars": { "UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.03 } }
+ ]
+}

@@ -3,7 +3,7 @@
  "surfaces": [
   {
    "id": "wall_ochre",
-   "set": "limewash_aged",
+   "set": "scan_yellow_plaster",
    "tile_m": 3.0,
    "tint": [
     204,
@@ -18,7 +18,7 @@
   },
   {
    "id": "wall_terracotta",
-   "set": "limewash_aged",
+   "set": "scan_red_plaster_weathered",
    "tile_m": 3.0,
    "tint": [
     176,
@@ -33,7 +33,7 @@
   },
   {
    "id": "wall_teal",
-   "set": "plaster_painted",
+   "set": "scan_blue_plaster_weathered",
    "tile_m": 3.0,
    "tint": [
     96,
@@ -48,7 +48,7 @@
   },
   {
    "id": "wall_cream",
-   "set": "limewash_aged",
+   "set": "scan_yellow_plaster",
    "tile_m": 3.0,
    "tint": [
     226,
@@ -63,7 +63,7 @@
   },
   {
    "id": "wall_pink",
-   "set": "plaster_painted",
+   "set": "scan_red_plaster_weathered",
    "tile_m": 3.0,
    "tint": [
     212,
@@ -78,7 +78,7 @@
   },
   {
    "id": "wall_butter",
-   "set": "limewash_aged",
+   "set": "scan_yellow_plaster",
    "tile_m": 3.0,
    "tint": [
     224,
@@ -93,7 +93,7 @@
   },
   {
    "id": "wall_sage",
-   "set": "limewash_aged",
+   "set": "scan_blue_plaster_weathered",
    "tile_m": 3.0,
    "tint": [
     150,
@@ -108,7 +108,7 @@
   },
   {
    "id": "wall_dusty_blue",
-   "set": "plaster_painted",
+   "set": "scan_blue_plaster_weathered",
    "tile_m": 3.0,
    "tint": [
     128,
@@ -123,8 +123,8 @@
   },
   {
    "id": "trim_light",
-   "set": "plaster_painted",
-   "tile_m": 3.0,
+   "set": "scan_plastered_wall_04",
+   "tile_m": 2.5,
    "tint": [
     234,
     226,
@@ -138,8 +138,8 @@
   },
   {
    "id": "trim_dark",
-   "set": "cement_render",
-   "tile_m": 3.0,
+   "set": "scan_plastered_wall_04",
+   "tile_m": 2.5,
    "tint": [
     74,
     62,
@@ -153,8 +153,8 @@
   },
   {
    "id": "plinth",
-   "set": "cement_render",
-   "tile_m": 3.0,
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 2.0,
    "tint": [
     98,
     86,
@@ -168,8 +168,8 @@
   },
   {
    "id": "concrete",
-   "set": "cement_render",
-   "tile_m": 3.0,
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 2.0,
    "tint": [
     152,
     150,
@@ -183,8 +183,8 @@
   },
   {
    "id": "brick",
-   "set": "brick_exposed",
-   "tile_m": 2.0,
+   "set": "scan_brick_wall_006",
+   "tile_m": 3.0,
    "scalars": {
     "Streaks": 0.45,
     "GroundSplash": 0.7,
@@ -193,27 +193,37 @@
   },
   {
    "id": "asphalt",
-   "set": "asphalt_lane",
+   "set": "scan_asphalt_04",
    "tile_m": 3.0,
    "scalars": {
     "Streaks": 0.0,
     "GroundSplash": 0.0,
     "MacroVariation": 0.16
-   }
+   },
+   "tint": [
+    68,
+    68,
+    70
+   ]
   },
   {
    "id": "footpath",
-   "set": "footpath_slab",
-   "tile_m": 2.4,
+   "set": "scan_concrete_pavement_02",
+   "tile_m": 1.8,
    "scalars": {
     "Streaks": 0.0,
     "GroundSplash": 0.0,
     "MacroVariation": 0.14
-   }
+   },
+   "tint": [
+    150,
+    142,
+    130
+   ]
   },
   {
    "id": "plaster_warm",
-   "set": "plaster_interior",
+   "set": "scan_plastered_wall_04",
    "tile_m": 2.5,
    "tint": [
     232,
@@ -229,7 +239,7 @@
   },
   {
    "id": "plaster_pale",
-   "set": "plaster_interior",
+   "set": "scan_plastered_wall_04",
    "tile_m": 2.5,
    "tint": [
     186,
@@ -245,7 +255,7 @@
   },
   {
    "id": "ceiling_white",
-   "set": "plaster_interior",
+   "set": "scan_plastered_wall_04",
    "tile_m": 2.5,
    "tint": [
     240,
@@ -283,19 +293,24 @@
   },
   {
    "id": "teak",
-   "set": "teak_oiled",
+   "set": "scan_oak_veneer_01",
    "tile_m": 1.2,
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
     "MacroVariation": 0.04
-   }
+   },
+   "tint": [
+    140,
+    92,
+    56
+   ]
   },
   {
    "id": "wood_dark",
-   "set": "teak_oiled",
-   "tile_m": 1.2,
+   "set": "scan_dark_wood",
+   "tile_m": 1.0,
    "tint": [
     82,
     50,
@@ -310,7 +325,7 @@
   },
   {
    "id": "wood_pale",
-   "set": "teak_oiled",
+   "set": "scan_oak_veneer_01",
    "tile_m": 1.2,
    "tint": [
     172,
@@ -438,7 +453,7 @@
   },
   {
    "id": "cloth",
-   "set": "cotton_weave",
+   "set": "scan_rough_linen",
    "tile_m": 0.25,
    "tint": [
     214,
@@ -454,7 +469,7 @@
   },
   {
    "id": "cloth_red",
-   "set": "cotton_weave",
+   "set": "scan_rough_linen",
    "tile_m": 0.25,
    "tint": [
     168,
@@ -470,7 +485,7 @@
   },
   {
    "id": "cloth_blue",
-   "set": "cotton_weave",
+   "set": "scan_rough_linen",
    "tile_m": 0.25,
    "tint": [
     54,
@@ -486,7 +501,7 @@
   },
   {
    "id": "cloth_green",
-   "set": "cotton_weave",
+   "set": "scan_rough_linen",
    "tile_m": 0.25,
    "tint": [
     60,
@@ -502,7 +517,7 @@
   },
   {
    "id": "cloth_mustard",
-   "set": "cotton_weave",
+   "set": "scan_rough_linen",
    "tile_m": 0.25,
    "tint": [
     214,
@@ -642,6 +657,991 @@
     120
    ],
    "strength": 2.2
+  },
+  {
+   "id": "sign_face",
+   "kind": "plain",
+   "tint": [
+    232,
+    226,
+    208
+   ],
+   "roughness": 0.45,
+   "metallic": 0.0
+  },
+  {
+   "id": "wall_bare_brick",
+   "set": "scan_damaged_plaster",
+   "tile_m": 2.2,
+   "tint": [
+    214,
+    186,
+    134
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "wall_peeling",
+   "set": "scan_peeling_painted_wall",
+   "tile_m": 2.4,
+   "tint": [
+    196,
+    140,
+    128
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "wall_mossy",
+   "set": "scan_worn_mossy_plasterwall",
+   "tile_m": 2.5,
+   "tint": [
+    168,
+    162,
+    150
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "wall_patched",
+   "set": "scan_worn_plaster_wall",
+   "tile_m": 3.0,
+   "tint": [
+    196,
+    176,
+    136
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "wall_stain",
+   "set": "scan_worn_mossy_plasterwall",
+   "tile_m": 2.5,
+   "tint": [
+    128,
+    112,
+    94
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "shop_interior",
+   "set": "scan_plastered_wall_04",
+   "tile_m": 2.5,
+   "tint": [
+    48,
+    34,
+    28
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.03
+   }
+  },
+  {
+   "id": "brick_old",
+   "set": "scan_red_brick_plaster_patch_02",
+   "tile_m": 1.8,
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "brick_mossy_dado",
+   "set": "scan_plaster_brick_01",
+   "tile_m": 3.0,
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "concrete_block",
+   "set": "scan_concrete_wall_004",
+   "tile_m": 0.8,
+   "tint": [
+    150,
+    148,
+    140
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "concrete_stained",
+   "set": "scan_dirty_concrete",
+   "tile_m": 2.0,
+   "tint": [
+    150,
+    148,
+    142
+   ],
+   "scalars": {
+    "Streaks": 0.45,
+    "GroundSplash": 0.7,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "packed_earth",
+   "set": "scan_dirt_floor",
+   "tile_m": 2.0,
+   "tint": [
+    152,
+    134,
+    106
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "mud_weeds",
+   "set": "scan_brown_mud_leaves_01",
+   "tile_m": 2.0,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "drain",
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 2.0,
+   "tint": [
+    38,
+    36,
+    36
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.14,
+    "RoughnessBias": -0.25
+   }
+  },
+  {
+   "id": "road_patch",
+   "set": "scan_worn_asphalt",
+   "tile_m": 2.5,
+   "tint": [
+    88,
+    84,
+    80
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "paving_block",
+   "set": "scan_pavement_03",
+   "tile_m": 2.0,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "stone_setts",
+   "set": "scan_floor_pattern_02",
+   "tile_m": 2.0,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "cobbles",
+   "set": "scan_floor_pattern_01",
+   "tile_m": 1.6,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "tile_kitchen",
+   "set": "tile_glazed",
+   "tile_m": 1.2,
+   "tint": [
+    230,
+    222,
+    186
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.03
+   }
+  },
+  {
+   "id": "tile_wash",
+   "set": "tile_glazed",
+   "tile_m": 1.2,
+   "tint": [
+    150,
+    196,
+    200
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.03
+   }
+  },
+  {
+   "id": "floor_quarry",
+   "set": "scan_dirty_tiles",
+   "tile_m": 2.0,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.03
+   }
+  },
+  {
+   "id": "floor_checker",
+   "set": "scan_floor_tiles_06",
+   "tile_m": 1.2,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.03
+   }
+  },
+  {
+   "id": "floor_slate",
+   "set": "scan_granite_tile",
+   "tile_m": 1.5,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.03
+   }
+  },
+  {
+   "id": "floor_cement",
+   "set": "scan_concrete_floor_worn_001",
+   "tile_m": 2.0,
+   "tint": [
+    120,
+    116,
+    108
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "WetResponse": 0.0,
+    "MacroVariation": 0.03
+   }
+  },
+  {
+   "id": "steel_blue",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    72,
+    112,
+    152
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "steel_dark",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    68,
+    78,
+    86
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "steel_worn_grey",
+   "set": "steel_worn",
+   "tile_m": 2.0,
+   "tint": [
+    122,
+    136,
+    144
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "steel_worn_green",
+   "set": "steel_worn",
+   "tile_m": 2.0,
+   "tint": [
+    56,
+    78,
+    66
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "steel_worn_blue",
+   "set": "steel_worn",
+   "tile_m": 2.0,
+   "tint": [
+    72,
+    112,
+    152
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "roller_shutter_grey",
+   "set": "scan_painted_metal_shutter",
+   "tile_m": 2.3,
+   "tint": [
+    122,
+    136,
+    144
+   ],
+   "scalars": {
+    "Streaks": 0.15,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "roller_shutter_green",
+   "set": "scan_rusty_metal_shutter",
+   "tile_m": 2.25,
+   "tint": [
+    52,
+    104,
+    76
+   ],
+   "scalars": {
+    "Streaks": 0.15,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "roller_shutter_blue",
+   "set": "scan_painted_metal_shutter",
+   "tile_m": 2.3,
+   "tint": [
+    72,
+    112,
+    152
+   ],
+   "scalars": {
+    "Streaks": 0.15,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "corrugated_iron",
+   "set": "scan_corrugated_iron_02",
+   "tile_m": 2.2,
+   "tint": [
+    132,
+    136,
+    136
+   ],
+   "scalars": {
+    "Streaks": 0.2,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "steel_tread",
+   "set": "scan_metal_plate",
+   "tile_m": 0.7,
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "sheet_rusted",
+   "set": "scan_rusty_painted_metal",
+   "tile_m": 1.5,
+   "tint": [
+    72,
+    112,
+    152
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "planks_painted",
+   "set": "scan_distressed_painted_planks",
+   "tile_m": 1.4,
+   "tint": [
+    52,
+    104,
+    76
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "paint_weathered",
+   "set": "scan_wood_peeling_paint_weathered",
+   "tile_m": 0.8,
+   "tint": [
+    52,
+    104,
+    76
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "plywood",
+   "set": "scan_plywood",
+   "tile_m": 1.2,
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "wood_grey",
+   "set": "scan_kitchen_wood",
+   "tile_m": 0.8,
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "bark",
+   "set": "scan_bark_brown_02",
+   "tile_m": 1.0,
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "jute",
+   "set": "scan_hessian_230",
+   "tile_m": 0.4,
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "denim",
+   "set": "scan_denim_fabric",
+   "tile_m": 0.38,
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "knit",
+   "set": "scan_cotton_jersey",
+   "tile_m": 0.25,
+   "tint": [
+    214,
+    206,
+    190
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_wood_light",
+   "set": "scan_oak_veneer_01",
+   "tile_m": 1.2,
+   "tint": [
+    172,
+    130,
+    86
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_wood_dark",
+   "set": "scan_dark_wood",
+   "tile_m": 1.0,
+   "tint": [
+    92,
+    56,
+    38
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_bark",
+   "set": "scan_bark_brown_02",
+   "tile_m": 1.0,
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_paint_green",
+   "set": "shutter_paint",
+   "tile_m": 1.0,
+   "tint": [
+    52,
+    104,
+    76
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_steel_grey",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    122,
+    136,
+    144
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_steel_blue",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    72,
+    112,
+    152
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_steel_dark",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    68,
+    78,
+    86
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_steel_green",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    56,
+    78,
+    66
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_steel_yellow",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    234,
+    180,
+    26
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_steel_cream",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    208,
+    210,
+    208
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "sign_blue",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    46,
+    86,
+    150
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "sign_red",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    176,
+    48,
+    44
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "sign_green",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    40,
+    110,
+    80
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "awning_red",
+   "set": "scan_rough_linen",
+   "tile_m": 0.25,
+   "tint": [
+    180,
+    54,
+    46
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "awning_blue",
+   "set": "scan_rough_linen",
+   "tile_m": 0.25,
+   "tint": [
+    54,
+    94,
+    152
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "awning_green",
+   "set": "scan_rough_linen",
+   "tile_m": 0.25,
+   "tint": [
+    60,
+    130,
+    94
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_cloth_magenta",
+   "set": "scan_rough_linen",
+   "tile_m": 0.25,
+   "tint": [
+    192,
+    52,
+    112
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_cloth_mustard",
+   "set": "scan_rough_linen",
+   "tile_m": 0.25,
+   "tint": [
+    224,
+    172,
+    52
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "box_cloth_teal",
+   "set": "scan_rough_linen",
+   "tile_m": 0.25,
+   "tint": [
+    42,
+    142,
+    152
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "leaf_dark",
+   "set": "foliage_mass",
+   "tile_m": 1.5,
+   "tint": [
+    46,
+    94,
+    52
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "leaf_light",
+   "set": "foliage_mass",
+   "tile_m": 1.5,
+   "tint": [
+    100,
+    146,
+    64
+   ],
+   "scalars": {
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "glass_dark",
+   "kind": "plain",
+   "tint": [
+    30,
+    40,
+    48
+   ],
+   "roughness": 0.06,
+   "metallic": 0.0
+  },
+  {
+   "id": "tank_black",
+   "kind": "plain",
+   "tint": [
+    24,
+    26,
+    28
+   ],
+   "roughness": 0.42,
+   "metallic": 0.0
+  },
+  {
+   "id": "tank_lid",
+   "kind": "plain",
+   "tint": [
+    54,
+    58,
+    62
+   ],
+   "roughness": 0.45,
+   "metallic": 0.0
+  },
+  {
+   "id": "wire_black",
+   "kind": "plain",
+   "tint": [
+    20,
+    20,
+    22
+   ],
+   "roughness": 0.7,
+   "metallic": 0.0
+  },
+  {
+   "id": "goods_yellow",
+   "kind": "plain",
+   "tint": [
+    238,
+    198,
+    54
+   ],
+   "roughness": 0.55,
+   "metallic": 0.0
+  },
+  {
+   "id": "goods_orange",
+   "kind": "plain",
+   "tint": [
+    222,
+    122,
+    42
+   ],
+   "roughness": 0.55,
+   "metallic": 0.0
+  },
+  {
+   "id": "goods_red",
+   "kind": "plain",
+   "tint": [
+    192,
+    52,
+    42
+   ],
+   "roughness": 0.55,
+   "metallic": 0.0
+  },
+  {
+   "id": "goods_green",
+   "kind": "plain",
+   "tint": [
+    92,
+    152,
+    62
+   ],
+   "roughness": 0.55,
+   "metallic": 0.0
   }
  ]
 }

@@ -4,6 +4,8 @@ What it makes, all under /Game/PW:
   Materials/M_PW_Surface      opaque master: real-scale texture sets, tint, weathering, wetness
   Materials/M_PW_Glass        thin translucent-looking glass done opaque-masked for cost (see build_glass)
   Materials/M_PW_Emissive     lamps, lit windows, signs
+  Materials/M_PW_Prop         scanned props with their own unwrapped textures; M_PW_PropMasked adds cut-out holes and
+                              M_PW_Foliage adds cut-out leaves that light shines through
   Materials/MPC_PW_Weather    Wetness, RainStreaks, GroundZ, TimeOfDay: one place for the game to drive the look
   Surfaces/MI_<id>            one instance per row of surfaces.json
 
@@ -301,8 +303,17 @@ def build_instances(rows, textures, master, texture_dir):
 
 
 def load_rows(path):
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)["surfaces"]
+    """Reads surfaces.json and every surfaces_<family>.json beside it. A repeated id is an error, never a silent win."""
+    rows, folder = [], os.path.dirname(os.path.abspath(path))
+    for name in sorted(os.listdir(folder)):
+        if name.startswith("surfaces") and name.endswith(".json"):
+            with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                rows += json.load(handle)["surfaces"]
+    ids = [r["id"] for r in rows]
+    twice = sorted({i for i in ids if ids.count(i) > 1})
+    if twice:
+        raise RuntimeError(f"surface ids defined twice: {twice}")
+    return rows
 
 
 # ------------------------------------------------------------------ the simpler kinds
@@ -401,3 +412,95 @@ def build_simple_instances(rows):
             MEL.set_material_instance_scalar_parameter_value(mi, "Metallic", row["metallic"])
         MEL.update_material_instance(mi)
         EAL.save_loaded_asset(mi)
+
+
+# ------------------------------------------------------------------ scanned props
+# A prop's texture set is unwrapped for that prop, so it is read straight through UV0 with no tiling, no world projection and
+# no streaks or splash. It still gets wet with everything else. BC alpha is opacity here, not a tint mask.
+PROP_COLOUR = """
+float3 C = BC.rgb * Tint;
+float Porous = saturate(Rough * 1.25 - 0.2) * (1.0 - Metal);
+return C * lerp(1.0, lerp(0.95, 0.62, Porous), Wet);
+"""
+
+PROP_ROUGH = "float R = saturate(Rough + Bias); return lerp(R, max(R * 0.55, 0.08), Wet);"
+
+# Leaves lose a little brightness to the light they pass on; the glow keeps the leaf's own colour, shifted towards yellow.
+LEAF_GLOW = "return saturate(BC.rgb * float3(1.25, 1.35, 0.55) * Amount);"
+
+PROP_VARIANTS = {"M_PW_Prop": (False, False), "M_PW_PropMasked": (True, False), "M_PW_Foliage": (True, True)}
+
+
+def build_prop_master(default_set, masked=False, foliage=False):
+    """The opaque prop master, or its masked two-sided version, or the masked two-sided foliage version. foliage needs
+    masked. default_set is {'BC','N','ORMH'} textures; every instance replaces them."""
+    if foliage and not masked:
+        raise ValueError("the foliage master is a masked master")
+    mpc = build_weather_collection()
+    ST = unreal.MaterialSamplerType
+
+    def graph(g):
+        bc = g.texture("BaseColour", default_set["BC"], ST.SAMPLERTYPE_COLOR, -1500, -300)
+        no = g.texture("Normal", default_set["N"], ST.SAMPLERTYPE_NORMAL, -1500, 0)
+        orm = g.texture("ORMH", default_set["ORMH"], ST.SAMPLERTYPE_LINEAR_COLOR, -1500, 300)
+        level = g.node(unreal.MaterialExpressionCollectionParameter, -1500, 640, collection=mpc)
+        level.set_editor_property("parameter_name", "Wetness")
+        wet = g.node(unreal.MaterialExpressionMultiply, -1150, 640)
+        g.wire(level, "", wet, "A")
+        g.wire(g.scalar("WetResponse", 1.0, -1500, 760, "Weather"), "", wet, "B")
+        colour = g.custom("PropColour", PROP_COLOUR, F3, {
+            "BC": (bc, "RGBA"), "Tint": (g.vector("Tint", (1.0, 1.0, 1.0, 1.0), -1500, -520), ""), "Rough": (orm, "G"),
+            "Metal": (orm, "B"), "Wet": (wet, "")}, -700, -300)
+        rough = g.custom("PropRoughness", PROP_ROUGH, F1, {
+            "Rough": (orm, "G"), "Wet": (wet, ""),
+            "Bias": (g.scalar("RoughnessBias", 0.0, -1500, 540, lo=-0.5, hi=0.5), "")}, -700, 300)
+        g.to(colour, "", MP.MP_BASE_COLOR)
+        g.to(no, "RGB", MP.MP_NORMAL)
+        g.to(rough, "", MP.MP_ROUGHNESS)
+        g.to(orm, "B", MP.MP_METALLIC)
+        g.to(orm, "R", MP.MP_AMBIENT_OCCLUSION)
+        if masked:
+            g.to(bc, "A", MP.MP_OPACITY_MASK)
+        if foliage:
+            glow = g.custom("LeafGlow", LEAF_GLOW, F3, {
+                "BC": (bc, "RGBA"), "Amount": (g.scalar("Translucency", 0.55, -1500, 880), "")}, -700, 560)
+            g.to(glow, "", MP.MP_SUBSURFACE_COLOR)
+
+    props = {}
+    if masked:
+        props.update(blend_mode=unreal.BlendMode.BLEND_MASKED, two_sided=True, opacity_mask_clip_value=0.4)
+    if foliage:
+        props.update(shading_model=unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+    name = [n for n, kind in PROP_VARIANTS.items() if kind == (masked, foliage)][0]
+    return _simple_master(name, graph, **props)
+
+
+def build_prop_instances(rows, textures):
+    """One MI_<id> for each row of kind 'prop' (surfaces_scan.json). Row flags choose the master: foliage (leaves), masked
+    (holes), neither (solid). Optional: tint [r,g,b] in sRGB multiplies the scan's colour; scalars as for other surfaces."""
+    rows = [r for r in rows if r.get("kind") == "prop"]
+    missing = [r["set"] for r in rows if set(textures.get(r["set"], {})) != {"BC", "N", "ORMH"}]
+    if missing:
+        raise RuntimeError(f"prop texture sets not imported: {missing}")
+    masters, count = {}, 0
+    for row in rows:
+        foliage = bool(row.get("foliage"))
+        key = (foliage or bool(row.get("masked")), foliage)
+        maps = textures[row["set"]]
+        if key not in masters:
+            masters[key] = build_prop_master(maps, *key)
+        mi = fresh(f"MI_{row['id']}", f"{ROOT}/Surfaces", unreal.MaterialInstanceConstant,
+                   unreal.MaterialInstanceConstantFactoryNew())
+        MEL.set_material_instance_parent(mi, masters[key])
+        for param, suffix in (("BaseColour", "BC"), ("Normal", "N"), ("ORMH", "ORMH")):
+            MEL.set_material_instance_texture_parameter_value(mi, param, maps[suffix])
+        if "tint" in row:
+            MEL.set_material_instance_vector_parameter_value(
+                mi, "Tint", unreal.LinearColor(*[srgb_to_linear(c) for c in row["tint"]], 1.0))
+        for name, value in row.get("scalars", {}).items():
+            MEL.set_material_instance_scalar_parameter_value(mi, name, float(value))
+        MEL.update_material_instance(mi)
+        EAL.save_loaded_asset(mi)
+        count += 1
+    log("prop instances", count, "masters", len(masters))
+    return count

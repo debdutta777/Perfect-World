@@ -1,0 +1,370 @@
+{
+ "about": "Surfaces only the street family uses. Same row format as surfaces.json.",
+ "surfaces": [
+  {
+   "id": "street_jute",
+   "set": "cotton_weave",
+   "tile_m": 0.4,
+   "tint": [
+    156,
+    132,
+    98
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_tarp",
+   "set": "cotton_weave",
+   "tile_m": 0.4,
+   "tint": [
+    46,
+    96,
+    150
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_cloth_black",
+   "set": "cotton_weave",
+   "tile_m": 0.25,
+   "tint": [
+    34,
+    34,
+    40
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_galvanised",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    164,
+    168,
+    168
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_sign_blue",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    38,
+    72,
+    124
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_paint_red",
+   "set": "steel_painted",
+   "tile_m": 1.5,
+   "tint": [
+    182,
+    44,
+    36
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_bamboo",
+   "set": "teak_oiled",
+   "tile_m": 1.2,
+   "tint": [
+    188,
+    152,
+    92
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_wood_worn",
+   "set": "teak_oiled",
+   "tile_m": 1.2,
+   "tint": [
+    142,
+    112,
+    82
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_wood_blue",
+   "set": "shutter_paint",
+   "tile_m": 1.0,
+   "tint": [
+    58,
+    104,
+    142
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_straw",
+   "set": "teak_oiled",
+   "tile_m": 0.6,
+   "tint": [
+    176,
+    140,
+    84
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_stone",
+   "set": "cement_render",
+   "tile_m": 1.6,
+   "tint": [
+    128,
+    120,
+    108
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_clay_stove",
+   "set": "cement_render",
+   "tile_m": 1.6,
+   "tint": [
+    138,
+    104,
+    78
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "street_porcelain",
+   "kind": "plain",
+   "tint": [
+    92,
+    50,
+    34
+   ],
+   "roughness": 0.14,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_paper_white",
+   "kind": "plain",
+   "tint": [
+    230,
+    226,
+    214
+   ],
+   "roughness": 0.88,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_paper_yellow",
+   "kind": "plain",
+   "tint": [
+    226,
+    196,
+    104
+   ],
+   "roughness": 0.88,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_paper_pink",
+   "kind": "plain",
+   "tint": [
+    214,
+    150,
+    150
+   ],
+   "roughness": 0.88,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_grain",
+   "kind": "plain",
+   "tint": [
+    222,
+    198,
+    142
+   ],
+   "roughness": 0.8,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_biscuit",
+   "kind": "plain",
+   "tint": [
+    188,
+    132,
+    70
+   ],
+   "roughness": 0.85,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_toffee_red",
+   "kind": "plain",
+   "tint": [
+    176,
+    40,
+    42
+   ],
+   "roughness": 0.3,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_toffee_yellow",
+   "kind": "plain",
+   "tint": [
+    226,
+    172,
+    44
+   ],
+   "roughness": 0.3,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_water",
+   "kind": "plain",
+   "tint": [
+    44,
+    46,
+    40
+   ],
+   "roughness": 0.06,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_soot",
+   "kind": "plain",
+   "tint": [
+    34,
+    31,
+    29
+   ],
+   "roughness": 0.95,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_foil",
+   "kind": "plain",
+   "tint": [
+    178,
+    186,
+    196
+   ],
+   "roughness": 0.28,
+   "metallic": 0.8
+  },
+  {
+   "id": "street_plastic_blue",
+   "kind": "plain",
+   "tint": [
+    50,
+    94,
+    148
+   ],
+   "roughness": 0.38,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_plastic_red",
+   "kind": "plain",
+   "tint": [
+    164,
+    44,
+    40
+   ],
+   "roughness": 0.38,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_leather",
+   "kind": "plain",
+   "tint": [
+    74,
+    46,
+    32
+   ],
+   "roughness": 0.52,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_reflector_red",
+   "kind": "plain",
+   "tint": [
+    188,
+    24,
+    22
+   ],
+   "roughness": 0.12,
+   "metallic": 0.0
+  },
+  {
+   "id": "street_clear_glass",
+   "kind": "glass",
+   "tint": [
+    238,
+    246,
+    242
+   ]
+  },
+  {

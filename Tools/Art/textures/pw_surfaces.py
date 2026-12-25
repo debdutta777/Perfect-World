@@ -292,19 +292,81 @@ def footpath_slab(k: Kit):
     return finish(k, colour, slab, height, 0.84 + 0.08 * (grain - 0.5), depth_mm=10, tile_m=2.4)
 
 
+@surface
+def tile_glazed(k: Kit):
+    """Glazed ceramic wall tile of a Kolkata kitchen or washroom: 20 cm, hand-set, cement grout. Tintable. Tile 1.2 m."""
+    g = 6
+    gx, gy = np.floor(k.u * g).astype(int), np.floor(k.v * g).astype(int)
+    fx, fy = k.u * g - gx, k.v * g - gy
+    rnd = k.rng.random((g, g, 5)).astype(np.float32)[gy, gx]
+    # Each tile sits a millimetre off its neighbours, so the joint is never a perfect grid.
+    ex = np.minimum(fx + (rnd[..., 3] - 0.5) * 0.008, 1 - fx) * 200
+    ey = np.minimum(fy + (rnd[..., 4] - 0.5) * 0.008, 1 - fy) * 200
+    corner = np.hypot(np.maximum(4 - ex, 0), np.maximum(4 - ey, 0))
+    glaze = smooth(3.0, 1.8, corner)
+    ripple, stain = k.fbm(8, 40, 1.4), k.warp(k.fbm(3, 40, 1.3), 0.02)
+    colour = flat(k, rgb(234, 233, 228)) * (0.93 + 0.07 * rnd[..., 0] + 0.03 * (ripple - 0.5))[..., None]
+    grout = flat(k, rgb(150, 144, 132)) * (0.62 + 0.55 * stain)[..., None]
+    film = smooth(0.30, 0.95, stain) * 0.04
+    colour = mix(grout, colour * (1 - film)[..., None], glaze)
+    tilt = ((rnd[..., 1] - 0.5) * (fx - 0.5) + (rnd[..., 2] - 0.5) * (fy - 0.5)) * 0.5
+    height = 0.25 + glaze * (0.5 + tilt + 0.05 * (ripple - 0.5))
+    rough = 0.85 - glaze * (0.70 - 0.6 * film - 0.05 * (ripple - 0.5))
+    return finish(k, colour, glaze, height, rough, depth_mm=1.6, tile_m=1.2)
+
+
+@surface
+def foliage_mass(k: Kit):
+    """A dense crown seen from outside: overlapping leaves over dark gaps. For distant or block-built greenery only;
+    near trees are meshes. Tintable. Tile 1.5 m, leaves about 7 cm."""
+    n = k.n
+    colour, height = np.zeros((n, n), np.float32) + 0.10, np.zeros((n, n), np.float32)
+    lean = np.zeros((n, n), np.float32)
+    along = np.linspace(0, 1, 9)
+    edge = np.sin(np.pi * along ** 0.8) * 0.28
+    leaf = np.concatenate([np.stack([along - 0.5, edge], 1), np.stack([along[::-1] - 0.5, -edge[::-1]], 1)])
+    total = 5200
+    for i in range(total):
+        depth = i / total
+        size = (0.045 + 0.045 * k.rng.random()) / 1.5 * n
+        angle = np.pi / 2 + k.rng.normal(0, 0.8)
+        turn = np.array([[np.cos(angle), np.sin(angle)], [-np.sin(angle), np.cos(angle)]])
+        centre, tone = k.rng.random(2) * n, (0.16 + 0.70 * depth ** 1.4) * (0.72 + 0.5 * k.rng.random())
+        shape = (leaf * size) @ turn
+        vein = (np.array([[-0.5, 0], [0.45, 0]]) * size) @ turn
+        for ox in (-n, 0, n):
+            for oy in (-n, 0, n):
+                at = centre + (ox, oy)
+                if -size < at[0] < n + size and -size < at[1] < n + size:
+                    pts = np.round((shape + at) * 16).astype(np.int32)
+                    cv2.fillPoly(colour, [pts], float(tone), cv2.LINE_AA, 4)
+                    cv2.fillPoly(height, [pts], float(0.15 + 0.8 * depth), cv2.LINE_AA, 4)
+                    cv2.fillPoly(lean, [pts], float(k.rng.random()), cv2.LINE_AA, 4)
+                    a, b = np.round((vein + at) * 16).astype(int)
+                    cv2.line(colour, tuple(map(int, a)), tuple(map(int, b)), float(tone * 1.25), 1, cv2.LINE_AA, 4)
+    base = mix(flat(k, rgb(118, 138, 84)), flat(k, rgb(150, 156, 92)), lean)
+    shade = np.clip(colour * (0.9 + 0.2 * k.fbm(40, 300, 0.8)), 0, 1.15)[..., None]
+    tilt = height + 0.05 * (lean - 0.5)
+    return finish(k, base * shade, 1.0, tilt, 0.52 + 0.18 * lean, depth_mm=22, tile_m=1.5, ao_strength=1.6)
+
+
 # ---------------------------------------------------------------- wood, metal, cloth
 @surface
 def shutter_paint(k: Kit):
-    """Oil paint on old teak: tintable coats, vertical checking, chips to grey wood. Tile 1 m."""
+    """Oil paint on old teak, kept up by its owner: brush marks, hairline checks along the grain, a few slim chips.
+    Tile 1 m."""
     fibre = k.warp(k.fbm(30, 700, 0.8, aspect=18), 0.004)
-    coat = k.fbm(4, 60, 1.3)
-    chips = smooth(0.735, 0.755, k.warp(k.fbm(5, 90, 1.1, aspect=3.2), 0.006, 20, 120) + (fibre - 0.5) * 0.20)
-    paint = flat(k, rgb(226, 226, 222)) * (0.88 + 0.10 * coat + 0.10 * (fibre - 0.5))[..., None]
-    wood = flat(k, rgb(120, 98, 76)) * (0.62 + 0.72 * fibre)[..., None]
-    checks = smooth(0.74, 0.84, fibre) * 0.5
-    colour = mix(paint, wood, chips) * (1 - 0.35 * checks)[..., None]
-    height = 0.6 + 0.10 * (fibre - 0.5) + 0.06 * (coat - 0.5) - 0.20 * chips - 0.12 * checks
-    return finish(k, colour, 1 - chips, height, 0.46 + 0.38 * chips + 0.14 * (coat - 0.5), depth_mm=1.6, tile_m=1.0)
+    brush, coat = k.fbm(60, 500, 0.9, aspect=14), k.fbm(4, 60, 1.3)
+    checks = smooth(0.80, 0.90, k.warp(k.fbm(40, 420, 0.7, aspect=26), 0.003))
+    # Paint lets go along the open grain, so a chip is a narrow sliver and never a round patch. Slivers gather in a few
+    # weak places and leave most of the metre clean, so the tile does not read as a pattern.
+    weak = smooth(0.62, 0.74, k.fbm(2, 5, 1.0))
+    chips = smooth(0.835, 0.850, k.warp(k.fbm(22, 160, 0.9, aspect=7), 0.004, 20, 120) + (fibre - 0.5) * 0.16 - 0.30 * (1 - weak))
+    paint = flat(k, rgb(226, 226, 222)) * (0.93 + 0.07 * coat + 0.08 * (brush - 0.5))[..., None]
+    wood = flat(k, rgb(92, 72, 54)) * (0.62 + 0.62 * fibre)[..., None]
+    colour = mix(paint, wood, chips) * (1 - 0.30 * checks)[..., None]
+    height = 0.6 + 0.08 * (brush - 0.5) + 0.05 * (fibre - 0.5) + 0.05 * (coat - 0.5) - 0.18 * chips - 0.12 * checks
+    return finish(k, colour, 1 - chips, height, 0.44 + 0.36 * chips + 0.14 * (coat - 0.5) + 0.10 * checks, depth_mm=1.2, tile_m=1.0)
 
 
 @surface
@@ -323,18 +385,73 @@ def teak_oiled(k: Kit):
     return finish(k, colour, 1.0, height, 0.40 + 0.16 * (polish - 0.5) + 0.18 * pores, depth_mm=0.7, tile_m=1.2)
 
 
+def _scratches(k: Kit, count, longest_m, tile_m, width_px=1):
+    """Thin straight scuffs at random angles, mostly shallow slopes, that wrap round the tile. Returns 0..1."""
+    n, canvas = k.n, np.zeros((k.n, k.n), np.float32)
+    for _ in range(count):
+        x, y = k.rng.random(2) * n
+        length = (0.15 + 0.85 * k.rng.random() ** 2) * longest_m / tile_m * n
+        angle = k.rng.normal(0, 0.5) + (np.pi / 2 if k.rng.random() < 0.3 else 0)
+        dx, dy = np.cos(angle) * length, np.sin(angle) * length
+        level = float(0.25 + 0.75 * k.rng.random())
+        for ox in (-n, 0, n):
+            for oy in (-n, 0, n):
+                cv2.line(canvas, (int(x + ox), int(y + oy)), (int(x + dx + ox), int(y + dy + oy)), level, width_px, cv2.LINE_AA)
+    return canvas
+
+
+def _chips(k: Kit, count, small_mm, large_mm, tile_m):
+    """Irregular paint chips of a given real size, scattered and wrapping. Returns a signed-ish 0..1 mask."""
+    n, canvas = k.n, np.zeros((k.n, k.n), np.float32)
+    for _ in range(count):
+        centre = k.rng.random(2) * n
+        radius = (small_mm + (large_mm - small_mm) * k.rng.random() ** 2.5) / 2000 / tile_m * n
+        turn = np.linspace(0, 2 * np.pi, 11)[:-1]
+        spread = radius * (0.55 + 0.6 * k.rng.random(10))
+        shape = np.stack([np.cos(turn) * spread * (0.7 + 0.6 * k.rng.random()), np.sin(turn) * spread], 1)
+        for ox in (-n, 0, n):
+            for oy in (-n, 0, n):
+                points = shape + centre + (ox, oy)
+                if points.max() > 0 and points.min() < n:
+                    cv2.fillPoly(canvas, [np.round(points * 16).astype(np.int32)], 1.0, cv2.LINE_AA, 4)
+    return canvas
+
+
 @surface
 def steel_painted(k: Kit):
-    """Enamelled sheet steel (almirahs, shutters, vehicles): tintable, orange peel, chips to primer and rust. Tile 1.5 m."""
-    peel, patch = k.fbm(90, 320, 0.5), k.warp(k.fbm(3, 50, 1.3), 0.02)
-    chip = smooth(0.835, 0.850, patch + (k.fbm(60, 400, 0.6) - 0.5) * 0.16)
-    halo = smooth(0.74, 0.85, patch) * (1 - chip)
-    paint = flat(k, rgb(228, 228, 226)) * (0.95 + 0.06 * (k.fbm(2, 12, 1.5) - 0.5))[..., None]
-    rust = mix(flat(k, rgb(92, 46, 26)), flat(k, rgb(146, 82, 42)), k.fbm(30, 400, 0.7))
-    colour = mix(mix(paint, flat(k, rgb(170, 132, 104)), halo * 0.35), rust, chip)
-    height = 0.6 + 0.07 * (peel - 0.5) - 0.18 * chip + 0.05 * halo
-    rough = 0.33 + 0.12 * (k.fbm(3, 30, 1.3) - 0.5) + 0.48 * chip + 0.12 * halo
-    return finish(k, colour, (1 - chip) * (1 - 0.4 * halo), height, rough, depth_mm=0.9, tile_m=1.5)
+    """Maintained enamel on sheet steel (almirahs, desks, grilles, vehicles): tintable, slight orange peel, fine
+    scuffs, a few 2 to 8 mm chips down to dark primer. Tile 1.5 m."""
+    peel, tone = k.fbm(110, 340, 0.5), k.fbm(2, 14, 1.5)
+    scuff, chip = _scratches(k, 170, 0.16, 1.5), _chips(k, 26, 2, 8, 1.5)
+    chip = chip * smooth(0.25, 0.45, k.fbm(120, 700, 0.5) + 0.12)
+    primer = flat(k, rgb(70, 54, 46)) * (0.8 + 0.4 * k.fbm(80, 600, 0.6))[..., None]
+    paint = flat(k, rgb(228, 228, 226)) * (0.965 + 0.05 * (tone - 0.5) + 0.05 * scuff)[..., None]
+    colour = mix(paint, primer, chip)
+    height = 0.6 + 0.06 * (peel - 0.5) - 0.05 * scuff - 0.16 * chip
+    rough = 0.34 + 0.10 * (tone - 0.5) + 0.04 * (peel - 0.5) + 0.14 * scuff + 0.34 * chip
+    return finish(k, colour, 1 - chip, height, rough, depth_mm=0.8, tile_m=1.5)
+
+
+@surface
+def steel_worn(k: Kit):
+    """The same enamel after twenty monsoons: roller shutters, old gates, roof tanks. Chalked paint, sparse dark rust
+    with a thin run below it, most of the sheet still sound. Tile 2 m; image down is down."""
+    peel, tone = k.fbm(140, 450, 0.5), k.fbm(2, 18, 1.4)
+    scuff = _scratches(k, 220, 0.22, 2.0)
+    field = k.warp(k.fbm(3, 26, 1.0), 0.02, 6, 60) + (k.fbm(60, 420, 0.7) - 0.5) * 0.22
+    rust = np.maximum(smooth(0.865, 0.89, field), _chips(k, 60, 3, 14, 2.0) * smooth(0.30, 0.5, k.fbm(90, 600, 0.5) + 0.1))
+    # Rain carries a little of each spot straight down: average the mask over the rows above.
+    run, reach = np.zeros_like(rust), int(0.14 / 2.0 * k.n)
+    for step in range(0, reach, 4):
+        run += np.roll(rust, step, 0) * (1 - step / reach) ** 2
+    run = np.clip(k.blur(run / (reach / 4) * 2.6 - 0.9 * k.fbm(50, 300, 0.6, aspect=25) + 0.25, 1.0), 0, 0.8) * (1 - rust)
+    iron = mix(flat(k, rgb(46, 30, 23)), flat(k, rgb(94, 54, 34)), k.fbm(30, 500, 0.7))
+    paint = flat(k, rgb(222, 222, 218)) * (0.94 + 0.14 * (tone - 0.5) + 0.05 * scuff)[..., None]
+    # The run stays under the tint mask, so it is a darker, browner version of whatever the sheet is painted.
+    colour = mix(paint * (1 - run[..., None] * rgb(70, 105, 130)), iron, rust)
+    height = 0.6 + 0.07 * (peel - 0.5) - 0.05 * scuff - 0.12 * rust + 0.16 * rust * (k.fbm(120, 700, 0.4) - 0.5)
+    rough = 0.52 + 0.14 * (tone - 0.5) + 0.08 * scuff + 0.36 * rust + 0.10 * run
+    return finish(k, colour, 1 - rust, height, rough, depth_mm=1.1, tile_m=2.0)
 
 
 @surface
