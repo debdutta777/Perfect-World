@@ -9,6 +9,8 @@ add_library(PerfectWorldCore STATIC
     Source/PerfectWorldCore/Private/Appearance.cpp
     Source/PerfectWorldCore/Private/GameClock.cpp
     Source/PerfectWorldCore/Private/Condition.cpp
+    Source/PerfectWorldCore/Private/CombatRules.cpp
+    Source/PerfectWorldCore/Private/CombatDefs.cpp
     Source/PerfectWorldCore/Private/CharacterCreation.cpp
     Source/PerfectWorldCore/Private/CreationPresets.cpp
     Source/PerfectWorldCore/Private/CreationEdits.cpp
@@ -140,6 +142,10 @@ else()
 endif()
 
 enable_testing()
+add_executable(PerfectWorldCombatRulesTests Tests/CombatRulesTests.cpp)
+target_link_libraries(PerfectWorldCombatRulesTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldCombatRulesTests COMMAND PerfectWorldCombatRulesTests)
+set_tests_properties(PerfectWorldCombatRulesTests PROPERTIES TIMEOUT 20)
 add_executable(PerfectWorldCoreTests Tests/CharacterCreationTests.cpp)
 target_link_libraries(PerfectWorldCoreTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldCoreTests COMMAND PerfectWorldCoreTests)
