@@ -88,18 +88,21 @@ void NsBusStop(FNsSink& K, FNsContext& Ctx, const PerfectWorld::NeighbourhoodFea
     double D = 0.0;
     const FLaneFrame F = NsFaceFrame(Shelter, bWest ? ENsFace::PlusX : ENsFace::MinusX, W, D);
     // Back panel (glass in a steel frame), bench, roof and posts.
-    K.Add(F, ELaneColour::TrimDark, 0.0, W, D - 8.0, D, PWLane::FootpathHeight, 250.0);
-    K.Add(F, ELaneColour::GlassDusk, 10.0, W - 10.0, D - 6.0, D - 2.0, 60.0, 240.0);
-    K.AddProp(F, 0.0, W, D - 8.0, D, PWLane::FootpathHeight, 250.0);
-    K.Add(F, ELaneColour::WoodLight, 30.0, W - 30.0, D - 60.0, D - 14.0, 45.0, 52.0);
-    K.Add(F, ELaneColour::Rail, 34.0, 42.0, D - 56.0, D - 18.0, PWLane::FootpathHeight, 45.0);
-    K.Add(F, ELaneColour::Rail, W - 42.0, W - 34.0, D - 56.0, D - 18.0, PWLane::FootpathHeight, 45.0);
-    K.AddProp(F, 30.0, W - 30.0, D - 60.0, D - 14.0, PWLane::FootpathHeight, 52.0);
-    K.Add(F, ELaneColour::ShutterSteel, -10.0, W + 10.0, -20.0, D, 262.0, 270.0);
-    for (const double U : {8.0, W - 8.0})
     {
-        K.Add(F, ELaneColour::Rail, U - 4.0, U + 4.0, 4.0, 12.0, PWLane::FootpathHeight, 262.0);
-        K.AddProp(F, U - 4.0, U + 4.0, 4.0, 12.0, PWLane::FootpathHeight, 262.0);
+        const FLanePieceScope Art(K.GetBlocks(), PWArt::PlacePiece(TEXT("kit.street.bus_shelter"), F.Env(0.0, W, 0.0, D, 0.0, 262.0), F.Front()));
+        K.Add(F, ELaneColour::TrimDark, 0.0, W, D - 8.0, D, PWLane::FootpathHeight, 250.0);
+        K.Add(F, ELaneColour::GlassDusk, 10.0, W - 10.0, D - 6.0, D - 2.0, 60.0, 240.0);
+        K.AddProp(F, 0.0, W, D - 8.0, D, PWLane::FootpathHeight, 250.0);
+        K.Add(F, ELaneColour::WoodLight, 30.0, W - 30.0, D - 60.0, D - 14.0, 45.0, 52.0);
+        K.Add(F, ELaneColour::Rail, 34.0, 42.0, D - 56.0, D - 18.0, PWLane::FootpathHeight, 45.0);
+        K.Add(F, ELaneColour::Rail, W - 42.0, W - 34.0, D - 56.0, D - 18.0, PWLane::FootpathHeight, 45.0);
+        K.AddProp(F, 30.0, W - 30.0, D - 60.0, D - 14.0, PWLane::FootpathHeight, 52.0);
+        K.Add(F, ELaneColour::ShutterSteel, -10.0, W + 10.0, -20.0, D, 262.0, 270.0);
+        for (const double U : {8.0, W - 8.0})
+        {
+            K.Add(F, ELaneColour::Rail, U - 4.0, U + 4.0, 4.0, 12.0, PWLane::FootpathHeight, 262.0);
+            K.AddProp(F, U - 4.0, U + 4.0, 4.0, 12.0, PWLane::FootpathHeight, 262.0);
+        }
     }
     FLaneFrame Fascia = F;
     Fascia.Origin = F.Pt(0.0, -20.0, 0.0);
@@ -109,10 +112,16 @@ void NsBusStop(FNsSink& K, FNsContext& Ctx, const PerfectWorld::NeighbourhoodFea
     // The route board: a post on the kerb edge, upstream of the shelter, with a two-sided panel of block lettering above head height.
     const double BoardY = StopY + 260.0;
     const double KerbX = bWest ? Path.X1 - NsKerbInset : Path.X0 + NsKerbInset;
-    K.Box(ELaneColour::TrimDark, KerbX - 5.0, BoardY - 5.0, NsPath, KerbX + 5.0, BoardY + 5.0, NsPath + 300.0);
-    K.Prop(KerbX - 6.0, BoardY - 6.0, NsPath, KerbX + 6.0, BoardY + 6.0, NsPath + 300.0);
     const double PanelX0 = bWest ? KerbX - 150.0 : KerbX - 10.0;
     const FNsRect Panel(PanelX0, BoardY - 4.0, PanelX0 + 160.0, BoardY + 4.0);
+    {
+        // The mesh's panel reaches 150 along its own X, away from the kerb like the block one. The blue block keeps its letters: it is
+        // thicker than the mesh's blank panel and covers it.
+        const FLanePieceScope Art(K.GetBlocks(), PWArt::PlacePieceAt(TEXT("kit.street.route_post"), FVector(KerbX, BoardY, NsPath),
+                                                                     FVector(0.0, bWest ? -1.0 : 1.0, 0.0)));
+        K.Box(ELaneColour::TrimDark, KerbX - 5.0, BoardY - 5.0, NsPath, KerbX + 5.0, BoardY + 5.0, NsPath + 300.0);
+        K.Prop(KerbX - 6.0, BoardY - 6.0, NsPath, KerbX + 6.0, BoardY + 6.0, NsPath + 300.0);
+    }
     K.Slab(ELaneColour::SignBlue, Panel, NsGround + 215.0, NsGround + 315.0);
     for (const ENsFace Side : {ENsFace::PlusY, ENsFace::MinusY})
     {

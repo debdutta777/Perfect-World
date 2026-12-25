@@ -17,8 +17,9 @@ inline void ScBox(FScBuilt& B, const TCHAR* Id, ELaneColour Colour, double X0, d
     {
         return;
     }
-    B.Blocks.Box(Colour, A, C);
     FScPart Part;
+    Part.Index = B.Blocks.NumOf(Colour);
+    B.Blocks.Box(Colour, A, C);
     Part.Id = FName(Id);
     Part.Colour = Colour;
     Part.Box = FBox(A, C);

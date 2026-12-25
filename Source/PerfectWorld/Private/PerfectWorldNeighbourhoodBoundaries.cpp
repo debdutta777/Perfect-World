@@ -38,6 +38,8 @@ void NsRoadEnd(FNsSink& K, FNsContext& Ctx, const FNsRect& Span, ENsFace Faces, 
             Board = FNsRect(A, Span.Y1 - Thick, B, Span.Y1);
             break;
         }
+        const FLanePieceScope Art(K.GetBlocks(), PWArt::PlacePiece(TEXT("kit.street.road_end_board"),
+                                                                   FBox(FVector(Board.X0, Board.Y0, NsPath), FVector(Board.X1, Board.Y1, NsPath + 110.0)), NsNormal(Faces)));
         K.Slab((I % 2 == 0) ? ELaneColour::AwningRed : ELaneColour::TrimLight, Board, NsPath, NsPath + 110.0);
         K.Prop(Board.X0, Board.Y0, NsPath, Board.X1, Board.Y1, NsPath + 110.0);
     }
@@ -82,10 +84,14 @@ void NsRoadEnd(FNsSink& K, FNsContext& Ctx, const FNsRect& Span, ENsFace Faces, 
     double W = 0.0;
     double D = 0.0;
     const FLaneFrame F = NsFaceFrame(Panel, Faces, W, D);
-    K.Add(F, ELaneColour::TrimDark, 10.0, 22.0, 0.0, D, 20.0, 190.0);
-    K.Add(F, ELaneColour::TrimDark, W - 22.0, W - 10.0, 0.0, D, 20.0, 190.0);
-    K.AddProp(F, 10.0, 22.0, 0.0, D, 20.0, 190.0);
-    K.AddProp(F, W - 22.0, W - 10.0, 0.0, D, 20.0, 190.0);
+    {
+        // The mesh brings the posts and a black frame; the yellow board with its letters stays in front of its blank panel.
+        const FLanePieceScope Art(K.GetBlocks(), PWArt::PlacePieceAt(TEXT("kit.street.hazard_sign_460"), F.Pt(0.5 * W, 0.0, 0.0), F.Front()));
+        K.Add(F, ELaneColour::TrimDark, 10.0, 22.0, 0.0, D, 20.0, 190.0);
+        K.Add(F, ELaneColour::TrimDark, W - 22.0, W - 10.0, 0.0, D, 20.0, 190.0);
+        K.AddProp(F, 10.0, 22.0, 0.0, D, 20.0, 190.0);
+        K.AddProp(F, W - 22.0, W - 10.0, 0.0, D, 20.0, 190.0);
+    }
     Ctx.SignCount += NsSignboard(K, F, 24.0, W - 24.0, 130.0, 190.0, ELaneColour::GoodsYellow, ELaneColour::TrimDark, Text) > 0 ? 1 : 0;
     (void)Seed;
 }

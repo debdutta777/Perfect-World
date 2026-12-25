@@ -2,6 +2,7 @@
 
 #include "Doors.h"
 #include "Math/RotationMatrix.h"
+#include "PerfectWorldLaneFacadeParts.h"
 #include "PerfectWorldLaneShops.h"
 
 namespace PWLane
@@ -147,6 +148,7 @@ void KsAddStall(FLaneScene& S, const FLaneBuilding& B, const FKitStallBay& Bay, 
     const FVector Slope = (F.V * -Run + FVector(0.0, 0.0, KsAwningEdgeZ - KsAwningWallZ)).GetSafeNormal();
     const double SlopeLength = FMath::Sqrt(Run * Run + (KsAwningWallZ - KsAwningEdgeZ) * (KsAwningWallZ - KsAwningEdgeZ));
     const FRotator Tilt = FRotationMatrix::MakeFromXY(F.U, Slope).Rotator();
+    const FLanePieceScope AwningArt(K, AwningPieces(F, U0 - 10.0, U1 + 10.0, Projection, KsFoot));
     const int32 Stripes = FMath::Max(2, FMath::CeilToInt((U1 - U0 + 20.0) / 36.0));
     const double StripeWidth = (U1 - U0 + 20.0) / Stripes;
     for (int32 I = 0; I < Stripes; ++I)
@@ -169,6 +171,10 @@ void KsAddSignBoard(FLaneBlocks& K, const FLaneFrame& F, double DoorU)
     const double U1 = DoorU + KitPublic::SignHalfWidthCm;
     constexpr double Face = KitPublic::SignFaceV;
     F.Add(K, ELaneColour::SignBlue, U0, U1, Face, Face + 4.0, KitPublic::SignBottomZ, KitPublic::SignTopZ);
+    // The mesh is the steel tray and its lamps; its blank panel sits just behind the blue face, which stays as the ground of the text.
+    const double Tray = Face + 5.5;
+    const FLanePieceScope Art(K, PWArt::PlacePiece(TEXT("kit.facade.sign_board_144"),
+                                                   F.Env(U0 - 2.0, U1 + 2.0, Tray, Tray, KitPublic::SignBottomZ, KitPublic::SignTopZ), F.Front()));
     F.Add(K, ELaneColour::TrimLight, U0 - 2.0, U1 + 2.0, Face - 1.5, Face + 4.0, KitPublic::SignBottomZ, KitPublic::SignBottomZ + 2.0);
     F.Add(K, ELaneColour::TrimLight, U0 - 2.0, U1 + 2.0, Face - 1.5, Face + 4.0, KitPublic::SignTopZ - 2.0, KitPublic::SignTopZ);
 }

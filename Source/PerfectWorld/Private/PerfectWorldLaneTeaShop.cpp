@@ -1,5 +1,6 @@
 #include "PerfectWorldLaneTeaShop.h"
 
+#include "PerfectWorldLaneFacadeParts.h"
 #include "Math/RotationMatrix.h"
 
 namespace PWLane
@@ -302,6 +303,7 @@ void TsBuildFront(FLaneBlocks& K, const FLaneFrame& F, const FLaneBuilding& B)
     const double AwningU1 = B.Width - 20.0;
     const int32 Stripes = FMath::Max(2, FMath::CeilToInt((AwningU1 - AwningU0) / 36.0));
     const double StripeWidth = (AwningU1 - AwningU0) / Stripes;
+    const FLanePieceScope Art(K, AwningPieces(F, AwningU0, AwningU1, TsAwningReach, FootpathHeight)); // the rest of this function is the awning
     for (int32 I = 0; I < Stripes; ++I)
     {
         K.Tilted((I % 2 == 0) ? ELaneColour::AwningBlue : ELaneColour::TrimLight,
@@ -318,6 +320,7 @@ void TsBuildFront(FLaneBlocks& K, const FLaneFrame& F, const FLaneBuilding& B)
 /** A ceiling fan: rod, hub and three blades whose underside is 244 cm above the floor. */
 void TsAddFan(FLaneBlocks& K, const FLaneFrame& F, double U, double V)
 {
+    const FLanePieceScope Art(K, CeilingFanPiece(F, U, V, TsCeilingW));
     K.Box(ELaneColour::TrimDark, F.Pt(U - 2.0, V - 2.0, 268.0), F.Pt(U + 2.0, V + 2.0, TsCeilingW));
     K.Box(ELaneColour::TrimDark, F.Pt(U - 9.0, V - 9.0, 255.0), F.Pt(U + 9.0, V + 9.0, 268.0));
     for (int32 Blade = 0; Blade < 3; ++Blade)
@@ -332,6 +335,7 @@ void TsAddFan(FLaneBlocks& K, const FLaneFrame& F, double U, double V)
 /** A ceiling fitting and its warm point light. */
 void TsAddLight(FLaneScene& S, const FLaneFrame& F, double U, double V, float Radius, float Lumens)
 {
+    const FLanePieceScope Art(S.Blocks, CeilingLightPiece(F, U, V, TsCeilingW));
     S.Blocks.Box(ELaneColour::TrimLight, F.Pt(U - 11.0, V - 11.0, 285.0), F.Pt(U + 11.0, V + 11.0, TsCeilingW));
     S.Blocks.Box(ELaneColour::GlassLit, F.Pt(U - 8.0, V - 8.0, 281.0), F.Pt(U + 8.0, V + 8.0, 285.0));
     FLaneRoomLight Light;
@@ -377,6 +381,7 @@ void BuildTeaShop(FLaneScene& S, const FLaneBuilding& B)
 
     for (const FTeaShopPiece& P : TeaShopData::PieceTable)
     {
+        const FLanePieceScope Art(K, ObjectPieces(TeaShopData::ObjectTable, P.Object, F, TsFloorW), true);
         F.Add(K, P.Colour, P.U0, P.U1, P.V0, P.V1, TsFloorW + P.H0, TsFloorW + P.H1);
         if (P.bSolid)
         {

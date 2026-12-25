@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "PerfectWorldLaneBuildings.h"
+#include "PerfectWorldLaneObjects.h"
 
 namespace PWLane
 {
@@ -78,6 +79,7 @@ struct FTeaShopPiece
     double H0;
     double H1;
     bool bSolid; // true: blocks Pawn, Camera and Visibility with a box of the same size; false: decoration
+    const TCHAR* Object = nullptr; // the name in ObjectTable of the object this block is part of; null for a plain block
 };
 
 /** A work position for Farida's schedule: where to stand and which way to face. Building-local and world. */
@@ -100,27 +102,47 @@ struct FTeaShopRoute
 
 namespace TeaShopData
 {
+// The objects that a kit mesh may stand in for: name, piece, U0, U1, V0, V1, H0, H1, then the way the front looks in U, V.
+inline constexpr FLaneObject ObjectTable[] = {
+    {TEXT("bench_west_wall"), TEXT("kit.shop.wall_bench"), 27.0, 67.0, 68.0, 252.0, 0.0, 50.0, 1.0, 0.0},
+    {TEXT("bench_west"), TEXT("kit.shop.wall_bench"), 150.0, 190.0, 68.0, 252.0, 0.0, 50.0, -1.0, 0.0},
+    {TEXT("bench_east_wall"), TEXT("kit.shop.wall_bench"), 633.0, 673.0, 68.0, 252.0, 0.0, 50.0, -1.0, 0.0},
+    {TEXT("bench_east"), TEXT("kit.shop.wall_bench"), 510.0, 550.0, 68.0, 252.0, 0.0, 50.0, 1.0, 0.0},
+    {TEXT("table_west"), TEXT("kit.shop.low_table"), 80.0, 140.0, 90.0, 230.0, 0.0, 58.0, 1.0, 0.0},
+    {TEXT("table_east"), TEXT("kit.shop.low_table"), 560.0, 620.0, 90.0, 230.0, 0.0, 58.0, -1.0, 0.0},
+    {TEXT("cups_west"), TEXT("kit.shop.clay_cup_group"), 109.0, 109.0, 159.0, 159.0, 58.0, 58.0, 1.0, 0.0},
+    {TEXT("cups_east"), TEXT("kit.shop.clay_cup_group"), 591.0, 591.0, 159.0, 159.0, 58.0, 58.0, -1.0, 0.0},
+    {TEXT("counter"), TEXT("kit.shop.tea_counter"), 25.0, 575.0, 330.0, 390.0, 0.0, 90.0, 0.0, -1.0},
+    {TEXT("snack_case"), TEXT("kit.shop.snack_case_glass"), 90.0, 210.0, 345.0, 378.0, 90.0, 128.0, 0.0, -1.0},
+    {TEXT("counter_jars"), TEXT("kit.shop.bread_and_biscuit_jars"), 240.0, 300.0, 350.0, 366.0, 90.0, 112.0, 0.0, -1.0},
+    {TEXT("washing"), TEXT("kit.shop.basin_counter"), 25.0, 112.0, 418.0, 562.0, 0.0, 88.0, 1.0, 0.0},
+    {TEXT("stove"), TEXT("kit.shop.stove_platform"), 248.0, 432.0, 518.0, 598.0, 0.0, 82.0, 0.0, -1.0},
+    {TEXT("kettle"), TEXT("kit.shop.big_kettle"), 305.0, 305.0, 558.0, 558.0, 86.0, 124.0, 0.0, 1.0},
+    {TEXT("rack"), TEXT("kit.shop.rack_vessels"), 330.0, 560.0, 835.0, 873.0, 0.0, 180.0, 0.0, -1.0},
+    {TEXT("stool"), TEXT("kit.shop.stool_wood"), 200.0, 236.0, 770.0, 806.0, 0.0, 48.0, 0.0, -1.0},
+};
+
 // Furniture and fixtures: U0, U1, V0, V1, H0, H1 (H above the finished floor), solid. Rows are written out in full (east side
 // mirrored by hand, U' = 700 - U) so that tests and the schedule planner read exactly what is built. Seats and counters that stand
 // on the floor are above 45 cm (the player steps up 45), so nothing can be climbed.
 inline constexpr FTeaShopPiece PieceTable[] = {
     // Customer room, west group: wall bench, low table, bench (V 70-250); east group is its mirror.
-    {ELaneColour::DoorWood, 27.0, 67.0, 70.0, 250.0, 0.0, 47.0, true},
-    {ELaneColour::WoodLight, 27.0, 67.0, 68.0, 252.0, 47.0, 50.0, false},
-    {ELaneColour::DoorWood, 95.0, 125.0, 105.0, 215.0, 0.0, 50.0, true},
-    {ELaneColour::WoodLight, 80.0, 140.0, 90.0, 230.0, 50.0, 58.0, true},
-    {ELaneColour::DoorWood, 150.0, 190.0, 70.0, 250.0, 0.0, 47.0, true},
-    {ELaneColour::WoodLight, 150.0, 190.0, 68.0, 252.0, 47.0, 50.0, false},
-    {ELaneColour::PotTerracotta, 95.0, 103.0, 120.0, 128.0, 58.0, 66.0, false},
-    {ELaneColour::PotTerracotta, 115.0, 123.0, 190.0, 198.0, 58.0, 66.0, false},
-    {ELaneColour::DoorWood, 633.0, 673.0, 70.0, 250.0, 0.0, 47.0, true},
-    {ELaneColour::WoodLight, 633.0, 673.0, 68.0, 252.0, 47.0, 50.0, false},
-    {ELaneColour::DoorWood, 575.0, 605.0, 105.0, 215.0, 0.0, 50.0, true},
-    {ELaneColour::WoodLight, 560.0, 620.0, 90.0, 230.0, 50.0, 58.0, true},
-    {ELaneColour::DoorWood, 510.0, 550.0, 70.0, 250.0, 0.0, 47.0, true},
-    {ELaneColour::WoodLight, 510.0, 550.0, 68.0, 252.0, 47.0, 50.0, false},
-    {ELaneColour::PotTerracotta, 597.0, 605.0, 120.0, 128.0, 58.0, 66.0, false},
-    {ELaneColour::PotTerracotta, 577.0, 585.0, 190.0, 198.0, 58.0, 66.0, false},
+    {ELaneColour::DoorWood, 27.0, 67.0, 70.0, 250.0, 0.0, 47.0, true, TEXT("bench_west_wall")},
+    {ELaneColour::WoodLight, 27.0, 67.0, 68.0, 252.0, 47.0, 50.0, false, TEXT("bench_west_wall")},
+    {ELaneColour::DoorWood, 95.0, 125.0, 105.0, 215.0, 0.0, 50.0, true, TEXT("table_west")},
+    {ELaneColour::WoodLight, 80.0, 140.0, 90.0, 230.0, 50.0, 58.0, true, TEXT("table_west")},
+    {ELaneColour::DoorWood, 150.0, 190.0, 70.0, 250.0, 0.0, 47.0, true, TEXT("bench_west")},
+    {ELaneColour::WoodLight, 150.0, 190.0, 68.0, 252.0, 47.0, 50.0, false, TEXT("bench_west")},
+    {ELaneColour::PotTerracotta, 95.0, 103.0, 120.0, 128.0, 58.0, 66.0, false, TEXT("cups_west")},
+    {ELaneColour::PotTerracotta, 115.0, 123.0, 190.0, 198.0, 58.0, 66.0, false, TEXT("cups_west")},
+    {ELaneColour::DoorWood, 633.0, 673.0, 70.0, 250.0, 0.0, 47.0, true, TEXT("bench_east_wall")},
+    {ELaneColour::WoodLight, 633.0, 673.0, 68.0, 252.0, 47.0, 50.0, false, TEXT("bench_east_wall")},
+    {ELaneColour::DoorWood, 575.0, 605.0, 105.0, 215.0, 0.0, 50.0, true, TEXT("table_east")},
+    {ELaneColour::WoodLight, 560.0, 620.0, 90.0, 230.0, 50.0, 58.0, true, TEXT("table_east")},
+    {ELaneColour::DoorWood, 510.0, 550.0, 70.0, 250.0, 0.0, 47.0, true, TEXT("bench_east")},
+    {ELaneColour::WoodLight, 510.0, 550.0, 68.0, 252.0, 47.0, 50.0, false, TEXT("bench_east")},
+    {ELaneColour::PotTerracotta, 597.0, 605.0, 120.0, 128.0, 58.0, 66.0, false, TEXT("cups_east")},
+    {ELaneColour::PotTerracotta, 577.0, 585.0, 190.0, 198.0, 58.0, 66.0, false, TEXT("cups_east")},
     // Walls of the customer room: the chai menu board (west) and a calendar (east).
     {ELaneColour::GoodsYellow, 25.0, 28.0, 105.0, 215.0, 115.0, 165.0, false},
     {ELaneColour::TrimDark, 28.0, 29.0, 115.0, 205.0, 128.0, 133.0, false},
@@ -128,12 +150,12 @@ inline constexpr FTeaShopPiece PieceTable[] = {
     {ELaneColour::TrimDark, 28.0, 29.0, 115.0, 205.0, 153.0, 158.0, false},
     {ELaneColour::GoodsRed, 672.0, 675.0, 140.0, 180.0, 120.0, 165.0, false},
     // The service counter: the staff boundary. Customer face at V 330, top 90. The side staff access is U 575-675.
-    {ELaneColour::WoodLight, 25.0, 575.0, 332.0, 388.0, 0.0, 85.0, true},
-    {ELaneColour::Concrete, 25.0, 575.0, 330.0, 390.0, 85.0, 90.0, true},
-    {ELaneColour::GlassDusk, 90.0, 210.0, 345.0, 378.0, 90.0, 128.0, false},
-    {ELaneColour::GoodsOrange, 240.0, 256.0, 350.0, 366.0, 90.0, 112.0, false},
-    {ELaneColour::GoodsYellow, 262.0, 278.0, 350.0, 366.0, 90.0, 112.0, false},
-    {ELaneColour::GoodsRed, 284.0, 300.0, 350.0, 366.0, 90.0, 108.0, false},
+    {ELaneColour::WoodLight, 25.0, 575.0, 332.0, 388.0, 0.0, 85.0, true, TEXT("counter")},
+    {ELaneColour::Concrete, 25.0, 575.0, 330.0, 390.0, 85.0, 90.0, true, TEXT("counter")},
+    {ELaneColour::GlassDusk, 90.0, 210.0, 345.0, 378.0, 90.0, 128.0, false, TEXT("snack_case")},
+    {ELaneColour::GoodsOrange, 240.0, 256.0, 350.0, 366.0, 90.0, 112.0, false, TEXT("counter_jars")},
+    {ELaneColour::GoodsYellow, 262.0, 278.0, 350.0, 366.0, 90.0, 112.0, false, TEXT("counter_jars")},
+    {ELaneColour::GoodsRed, 284.0, 300.0, 350.0, 366.0, 90.0, 108.0, false, TEXT("counter_jars")},
     {ELaneColour::Chrome, 340.0, 356.0, 355.0, 371.0, 90.0, 110.0, false},
     {ELaneColour::Chrome, 362.0, 378.0, 355.0, 371.0, 90.0, 110.0, false},
     {ELaneColour::DoorWood, 480.0, 520.0, 352.0, 376.0, 90.0, 102.0, false},
@@ -143,25 +165,25 @@ inline constexpr FTeaShopPiece PieceTable[] = {
     {ELaneColour::TrimDark, 590.0, 592.0, 355.0, 357.0, 218.0, 274.0, false},
     {ELaneColour::TrimDark, 658.0, 660.0, 355.0, 357.0, 218.0, 274.0, false},
     // Washing: a counter with a basin on the west wall (stand at U 160), shelves above it, a bucket behind.
-    {ELaneColour::Concrete, 27.0, 110.0, 420.0, 560.0, 0.0, 82.0, true},
-    {ELaneColour::TrimLight, 25.0, 112.0, 418.0, 562.0, 82.0, 88.0, true},
-    {ELaneColour::TankBlack, 40.0, 100.0, 450.0, 530.0, 88.0, 91.0, false},
-    {ELaneColour::Chrome, 100.0, 106.0, 485.0, 491.0, 88.0, 112.0, false},
-    {ELaneColour::Rail, 45.0, 95.0, 535.0, 555.0, 88.0, 100.0, false},
-    {ELaneColour::Chrome, 50.0, 60.0, 430.0, 440.0, 88.0, 100.0, false},
-    {ELaneColour::Chrome, 70.0, 80.0, 430.0, 440.0, 88.0, 100.0, false},
+    {ELaneColour::Concrete, 27.0, 110.0, 420.0, 560.0, 0.0, 82.0, true, TEXT("washing")},
+    {ELaneColour::TrimLight, 25.0, 112.0, 418.0, 562.0, 82.0, 88.0, true, TEXT("washing")},
+    {ELaneColour::TankBlack, 40.0, 100.0, 450.0, 530.0, 88.0, 91.0, false, TEXT("washing")},
+    {ELaneColour::Chrome, 100.0, 106.0, 485.0, 491.0, 88.0, 112.0, false, TEXT("washing")},
+    {ELaneColour::Rail, 45.0, 95.0, 535.0, 555.0, 88.0, 100.0, false, TEXT("washing")},
+    {ELaneColour::Chrome, 50.0, 60.0, 430.0, 440.0, 88.0, 100.0, false, TEXT("washing")},
+    {ELaneColour::Chrome, 70.0, 80.0, 430.0, 440.0, 88.0, 100.0, false, TEXT("washing")},
     {ELaneColour::WoodLight, 25.0, 45.0, 420.0, 560.0, 135.0, 139.0, false},
     {ELaneColour::WoodLight, 25.0, 45.0, 420.0, 560.0, 170.0, 174.0, false},
     {ELaneColour::GoodsYellow, 28.0, 40.0, 430.0, 460.0, 139.0, 153.0, false},
     {ELaneColour::ClothTeal, 28.0, 40.0, 480.0, 520.0, 139.0, 150.0, false},
     {ELaneColour::ShutterBlue, 30.0, 60.0, 568.0, 598.0, 0.0, 30.0, false},
     // Preparation: the tea stove on a brick platform with kettle and milk pot (stand at V 478), a gas cylinder, the worktable.
-    {ELaneColour::Concrete, 250.0, 430.0, 520.0, 596.0, 0.0, 78.0, true},
-    {ELaneColour::TrimDark, 248.0, 432.0, 518.0, 598.0, 78.0, 82.0, true},
-    {ELaneColour::TankBlack, 268.0, 340.0, 540.0, 575.0, 82.0, 86.0, false},
-    {ELaneColour::TankBlack, 352.0, 412.0, 540.0, 575.0, 82.0, 86.0, false},
-    {ELaneColour::Chrome, 285.0, 325.0, 548.0, 568.0, 86.0, 124.0, false},
-    {ELaneColour::Chrome, 325.0, 340.0, 555.0, 561.0, 100.0, 112.0, false},
+    {ELaneColour::Concrete, 250.0, 430.0, 520.0, 596.0, 0.0, 78.0, true, TEXT("stove")},
+    {ELaneColour::TrimDark, 248.0, 432.0, 518.0, 598.0, 78.0, 82.0, true, TEXT("stove")},
+    {ELaneColour::TankBlack, 268.0, 340.0, 540.0, 575.0, 82.0, 86.0, false, TEXT("stove")},
+    {ELaneColour::TankBlack, 352.0, 412.0, 540.0, 575.0, 82.0, 86.0, false, TEXT("stove")},
+    {ELaneColour::Chrome, 285.0, 325.0, 548.0, 568.0, 86.0, 124.0, false, TEXT("kettle")},
+    {ELaneColour::Chrome, 325.0, 340.0, 555.0, 561.0, 100.0, 112.0, false, TEXT("kettle")},
     {ELaneColour::AcUnit, 365.0, 395.0, 548.0, 568.0, 86.0, 106.0, false},
     {ELaneColour::GoodsRed, 440.0, 474.0, 545.0, 579.0, 0.0, 72.0, true},
     {ELaneColour::Chrome, 450.0, 464.0, 555.0, 569.0, 72.0, 80.0, false},
@@ -173,14 +195,14 @@ inline constexpr FTeaShopPiece PieceTable[] = {
     // Back room, storage: water drum, steel rack with tea, sugar and glasses, sacks, spare gas cylinders.
     {ELaneColour::ShutterBlue, 30.0, 90.0, 650.0, 710.0, 0.0, 95.0, true},
     {ELaneColour::TankLid, 34.0, 86.0, 654.0, 706.0, 95.0, 100.0, true},
-    {ELaneColour::ShutterSteel, 330.0, 560.0, 835.0, 873.0, 0.0, 180.0, true},
-    {ELaneColour::TrimDark, 332.0, 558.0, 826.0, 835.0, 44.0, 47.0, false},
-    {ELaneColour::TrimDark, 332.0, 558.0, 826.0, 835.0, 88.0, 91.0, false},
-    {ELaneColour::TrimDark, 332.0, 558.0, 826.0, 835.0, 132.0, 135.0, false},
-    {ELaneColour::GoodsYellow, 340.0, 380.0, 827.0, 834.0, 47.0, 70.0, false},
-    {ELaneColour::GoodsRed, 400.0, 440.0, 827.0, 834.0, 47.0, 66.0, false},
-    {ELaneColour::GoodsGreen, 460.0, 520.0, 827.0, 834.0, 91.0, 112.0, false},
-    {ELaneColour::ClothMustard, 345.0, 420.0, 827.0, 834.0, 135.0, 160.0, false},
+    {ELaneColour::ShutterSteel, 330.0, 560.0, 835.0, 873.0, 0.0, 180.0, true, TEXT("rack")},
+    {ELaneColour::TrimDark, 332.0, 558.0, 826.0, 835.0, 44.0, 47.0, false, TEXT("rack")},
+    {ELaneColour::TrimDark, 332.0, 558.0, 826.0, 835.0, 88.0, 91.0, false, TEXT("rack")},
+    {ELaneColour::TrimDark, 332.0, 558.0, 826.0, 835.0, 132.0, 135.0, false, TEXT("rack")},
+    {ELaneColour::GoodsYellow, 340.0, 380.0, 827.0, 834.0, 47.0, 70.0, false, TEXT("rack")},
+    {ELaneColour::GoodsRed, 400.0, 440.0, 827.0, 834.0, 47.0, 66.0, false, TEXT("rack")},
+    {ELaneColour::GoodsGreen, 460.0, 520.0, 827.0, 834.0, 91.0, 112.0, false, TEXT("rack")},
+    {ELaneColour::ClothMustard, 345.0, 420.0, 827.0, 834.0, 135.0, 160.0, false, TEXT("rack")},
     {ELaneColour::ClothMustard, 575.0, 670.0, 770.0, 872.0, 0.0, 66.0, true},
     {ELaneColour::ClothTeal, 590.0, 662.0, 790.0, 860.0, 66.0, 96.0, true},
     {ELaneColour::GoodsRed, 640.0, 672.0, 690.0, 722.0, 0.0, 72.0, true},
@@ -190,7 +212,7 @@ inline constexpr FTeaShopPiece PieceTable[] = {
     {ELaneColour::ClothMagenta, 29.0, 115.0, 742.0, 868.0, 40.0, 50.0, true},
     {ELaneColour::TrimLight, 31.0, 111.0, 840.0, 866.0, 50.0, 58.0, false},
     {ELaneColour::ClothMustard, 31.0, 111.0, 745.0, 800.0, 50.0, 52.0, false},
-    {ELaneColour::WoodLight, 200.0, 236.0, 770.0, 806.0, 0.0, 48.0, true},
+    {ELaneColour::WoodLight, 200.0, 236.0, 770.0, 806.0, 0.0, 48.0, true, TEXT("stool")},
     {ELaneColour::WoodLight, 25.0, 45.0, 650.0, 700.0, 150.0, 154.0, false},
     {ELaneColour::TankBlack, 28.0, 42.0, 660.0, 685.0, 154.0, 170.0, false},
     {ELaneColour::PotTerracotta, 25.0, 28.0, 712.0, 732.0, 125.0, 165.0, false},

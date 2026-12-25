@@ -118,6 +118,7 @@ void NsClubGrounds(FNsSink& K, FNsContext& Ctx)
     {
         for (const double Y : {Pandal.Y0 + 60.0, Pandal.Y1 - 60.0})
         {
+            const FLanePieceScope Art(K.GetBlocks(), PWArt::PlacePieceAt(TEXT("kit.street.bamboo_post"), FVector(X, Y, NsPath), FVector(0.0, 1.0, 0.0)));
             K.Box(ELaneColour::WoodLight, X - 6.0, Y - 6.0, NsPath, X + 6.0, Y + 6.0, NsPath + 300.0);
             K.Prop(X - 6.0, Y - 6.0, NsPath, X + 6.0, Y + 6.0, NsPath + 300.0);
         }

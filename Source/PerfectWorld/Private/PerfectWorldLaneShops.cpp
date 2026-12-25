@@ -1,6 +1,7 @@
 #include "PerfectWorldLaneShops.h"
 
 #include "Math/RotationMatrix.h"
+#include "PerfectWorldLaneFacadeParts.h"
 #include "PerfectWorldLaneInteriors.h"
 
 namespace PWLane
@@ -66,23 +67,32 @@ void AddSign(FLaneBlocks& K, const FLaneFrame& F, double U0, double U1, uint32 R
     }
 }
 
-/** A closed roller-shutter bay: a steel panel, stripes for the slats, the drum box on top, and a sign. */
+/** A closed roller-shutter bay: a steel panel, stripes for the slats, and the drum box on top. */
 void AddShutterBay(FLaneBlocks& K, const FLaneFrame& F, double U0, double U1, uint32 R)
 {
     static const ELaneColour Panels[] = {ELaneColour::ShutterSteel, ELaneColour::ShutterBlue, ELaneColour::ShutterGreen,
                                          ELaneColour::ShutterSteel};
+    const FLanePieceScope Art(K, ShutterPieces(F, U0, U1, FootTop, ShutterTop + 15.0));
     F.Add(K, Panels[R % UE_ARRAY_COUNT(Panels)], U0, U1, -4.0, 0.0, FootTop, ShutterTop);
     for (double Z = 30.0; Z < ShutterTop - 8.0; Z += 26.0)
     {
         F.Add(K, ELaneColour::ShutterStripe, U0 + 2.0, U1 - 2.0, -6.0, -4.0, Z, Z + 5.0);
     }
     F.Add(K, ELaneColour::ShutterStripe, U0, U1, -9.0, -4.0, ShutterTop - 2.0, ShutterTop + 15.0);
+}
+
+/** A closed bay and the sign over it. */
+void AddShutterShop(FLaneBlocks& K, const FLaneFrame& F, double U0, double U1, uint32 R)
+{
+    AddShutterBay(K, F, U0, U1, R);
     AddSign(K, F, U0 - 10.0, U1 + 10.0, R >> 4);
 }
 
 /** A potted plant on the footpath: terracotta pot, dark leaf block, a lighter turned block on top. */
 void AddPot(FLaneBlocks& K, const FLaneFrame& F, double U, uint32 R)
 {
+    const FLanePieceScope Art(K, PWArt::PlacePiece(TEXT("kit.plant.pot_a"),
+                                                   F.Env(U - PotHalfWidth, U + PotHalfWidth, -52.0, -8.0, FootTop, FootTop + 99.0), F.Front()));
     F.Add(K, ELaneColour::PotTerracotta, U - 16.0, U + 16.0, -46.0, -14.0, FootTop, FootTop + 32.0);
     F.Add(K, ELaneColour::LeafDark, U - PotHalfWidth, U + PotHalfWidth, -52.0, -8.0, FootTop + 32.0, FootTop + 78.0);
     K.Tilted(ELaneColour::LeafLight, F.Pt(U, -30.0, FootTop + 88.0), FVector(30.0, 30.0, 22.0),
@@ -159,6 +169,7 @@ void AddOpenStall(FLaneScene& S, const FLaneBuilding& B, double U0, double U1, u
     const FVector Slope = (F.V * -Run + FVector(0.0, 0.0, AwningEdgeZ - AwningWallZ)).GetSafeNormal();
     const double SlopeLength = FMath::Sqrt(Run * Run + (AwningWallZ - AwningEdgeZ) * (AwningWallZ - AwningEdgeZ));
     const FRotator Tilt = FRotationMatrix::MakeFromXY(F.U, Slope).Rotator();
+    const FLanePieceScope AwningArt(K, AwningPieces(F, U0 - 10.0, U1 + 10.0, Projection, FootTop));
     const int32 Stripes = FMath::Max(2, FMath::CeilToInt((U1 - U0 + 20.0) / 36.0));
     const double StripeWidth = (U1 - U0 + 20.0) / Stripes;
     for (int32 I = 0; I < Stripes; ++I)
@@ -206,11 +217,15 @@ void AddResidence(FLaneScene& S, const FLaneBuilding& B, TArray<FLaneSpan>& Rese
 
     // The entrance floor is the footpath top (+15), so a 90 x 210 leaf (the clear opening) in a 7 cm frame stands on it
     // with its full 210 cm above the threshold. The threshold plate is flat with the footpath (0 to 15.5, a 5 mm lip).
-    F.Add(K, ELaneColour::TrimDark, DoorU - 52.0, DoorU + 52.0, -3.0, 0.0, FootTop, FootTop + 217.0);
-    F.Add(K, ELaneColour::DoorWood, DoorU - 45.0, DoorU + 45.0, -5.0, -3.0, FootTop, FootTop + 210.0);
-    F.Add(K, ELaneColour::TrimDark, DoorU - 2.0, DoorU + 2.0, -7.0, -5.0, FootTop, FootTop + 210.0);
-    F.Add(K, ELaneColour::GlassDusk, DoorU - 28.0, DoorU + 28.0, -7.0, -5.0, 145.0, 205.0);
-    F.Add(K, ELaneColour::Concrete, DoorU - 62.0, DoorU + 62.0, -42.0, 0.0, 0.0, FootTop + 0.5);
+    {
+        const FLanePieceScope Art(K, PWArt::PlacePiece(TEXT("kit.facade.house_door_single"),
+                                                       F.Env(DoorU - 52.0, DoorU + 52.0, 0.0, 0.0, FootTop, FootTop + 217.0), F.Front()));
+        F.Add(K, ELaneColour::TrimDark, DoorU - 52.0, DoorU + 52.0, -3.0, 0.0, FootTop, FootTop + 217.0);
+        F.Add(K, ELaneColour::DoorWood, DoorU - 45.0, DoorU + 45.0, -5.0, -3.0, FootTop, FootTop + 210.0);
+        F.Add(K, ELaneColour::TrimDark, DoorU - 2.0, DoorU + 2.0, -7.0, -5.0, FootTop, FootTop + 210.0);
+        F.Add(K, ELaneColour::GlassDusk, DoorU - 28.0, DoorU + 28.0, -7.0, -5.0, 145.0, 205.0);
+        F.Add(K, ELaneColour::Concrete, DoorU - 62.0, DoorU + 62.0, -42.0, 0.0, 0.0, FootTop + 0.5);
+    }
     F.Add(K, ELaneColour::GlassLit, DoorU - 8.0, DoorU + 8.0, -12.0, -2.0, 240.0, 258.0);
     Reserved.Add(MakeSpan(DoorU - 90.0, DoorU + 90.0)); // the door approach stays clear of pots
 
@@ -218,7 +233,7 @@ void AddResidence(FLaneScene& S, const FLaneBuilding& B, TArray<FLaneSpan>& Rese
     {
         const double ShutterWidth = FMath::Min(320.0, 0.5 * W - 80.0);
         const double U0 = bDoorLeft ? W - 40.0 - ShutterWidth : 40.0;
-        AddShutterBay(K, F, U0, U0 + ShutterWidth, B.Seed >> 3);
+        AddShutterShop(K, F, U0, U0 + ShutterWidth, B.Seed >> 3);
     }
     else
     {
@@ -227,6 +242,10 @@ void AddResidence(FLaneScene& S, const FLaneBuilding& B, TArray<FLaneSpan>& Rese
         // A 120 x 135 opening with the sill 75 above the floor (the floor sits on the footpath), barred, with a 45 cm chhajja.
         constexpr double SillZ = FootTop + 75.0;
         constexpr double TopZ = SillZ + 135.0;
+        // The mesh has dark glass only, so a lit window keeps its glowing block.
+        const FLanePieceScope Art(K, bLit ? PWArt::FPiece()
+                                          : PWArt::PlacePiece(TEXT("kit.facade.window_barred"),
+                                                              F.Env(WinU - 62.0, WinU + 62.0, 0.0, 0.0, SillZ - 8.0, TopZ), F.Front()));
         F.Add(K, ELaneColour::TrimDark, WinU - 60.0, WinU + 60.0, -3.0, 0.0, SillZ, TopZ);
         F.Add(K, bLit ? ELaneColour::GlassLit : ELaneColour::GlassDusk, WinU - 53.0, WinU + 53.0, -5.0, -3.0, SillZ + 7.0, TopZ - 7.0);
         for (int32 I = 0; I < 6; ++I)
@@ -269,7 +288,7 @@ void BuildLaneGroundFloor(FLaneScene& S, const FLaneBuilding& B, TArray<FLaneSpa
             }
             else
             {
-                AddShutterBay(K, F, U0, U0 + BayWidth, R);
+                AddShutterShop(K, F, U0, U0 + BayWidth, R);
             }
         }
     }

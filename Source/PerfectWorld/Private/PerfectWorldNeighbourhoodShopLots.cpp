@@ -1,3 +1,4 @@
+#include "PerfectWorldLaneFacadeParts.h"
 #include "PerfectWorldNeighbourhoodFacade.h"
 #include "PerfectWorldNeighbourhoodStreets.h"
 #include "PerfectWorldNeighbourhoodText.h"
@@ -68,6 +69,7 @@ void NsAwning(FNsSink& K, const FLaneFrame& F, double W, double Opening, const F
     const double P = 0.5 * (W - Opening);
     const double U0 = P - 30.0;
     const double U1 = W - P + 30.0;
+    const FLanePieceScope Art(K.GetBlocks(), PWLane::AwningPieces(F, U0, U1, 110.0, PWLane::FootpathHeight));
     int32 I = 0;
     for (double U = U0; U < U1 - 1.0; U += 60.0, ++I)
     {

@@ -1,7 +1,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PerfectWorldArtCatalogue.h"
 
+class AActor;
 class UMaterialInterface;
 class UStaticMesh;
 class UWorld;
@@ -135,7 +137,27 @@ inline double LaneUnit(uint32 H)
     return static_cast<double>(H & 0xFFFFFFu) / 16777216.0;
 }
 
-/** Collects cube instances by colour, then turns each colour into one instanced mesh component. */
+/** The colour table's name and sRGB value of a bucket (its instanced component is called Lane_<name>). */
+const TCHAR* LaneColourName(ELaneColour Colour);
+FColor LaneColourSrgb(ELaneColour Colour);
+/** The same colour as a mesh tint (linear; see PWArt::FPiece::Tint). */
+FLinearColor LaneTint(ELaneColour Colour);
+
+/** What a commit did with the mesh pieces: how many meshes it placed, and how many block instances they stand in for. */
+struct FLaneArtStats
+{
+    int32 Meshes = 0;
+    int32 Replaced = 0; // decoration instances that are not drawn or created at all
+    int32 Hidden = 0;   // solid (World) instances that keep their exact collision but are not drawn
+};
+
+/**
+ * Collects cube instances by colour, then turns each colour into one instanced mesh component.
+ *
+ * Emitters may also name the mesh piece that a run of boxes stands for, with FLanePieceScope. Recording is plain data (no UObject,
+ * so a layout can be built on a worker thread); only Commit looks for meshes. Where a mesh is installed it is drawn in place of
+ * its boxes, and where it is not the boxes are drawn exactly as before. Collision never depends on which of the two happened.
+ */
 class FLaneBlocks
 {
 public:
@@ -167,8 +189,36 @@ public:
     /** A sagging wire made of straight segments; Sag is the drop at the middle. */
     void SaggingWire(ELaneColour Colour, const FVector& From, const FVector& To, double Sag, double Thickness, int32 Segments);
 
-    /** Spawns the actor and one instanced component per used colour. Returns the component count. */
-    int32 Commit(UWorld& World, UStaticMesh& Cube, UMaterialInterface* BaseMaterial, int32& OutInstances);
+    /**
+     * Spawns the actor and one instanced component per used colour (and per installed mesh piece). Returns the component count.
+     * OutInstances is the number of boxes the emitters made, whether or not a mesh stands in for them. Game thread only.
+     */
+    int32 Commit(UWorld& World, UStaticMesh& Cube, UMaterialInterface* BaseMaterial, int32& OutInstances,
+                 AActor** OutActor = nullptr);
+
+    /** How many boxes of a colour have been added so far; the next one gets this index. */
+    int32 NumOf(ELaneColour Colour) const
+    {
+        return Instances[static_cast<int32>(Colour)].Num();
+    }
+
+    /**
+     * The same as a scope, for a layout that names its boxes and dresses them after it is complete (the school campus): Group stands
+     * in for the boxes at these (colour, index) places. An empty group, or one with an unset piece, changes nothing.
+     */
+    void ReplaceBoxes(TConstArrayView<TPair<ELaneColour, int32>> Boxes, TArray<PWArt::FPiece> Group);
+
+    /** What the last Commit did with the mesh pieces. */
+    const FLaneArtStats& LastArt() const
+    {
+        return ArtStats;
+    }
+
+    /** Every group of mesh pieces asked for so far; each group replaces the boxes of one scope, or none of them. */
+    const TArray<TArray<PWArt::FPiece>>& PieceGroups() const
+    {
+        return Groups;
+    }
 
 #if !UE_BUILD_SHIPPING
     /** Debug only: the world boxes of every PropBlock and Barrier, for the footpath route report. */
@@ -179,10 +229,47 @@ public:
 #endif
 
 private:
+    friend class FLanePieceScope;
+
+    void Push(ELaneColour Colour, const FTransform& Transform);
+
     TArray<FTransform> Instances[ColourCount];
+    TArray<int32> Tags[ColourCount]; // one per instance: the index in Groups that may replace it, or INDEX_NONE
+    TArray<TArray<PWArt::FPiece>> Groups;
+    int32 OpenGroup = INDEX_NONE;
+    FLaneArtStats ArtStats;
 #if !UE_BUILD_SHIPPING
     TArray<FBox> BlockingBoxList;
 #endif
+};
+
+/**
+ * Adds one instanced component to Owner for each mesh among Pieces (decoration: no collision, no navigation; tints in custom data 0..2).
+ * Owner needs a root component. Returns the component count. Game thread only.
+ */
+int32 AddPieceMeshes(AActor& Owner, TConstArrayView<const PWArt::FPiece*> Pieces);
+
+/**
+ * While alive, every visible box, tilted box and wire added to Blocks belongs to Piece (or to all the pieces of Group together) and
+ * is replaced by it when the mesh is installed. Invisible collision (PropCollision, Barrier) is never affected, and World-class
+ * boxes keep their collision. Scopes nest, the inner one winning. An unset piece, an empty group, or a group with an unset piece in
+ * it opens nothing, so its boxes stay with the outer scope or stay drawn.
+ */
+class FLanePieceScope
+{
+public:
+    FLanePieceScope(FLaneBlocks& InBlocks, const PWArt::FPiece& Piece);
+    /** bAgain: later boxes for pieces that an earlier scope already asked for join that scope's group, so nothing is placed twice. */
+    FLanePieceScope(FLaneBlocks& InBlocks, TArray<PWArt::FPiece> Group, bool bAgain = false);
+    ~FLanePieceScope();
+    FLanePieceScope(const FLanePieceScope&) = delete;
+    FLanePieceScope& operator=(const FLanePieceScope&) = delete;
+
+private:
+    void Open(TArray<PWArt::FPiece>&& Group, bool bAgain);
+
+    FLaneBlocks& Blocks;
+    int32 Outer;
 };
 
 /**
@@ -204,6 +291,20 @@ struct FLaneFrame
     void Add(FLaneBlocks& Blocks, ELaneColour Colour, double U0, double U1, double V0, double V1, double W0, double W1) const
     {
         Blocks.Box(Colour, Pt(U0, V0, W0), Pt(U1, V1, W1));
+    }
+
+    /** The world box between two points of this frame, for PWArt::PlacePiece. Equal bounds leave that axis of the piece as modelled. */
+    FBox Env(double U0, double U1, double V0, double V1, double W0, double W1) const
+    {
+        const FVector A = Pt(U0, V0, W0);
+        const FVector B = Pt(U1, V1, W1);
+        return FBox(A.ComponentMin(B), A.ComponentMax(B));
+    }
+
+    /** The way the frontage looks: out of the wall, toward the street. */
+    FVector Front() const
+    {
+        return -V;
     }
 };
 
