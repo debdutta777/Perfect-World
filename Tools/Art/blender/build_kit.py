@@ -164,7 +164,12 @@ def main():
         pwkit.export_fbx(ob, a.out)
         report.append(info); objects.append(ob)
         print(f"PIECE {pid} tris={info['tris']} size_cm={[round(h - l, 1) for l, h in zip(info['min_cm'], info['max_cm'])]} slots={info['slots']}", flush=True)
-    with open(os.path.join(a.out, "_".join(a.modules.split(",")) + ".json"), "w", encoding="utf-8") as f:
+    listing = os.path.join(a.out, "_".join(a.modules.split(",")) + ".json")
+    if a.only and os.path.exists(listing):  # a partial build updates its own rows and keeps the others
+        with open(listing, encoding="utf-8") as f:
+            earlier = [r for r in json.load(f) if r["id"] in pwkit.PIECES and r["id"] not in wanted]
+        report = earlier + report
+    with open(listing, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=1)
     if a.sheet:
         paint_preview_materials(a.textures, rows)
