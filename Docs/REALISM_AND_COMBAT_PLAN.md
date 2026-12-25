@@ -113,7 +113,30 @@ only from state and events.
 preparation can win untouched; every opponent move can be dodged, and guarded or walked out of; two opponents never strike together;
 passing works without a strike; results stay inside bounds; ten thousand random-input fights never leave legal state.
 
-### 4.3 How it should feel
+### 4.3 Rules added after the design critique (binding; they win over 4.2 where they differ)
+
+| Topic | Rule |
+|---|---|
+| Who moves whom | Unreal moves the player's body with its normal collision and reports where it really is. The core returns `PlayerMotion`: a walking-speed share (permille) and, for lunges and dodges, a push in mm for this tick. Opponents are moved by the core, inside arena bounds and around round or square blockers listed in the encounter; Unreal places them there |
+| Dodge distance | 2600 mm over ticks 1 to 18, less if a wall stops the body. Directional steps, not rolls |
+| Sampling | The presenter keeps a fixed 20 ms accumulator, at most 5 ticks a frame. Presses are held until the next tick takes them. A hit pause stops the accumulator, so rules and picture pause together |
+| Contact | Swept between ticks, against a body circle of 340 mm. One hit per target per swing |
+| Opponent movement | Every opponent has walk speed, lunge distance and a turn rate, stops turning 6 ticks before its strike, and closes distance when the player backs away. The coach walks 1700 mm/s and has a 1500 mm advancing jab. Leaving the ring for 100 ticks costs a touch |
+| Guard | Raising it costs 3000 stamina. A parry needs the guard to have been down for 20 ticks. Stamina does not return while guarding. A guarded strike never counts as a touch; a broken guard lets the next one count |
+| Latch | One strike per opening counts |
+| Linked pair | A parry drops the barrier for 250 ticks. Putting either sentinel in standby ends the link and wins |
+| Buffer and hold | A press is remembered for 12 ticks. The presenter sends Heavy when the button is held 12 ticks, Light when it is released sooner |
+| Light startup | 10 ticks, so shortened clips can reach contact on time. The presenter fits each clip's contact frame to the rule's first active tick |
+| Passing | On the ridge the sweep covers the whole narrows except the leeward strip during the blind arc, and a hit pushes the player back. So passing means reading the chime, not running |
+| Waiting | Waiting out of reach is allowed and wins nothing. After 9000 ticks the encounter resets without a result |
+| Order of endings | Within a tick: player down, then opponent finished, then passed. Touches in the same tick count for nobody |
+
+**Handing over to the examination.** The scenario, method, runner and beat are captured when the space is entered and submitted once. A
+refusal is shown and the player is returned safely. Losing submits the authored mistake, which costs four reserve and its recovery time, and
+the player is told this before entering, with a stronger warning when a loss would end the sitting. The result page has its own words for a lost
+fight. Reloading starts the beat again.
+
+### 4.4 How it should feel
 
 The opponent's body tells first, then a sound, then a light. Hits have weight: a 60 to 90 ms pause, a small recoil and dust, never blood. The
 camera does not shake more than the setting allows. Locking on is optional. Controls **[default]**: left mouse light, hold for heavy,
@@ -124,22 +147,26 @@ right mouse guard, Left Ctrl dodge, Q lock on; on a pad RT, RT held, LT, B, righ
 | Wave | Contents | Done when |
 |---|---|---|
 | 0 | Restore the tools; record block-world pictures and frame times | Core tests, editor build and one packaged scenario pass again |
-| 1 | Renderer, sky, surfaces everywhere, facade, street and home kits (**v0.10.0-alpha**) | Same views as the block pictures, all scenarios pass, frame time measured |
-| 2 | First fight F1: rules, coach, controls, HUD, sound, settings (**v0.11.0-alpha**) | A person can start it from the pause menu or at the club, win and lose it, in both cameras |
-| 3 | People: player, named cast, crowd (**v0.12.0-alpha**) | Named people can be told apart without name plates; crowd limits hold |
-| 4 | School and awakening hall in real art | Their scenarios pass unchanged |
-| 5 | Tower fights F2 and F3 with the way past | All three outcomes reach the existing examination result |
-| 6 | Vehicles, shops, children's home, generated city blocks, ambient sound, rain, night | Per area: pictures, scenarios, frame time |
-| 7 | Settings, performance levels, polish; the Phase 6 year | The complete loop, played by the owner |
+| 1 | **The proof (v0.10.0-alpha):** the lane outside the home and the club ground with real surfaces, light and street kit; two dressed people; first-person arms; the coach bout with sound, HUD, field of view, sensitivity and pause | The owner can walk the lane and win or lose one exchange that feels good, in both cameras, at a measured frame time |
+| 2 | The rest of the lane, the home, shops and children's home (**v0.11.0-alpha**) | Same views as the block pictures; all scenarios pass |
+| 3 | The way into the tower: one ridge beat with win, loss, pass and reload, then the pair (**v0.12.0-alpha**) | All outcomes reach the existing examination result |
+| 4 | People: player with the chosen appearance, named cast, crowd | Named people can be told apart without name plates; crowd limits hold |
+| 5 | School and awakening hall | Their scenarios pass |
+| 6 | Vehicles, city blocks, ambient sound, rain, night, weir pylons | Per area: pictures, scenarios, frame time |
+| 7 | Full settings, performance levels, polish; the Phase 6 year | The complete loop, played by the owner |
 
-Waves 2 and 3 overlap: the rules and the people are separate work, and F1 needs at least two finished bodies.
+Mesh families are made ahead of their wave because they need no engine. Performance levels exist from wave 1: the lower setting turns off Lumen
+and volumetric cloud and must keep play readable.
 
 ## 6. How it is checked
 
 - **Meshes:** the maker opens every render; a different reviewer judges each piece good, fix or redo.
 - **Rules:** portable tests with bots, before any animation exists.
+- **Art import:** the FBX importer is chosen explicitly, and every asset is reopened to check bounds, axes, slots, skeleton and Nanite. The
+  bake is stamped with the hash of its sources. A package with missing art fails, even though the running game would fall back to boxes.
 - **Every wave:** core tests, editor build, package, packaged scenarios, and a fixed list of pictures (`look_book`) from the same camera
   positions as the block version. A scenario that passes proves function, not beauty: a person or a second model looks at the pictures.
+- **Tests that look at cubes** (for example the residents' height check) are rewritten to measure the visible body, and run with art on and off.
 - **Known blind spots:** nothing measured frame time or memory before. Wave 0 adds it, and no performance claim is made without it.
 
 ## 7. Who does what
