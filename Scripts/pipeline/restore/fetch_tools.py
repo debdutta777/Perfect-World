@@ -1,6 +1,7 @@
 r"""Downloads the small tools from their official sites, checks SHA-256, unpacks to D:\Tools. Safe to rerun."""
-import concurrent.futures as cf, hashlib, os, shutil, sys, urllib.request, zipfile
-W, T = r"D:\PWWork\restore", r"D:\Tools"
+import concurrent.futures as cf, hashlib, json, os, shutil, sys, urllib.request, zipfile
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "pw_paths.json"), encoding="utf-8") as f: CFG = json.load(f)
+W, T = os.path.join(CFG["workRoot"], "restore"), CFG["toolsRoot"]
 H = {"User-Agent": "generic-client/1.0"}
 def read(u): return urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=60)
 bl = "https://download.blender.org/release/Blender5.3/"

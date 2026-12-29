@@ -2,7 +2,7 @@
 
 Builds the game target, cooks, stages, paks and archives it with Unreal's
 BuildCookRun, the same pipeline a release uses. It does not run the game.
-The engine version comes from EngineAssociation in PerfectWorld.uproject;
+The engine folder comes from Scripts/pw_paths.json;
 pass --engine-root for an engine installed somewhere else. Close the editor
 first and never run this alongside another Unreal build.
 """
@@ -14,11 +14,12 @@ import subprocess
 
 root = Path(__file__).resolve().parents[1]
 uproject = root / 'PerfectWorld.uproject'
-association = json.loads(uproject.read_text(encoding='utf-8')).get('EngineAssociation', '5.8')
+association = json.loads(uproject.read_text(encoding='utf-8')).get('EngineAssociation', '5.9')
+CFG = json.loads((Path(__file__).resolve().parent / 'pw_paths.json').read_text(encoding='utf-8'))
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--engine-root', type=Path,
-                    default=Path(r'C:\Program Files\Epic Games') / f'UE_{association}')
+                    default=Path(CFG['engineRoot']))
 parser.add_argument('--config', default='Development', choices=['Development', 'Shipping'])
 parser.add_argument('--output', type=Path, default=root / 'Saved' / 'Packages' / 'Win64')
 args = parser.parse_args()

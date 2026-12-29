@@ -1,0 +1,11 @@
+{
+  "engineRoot": "D:\\TOOLS\\Epic Games\\UE_5.9",
+  "project": "D:\\dev\\Perfect World",
+  "releaseClone": "D:\\PWWork\\release-clone",
+  "toolsRoot": "D:\\TOOLS",
+  "vsBuildTools": "D:\\VS\\BuildTools",
+  "workRoot": "D:\\PWWork",
+  "tempRoot": "D:\\PWTemp",
+  "packageRoot": "D:\\PWBuilds",
+  "shortBuildRoot": "D:\\"
+}
