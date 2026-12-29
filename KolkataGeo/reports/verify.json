@@ -1,5 +1,6 @@
 {
  "tiles": 4,
+ "overlappingHousesOver1m2": {},
  "streets": {
   "metres": 14849,
   "largestPieceMetres": 14641,
@@ -7,37 +8,61 @@
   "cutOffPieces": 0,
   "cutOffMetres": 0,
   "notJoinedInTheWholeCityMetres": 0,
-  "coveredPassagePieces": 15,
+  "coveredPassagePieces": 2,
+  "coveredPassageMetres": 101,
+  "tightMetres": 762,
+  "tight": {
+   "t30_16 way 103185303 secondary": 90,
+   "t30_16 way 1408493890 primary": 90,
+   "t30_16 way 105297402 tertiary": 80,
+   "t30_15 way 116513579 residential": 77,
+   "t30_15 way 116504877 residential": 70,
+   "t29_16 way 34995994 secondary": 69,
+   "t29_16 way 105015966 residential": 46,
+   "t29_16 way 105015979 residential": 41,
+   "t30_16 way 1310436359 tertiary": 41,
+   "t30_16 way 105297384 living_street": 40,
+   "t30_16 way 105297369 tertiary": 39,
+   "t30_15 way 116513585 path": 33,
+   "t29_16 way 104789486 service": 26,
+   "t30_16 way 105015979 residential": 21
+  },
+  "mainStreetsUnderTheirFloorWidth": {},
+  "note": "A minor street drawn through or within 20 cm of a house is packed as a covered passage; a street with a mapped house inside its least width is marked tight. Both are left out of the next number, so look at them.",
   "streetsThroughBuildings": 0,
   "examples": []
  },
  "counts": {
-  "buildings": 1612,
-  "edges": 368,
+  "buildings": 1744,
+  "edges": 359,
   "rails": 26,
   "water": 9,
-  "trees": 632,
-  "machine outlines": 1028,
-  "split plots": 345,
+  "trees": 616,
+  "machine outlines": 1160,
+  "split plots": 373,
   "tall unknown": 0,
   "street metres": 14849,
-  "passage pieces": 15,
-  "island metres": 0
+  "passage pieces": 2,
+  "island metres": 0,
+  "tight street metres": 762,
+  "vehicle street metres under 2 m wide": 441,
+  "vehicle street metres under 1 m wide": 0,
+  "passage metres": 101
  },
  "heightRules": {
-  "raster": 1458,
-  "default": 154
+  "raster": 1589,
+  "default": 155
  },
  "density": {
   "buildingsPerRenderTile": {
-   "median": 85,
-   "p95": 319,
-   "max": 319
+   "median": 96,
+   "p95": 344,
+   "max": 344
   },
   "instancesAt140Each": {
-   "median": 11900,
-   "p95": 44660,
-   "max": 44660
+   "median": 13440,
+   "p95": 48160,
+   "max": 48160
   }
  },
  "names": {

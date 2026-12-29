@@ -1,0 +1,23 @@
+{
+ "about": "Closed ground that the map does not tag as such. strip.py joins these outlines to the tagged ones and stops if one is missing from the map file. Chosen by eye from the map; a person who knows the city should review the list. confidence: sure = stands on a dock basin, lock or the named yard strip; likely = known site, outline matched from memory.",
+ "outlines": [
+  {"group": "Netaji Subhas dock", "confidence": "sure", "ways": [124114867, 124114884, 124114885, 124114889, 124238756, 126949147, 660738560, 660738592]},
+  {"group": "Kidderpore dock", "confidence": "sure", "ways": [123728004, 123837965, 123838825, 123726501, 142369816, 142369824, 142369990, 142369991, 142718061, 143410550, 142947735, 660738585, 123688353, 123689689]},
+  {"group": "Garden Reach yard strip", "confidence": "sure", "ways": [660738553]},
+  {"group": "Cossipore gun factory and river power station", "confidence": "likely", "ways": [116885539, 116968178]},
+  {"group": "Dum Dum ordnance works", "confidence": "likely", "ways": [332050085]}
+ ],
+ "mustBeClosed": [
+  {"what": "sheds east of Netaji Subhas dock", "lat": 22.5415, "lon": 88.3044},
+  {"what": "peninsula inside Netaji Subhas dock", "lat": 22.5385, "lon": 88.3010},
+  {"what": "quay west of Netaji Subhas dock", "lat": 22.5440, "lon": 88.2970},
+  {"what": "sheds west of Kidderpore dock", "lat": 22.5420, "lon": 88.3138},
+  {"what": "sheds east of Kidderpore dock, north basin", "lat": 22.5415, "lon": 88.3169},
+  {"what": "sheds east of Kidderpore dock, south basin", "lat": 22.5310, "lon": 88.3148},
+  {"what": "Garden Reach yard", "lat": 22.5522, "lon": 88.2765},
+  {"what": "Fort William", "lat": 22.5545, "lon": 88.3380},
+  {"what": "airport", "lat": 22.6540, "lon": 88.4460},
+  {"what": "Shalimar goods and port yard", "lat": 22.5580, "lon": 88.3202}
+ ],
+ "leftOpen": "Works land behind the docks (ways 660738571, 660738573, 660738582, 660738583, 660738584 and others) stays open: the map does not show who runs it and public roads cross it."
+}

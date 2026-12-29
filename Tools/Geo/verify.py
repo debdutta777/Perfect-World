@@ -10,6 +10,7 @@ from shapely.geometry import LineString, Polygon
 import citygeo as g
 import names
 import packfmt as pf
+import shapes
 
 COMMON = pf.R_BRIDGE | pf.R_TUNNEL
 
@@ -112,6 +113,20 @@ def main():
     # All buildings together, so a street is also tested against houses that belong to the next tile.
     houses = [Polygon(shift(t, b["rings"][0]), [shift(t, r) for r in b["rings"][1:]]) for t in tiles.values() for b in t["buildings"]]
     solid = STRtree(houses)
+    machine = [bool(b["flags"] & pf.B_GOOGLE) for t in tiles.values() for b in t["buildings"]]
+    a, b = solid.query(houses, predicate="intersects")
+    pairs = [(i, j) for i, j in zip(a, b) if i < j]
+    shared = [(houses[i].intersection(houses[j]).area, i, j) for i, j in pairs]
+    over = collections.Counter()
+    for area, i, j in shared:
+        if area > 1e4:
+            over[("machine and " if machine[i] or machine[j] else "mapped and ") + ("machine" if machine[i] and machine[j] else "mapped")] += 1
+            over["more than half of the smaller one"] += area > 0.5 * min(houses[i].area, houses[j].area)
+    report["overlappingHousesOver1m2"] = dict(over)
+    if over["machine and mapped"] or over["machine and machine"]:
+        problems.append("machine outlines overlap other houses")
+    narrow_main = collections.Counter()
+    tight = collections.Counter()
     lengths, exits, crossing = collections.Counter(), set(), []
     for key, t in tiles.items():
         for en, bn in t["names"]:
@@ -150,8 +165,19 @@ def main():
                 parent[a] = b
             counts["street metres"] += line.length / 100
             counts["passage pieces"] += bool(e["flags"] & pf.R_PASSAGE)
+            if e["flags"] & pf.R_PASSAGE:
+                counts["passage metres"] += line.length / 100
+            elif not e["flags"] & pf.R_FOOT and e["width"] < 200:
+                counts["vehicle street metres under 2 m wide"] += line.length / 100
+                counts["vehicle street metres under 1 m wide"] += line.length / 100 * (e["width"] < 100)
+            if e["flags"] & pf.R_TIGHT:
+                counts["tight street metres"] += line.length / 100
+                tight[g.tile_name(*key) + " way " + str(e["way"]) + " " + pf.ROAD_CLASSES[e["class"]]] += line.length / 100
+            cls = pf.ROAD_CLASSES[e["class"]]
+            if cls in shapes.MAIN and (e["width"] < shapes.FLOOR[cls] * 100 or e["flags"] & pf.R_PASSAGE):
+                narrow_main[e["way"]] = e["width"]
             counts["island metres"] += line.length / 100 if e["flags"] & pf.R_ISLAND else 0
-            if not e["flags"] & (COMMON | pf.R_PASSAGE) and e["layer"] == 0:
+            if not e["flags"] & (COMMON | pf.R_PASSAGE | pf.R_TIGHT) and e["layer"] == 0:
                 street = line.buffer(e["width"] / 2, cap_style="flat")
                 for i in solid.query(street, predicate="intersects"):
                     if street.intersection(houses[i]).area > 1000:
@@ -175,6 +201,10 @@ def main():
     report["streets"] = {"metres": round(counts["street metres"]), "largestPieceMetres": round(lengths[big]),
                          "piecesLeavingThePack": len(leaving), "cutOffPieces": len(lost), "cutOffMetres": sum(lost.values()),
                          "notJoinedInTheWholeCityMetres": round(counts["island metres"]), "coveredPassagePieces": counts["passage pieces"],
+                         "coveredPassageMetres": round(counts["passage metres"]),
+                         "tightMetres": round(counts["tight street metres"]), "tight": {k: round(v) for k, v in sorted(tight.items(), key=lambda kv: -kv[1])},
+                         "mainStreetsUnderTheirFloorWidth": dict(narrow_main),
+                         "note": "A minor street drawn through or within 20 cm of a house is packed as a covered passage; a street with a mapped house inside its least width is marked tight. Both are left out of the next number, so look at them.",
                          "streetsThroughBuildings": len(crossing), "examples": crossing[:10]}
     report["counts"] = {k: round(v) for k, v in counts.items()}
     report["heightRules"] = dict(rules)
@@ -189,6 +219,8 @@ def main():
                 problems.append(f"{k} does not match the source picture")
     if blocked_names:
         problems.append("blocked names")
+    if narrow_main:
+        problems.append("main streets under their floor width")
     if crossing:
         problems.append("streets through buildings")
     report["problems"] = problems

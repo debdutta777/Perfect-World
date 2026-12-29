@@ -22,6 +22,15 @@ WIDTH = {"motorway": 10.5, "trunk": 10.5, "primary": 10.0, "secondary": 8.5, "te
          "trunk_link": 6.0, "primary_link": 5.5, "secondary_link": 5.5, "tertiary_link": 5.0, "unclassified": 5.0,
          "residential": 4.5, "living_street": 3.5, "service": 3.5, "road": 4.0, "pedestrian": 5.0, "track": 3.0,
          "cycleway": 2.0, "footway": 2.0, "path": 1.5, "steps": 2.0}
+# Clear widths in metres. CLEAR: gaps.py cuts machine-drawn houses back so that at least this much stays open.
+# FLOOR: a street is never packed narrower than this; where a MAPPED house stands closer, the piece is marked "tight".
+CLEAR = {"motorway": 9.0, "trunk": 7.5, "primary": 7.0, "secondary": 6.0, "tertiary": 5.0, "motorway_link": 5.0, "trunk_link": 5.0,
+         "primary_link": 4.5, "secondary_link": 4.5, "tertiary_link": 4.0, "unclassified": 3.5, "residential": 3.0, "living_street": 2.5,
+         "service": 2.5, "road": 2.5, "pedestrian": 2.5, "track": 2.5, "cycleway": 1.5, "footway": 1.2, "path": 1.2, "steps": 1.2}
+FLOOR = {"motorway": 7.0, "trunk": 5.5, "primary": 5.5, "secondary": 5.0, "tertiary": 4.0, "motorway_link": 4.0, "trunk_link": 4.0,
+         "primary_link": 3.5, "secondary_link": 3.5, "tertiary_link": 3.5, "unclassified": 2.0, "residential": 1.8, "living_street": 1.8,
+         "service": 1.8, "road": 1.8, "pedestrian": 1.8, "track": 1.8, "cycleway": 0.9, "footway": 0.9, "path": 0.9, "steps": 0.9}
+MAIN = {c for c in CLEAR if c.removesuffix("_link") in ("motorway", "trunk", "primary", "secondary", "tertiary")}
 FOOT = {"footway", "path", "steps", "cycleway", "pedestrian", "track"}
 SPLIT_FRONT_M, PLOT_MIN_M, PLOT_MAX_M = 14.0, 4.5, 9.0
 NEVER_SPLIT = {"flats", "works", "civic", "worship", "roof", "construction"}
@@ -255,16 +264,23 @@ def make_graph(city):
     return edges, length, main
 
 
+def wanted(r):
+    """Width in metres from the map's own tags, else from the class."""
+    want = r.get("w") or (r["ln"] * 3.2 if r.get("ln") else WIDTH[r["c"]])
+    if not r.get("w") and not r.get("ln") and r.get("ow") and r["c"] in ("primary", "secondary", "tertiary"):
+        want *= 0.85
+    return want
+
+
 def narrow(edges, solid):
     """Sets widths. Ground-level edges are measured in pieces of 48 m or less, each against its own houses;
-    neighbouring pieces of equal width are joined again. Buildings are never changed."""
+    neighbouring pieces of equal width are joined again. Buildings are never changed. No piece gets narrower
+    than FLOOR: a minor street drawn through a house becomes a covered passage, and any other piece with a
+    house inside its floor width is marked tight, so a person or a later rule can settle it."""
     stats, out, work = collections.Counter(), [], []
     for e in edges:
         r = e["r"]
-        want = r.get("w") or (r["ln"] * 3.2 if r.get("ln") else WIDTH[r["c"]])
-        if not r.get("w") and not r.get("ln") and r.get("ow") and r["c"] in ("primary", "secondary", "tertiary"):
-            want *= 0.85
-        e["width"], e["passage"] = round(want * 100), bool(r.get("bp"))
+        e["width"], e["passage"], e["tight"] = round(wanted(r) * 100), bool(r.get("bp")), False
         if len(e["pts"]) < 2 or not np.diff(e["pts"], axis=0).any():
             continue
         if r.get("br") or r.get("tu") or r.get("ly", 0) != 0:
@@ -280,14 +296,17 @@ def narrow(edges, solid):
     last = None
     for (e, k, pts, a, b), d in zip(work, gap):
         f = dict(e, pts=pts, a=a, b=b)
-        if d <= 20:                                    # the map draws the line through or against a house
+        floor = min(e["width"], round(FLOOR[e["r"]["c"]] * 100))
+        if d <= 20 and (e["passage"] or e["r"]["c"] not in MAIN):   # the map draws the line through or against a house
             stats["pieces_through_building"] += not e["passage"]
-            f["passage"], f["width"] = True, 100
+            f["passage"], f["width"] = True, floor
+        elif d * 2 - 10 < floor:
+            f["width"], f["tight"] = floor, True
+            stats["pieces_tight"] += 1
         elif d * 2 - 10 < e["width"]:
             f["width"] = int(d * 2 - 10)
             stats["pieces_narrowed"] += 1
-            stats["pieces_under_1m"] += f["width"] < 100
-        if k and last["width"] == f["width"] and last["passage"] == f["passage"]:
+        if k and all(last[key] == f[key] for key in ("width", "passage", "tight")):
             last["pts"], last["b"] = np.vstack([last["pts"], pts[1:]]), b
         else:
             out.append(f)

@@ -4,9 +4,11 @@ Map data (c) OpenStreetMap contributors, available under the Open Database Licen
 
 This database is a modified extract. Changes: cut to a rectangle over Kolkata; most names, all
 operators, brands, phone numbers and websites removed; the insides of defence, port, airport, power,
-prison and water-plant ground removed; shapes repaired, moved to a local metric grid and rounded to
+prison and water-plant ground removed where the map marks such ground or our own list names it
+(Tools/Geo/closed_ground.json; rivers, dock basins, canals, main roads and through railways stay); shapes repaired, moved to a local metric grid and rounded to
 1 cm; long street outlines cut into plots by rule; street widths estimated; heights and gaps filled
 from the sources below. Cut plots, widths and default heights are estimates, not survey results.
+Heights of a few towers over 100 m come from a published list (Tools/Geo/tall_buildings.json).
 
 Building outlines missing from the map, and building heights:
   Google Open Buildings v3 and Open Buildings 2.5D Temporal (2023), CC BY 4.0. Modified.
@@ -21,5 +23,6 @@ Ground level:
   Contains modified data: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and
   (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and
   ESA; all rights reserved.
-  TO DO before release: add the no-liability sentence word for word from the Copernicus licence.
+  The organisations in charge of the Copernicus programme by law or by delegation do not incur any
+  liability for any use of the Copernicus WorldDEM-30.
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

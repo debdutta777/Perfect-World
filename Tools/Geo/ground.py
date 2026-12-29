@@ -38,7 +38,7 @@ def sample_grid(col, row, step, side, half):
 
 def main():
     arg = sys.argv[sys.argv.index("--tiles") + 1] if "--tiles" in sys.argv else "first"
-    folder = g.WORK / "ground"
+    folder = g.cache_for(g.WORK / "ground", __file__, shapes.EXTRACT, shapes.GAPS)
     todo = [t for t in g.parse_tiles(arg) if not (folder / f"{g.tile_name(*t)}.json").exists()]
     dem, tr = smooth_ground()
     print("ground", float(dem.min()), float(dem.max()), "todo", len(todo), flush=True)

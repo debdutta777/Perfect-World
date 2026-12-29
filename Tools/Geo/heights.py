@@ -67,7 +67,7 @@ def tile_rows(col, row, buildings, files, tf):
 
 def main():
     arg = sys.argv[sys.argv.index("--tiles") + 1] if "--tiles" in sys.argv else "first"
-    folder = g.WORK / "heights"
+    folder = g.cache_for(g.WORK / "heights", __file__, shapes.EXTRACT, shapes.GAPS)
     tiles = [t for t in g.parse_tiles(arg) if not (folder / f"{g.tile_name(*t)}.json").exists()]
     files = sources()
     assert files, "no height files yet"

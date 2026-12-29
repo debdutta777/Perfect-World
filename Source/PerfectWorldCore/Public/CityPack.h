@@ -14,8 +14,9 @@ namespace PerfectWorld
 {
 // ===== CITY FRAME CONSTANTS (Docs/KOLKATA_CITY_PLAN.md section 3) =================================
 // The only C++ definition in this branch. Tools/Geo/citygeo.py holds the same numbers for the
-// pipeline, and Tools/Geo/test_geo.py fails if the two differ. When CityFrame.h lands, keep one of
-// the two definitions and let the other name refer to it.
+// pipeline, and Tools/Geo/test_geo.py fails if the two differ. When CityFrame.h is in the same
+// branch, test_geo.py compares it too; then take the first four values from CityFrame.h
+// (ProjectionOrigin, GameOrigin) and keep only the tile grid here.
 namespace CityFrameConstants
 {
 /** Transverse Mercator on WGS84, scale 1, no false easting or northing. */
@@ -138,6 +139,8 @@ struct CityPackRoad
     /** Not joined to the main street net in the source map. */
     bool Island = false;
     bool FootOnly = false;
+    /** A mapped house stands inside WidthCm, the least width for this class: the overlay has to settle it. */
+    bool Tight = false;
     std::int32_t Layer = 0;
     std::int32_t WidthCm = 0;
     std::int32_t Lanes = 0; // 0 when the map does not say

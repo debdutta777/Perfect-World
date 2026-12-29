@@ -38,6 +38,7 @@ def main():
         report[f"{lat},{lon}"] = {"renderTiles": len(places), "mappedOutlines": facts(mapped, places),
                                   "afterGapFillingAndPlotCuts": facts(plots, places), "facts": dict(city.stats)}
         print(lat, lon, json.dumps(report[f"{lat},{lon}"]), flush=True)
+    report["inputs"] = {p.name: g.sha256(p) for p in (shapes.EXTRACT, shapes.GAPS)}
     g.replace_atomic(g.KOLKATA_GEO / "reports/density.json", json.dumps(report, indent=1) + "\n")
 
 

@@ -181,7 +181,9 @@ void TestRealTiles(const fs::path& folder)
         for (const CityPackRoad& r : t.Roads)
         {
             outside += static_cast<std::size_t>(std::count_if(r.Inner.begin(), r.Inner.end(), [](auto& p) { return !Inside(p); }));
-            Check(r.WidthCm >= 30, name + " road has a width");
+            Check(r.WidthCm >= 80, name + " road can be walked");
+            const bool main = r.Class <= CityPackRoadClass::Tertiary && !r.Passage;
+            Check(!main || r.WidthCm >= 350, name + " main street is wide enough");
         }
         for (const auto& a : t.Water)
             for (const CityPackRing& ring : a.Rings)

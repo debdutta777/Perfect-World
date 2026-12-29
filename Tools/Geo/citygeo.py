@@ -132,6 +132,19 @@ def sha256(path):
     return h.hexdigest()
 
 
+def cache_for(folder, script, *inputs):
+    """Folder for resumable parts. It is emptied when an input file or the code changed, so old and new parts never mix."""
+    code = [pathlib.Path(script).resolve(), HERE / "shapes.py", HERE / "citygeo.py"]
+    stamp = dump({p.name: sha256(p) for p in (*code, *inputs)})
+    folder.mkdir(parents=True, exist_ok=True)
+    note = folder / "made_from.txt"
+    if not note.exists() or note.read_text(encoding="utf-8") != stamp:
+        for old in folder.glob("*.json"):
+            old.unlink()
+        replace_atomic(note, stamp)
+    return folder
+
+
 def stable_hash(text):
     """48 bits, 12 hex digits: the last part of a building ID."""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]

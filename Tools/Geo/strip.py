@@ -1,13 +1,14 @@
 """Step 3, strip. Turns the private clip into the first released input: release/osm_extract.jsonl.zst.
 
 Only the tags listed here survive, names only through names.py. Interiors of defence, port, airside,
-power, prison and water-plant ground are blanked: their buildings, minor roads and points are dropped
-and one unlabelled "closed" outline is kept. Also writes work/dropped_names.txt (private, for review).
+power, prison and water-plant ground are blanked: buildings, minor roads, sidings, ponds, moats, drains,
+land outlines and points inside are cut away and one unlabelled "closed" outline is kept. Rivers, canals,
+main roads and through railways that cross such ground stay, because they are public or seen from outside. Also writes work/dropped_names.txt (private, for review).
 
 Record: {"k": kind, "i": osm id, "g": geometry, ...}. Geometry is integer 1e-7 degrees, delta coded:
 a line is [lon, lat, dlon, dlat, ...]; an area is a list of polygons, each a list of rings.
 """
-import collections, pathlib, re, sys
+import collections, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import osmium, shapely
 from shapely import STRtree
@@ -79,6 +80,12 @@ def is_closed(t):
             or t.get("amenity") == "prison") and t.get("leisure") != "park"
 
 
+def closed_by_hand():
+    """Way numbers of closed ground that the map tags only as works land: closed_ground.json."""
+    rows = json.loads((g.HERE / "closed_ground.json").read_text(encoding="utf-8"))["outlines"]
+    return {w for row in rows for w in row["ways"]}
+
+
 def rings(area):
     out = []
     for outer in area.outer_rings():
@@ -116,10 +123,17 @@ def coded_area(shape):
 def main():
     out = g.RELEASE / "osm_extract.jsonl.zst"
     clip = str(g.WORK / "clip.osm.pbf")
-    closed = []
+    closed, listed, found = [], closed_by_hand(), set()
     for o in osmium.FileProcessor(clip).with_areas():
-        if o.is_area() and is_closed(o.tags):
+        if not o.is_area():
+            continue
+        by_hand = o.from_way() and o.orig_id() in listed
+        if by_hand:
+            found.add(o.orig_id())
+        if by_hand or is_closed(o.tags):
             closed.append(shapely.make_valid(rings(o)))
+    if found != listed:                                # a newer map may have renumbered them: never release open ground
+        sys.exit(f"closed_ground.json: ways not in this map file: {sorted(listed - found)}")
     closed = [p for p in closed if not p.is_empty]
     union = shapely.union_all(closed)
     parts = polys(union)
@@ -129,6 +143,21 @@ def main():
 
     def inside(geometry):
         return any(parts[i].intersects(geometry) for i in tree.query(geometry))
+
+    def outside(geometry):
+        """The part of a shape that is not on closed ground."""
+        hit = [parts[i] for i in tree.query(geometry) if parts[i].intersects(geometry)]
+        if not hit:
+            return geometry
+        if not geometry.is_valid:
+            geometry = shapely.make_valid(geometry)
+        counts["cut_by_closed_ground"] += 1
+        return geometry.difference(shapely.union_all(hit))
+
+    def line_runs(line, blank):
+        """Coordinate runs of a line; the parts on closed ground are left out when blank is set."""
+        left = outside(line) if blank else line
+        return [list(p.coords) for p in getattr(left, "geoms", [left]) if p.geom_type == "LineString" and not p.is_empty]
 
     counts, dropped, kept = collections.Counter(), collections.Counter(), collections.Counter()
 
@@ -161,7 +190,7 @@ def main():
                 cls = first(PROTECTED, t)
                 if cls is None and t.get("historic") not in (None, "no"):
                     cls = "monument"
-                if cls:
+                if cls and not inside(pt):
                     put("protected", ident, geometry, c=cls)
                 kind = None
                 if t.get("place") in ("suburb", "neighbourhood", "quarter", "village", "town", "locality", "city", "hamlet"):
@@ -233,10 +262,13 @@ def main():
                             pv=t.get("access") in ("private", "no"), bp=t.get("tunnel") == "building_passage" or t.get("covered") == "yes",
                             **common, **name_fields("bridge" if bridge else "road", t))
                 if rw in RAIL:
-                    put("rail", f"w{o.id}", coded([(p[1], p[2]) for p in pts]), c=rw, yd=t.get("service") is not None,
-                        **common)
+                    yard = t.get("service") is not None or rw in ("disused", "abandoned", "construction")
+                    for j, run in enumerate(line_runs(line, yard)):
+                        put("rail", f"w{o.id}" + (f".{j}" if j else ""), coded(run), c=rw, yd=t.get("service") is not None, **common)
                 if ww in WATERWAY:
-                    put("waterway", f"w{o.id}", coded([(p[1], p[2]) for p in pts]), c=ww, **common, **name_fields("waterway", t))
+                    label = name_fields("waterway", t)
+                    for j, run in enumerate(line_runs(line, ww not in ("river", "canal"))):
+                        put("waterway", f"w{o.id}" + (f".{j}" if j else ""), coded(run), c=ww, **common, **label)
             elif o.is_area():
                 ident = ("w" if o.from_way() else "r") + str(o.orig_id())
                 try:
@@ -250,7 +282,7 @@ def main():
                 cls = first(PROTECTED, t)
                 if cls is None and t.get("historic") not in (None, "no"):
                     cls = "monument"
-                if cls:
+                if cls and not inside(shape.representative_point()):
                     put("protected", ident, coded_area(shape), c=cls)
                 if b and b != "no":
                     if inside(shape.representative_point()):
@@ -264,8 +296,15 @@ def main():
                     continue
                 if t.get("natural") == "water" or t.get("waterway") == "riverbank" or t.get("landuse") in ("reservoir", "basin"):
                     sub = t.get("water") or ("river" if t.get("waterway") == "riverbank" else "")
-                    put("water", ident, coded_area(shape), c={"river": "river", "canal": "canal", "lake": "lake", "reservoir": "lake", "basin": "lake"}.get(sub, "pond"),
-                        **name_fields("water", t))
+                    kind = {"river": "river", "canal": "canal", "lake": "lake", "reservoir": "lake", "basin": "lake"}.get(sub, "pond")
+                    if kind not in ("river", "canal"):
+                        shape = outside(shape)
+                        if not polys(shape):
+                            continue
+                    put("water", ident, coded_area(shape), c=kind, **name_fields("water", t))
+                    continue
+                shape = outside(shape)
+                if not polys(shape):
                     continue
                 if t.get("highway") in ("pedestrian", "footway", "service") and t.get("area") == "yes":
                     put("land", ident, coded_area(shape), c="paved")

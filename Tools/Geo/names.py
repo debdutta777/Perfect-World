@@ -40,6 +40,7 @@ BLOCKED = re.compile(
     r"library|institution|co-?operative|sporting|sarbojaneen|memorial|sluice|shamshan|crematorium|burial|kmda|"
     r"lamp|compound|quarters|driveway|seating|heights|city centre|"
     r"petrol|pump|power ?house|substation|water ?works|treatment|"
+    r"nbcc|shapoorji|bata|lions|don bosco|community hall|pump ?house|quaters?|"
     r"private|gate ?no|parking|wipro|tcs|infosys|cognizant|reliance|tata|birla|google|amazon|itc|"
     r"metro cash|big ?bazar|spencer|dlf|unitech|godrej|merlin|ambuja|cesc)\b|"
     r"https?:|www\.|@|\+?\d[\d \-]{7,}\d|"
@@ -62,8 +63,25 @@ WELL_KNOWN = {"College Street", "College Row", "Church Lane", "Strand Bank Road"
 GENERIC = re.compile(r"^(the )?(local |service |private |foot |main )?(road|lane|street|park|garden|lake|jheel|flyover|bridge|path|ghat|square|canal)\.?$", re.I)
 
 
+# Found by reading the whole kept list once (29 December 2026): businesses, estates, institutions, private or
+# meaningless names that have the form of a public place. Compared without regard to capitals.
+DROP = {n.lower() for n in (
+    "Avani Oxford Road", "panache park", "Kaikhali Chiriabagan Complex Park", "mitra gardens", "ROY GARDEN", "CKCL Park",
+    "Melabagan Estate", "Acharya Jagadish Chandra Bose Indian Botanic Garden", "BSS Recreational Park", "kamarhati origin park",
+    "kamarhati origin second park", "gitanjwali stadium garden", "Railway Quarter Park", "SERMC Park", "BNR ground park",
+    "BNR South Colony", "KFR Ground Park", "PNT Park", "Wireless Park", "Energy Education Park", "SISU MANGAL PARK",
+    "Salkia Sanghashree Maidan", "Rabindra Tirtha Shishu Udyan", "Alaktika", "Uttara", "Kyd Monument", "AB-AC Event Park",
+    "very small park", "common park", "Median island park", "chotodol playing ground park", "Path inside Indrani Park",
+    "83A, Jawpur Road", "Kalikapur Road, Rupanjali Park", "Dock Eastern Boundary Road", "Cold Dock Depot Road", "scout park",
+    "Kamarhati Municipality children's park", "Dumurjola Stadium Park")}
+# Wrong or misspelt English names in the map: kept name -> (English, Bengali or None to keep it).
+FIX = {"Vidyasagar Flyover": ("Vidyasagar Setu", None), "Vidyasagar Flyover Ramp": ("Vidyasagar Setu Ramp", None),
+       "Vidyapati Flyover": ("Vidyapati Flyover", ""), "Ladis Park": ("Ladies Park", None),
+       "Lee ROad (OC Ganguly Street)": ("Lee Road (OC Ganguly Street)", None), "jagacha lake": ("Jagacha Lake", None)}
+
+
 def blocked(text):
-    return bool(BLOCKED.search(text))
+    return bool(BLOCKED.search(text)) or text.lower() in DROP
 
 
 def allowed(kind, text, bengali=False):
@@ -88,5 +106,8 @@ def pick(kind, tags):
     # One blocked spelling blocks the feature: "XYZ School Road" in any script is dropped whole.
     if any(blocked(_clean(t)) and _clean(t) not in WELL_KNOWN for t in (name, en, bn)):
         return "", ""
-    return (allowed(kind, en) or allowed(kind, name),
-            allowed(kind, bn, True) or allowed(kind, name, True))
+    english, bengali = allowed(kind, en) or allowed(kind, name), allowed(kind, bn, True) or allowed(kind, name, True)
+    if english in FIX:
+        right, other = FIX[english]
+        return right, bengali if other is None else other
+    return english, bengali

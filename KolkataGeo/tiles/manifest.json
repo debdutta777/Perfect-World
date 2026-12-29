@@ -4,10 +4,10 @@
  "gridNorthN": 14080,
  "gridWestE": -15616,
  "inputs": {
-  "building_heights.jsonl.zst": "5dbebb4c88674ecf1ef27613369743879d240313b3466834f87a3a282f6713a9",
-  "gap_outlines.jsonl.zst": "8b16672a3af07a54d6a9d7318a8d73a24560d60d32095c99f4f5bea0272ed8d9",
-  "ground_trees.jsonl.zst": "360c1851ecc560f69759c58940247050df8492afd66a5aff915fc4cb2129745e",
-  "osm_extract.jsonl.zst": "fcd04654073a8700c49466e8bface756afd6b496b25a8423f2bd803d63792863"
+  "building_heights.jsonl.zst": "5c2e0288d2482f00e7500a777ac48ada451f9552303afec45a4a18e9d39140ff",
+  "gap_outlines.jsonl.zst": "04b985ee66407472462db747d4f743551b8e4e5d6f69dbdc82c0518560f78cfa",
+  "ground_trees.jsonl.zst": "445e1a30f13f5c1b2d0e6d01c47129b0bbd6af65df8cf196389cd5d65839efe8",
+  "osm_extract.jsonl.zst": "e2bd33bb144d0b8553c044c4187f7198972caf365d70cc9820daed89a6d0c460"
  },
  "licence": "ODbL-1.0",
  "projection": "+proj=tmerc +lat_0=22.555 +lon_0=88.37 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +units=m",
@@ -25,27 +25,27 @@
    "water": 2
   },
   "t29_16.pwtile": {
-   "buildings": 349,
-   "bytes": 12644,
-   "edges": 61,
-   "sha256": "1c09b273808135d0cb83f067d60aca404a1505be93de954dde349daedbc56731",
-   "trees": 142,
+   "buildings": 365,
+   "bytes": 13721,
+   "edges": 58,
+   "sha256": "2cab81644374917f83c1e53078626cdfbbd6fa63389b83734957381ad70c74f4",
+   "trees": 141,
    "water": 2
   },
   "t30_15.pwtile": {
-   "buildings": 378,
-   "bytes": 14963,
-   "edges": 112,
-   "sha256": "145cb7a6a10270a281b038c6ba65446cb26ac55fd1a014b89b9fb4aa436a3159",
-   "trees": 183,
+   "buildings": 427,
+   "bytes": 17220,
+   "edges": 110,
+   "sha256": "8911adaf36b0a8c02bae3c46d2e2c3922f9f85f971d552f64ef5aa051e3048fa",
+   "trees": 179,
    "water": 2
   },
   "t30_16.pwtile": {
-   "buildings": 885,
-   "bytes": 29269,
-   "edges": 195,
-   "sha256": "bb2daffe1350ecf90d019ec8f97182ee7e7830a7da9dfd2db7ccc81c5085cd98",
-   "trees": 306,
+   "buildings": 952,
+   "bytes": 32487,
+   "edges": 191,
+   "sha256": "999e1f0f1e15791a87c7f1213b75139fd7ee944b0e8c3349fde6414e8fafd19e",
+   "trees": 295,
    "water": 3
   }
  }

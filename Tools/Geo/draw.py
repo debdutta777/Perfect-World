@@ -106,6 +106,8 @@ def tiles_picture(folder, out, px_per_m=3.0):
         label(d, ((t["col"] - c0) * W / cols + 80, (t["row"] - r0) * H / rows + 24), g.tile_name(t["col"], t["row"]), 24, "#c00")
         for key in ("edges", "waterways", "water", "land"):
             for e in t[key]:
+                if key == "waterways" and (t["col"], t["row"]) != max(tiles):
+                    continue                           # the source runs the canal line on into the river
                 name = t["names"][e["name"]][0]
                 if name and name not in seen:
                     pts = e.get("pts") or (e["rings"][0] if "rings" in e else [t["nodes"][e["a"]][:2], t["nodes"][e["b"]][:2]])
@@ -132,7 +134,7 @@ def gate_sites():
 
 
 def gate_mark(d, x, y, site, r):
-    colour = {"pass": "#008a2e", "move": "#d07000", "drop": "#c00000"}.get(site["result"], "#555")
+    colour = {"pass": "#008a2e", "move": "#d07000", "ask": "#c00000"}.get(site["result"], "#555")
     d.ellipse([x - r, y - r, x + r, y + r], outline=colour, width=6, fill="white")
     d.text((x, y), site["rank"], fill=colour, font=font(int(r * 1.2)), anchor="mm")
     label(d, (x, y + r + 16), f"{site['number']} {site['name']}", max(16, int(r * 0.8)), colour)
@@ -206,7 +208,7 @@ def overview(out, metres_per_px=4.0):
     from shapely.geometry import box
     lon = [g.WEST] * 40 + [g.EAST] * 40 + [g.WEST]
     lat = list(np.linspace(g.SOUTH, g.NORTH, 40)) + list(np.linspace(g.NORTH, g.SOUTH, 40)) + [g.SOUTH]
-    x, y = g.en_to_grid(*g.to_en(lon, lat))
+    x, y = g.en_to_grid(*g.to_en(np.array(lon), np.array(lat)))
     d.line((np.column_stack([x, y]) * s).ravel().tolist(), fill="#c00", width=3)
     for site in gate_sites():
         x, y = g.en_to_grid(site["e"], site["n"])

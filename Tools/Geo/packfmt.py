@@ -24,7 +24,7 @@ LAND_KINDS = ["closed", "park", "pitch", "grass", "scrub", "wood", "farm", "wetl
 POINT_KINDS = ["suburb", "neighbourhood", "quarter", "village", "town", "locality", "city", "hamlet", "ghat", "bus_stop",
                "signals", "lamp", "station", "metro_station", "tram_stop", "metro_entrance", "ferry", "tree"]
 B_GOOGLE, B_SPLIT, B_TALL_UNKNOWN = 1, 2, 4
-R_ONEWAY, R_BRIDGE, R_TUNNEL, R_PRIVATE, R_PASSAGE, R_ISLAND, R_FOOT = 1, 2, 4, 8, 16, 32, 64
+R_ONEWAY, R_BRIDGE, R_TUNNEL, R_PRIVATE, R_PASSAGE, R_ISLAND, R_FOOT, R_TIGHT = 1, 2, 4, 8, 16, 32, 64, 128
 L_BRIDGE, L_TUNNEL, L_YARD, L_IN_WATER_AREA = 1, 2, 4, 8
 
 

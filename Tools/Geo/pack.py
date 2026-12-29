@@ -52,12 +52,12 @@ def assign_heights(buildings, table, hand):
     for b in buildings:
         r = b["r"]
         b["tall_unknown"] = False
-        if r.get("h"):
+        if b["parent"].removeprefix("osm:") in hand:   # over 100 m a published height beats the map's floor count
+            b["height"], b["rule"] = round(hand[b["parent"].removeprefix("osm:")]["height_m"] * 100), 4
+        elif r.get("h"):
             b["height"], b["rule"] = round(r["h"] * 100), 0
         elif r.get("l"):
             b["height"], b["rule"] = round(r["l"] * 310), 1
-        elif b["parent"].removeprefix("osm:") in hand:
-            b["height"], b["rule"] = round(hand[b["parent"].removeprefix("osm:")]["height_m"] * 100), 4
         elif b["raster"] and b["raster"] >= 200:
             # At the raster's 100 m ceiling the value is only a lower bound. It is kept, because a
             # neighbourhood default would turn a tower into a house, and flagged for the hand list.
@@ -203,7 +203,7 @@ def finish(t, part, ground, lock, wet):
     for r, e, a, z, run in part["edges"]:
         flags = (pf.R_ONEWAY * bool(r.get("ow")) | pf.R_BRIDGE * bool(r.get("br")) | pf.R_TUNNEL * bool(r.get("tu"))
                  | pf.R_PRIVATE * bool(r.get("pv")) | pf.R_PASSAGE * e["passage"] | pf.R_ISLAND * e["island"]
-                 | pf.R_FOOT * (r["c"] in shapes.FOOT))
+                 | pf.R_FOOT * (r["c"] in shapes.FOOT) | pf.R_TIGHT * e["tight"])
         edges.append(dict(way=int(r["i"][1:].split(".")[0]), a=at[a], b=at[z], flags=flags, layer=r.get("ly", 0),
                           width=e["width"], lanes=r.get("ln", 0), name=name(r), inner=[(x - ox, y - oy) for x, y in run[1:-1]],
                           **{"class": pf.ROAD_CLASSES.index(r["c"])}))

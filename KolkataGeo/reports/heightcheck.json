@@ -67,7 +67,145 @@
    "medianBias": 9.1
   }
  },
- "pass": true,
+ "towers": {
+  "columns": [
+   "osm id",
+   "published m",
+   "map m",
+   "map value from",
+   "raster median m",
+   "raster p90 m"
+  ],
+  "rows": [
+   [
+    "w1041211283",
+    145.1,
+    124.0,
+    "floors",
+    96.0,
+    99.0
+   ],
+   [
+    "w359501868",
+    106.75,
+    103.0,
+    "height",
+    63.5,
+    96.0
+   ],
+   [
+    "w425988279",
+    152.4,
+    124.0,
+    "floors",
+    98.0,
+    99.0
+   ],
+   [
+    "w425988281",
+    167.7,
+    139.5,
+    "floors",
+    98.0,
+    99.0
+   ],
+   [
+    "w425988283",
+    167.7,
+    139.5,
+    "floors",
+    97.5,
+    98.5
+   ],
+   [
+    "w425988284",
+    152.4,
+    139.5,
+    "floors",
+    95.5,
+    98.5
+   ],
+   [
+    "w425988286",
+    152.4,
+    124.0,
+    "floors",
+    95.5,
+    99.0
+   ],
+   [
+    "w425988287",
+    152.4,
+    139.5,
+    "floors",
+    96.5,
+    99.0
+   ],
+   [
+    "w425988289",
+    152.4,
+    139.5,
+    "floors",
+    97.5,
+    99.0
+   ],
+   [
+    "w844124694",
+    152.0,
+    93.0,
+    "floors",
+    98.5,
+    99.0
+   ],
+   [
+    "w844124695",
+    152.0,
+    93.0,
+    "floors",
+    96.5,
+    97.5
+   ],
+   [
+    "w850238301",
+    260.0,
+    268.0,
+    "height",
+    96.5,
+    98.5
+   ]
+  ],
+  "checked": 12,
+  "rasterSeesATower": 12,
+  "note": "Matched by name and place against a published list, not measured. The raster stops at 100 m."
+ },
+ "passes": {
+  "planTestAllTogether": true,
+  "mappedHeightsOnly": false,
+  "floorCountsOnly": true,
+  "tenTowersOver100mChecked": true
+ },
+ "conclusion": "The skyline is approximate: buildings over about 16 m mostly read too low.",
+ "inputs": {
+  "osm_extract.jsonl.zst": "e2bd33bb144d0b8553c044c4187f7198972caf365d70cc9820daed89a6d0c460",
+  "heightRasters": [
+   "tile_5AFcBTYQkOQ.tif",
+   "tile_AWd_TK7xrzI.tif",
+   "tile_P5ZVx2IESiU.tif",
+   "tile_yQh4ZZb6AMo.tif",
+   "tile_2HLVGgE588Q.tif",
+   "tile_7DDFHXvWOd8.tif",
+   "tile_gVzuclRtHww.tif",
+   "tile_m0a5ekVvF5M.tif",
+   "tile_pmtDoAzrQo8.tif",
+   "tile_qO3pu8BiVlU.tif",
+   "tile_rtE3KMmlIuo.tif",
+   "tile_Rzy3kb7_Y2U.tif",
+   "tile_sHh_doD-bTo.tif",
+   "tile_TBtjaPTq9tw.tif",
+   "tile_tuazah8QWXA.tif",
+   "tile_y4LzTxnuGGc.tif"
+  ]
+ },
  "taggedAt95mOrMore": {
   "columns": [
    "osm id",

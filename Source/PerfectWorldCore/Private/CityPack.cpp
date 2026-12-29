@@ -499,7 +499,7 @@ void ReadRoads(Reader& in, CityPackTile& tile)
         road.NodeA = in.Index(tile.Nodes.size());
         road.NodeB = in.Index(tile.Nodes.size());
         road.Class = in.Enum<CityPackRoadClass>();
-        const std::uint8_t flags = in.Flags(127);
+        const std::uint8_t flags = in.Flags(255);
         road.OneWay = (flags & 1) != 0;
         road.Bridge = (flags & 2) != 0;
         road.Tunnel = (flags & 4) != 0;
@@ -507,6 +507,7 @@ void ReadRoads(Reader& in, CityPackTile& tile)
         road.Passage = (flags & 16) != 0;
         road.Island = (flags & 32) != 0;
         road.FootOnly = (flags & 64) != 0;
+        road.Tight = (flags & 128) != 0;
         road.Layer = in.Small(-9, 9);
         road.WidthCm = in.SmallUnsigned(10'000);
         road.Lanes = in.SmallUnsigned(12);
