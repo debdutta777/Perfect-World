@@ -178,6 +178,11 @@ void AppendProprietorsWorkdaySteps(TArray<FStepDef>& OutSteps);
 void AppendJournalStateSteps(TArray<FStepDef>& OutSteps);
 /** R4-05: real conversations, then pause > Today shows core truth before and after Continue (PerfectWorldAcceptanceJournalUI.cpp). */
 void AppendJournalTodaySteps(TArray<FStepDef>& OutSteps);
+/**
+ * Whether to greet a person again who answered "walking" at game minute WalkingAt (-1: not greeted yet). Every conversation drops the clock's
+ * sub-minute carry, so greeting again within the same minute, frame after frame, stops the clock and the person never arrives.
+ */
+constexpr bool MayGreetAgain(int64 WalkingAt, int64 Now) { return WalkingAt != Now; }
 /** R5-02: real home visits in both cameras and a fresh-process agreement Continue pair. */
 void AppendHomesRound5Steps(TArray<FStepDef>& OutSteps);
 /** R6-04: ring, admission, entry, Talk and Leave at the alley house and the stair flats in both cameras; a fresh-process agreement pair. */

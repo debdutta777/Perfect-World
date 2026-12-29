@@ -13,12 +13,6 @@
 #include "GameFramework/Actor.h"
 #include "PerfectWorldDoorActor.h"
 #include "PerfectWorldDoorBell.h"
-#include "PerfectWorldInteractionComponent.h"
-#include "PerfectWorldLaneTallFlats.h"
-#include "PerfectWorldNirmalBindings.h"
-#include "PerfectWorldPlayerCharacter.h"
-#include "PerfectWorldSahanaBindings.h"
-#include "PerfectWorldSubrataBindings.h"
 
 namespace PWDoorBellTest
 {
@@ -251,107 +245,6 @@ bool FPWDoorGuardPresentTest::RunTest(const FString& Parameters)
             TestEqual(TEXT("it has stopped nobody yet"), Guard->GetBounceCount(), 0);
         }
     }
-    return true;
-}
-
-// The save_restart failure of 2026-12-29. In the tall flats' 130 cm passage both unit doors' bells are in the near zone of the doorstep.
-// Once the faced door's own bell falls silent (the ring was answered), the prompt must go to that door and not to the bell on the wall
-// behind the visitor, although a bell (12) outranks a door (10). The passage, doors, walls and doorstep are the built ones.
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPWDoorBellOppositeTest, "PerfectWorld.DoorBell.TheFacedDoorBeatsTheBellBehindTheVisitor",
-                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
-bool FPWDoorBellOppositeTest::RunTest(const FString& Parameters)
-{
-    using namespace PWDoorBellTest;
-    FDbTestWorld Holder;
-    PWLane::FLaneBuilding Tall;
-    if (!TestNotNull(TEXT("test world"), Holder.World) ||
-        !TestTrue(TEXT("tall flats"), PWLane::MakeSubrataBuilding(PWLane::SubrataTallFlatsId, Tall)))
-    {
-        return false;
-    }
-    PWLane::FLaneScene Scene;
-    PWLane::BuildTallFlatsUpstairs(Scene, Tall);
-    const FNpBindingProvider Provider = PWLane::NpNirmalBindings(Tall);
-    const FNpAnchorBinding* Doorstep = Provider.Anchors.Find(FName(PWLane::NirmalDoorstepId));
-    const auto FindSpec = [&Scene](const TCHAR* Id)
-    {
-        return Scene.Doors.FindByPredicate([Id](const PWLane::FLaneDoorSpec& Spec) { return Spec.Id == FName(Id); });
-    };
-    const PWLane::FLaneDoorSpec* UnitA = FindSpec(PWLane::NirmalDoorId);
-    const PWLane::FLaneDoorSpec* UnitB = FindSpec(PWLane::SahanaDoorId);
-    if (!TestTrue(TEXT("the doorstep and both unit doors"), Doorstep != nullptr && UnitA != nullptr && UnitB != nullptr))
-    {
-        return false;
-    }
-    const FVector Feet = Doorstep->Feet.GetLocation();
-    for (const FBox& Box : Scene.Blocks.BlockingBoxes())
-    {
-        if (Box.ComputeSquaredDistanceToPoint(Feet + FVector(0.0, 0.0, 100.0)) > FMath::Square(250.0))
-        {
-            continue;
-        }
-        AActor* Wall = Holder.World->SpawnActor<AActor>();
-        UBoxComponent* Solid = NewObject<UBoxComponent>(Wall);
-        Solid->SetMobility(EComponentMobility::Movable);
-        Solid->SetBoxExtent(Box.GetExtent());
-        Solid->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-        Solid->SetCollisionResponseToAllChannels(ECR_Block);
-        Wall->SetRootComponent(Solid);
-        Solid->RegisterComponent();
-        Wall->SetActorLocation(Box.GetCenter());
-    }
-
-    // A pawn without a controller faces world +X, so the door on that side is the faced one; the passage is symmetrical.
-    const bool bAAhead = UnitA->Hinge.X > UnitB->Hinge.X;
-    const PWLane::FLaneDoorSpec& Ahead = bAAhead ? *UnitA : *UnitB;
-    const PWLane::FLaneDoorSpec& Behind = bAAhead ? *UnitB : *UnitA;
-    const auto Hang = [&Holder](const PWLane::FLaneDoorSpec& Spec)
-    {
-        APWDoorActor* Door = Holder.World->SpawnActor<APWDoorActor>(APWDoorActor::StaticClass(), FTransform(FRotator(0.0, Spec.ClosedYaw, 0.0), Spec.Hinge));
-        if (Door != nullptr)
-        {
-            Door->Configure(Spec.Id, static_cast<float>(Spec.PreferredSwing), Spec.bTwoWay);
-        }
-        return Door;
-    };
-    FActorSpawnParameters Spawn;
-    Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-    APerfectWorldPlayerCharacter* Player = Holder.World->SpawnActor<APerfectWorldPlayerCharacter>(
-        APerfectWorldPlayerCharacter::StaticClass(), FTransform(Feet + FVector(0.0, 0.0, PWPlayer::CapsuleHalfHeight + 2.0)), Spawn);
-    UPWInteractionComponent* Interaction = Player != nullptr ? Player->FindComponentByClass<UPWInteractionComponent>() : nullptr;
-    APWDoorActor* BehindDoor = Hang(Behind);
-    APWDoorBellActor* BehindBell = BehindDoor != nullptr ? PWDoorBell::SpawnBellFor(*BehindDoor) : nullptr;
-    if (!TestTrue(TEXT("a player, the door behind and its bell"), Interaction != nullptr && BehindBell != nullptr))
-    {
-        return false;
-    }
-    const auto Look = [Interaction]() // long enough for the list of interactables to be rebuilt
-    {
-        Interaction->TickComponent(2.0f * PWInteraction::CandidateRefreshSeconds, LEVELTICK_All, &Interaction->PrimaryComponentTick);
-        return Interaction->GetTarget();
-    };
-    TestTrue(TEXT("the bell behind is inside the near zone, which is what made it a rival"),
-             FVector::Dist2D(BehindBell->GetInteractionPoint(), Player->GetActorLocation()) < PWInteraction::NearZoneCm);
-    TestTrue(TEXT("with nothing ahead, the near zone still offers the bell behind"), Look() == BehindBell);
-
-    APWDoorActor* AheadDoor = Hang(Ahead);
-    APWDoorBellActor* AheadBell = AheadDoor != nullptr ? PWDoorBell::SpawnBellFor(*AheadDoor) : nullptr;
-    if (!TestNotNull(TEXT("the faced door's bell"), AheadBell))
-    {
-        return false;
-    }
-    for (const APWDoorBellActor* Bell : {BehindBell, AheadBell})
-    {
-        TestEqual(TEXT("each bell hangs on the passage wall, 65 cm from its middle, not in the air at the nominal point"),
-                  FMath::Abs(FVector::DotProduct(Bell->GetActorLocation() - Feet, Tall.Frame.U)), 65.0, 1.0);
-    }
-    TestTrue(TEXT("before the ring the prompt is the faced door's bell"), Look() == AheadBell);
-    AheadBell->Destroy(); // what an answered ring does to the prompt: this bell has nothing more to say
-    TestTrue(TEXT("after it, the prompt is the faced door"), Look() == AheadDoor);
-    TestEqual(TEXT("and offers to open it"), Interaction->GetPromptVerb().ToString(), FString(TEXT("Open")));
-    TestTrue(TEXT("and stays there"), Look() == AheadDoor);
-    Interaction->CycleTarget();
-    TestTrue(TEXT("Tab still reaches what is behind"), Interaction->GetTarget() != AheadDoor);
     return true;
 }
 

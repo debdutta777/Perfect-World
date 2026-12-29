@@ -263,6 +263,7 @@ FStepDef JpAcTalkAndChoose(const FString& Name, const FName Person, const FName 
             Sub.FaceWorldPoint(Interactable->GetInteractionPoint());
             if (Interaction->GetTarget() != Npc || !Interaction->IsPromptVisible()) { Rt.Note = TEXT("waiting for the interaction prompt"); return FStepOutcome::Wait(); }
             if (UPWInteractionComponent::IsWorldInputBlocked(Sub.GetPawn())) return FStepOutcome::Fail(TEXT("a menu or conversation owns the input"));
+            if (!PWAcceptance::MayGreetAgain(Rt.LastSize, Life->GetNow())) { Rt.Note = TEXT("the person was walking, not paused; waiting for the next game minute"); return FStepOutcome::Wait(); }
             if (!Interaction->TryInteract()) return FStepOutcome::Fail(TEXT("TryInteract refused"));
             Rt.NextPhase();
             return FStepOutcome::Wait();
@@ -278,6 +279,7 @@ FStepDef JpAcTalkAndChoose(const FString& Name, const FName Person, const FName 
             if (!FString(PWLaneLife::ToFString(Memory->NodeId)).EndsWith(TEXT(".greet")))
             {
                 Talk->LeaveConversation(); // walking, not paused: no choice is offered; try again when the prompt allows
+                Rt.LastSize = Life->GetNow();
                 Rt.Phase = 0;
                 Rt.Note = TEXT("the person was walking, not paused; left and trying again");
                 return FStepOutcome::Wait();

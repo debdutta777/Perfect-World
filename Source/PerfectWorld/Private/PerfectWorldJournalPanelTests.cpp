@@ -14,9 +14,11 @@
 #include "Input/Events.h"
 #include "InputCoreTypes.h"
 #include "LaneJournal.h"
+#include "PerfectWorldAcceptanceSubsystem.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "PerfectWorldFrontEndHUD.h"
 #include "PerfectWorldLaneLifeSubsystem.h"
+#include "TimeContract.h"
 #include "UI/SPWJournalPanel.h"
 #include "UI/SPWPauseMenu.h"
 #include "Widgets/Input/SButton.h"
@@ -381,6 +383,39 @@ bool FJpPauseMenuTodayTest::RunTest(const FString& Parameters)
             Menu->SlatePrepass(1.0f);
         }
         TestEqual(*(Tag + TEXT("the journal is gone")), JpCountTag(Menu, PWJournal::PanelTag), 0);
+    }
+    return true;
+}
+
+// The journal_today failure of 2026-12-29: a person greeted while still walking was greeted again within a few frames, 777 times, and the
+// world clock never left that minute. This plays the step's greeting rule against the core's real clock mode.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FJpGreetingClockTest, "PerfectWorld.JournalPanel.GreetingAWalkerAgainLetsTheClockRun",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FJpGreetingClockTest::RunTest(const FString& Parameters)
+{
+    for (const int64 FrameMs : {12, 38, 100})
+    {
+        PerfectWorld::TimeModeState Clock;
+        int64 Now = 1619, WalkingAt = -1; // Tuesday 08:59; the pause with the choice begins at 09:00
+        const int64 Arrives = 1620;
+        int32 Greetings = 0;
+        int64 Spent = 0;
+        while (Now < Arrives && Spent < 90000)
+        {
+            Now += PerfectWorld::AdvanceRealTime(Clock, FrameMs);
+            Spent += FrameMs;
+            if (Now < Arrives && PWAcceptance::MayGreetAgain(WalkingAt, Now))
+            {
+                PerfectWorld::SetUiPause(Clock, true); // the conversation opens, answers "walking", and is left
+                Spent += 2 * FrameMs;
+                PerfectWorld::SetUiPause(Clock, false);
+                WalkingAt = Now;
+                ++Greetings;
+            }
+        }
+        TestEqual(TEXT("the person arrives"), Now, Arrives);
+        TestTrue(TEXT("within two real seconds"), Spent <= 2000);
+        TestEqual(TEXT("after one greeting in that minute"), Greetings, 1);
     }
     return true;
 }

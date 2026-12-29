@@ -221,6 +221,12 @@ FText APWDoorBellActor::GetInteractionVerb(const APawn* By) const
     return Ring;
 }
 
+int32 APWDoorBellActor::GetInteractionPriority() const
+{
+    const UPWLaneLifeSubsystem* Life = UPWLaneLifeSubsystem::Get(this);
+    return Life != nullptr && Life->IsDoorOpen(DoorId, false) ? PWDoorBell::OpenDoorInteractionPriority : PWDoorBell::InteractionPriority;
+}
+
 FVector APWDoorBellActor::GetInteractionPoint() const
 {
     return GetActorTransform().TransformPositionNoScale(FVector(PWDoorBell::PlateDepthCm + 1.6f, 0.0, -2.6));

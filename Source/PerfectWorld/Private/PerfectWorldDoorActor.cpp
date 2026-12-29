@@ -185,7 +185,7 @@ void APWDoorActor::Settle(const bool bReachedTarget)
         UE_LOG(LogTemp, Display, TEXT("Door %s: something stepped into the swing; it stopped at %.1f degrees and counts as %s."),
                *DoorId.ToString(), CurrentAngle, bOpen ? TEXT("open") : TEXT("closed"));
     }
-    OnSettled.Broadcast(DoorId, bReachedTarget, bOpen, Side);
+    OnSettled.Broadcast(DoorId, bReachedTarget, bOpen, GetSwingSide());
 }
 
 void APWDoorActor::Tick(float DeltaSeconds)

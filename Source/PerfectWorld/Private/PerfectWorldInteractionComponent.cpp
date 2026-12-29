@@ -99,9 +99,18 @@ bool IsBesideOrBehind(const int32 Priority, const FMeasure& Measured)
     return Priority < PWInteraction::FacingMattersBelowPriority && Measured.AngleDegrees > PWInteraction::FrontHalfAngleDegrees;
 }
 
-/** 0 is dead centre and touching; about 1 is the edge of the reach and cone. Lower is better. */
-double Score(const FMeasure& Measured)
+/**
+ * 0 is dead centre and touching; about 1 is the edge of the reach and cone. Lower is better. It is only compared between equal priorities.
+ * Among doors and bells the one looked at wins, however far: the handle of a door standing open is a leaf's width away, and by distance the
+ * street door's open leaf beside the visitor kept the prompt from the flat's door being faced (both say "Close"). The angle is not capped
+ * there, so that turning away from the wrong door always beats SwitchMargin (10 degrees).
+ */
+double Score(const int32 Priority, const FMeasure& Measured)
 {
+    if (Priority < PWInteraction::FacingMattersBelowPriority)
+    {
+        return Measured.AngleDegrees / PWInteraction::ConeHalfAngleDegrees;
+    }
     const double Angle = FMath::Min(Measured.AngleDegrees, PWInteraction::ConeHalfAngleDegrees);
     return 0.5 * (Measured.ReachCm / PWInteraction::ReachCm) + 0.5 * (Angle / PWInteraction::ConeHalfAngleDegrees);
 }
@@ -236,7 +245,7 @@ void CollectCandidates(const UWorld& World, const APawn& Pawn, const FReachFrame
         Candidate.Actor = Actor;
         Candidate.Priority = Interactable->GetInteractionPriority();
         Candidate.bBesideOrBehind = IsBesideOrBehind(Candidate.Priority, Measured);
-        Candidate.Score = Score(Measured);
+        Candidate.Score = Score(Candidate.Priority, Measured);
         Candidate.Verb = Verb;
         Out.Add(Candidate);
     }
@@ -286,7 +295,7 @@ void UPWInteractionComponent::Evaluate()
                 OccludedCount = IsOccluded(*World, *Pawn, *Current, Frame.Eye, Point) ? OccludedCount + 1 : 0;
                 bKeepCurrent = OccludedCount < PWInteraction::OccludedEvaluationsToDrop;
                 CurrentPriority = Interactable->GetInteractionPriority();
-                CurrentScore = Score(Measured);
+                CurrentScore = Score(CurrentPriority, Measured);
                 bCurrentBesideOrBehind = IsBesideOrBehind(CurrentPriority, Measured);
             }
         }

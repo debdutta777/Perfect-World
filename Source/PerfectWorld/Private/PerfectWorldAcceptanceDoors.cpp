@@ -44,12 +44,17 @@ using PWAcceptance::FStepDef;
 using PWAcceptance::FStepOutcome;
 using PWAcceptance::FStepRuntime;
 
-constexpr double DkReachSpotCm = 110.0;   // the visitor stands this far in front of the leaf's centre
+constexpr double DkReachSpotCm = 85.0;    // the visitor stands this far in front of the leaf's centre
 constexpr double DkInsideSpotCm = 170.0;  // and this far inside it when walking in
 constexpr double DkLeafHalfCm = 45.0;
 constexpr double DkFootpathY = 340.0;
 constexpr double DkRoadFootY = -340.0;
-constexpr double DkWalkTolerance = 45.0;
+constexpr double DkWalkTolerance = 45.0;      // waypoints along the footpaths
+constexpr double DkDoorWalkTolerance = 25.0;  // the spots at a door
+// The visitor must be able to shut the door from where the walk may leave them. An open leaf's handle is 78 cm inside the doorway and 52 cm to
+// the side; from 110 cm with a 45 cm tolerance it was up to 238 cm away, and the caretaker's door could never be shut again (2026-12-29).
+static_assert((DkReachSpotCm + DkDoorWalkTolerance + 78.0) * (DkReachSpotCm + DkDoorWalkTolerance + 78.0) + 52.0 * 52.0 <=
+              PWInteraction::ReachCm * PWInteraction::ReachCm, "an open leaf's handle is within reach of the visitor's spot");
 
 enum class EDkAnswer : uint8 { None, Admitted, NoAnswer, NotReceiving };
 
@@ -245,12 +250,13 @@ FStepDef DkClockStep(const FString& Name, const int32 Day, const int32 Hour, con
 }
 
 /** Walks the real pawn to FindTarget's point; Skip (optional) passes the step without walking. */
-FStepDef DkWalkStep(const FString& Name, TFunction<bool(FVector&, FString&)> FindTarget, TFunction<bool()> Skip, const double TimeoutSeconds)
+FStepDef DkWalkStep(const FString& Name, TFunction<bool(FVector&, FString&)> FindTarget, TFunction<bool()> Skip, const double TimeoutSeconds,
+                    const double ToleranceCm = DkWalkTolerance)
 {
     FStepDef Def;
     Def.Name = Name;
     Def.TimeoutSeconds = TimeoutSeconds;
-    Def.Run = [FindTarget, Skip](UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt) -> FStepOutcome
+    Def.Run = [FindTarget, Skip, ToleranceCm](UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt) -> FStepOutcome
     {
         if (Skip && Skip()) { return FStepOutcome::Pass(TEXT("skipped: the entry it follows was not admitted")); }
         if (!Rt.bHaveTarget)
@@ -259,14 +265,14 @@ FStepDef DkWalkStep(const FString& Name, TFunction<bool(FVector&, FString&)> Fin
             if (!FindTarget(Rt.Target, Why)) { return FStepOutcome::Fail(Why); }
             Rt.bHaveTarget = true;
         }
-        return Sub.TickWalk(Rt.Target, DkWalkTolerance, Rt);
+        return Sub.TickWalk(Rt.Target, ToleranceCm, Rt);
     };
     return Def;
 }
 
 FStepDef DkWalkToDoor(const FString& Name, const FDkDoorRef Door, const bool bInside, TFunction<bool()> Skip = nullptr)
 {
-    return DkWalkStep(Name, [Door, bInside](FVector& Out, FString& Why) { return DkSpot(Door, bInside, Out, Why); }, Skip, 70.0);
+    return DkWalkStep(Name, [Door, bInside](FVector& Out, FString& Why) { return DkSpot(Door, bInside, Out, Why); }, Skip, 70.0, DkDoorWalkTolerance);
 }
 
 /** A waypoint on a footpath line, at the X of a door's visitor spot. */

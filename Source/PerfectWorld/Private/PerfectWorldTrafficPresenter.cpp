@@ -52,6 +52,17 @@ FVector LaneDirection(const PerfectWorld::NeighbourhoodPlan& Plan, std::string_v
     const auto A = Lane->Geometry[0], B = Lane->Geometry[1];
     return FVector(B.X - A.X, B.Y - A.Y, 0).GetSafeNormal();
 }
+bool IsAtCrossing(const PerfectWorld::NeighbourhoodPlan& Plan, const FVector& Position)
+{
+    for (const auto& Feature : Plan.Features)
+    {
+        const auto& R = Feature.Bounds;
+        if (Feature.Kind == PerfectWorld::NeighbourhoodFeatureKind::Crossing &&
+            Position.X >= R.X0 - R72PCrossingMarginCm && Position.X <= R.X1 + R72PCrossingMarginCm &&
+            Position.Y >= R.Y0 - R72PCrossingMarginCm && Position.Y <= R.Y1 + R72PCrossingMarginCm) return true;
+    }
+    return false;
+}
 APWTrafficVehicle* FindVehicle(UWorld* World, std::string_view Id)
 {
     if (World) for (TActorIterator<APWTrafficVehicle> It(World); It; ++It)
@@ -154,14 +165,20 @@ void APWTrafficPresenter::Tick(float DeltaSeconds)
     if (!Player) return;
     std::vector<PerfectWorld::NeighbourhoodPedestrianOccupancy> Occupancy;
     GatherPedestrians(Occupancy);
-    // Re-anchor only when BOTH corridors are unobserved. Visible metric motion never
-    // chases the accelerated calendar; phases and crowd crossing permission use PresentedTime.
-    const auto CalendarTime = PWTraffic::FromCampaignTime(Life->GetNow());
-    if (FMath::Abs(CalendarTime.Minute - ModelTime.Minute) > 2 && !AreRoadsObserved())
-        ResetTraffic(WorldSeed, CalendarTime);
+    FollowCalendar(PWTraffic::FromCampaignTime(Life->GetNow()), Player->GetActorLocation());
     PresentFrame(DeltaSeconds, Player->GetActorLocation(), Occupancy);
     const int32 Hour = Life->GetMinuteOfDay() / 60;
     for (const auto& Slot : Slots) if (auto* Vehicle = Slot.Actor.Get()) Vehicle->SetNight(Hour < 5 || Hour >= 18);
+}
+
+bool APWTrafficPresenter::FollowCalendar(PerfectWorld::NeighbourhoodTrafficTime CalendarTime, const FVector& PlayerPosition)
+{
+    // Re-anchor only when BOTH corridors are unobserved. Visible metric motion never
+    // chases the accelerated calendar; phases and crowd crossing permission use PresentedTime.
+    if (FMath::Abs(CalendarTime.Minute - ModelTime.Minute) <= 2 || PWTraffic::IsAtCrossing(Plan, PlayerPosition) || AreRoadsObserved())
+        return false;
+    ResetTraffic(WorldSeed, CalendarTime);
+    return true;
 }
 
 bool APWTrafficPresenter::IsObserved(const FVector& Centre, const FVector& Extent, const AActor* Ignored) const

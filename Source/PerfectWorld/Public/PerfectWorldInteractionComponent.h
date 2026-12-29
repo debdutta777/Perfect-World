@@ -40,8 +40,8 @@ constexpr float CandidateRefreshSeconds = 0.5f; // how often the list of interac
  *  1. Targeting, evaluated at 10 Hz. Candidates are actors that implement IPWInteractable. A candidate qualifies when it is
  *     within PWInteraction::ReachCm of the capsule axis, inside the view cone (or within the near zone), has a non-empty
  *     verb, and a visibility trace from the eye reaches it. The winner has the highest priority, then the best score
- *     (nearer and more centred), except that a door or a bell to the side or behind (only the near zone admits it) comes after
- *     everything else, so it never takes the prompt from a door being faced. The current target is sticky: it keeps the prompt
+ *     (nearer and more centred; among doors and bells, only more centred), except that a door or a bell to the side or behind
+ *     (only the near zone admits it) comes after everything else, so it never takes the prompt from a door being faced. The current target is sticky: it keeps the prompt
  *     while it stays inside a slightly larger reach and cone, and a rival of the same priority must be clearly better.
  *  2. Cycling. CycleTarget picks the next qualifying candidate and pins it until it stops qualifying (the larger bounds).
  *  3. The prompt ("E / X - verb") drawn with Slate in the lower centre, only while there is a target and no menu or

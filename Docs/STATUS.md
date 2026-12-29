@@ -1,3 +1,21 @@
+# 2026-12-29, late: play tests in the running game on 5.9 (uncooked, not packaged)
+
+**346 of 346 automation tests pass.** Played with `run_scenarios_uncooked.ps1`:
+
+| Scenario | Result |
+|---|---|
+| `save_restart` new and continue | PASS 21/21 each |
+| `doors_knock` | PASS 82/82 |
+| `traffic_round7` | PASS 13/13 |
+| `journal_today` new and continue | PASS 30/30 each |
+| `continue_round9` new and continue | PASS 26/26 each |
+| `commerce_shanti_round8` | PASS 14/14 on replay; failed once at about 5 frames a second |
+| `homes_round5` new | **FAIL**, at a different step each time (28, 104, 18); cause unknown. Its continue half depends on it |
+| `resident_homes` | **FAIL** step 6: a person at the tall-flats door, very probably Subrata (07:16 to 08:00), wins the prompt over the door until Tab is pressed. Needs a design decision |
+| `commerce_round8` | Cannot pass: it expects a Hardware catalogue that `ROUND8_PLAN_2026-10-22.md` excludes. Retire it or add the catalogue |
+
+**Changed:** everything with priority below 15 (doors, bells, study desk) now ranks by viewing angle alone; the signal waits for the player to leave the crossing; one-way doors report the core's side. **Open:** greeting a walking person again and again may hold the clock still; `frontages_round4` to `round6`, `homes_round6`, `tall_flats_upstairs` and `school_round7` use the changed door code and were not replayed; one GPU device-hung crash under heavy load. The entry below is older; its open list for these scenarios is settled here.
+
 # 2026-12-29: Unreal 5.9 editor verified (branch `upgrade/ue-5.9`)
 
 | Check | Result |
