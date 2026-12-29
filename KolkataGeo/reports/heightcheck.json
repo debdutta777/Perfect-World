@@ -1,0 +1,346 @@
+{
+ "taggedInMap": 1797,
+ "measured": 1778,
+ "all": {
+  "compared": 1760,
+  "medianAbsoluteError": 2.4,
+  "p90AbsoluteError": 9.21,
+  "medianBias": -0.4
+ },
+ "height": {
+  "compared": 163,
+  "medianAbsoluteError": 4.0,
+  "p90AbsoluteError": 12.0,
+  "medianBias": -2.0,
+  "0-8 m": {
+   "compared": 45,
+   "medianAbsoluteError": 2.0,
+   "p90AbsoluteError": 5.5,
+   "medianBias": 1.5
+  },
+  "8-16 m": {
+   "compared": 94,
+   "medianAbsoluteError": 4.25,
+   "p90AbsoluteError": 7.85,
+   "medianBias": -3.5
+  },
+  "16-40 m": {
+   "compared": 18,
+   "medianAbsoluteError": 12.0,
+   "p90AbsoluteError": 15.5,
+   "medianBias": -12.0
+  },
+  "40-95 m": {
+   "compared": 6,
+   "medianAbsoluteError": 37.5,
+   "p90AbsoluteError": 39.75,
+   "medianBias": -37.5
+  }
+ },
+ "floors": {
+  "compared": 1597,
+  "medianAbsoluteError": 2.4,
+  "p90AbsoluteError": 8.9,
+  "medianBias": -0.4,
+  "0-8 m": {
+   "compared": 338,
+   "medianAbsoluteError": 1.8,
+   "p90AbsoluteError": 4.8,
+   "medianBias": 1.4
+  },
+  "8-16 m": {
+   "compared": 996,
+   "medianAbsoluteError": 2.1,
+   "p90AbsoluteError": 5.78,
+   "medianBias": -1.4
+  },
+  "16-40 m": {
+   "compared": 144,
+   "medianAbsoluteError": 5.35,
+   "p90AbsoluteError": 18.55,
+   "medianBias": -1.1
+  },
+  "40-95 m": {
+   "compared": 119,
+   "medianAbsoluteError": 12.6,
+   "p90AbsoluteError": 36.74,
+   "medianBias": 9.1
+  }
+ },
+ "towers": {
+  "columns": [
+   "osm id",
+   "published m",
+   "map m",
+   "map value from",
+   "raster median m",
+   "raster p90 m"
+  ],
+  "rows": [
+   [
+    "w1041211283",
+    145.1,
+    124.0,
+    "floors",
+    96.0,
+    99.0
+   ],
+   [
+    "w359501868",
+    106.75,
+    103.0,
+    "height",
+    63.5,
+    96.0
+   ],
+   [
+    "w425988279",
+    152.4,
+    124.0,
+    "floors",
+    98.0,
+    99.0
+   ],
+   [
+    "w425988281",
+    167.7,
+    139.5,
+    "floors",
+    98.0,
+    99.0
+   ],
+   [
+    "w425988283",
+    167.7,
+    139.5,
+    "floors",
+    97.5,
+    98.5
+   ],
+   [
+    "w425988284",
+    152.4,
+    139.5,
+    "floors",
+    95.5,
+    98.5
+   ],
+   [
+    "w425988286",
+    152.4,
+    124.0,
+    "floors",
+    95.5,
+    99.0
+   ],
+   [
+    "w425988287",
+    152.4,
+    139.5,
+    "floors",
+    96.5,
+    99.0
+   ],
+   [
+    "w425988289",
+    152.4,
+    139.5,
+    "floors",
+    97.5,
+    99.0
+   ],
+   [
+    "w844124694",
+    152.0,
+    93.0,
+    "floors",
+    98.5,
+    99.0
+   ],
+   [
+    "w844124695",
+    152.0,
+    93.0,
+    "floors",
+    96.5,
+    97.5
+   ],
+   [
+    "w850238301",
+    260.0,
+    268.0,
+    "height",
+    96.5,
+    98.5
+   ]
+  ],
+  "checked": 12,
+  "rasterSeesATower": 12,
+  "note": "Matched by name and place against a published list, not measured. The raster stops at 100 m."
+ },
+ "passes": {
+  "planTestAllTogether": true,
+  "mappedHeightsOnly": false,
+  "floorCountsOnly": true,
+  "tenTowersOver100mChecked": true
+ },
+ "conclusion": "The skyline is approximate: buildings over about 16 m mostly read too low.",
+ "inputs": {
+  "osm_extract.jsonl.zst": "e2bd33bb144d0b8553c044c4187f7198972caf365d70cc9820daed89a6d0c460",
+  "heightRasters": [
+   "tile_5AFcBTYQkOQ.tif",
+   "tile_AWd_TK7xrzI.tif",
+   "tile_P5ZVx2IESiU.tif",
+   "tile_yQh4ZZb6AMo.tif",
+   "tile_2HLVGgE588Q.tif",
+   "tile_7DDFHXvWOd8.tif",
+   "tile_gVzuclRtHww.tif",
+   "tile_m0a5ekVvF5M.tif",
+   "tile_pmtDoAzrQo8.tif",
+   "tile_qO3pu8BiVlU.tif",
+   "tile_rtE3KMmlIuo.tif",
+   "tile_Rzy3kb7_Y2U.tif",
+   "tile_sHh_doD-bTo.tif",
+   "tile_TBtjaPTq9tw.tif",
+   "tile_tuazah8QWXA.tif",
+   "tile_y4LzTxnuGGc.tif"
+  ]
+ },
+ "taggedAt95mOrMore": {
+  "columns": [
+   "osm id",
+   "map height m",
+   "from",
+   "raster median m",
+   "raster p90 m"
+  ],
+  "rows": [
+   [
+    "w850238301",
+    268.0,
+    "height",
+    96.5,
+    98.5
+   ],
+   [
+    "w425988281",
+    139.5,
+    "floors",
+    98.0,
+    99.0
+   ],
+   [
+    "w425988283",
+    139.5,
+    "floors",
+    97.5,
+    98.5
+   ],
+   [
+    "w425988284",
+    139.5,
+    "floors",
+    95.5,
+    98.5
+   ],
+   [
+    "w425988287",
+    139.5,
+    "floors",
+    96.5,
+    99.0
+   ],
+   [
+    "w425988289",
+    139.5,
+    "floors",
+    97.5,
+    99.0
+   ],
+   [
+    "w425988279",
+    124.0,
+    "floors",
+    98.0,
+    99.0
+   ],
+   [
+    "w425988286",
+    124.0,
+    "floors",
+    95.5,
+    99.0
+   ],
+   [
+    "w1041211283",
+    124.0,
+    "floors",
+    96.0,
+    99.0
+   ],
+   [
+    "w1365287323",
+    120.0,
+    "height",
+    69.75,
+    78.0
+   ],
+   [
+    "w992004475",
+    111.6,
+    "floors",
+    92.0,
+    95.0
+   ],
+   [
+    "w992004476",
+    111.6,
+    "floors",
+    88.5,
+    92.5
+   ],
+   [
+    "w992004477",
+    111.6,
+    "floors",
+    94.0,
+    95.5
+   ],
+   [
+    "w992004478",
+    111.6,
+    "floors",
+    96.5,
+    97.5
+   ],
+   [
+    "w992004479",
+    111.6,
+    "floors",
+    97.0,
+    97.5
+   ],
+   [
+    "w992004480",
+    111.6,
+    "floors",
+    94.5,
+    96.5
+   ],
+   [
+    "w992004481",
+    111.6,
+    "floors",
+    93.0,
+    95.0
+   ],
+   [
+    "w359501868",
+    103.0,
+    "height",
+    63.5,
+    96.0
+   ]
+  ]
+ }
+}

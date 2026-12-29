@@ -1,0 +1,182 @@
+{
+ "schema": 1,
+ "heightTilesTotalBytes": 12845439596,
+ "totalBytes": 15820575382,
+ "files": [
+  {
+   "layer": "osm",
+   "url": "https://download.geofabrik.de/asia/india/eastern-zone-260101.osm.pbf",
+   "path": "osm/eastern-zone-260101.osm.pbf",
+   "bytes": 239375590,
+   "licence": "ODbL-1.0"
+  },
+  {
+   "layer": "buildings",
+   "url": "https://storage.googleapis.com/open-buildings-data/v3/polygons_s2_level_6_gzip_no_header/3a03_buildings.csv.gz",
+   "path": "buildings/3a03_buildings.csv.gz",
+   "bytes": 683327763,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "buildings",
+   "url": "https://storage.googleapis.com/open-buildings-data/v3/polygons_s2_level_6_gzip_no_header/39f9_buildings.csv.gz",
+   "path": "buildings/39f9_buildings.csv.gz",
+   "bytes": 1083248243,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "dem",
+   "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E088_00_DEM/Copernicus_DSM_COG_10_N22_00_E088_00_DEM.tif",
+   "path": "dem/Copernicus_DSM_COG_10_N22_00_E088_00_DEM.tif",
+   "bytes": 50532585,
+   "licence": "Copernicus GLO-30, free with notice"
+  },
+  {
+   "layer": "landcover",
+   "url": "https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N21E087_Map.tif",
+   "path": "landcover/ESA_WorldCover_10m_2021_v200_N21E087_Map.tif",
+   "bytes": 81771213,
+   "licence": "CC-BY-4.0"
+  },
+  {
+   "layer": "canopy",
+   "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/1231333212.tif",
+   "path": "canopy/1231333212.tif",
+   "bytes": 145135973,
+   "licence": "CC-BY-4.0"
+  },
+  {
+   "layer": "canopy",
+   "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/1231333213.tif",
+   "path": "canopy/1231333213.tif",
+   "bytes": 233528913,
+   "licence": "CC-BY-4.0"
+  },
+  {
+   "layer": "canopy",
+   "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/1231333230.tif",
+   "path": "canopy/1231333230.tif",
+   "bytes": 228876900,
+   "licence": "CC-BY-4.0"
+  },
+  {
+   "layer": "canopy",
+   "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/1231333231.tif",
+   "path": "canopy/1231333231.tif",
+   "bytes": 229338606,
+   "licence": "CC-BY-4.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_2HLVGgE588Q.tif",
+   "path": "heights/3a024_2023_06_30/tile_2HLVGgE588Q.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_7DDFHXvWOd8.tif",
+   "path": "heights/3a024_2023_06_30/tile_7DDFHXvWOd8.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_Rzy3kb7_Y2U.tif",
+   "path": "heights/3a024_2023_06_30/tile_Rzy3kb7_Y2U.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_TBtjaPTq9tw.tif",
+   "path": "heights/3a024_2023_06_30/tile_TBtjaPTq9tw.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_gVzuclRtHww.tif",
+   "path": "heights/3a024_2023_06_30/tile_gVzuclRtHww.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_m0a5ekVvF5M.tif",
+   "path": "heights/3a024_2023_06_30/tile_m0a5ekVvF5M.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_pmtDoAzrQo8.tif",
+   "path": "heights/3a024_2023_06_30/tile_pmtDoAzrQo8.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_qO3pu8BiVlU.tif",
+   "path": "heights/3a024_2023_06_30/tile_qO3pu8BiVlU.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_rtE3KMmlIuo.tif",
+   "path": "heights/3a024_2023_06_30/tile_rtE3KMmlIuo.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_sHh_doD-bTo.tif",
+   "path": "heights/3a024_2023_06_30/tile_sHh_doD-bTo.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_tuazah8QWXA.tif",
+   "path": "heights/3a024_2023_06_30/tile_tuazah8QWXA.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3a024_2023_06_30/tile_y4LzTxnuGGc.tif",
+   "path": "heights/3a024_2023_06_30/tile_y4LzTxnuGGc.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/39f8c_2023_06_30/tile_5AFcBTYQkOQ.tif",
+   "path": "heights/39f8c_2023_06_30/tile_5AFcBTYQkOQ.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/39f8c_2023_06_30/tile_AWd_TK7xrzI.tif",
+   "path": "heights/39f8c_2023_06_30/tile_AWd_TK7xrzI.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/39f8c_2023_06_30/tile_P5ZVx2IESiU.tif",
+   "path": "heights/39f8c_2023_06_30/tile_P5ZVx2IESiU.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  },
+  {
+   "layer": "heights",
+   "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/39f8c_2023_06_30/tile_yQh4ZZb6AMo.tif",
+   "path": "heights/39f8c_2023_06_30/tile_yQh4ZZb6AMo.tif",
+   "bytes": null,
+   "licence": "CC-BY-4.0 or ODbL-1.0"
+  }
+ ]
+}

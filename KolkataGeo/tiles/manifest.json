@@ -1,0 +1,52 @@
+{
+ "columns": 61,
+ "format": 1,
+ "gridNorthN": 14080,
+ "gridWestE": -15616,
+ "inputs": {
+  "building_heights.jsonl.zst": "5c2e0288d2482f00e7500a777ac48ada451f9552303afec45a4a18e9d39140ff",
+  "gap_outlines.jsonl.zst": "04b985ee66407472462db747d4f743551b8e4e5d6f69dbdc82c0518560f78cfa",
+  "ground_trees.jsonl.zst": "445e1a30f13f5c1b2d0e6d01c47129b0bbd6af65df8cf196389cd5d65839efe8",
+  "osm_extract.jsonl.zst": "e2bd33bb144d0b8553c044c4187f7198972caf365d70cc9820daed89a6d0c460"
+ },
+ "licence": "ODbL-1.0",
+ "projection": "+proj=tmerc +lat_0=22.555 +lon_0=88.37 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +units=m",
+ "revision": 1,
+ "rows": 55,
+ "schema": "pw.city_pack/1",
+ "tileMetres": 512,
+ "tiles": {
+  "t29_15.pwtile": {
+   "buildings": 0,
+   "bytes": 472,
+   "edges": 0,
+   "sha256": "0e75b343b85c5a762875f477d13587e3e14d33ab88556402e87a3182c1c4a47e",
+   "trees": 1,
+   "water": 2
+  },
+  "t29_16.pwtile": {
+   "buildings": 365,
+   "bytes": 13721,
+   "edges": 58,
+   "sha256": "2cab81644374917f83c1e53078626cdfbbd6fa63389b83734957381ad70c74f4",
+   "trees": 141,
+   "water": 2
+  },
+  "t30_15.pwtile": {
+   "buildings": 427,
+   "bytes": 17220,
+   "edges": 110,
+   "sha256": "8911adaf36b0a8c02bae3c46d2e2c3922f9f85f971d552f64ef5aa051e3048fa",
+   "trees": 179,
+   "water": 2
+  },
+  "t30_16.pwtile": {
+   "buildings": 952,
+   "bytes": 32487,
+   "edges": 191,
+   "sha256": "999e1f0f1e15791a87c7f1213b75139fd7ee944b0e8c3349fde6414e8fafd19e",
+   "trees": 295,
+   "water": 3
+  }
+ }
+}
