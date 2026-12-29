@@ -33,10 +33,10 @@ struct FScTestWorld
     FScTestWorld& operator=(const FScTestWorld&) = delete;
 };
 
-/** Reads the three record types the school needs straight from Data/Content (no cross-reference validation; the loaders validate each). */
+/** Reads the record types the school needs straight from Data/Content, with the skills its lessons teach (each loader validates its own). */
 inline bool ScLoadSchoolRecords(FAutomationTestBase& Test, PerfectWorld::ContentDb& OutDb)
 {
-    for (const TCHAR* Type : {TEXT("activity"), TEXT("bell_schedule"), TEXT("calendar")})
+    for (const TCHAR* Type : {TEXT("activity"), TEXT("bell_schedule"), TEXT("calendar"), TEXT("skill")})
     {
         const FString Dir = FPaths::ProjectDir() / TEXT("Data/Content") / Type;
         TArray<FString> Files;

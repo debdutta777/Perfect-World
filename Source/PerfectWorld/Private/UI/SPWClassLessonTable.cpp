@@ -50,7 +50,7 @@ const PWClassLesson::FTextEntry GClTEntries[] = {
 	{TEXT("phase2.a2.explain.beat.claim"), TEXT("Step 1: choose a claim")},
 	{TEXT("phase2.a2.explain.beat.evidence"), TEXT("Step 2: place your evidence")},
 	{TEXT("phase2.a2.explain.beat.limitation"), TEXT("Step 3: state a limitation")},
-	{TEXT("phase2.a2.explain.claims_hint"), TEXT("Choose the claim you will argue. Several may be defensible.")},
+	{TEXT("phase2.a2.explain.claims_hint"), TEXT("Choose the claim you will argue. More than one may hold up.")},
 	{TEXT("phase2.a2.explain.evidence_hint"), TEXT("Place the evidence you will rely on (at most two items). Not everything on the table helps.")},
 	{TEXT("phase2.a2.explain.eyebrow"), TEXT("CLASS XI - INTERPRETATION AND ARGUMENT")},
 	{TEXT("phase2.a2.explain.fail.indefensible"), TEXT("The claim could not be defended from the sources.")},

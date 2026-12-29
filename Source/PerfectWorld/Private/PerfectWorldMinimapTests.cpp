@@ -83,7 +83,8 @@ bool FMpSceneTest::RunTest(const FString& Parameters)
         Named += bNamed ? 1 : 0;
         TestEqual(*FString::Printf(TEXT("named exactly when the portable map names it (%d)"), Index), bNamed, !Scene->Map.Buildings[static_cast<size_t>(Index)].Label.empty());
     }
-    TestEqual(TEXT("sixteen named buildings"), Named, 16);
+    // Every building of the lane has been open, and so named, since R6-01 and R6-05: nineteen frontages and the two end halls.
+    TestEqual(TEXT("twenty-one named buildings"), Named, 21);
     TestEqual(TEXT("the stationery shop reads in English"), PWMap::LabelText("map.building.stationery", "x").ToString(), FString(TEXT("Stationery shop")));
     TestEqual(TEXT("an unknown key falls back to the portable label"), PWMap::LabelText("map.building.unknown", "Tea stall").ToString(), FString(TEXT("Tea stall")));
     TestTrue(TEXT("no label at all stays empty"), PWMap::LabelText("", "").IsEmpty());
@@ -130,7 +131,16 @@ bool FMpPlanProjectionTest::RunTest(const FString& Parameters)
     const PWMap::FPlanQuad* TurnedRoad = Turned.Quads.FindByPredicate([](const PWMap::FPlanQuad& Quad) { return Quad.Role == PWMap::EQuadRole::Road; });
     if (TestNotNull(TEXT("the road is still on the plan"), TurnedRoad))
     {
-        TestTrue(TEXT("a quarter turn makes the road a vertical band"), FMath::IsNearlyEqual(FMath::Abs(FMath::Sin(TurnedRoad->AngleRadians)), 1.0f, 0.001f));
+        // North-up already has +Y pointing down the map, so facing +Y (across the lane) is a half turn: the lane still lies across.
+        TestTrue(TEXT("facing across the lane, the road is a horizontal band"), FMath::IsNearlyZero(FMath::Sin(TurnedRoad->AngleRadians), 0.001f));
+        TestTrue(TEXT("turned half way round"), FMath::Cos(TurnedRoad->AngleRadians) < -0.999f);
+    }
+    // Facing along the lane (+X, as the snapshot does) is a quarter turn from north-up: the road runs up the map.
+    const PWMap::FMapPlan Along = PWMap::BuildPlan(*Scene, Snapshot, PWMap::MakeMinimapView(Snapshot, Turning, Side, false), FVector2f(Side, Side), Clip);
+    const PWMap::FPlanQuad* AlongRoad = Along.Quads.FindByPredicate([](const PWMap::FPlanQuad& Quad) { return Quad.Role == PWMap::EQuadRole::Road; });
+    if (TestNotNull(TEXT("the road ahead is on the plan"), AlongRoad))
+    {
+        TestTrue(TEXT("a quarter turn makes the road a vertical band"), FMath::IsNearlyEqual(FMath::Abs(FMath::Sin(AlongRoad->AngleRadians)), 1.0f, 0.001f));
     }
     // Reduced motion never turns the map, whatever the preference says.
     const MpLm::View Reduced = PWMap::MakeMinimapView(FacingY, Turning, Side, true);

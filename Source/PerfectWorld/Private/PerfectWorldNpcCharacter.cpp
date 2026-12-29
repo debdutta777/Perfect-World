@@ -182,21 +182,21 @@ int32 APWNpcCharacter::GetInteractionPriority() const
 
 FText APWNpcCharacter::GetDeclineText() const
 {
+    const FName Key = NpcMovement->GetDeclineReasonKey();
+    const FText Name = DisplayName.IsEmpty() ? LOCTEXT("SomeoneName", "Someone") : DisplayName;
+    if (Key == FName(TEXT("npc.reason.asleep"))) // before the work pilots' reasons: those never name the sleeper
+    {
+        return FText::Format(LOCTEXT("DeclineAsleep", "{0} is asleep."), Name);
+    }
     const auto* R55Presence = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UPWNpcPresenceSubsystem>() : nullptr;
     if (const auto* Presence = R55Presence)
     {
         if (const auto* Decision = Presence->FindPilotDecision(PersonId))
             return R55NpcReasonText(FName(UTF8_TO_TCHAR(std::string(PerfectWorld::NpcDecisionReasonKey(Decision->Reason)).c_str())));
     }
-    const FName Key = NpcMovement->GetDeclineReasonKey();
     if (Key.IsNone() && NpcMovement->IsTalkable())
     {
         return FText::GetEmpty(); // nothing declines
-    }
-    const FText Name = DisplayName.IsEmpty() ? LOCTEXT("SomeoneName", "Someone") : DisplayName;
-    if (Key == FName(TEXT("npc.reason.asleep")))
-    {
-        return FText::Format(LOCTEXT("DeclineAsleep", "{0} is asleep."), Name);
     }
     if (Key == FName(TEXT("npc.reason.walking")))
     {

@@ -12,6 +12,13 @@
 
 namespace P406Exam
 {
+bool P406BWorldRunsGame(const UWorld* World)
+{
+    // The engine gives every played game instance its world context before it creates the subsystems (InitializeStandalone, PIE).
+    const auto* P406BInstance = World != nullptr ? World->GetGameInstance() : nullptr;
+    return P406BInstance != nullptr && P406BInstance->GetWorldContext() != nullptr;
+}
+
 PerfectWorld::P402WorldExamCatalogues P406BExaminationCatalogues(const UWorld* World, const PerfectWorld::DateOfBirth* P410Birth)
 {
     PerfectWorld::P402WorldExamCatalogues P410Binding;
@@ -24,6 +31,8 @@ PerfectWorld::P402WorldExamCatalogues P406BExaminationCatalogues(const UWorld* W
         auto P406BLoaded = MakeUnique<P406BExaminationContent>(P406BDb != nullptr ? P406BDb->GetDb() : nullptr);
         if (!P406BLoaded->Ok())
         {
+            // Only a world that nobody plays may lack a database; content that is there but broken is always an error.
+            if (P406BDb == nullptr && !P406BWorldRunsGame(World)) return P410Binding;
             for (const auto& P406BIssue : P406BLoaded->Issues)
                 UE_LOG(LogPWLaneLife, Error, TEXT("P406B examination content unavailable: %hs %hs: %hs"),
                     P406BIssue.File.c_str(), P406BIssue.Id.c_str(), P406BIssue.Message.c_str());

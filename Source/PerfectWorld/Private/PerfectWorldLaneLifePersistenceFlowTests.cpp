@@ -55,6 +55,8 @@ struct Pb2FlowSlot
     {
         return Life != nullptr && Creation.ApplyPreset("balanced_scholar").Succeeded() && Creation.StartLife().Succeeded();
     }
+    /** Save schema 10 (R8-04) refuses a world whose allowance is not this creation's: begin it from the creation, as Start Life does. */
+    PerfectWorld::WorldSim BeginWorld() const { return PerfectWorld::WorldSim(81, Creation); }
     bool Save(const PerfectWorld::WorldState& State) const
     {
         const auto Capture = PWLaneLifePersistence::CaptureWorldSave(Creation.CaptureSave(), State, SavedPlayer);
@@ -132,7 +134,7 @@ bool Pb2FlowRoundTrip::RunTest(const FString& Parameters)
         !TestTrue(TEXT("registered actual NPC"), Slot.Scene.RegisterCare())) return false;
     const std::string Person(PerfectWorld::HouseholdAdultId);
     const std::string DoorId(PerfectWorld::AuthoredDoors()[0].Id);
-    auto Saved = MakeUnique<PerfectWorld::WorldSim>(81);
+    auto Saved = MakeUnique<PerfectWorld::WorldSim>(Slot.BeginWorld());
     TestTrue(TEXT("midday, care worker present"), Saved->Submit({PerfectWorld::CommandSource::Player, PerfectWorld::AdvanceTime{360}}).Accepted);
     TestTrue(TEXT("saved negative swing"), Saved->Submit({PerfectWorld::CommandSource::Presentation,
         PerfectWorld::DoorSettle{DoorId, true, -1}}).Accepted);
@@ -189,7 +191,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(Pb2FlowRefusal, "PerfectWorld.PersistenceFlow.R
 bool Pb2FlowRefusal::RunTest(const FString& Parameters)
 {
     Pb2FlowSlot Slot;
-    if (!TestTrue(TEXT("started"), Slot.Start()) || !TestTrue(TEXT("saved once, no backup"), Slot.Save(Slot.Life->GetWorldState()))) return false;
+    if (!TestTrue(TEXT("started"), Slot.Start())) return false;
+    Slot.Life->AdoptSavedWorld(MakeUnique<PerfectWorld::WorldSim>(Slot.BeginWorld()));
+    if (!TestTrue(TEXT("saved once, no backup"), Slot.Save(Slot.Life->GetWorldState()))) return false;
     const auto Hash = PerfectWorld::HashWorldState(Slot.Life->GetWorldState());
     const auto Resets = Slot.Life->GetRestorePresentationCount();
     Slot.Placement = Slot.SavedPlayer;
@@ -213,7 +217,7 @@ bool Pb2FlowTalk::RunTest(const FString& Parameters)
 {
     Pb2FlowSlot Slot;
     if (!TestTrue(TEXT("started"), Slot.Start())) return false;
-    PerfectWorld::WorldSim Saved(81);
+    PerfectWorld::WorldSim Saved = Slot.BeginWorld();
     const std::string Person(PerfectWorld::HouseholdAdultId);
     TestTrue(TEXT("evening"), Saved.Submit({PerfectWorld::CommandSource::Player, PerfectWorld::AdvanceTime{720}}).Accepted);
     TestTrue(TEXT("open"), Saved.Submit({PerfectWorld::CommandSource::Player,

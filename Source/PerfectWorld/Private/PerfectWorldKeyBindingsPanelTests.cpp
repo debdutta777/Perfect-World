@@ -394,7 +394,9 @@ namespace
 float KbpOverflow(const TSharedRef<SWidget>& Widget, const FGeometry& Geometry, const float Limit)
 {
     float Worst = static_cast<float>(Geometry.GetAbsolutePosition().X) + static_cast<float>(Geometry.GetAbsoluteSize().X) - Limit;
-    FArrangedChildren Arranged(EVisibility::All);
+    // As painting does: collapsed and hidden widgets are not drawn. Slate still gives a collapsed one a place (size 0) after its
+    // padding, so the hidden Reset of the locked Pause row would count as 8 + 22 + 12 units past the edge at every size.
+    FArrangedChildren Arranged(EVisibility::Visible);
     Widget->ArrangeChildren(Geometry, Arranged);
     for (int32 Index = 0; Index < Arranged.Num(); ++Index)
     {

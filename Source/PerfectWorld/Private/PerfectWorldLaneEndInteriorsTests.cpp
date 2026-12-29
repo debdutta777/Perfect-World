@@ -255,8 +255,10 @@ bool FPWLaneEndsRowsTest::RunTest(const FString& Parameters)
         const FString Name = LetName(Hall);
         const FLaneBuilding B = MakeLaneEndBuilding(Hall);
         const LI::InteriorLayout Layout = LE::GenerateEndLayout(Hall);
-        const FBox Footprint(B.Frame.Pt(0.0, 0.0, -300.0), B.Frame.Pt(B.Width, B.Depth, 100.0));
-        const FBox Wide = FBox(FVector(FMath::Min(Footprint.Min.X, Footprint.Max.X), Footprint.Min.Y, Footprint.Min.Z), Footprint.Max);
+        // The west hall's depth runs toward -X, so its two corners have to be put in order before they make a box.
+        const FVector Near = B.Frame.Pt(0.0, 0.0, -300.0);
+        const FVector Far = B.Frame.Pt(B.Width, B.Depth, 100.0);
+        const FBox Wide(Near.ComponentMin(Far), Near.ComponentMax(Far));
 
         int32 Lights = 0;
         for (const FLaneRoomLight& Light : Lane.RoomLights)

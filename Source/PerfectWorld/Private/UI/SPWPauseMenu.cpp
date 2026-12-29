@@ -19,6 +19,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SWrapBox.h"
+#include "Types/NavigationMetaData.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
@@ -391,14 +392,25 @@ TSharedRef<SWidget> SPWPauseMenu::BuildMenuContent()
             + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 8.0f)[ContextCard]
         ];
 
+    // Two short labels share a row. One button a row stopped fitting a 480 unit high window when Inventory and the week planner
+    // joined, and left a 1080 unit one no room for the seasonal Examination and Countdown entries.
+    const auto Pair = [](const TSharedRef<SWidget>& First, const TSharedRef<SWidget>& Second) -> TSharedRef<SWidget>
+    {
+        return SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().FillWidth(1.0f).Padding(0.0f, 0.0f, 3.0f, 0.0f)[First]
+            + SHorizontalBox::Slot().FillWidth(1.0f).Padding(3.0f, 0.0f, 0.0f, 0.0f)[Second];
+    };
+    // Today and Quests are equally near Resume, so Down says which one it means: the first.
+    const TSharedRef<FNavigationMetaData> ResumeNavigation = MakeShared<FNavigationMetaData>();
+    ResumeNavigation->SetNavigationExplicit(EUINavigation::Down, TodayButton);
+    ResumeButton->AddMetadata(ResumeNavigation);
     const TSharedRef<SWidget> RightColumn =
         SNew(SBox)
         .WidthOverride_Lambda(ColumnWidth)
         [
             SNew(SVerticalBox)
             + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)[ResumeButton]
-            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)[TodayButton.ToSharedRef()]
-            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)[QuestsButton.ToSharedRef()]
+            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)[Pair(TodayButton.ToSharedRef(), QuestsButton.ToSharedRef())]
             + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)[R88InventoryButton.ToSharedRef()] // R88
             + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)[S03PlannerButton.ToSharedRef()] // S03
             + SVerticalBox::Slot().AutoHeight()
@@ -411,8 +423,7 @@ TSharedRef<SWidget> SPWPauseMenu::BuildMenuContent()
                     const auto* Life = UPWLaneLifeSubsystem::Get(WeakHud.Get());
                     return Life != nullptr && Life->GetSim().Countdown().has_value() ? EVisibility::Visible : EVisibility::Collapsed;
                 })[P312CountdownButton.ToSharedRef()]]
-            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)[SettingsButton.ToSharedRef()]
-            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)[SaveButton]
+            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)[Pair(SettingsButton.ToSharedRef(), SaveButton)]
             + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)[SaveFeedback]
             + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)[ReturnToTitleButton.ToSharedRef()]
             + SVerticalBox::Slot().AutoHeight()[QuitButton.ToSharedRef()]
@@ -439,7 +450,7 @@ TSharedRef<SWidget> SPWPauseMenu::BuildMenuContent()
             + SOverlay::Slot()
             [
                 SNew(SBox)
-                .Padding_Lambda([Self]() { return CpPauseCompact(Self) ? FMargin(24.0f, 10.0f) : FMargin(48.0f, 36.0f); })
+                .Padding_Lambda([Self]() { return CpPauseCompact(Self) ? FMargin(24.0f, 8.0f) : FMargin(48.0f, 36.0f); })
                 [
                     Column
                 ]

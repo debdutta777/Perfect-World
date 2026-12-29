@@ -202,7 +202,8 @@ bool FPWKitDoorsTest::RunTest(const FString& Parameters)
             }
         }
     }
-    TestEqual(TEXT("three kit rows were checked"), Rows, 3);
+    // Five batches of three: LL-03, NR-05, R4-01, R5-03 and R6-01 (the portable catalogue test pins the same count).
+    TestEqual(TEXT("fifteen kit rows were checked"), Rows, 15);
     return true;
 }
 

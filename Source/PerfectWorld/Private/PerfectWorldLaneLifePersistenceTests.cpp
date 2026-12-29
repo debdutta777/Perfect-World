@@ -46,13 +46,23 @@ struct PsSlotFixture
     }
     bool Start()
     {
-        return Creator.ApplyPreset("balanced_scholar").Succeeded() && Creator.StartLife().Succeeded();
+        if (!Creator.ApplyPreset("balanced_scholar").Succeeded() || !Creator.StartLife().Succeeded()) { return false; }
+        // Save schema 10 (R8-04) refuses a world whose allowance is not this creation's, so begin the world from the
+        // creation, as BeginWorldFromCreation does for a real life.
+        Sim = PsCore::WorldSim(81, Creator);
+        return true;
     }
     PsStorage::CaptureResult Capture() const
     {
         return PsStorage::CaptureWorldSave(Creator.CaptureSave(), Sim.State(), Player);
     }
 };
+
+/** A versioned key exactly as the current writers print it, so a schema bump cannot make the legacy fixtures stale. */
+std::string PsVersionKey(const std::string_view Key, const int64 Version)
+{
+    return "\"" + std::string(Key) + "\": " + std::to_string(Version);
+}
 
 /** Fault fixture writes raw bytes, deliberately bypassing the production validator. */
 bool PsRawWrite(const std::string& Path, const std::string_view Text)
@@ -87,7 +97,7 @@ bool PsPersistenceRoundTrip::RunTest(const FString& Parameters)
         !TestTrue(TEXT("slot written"), PsStorage::WriteWorldSlot(Slot.Path, Captured.Text).Ok)) { return false; }
     const auto Loaded = PsStorage::ReadWorldSlot(Slot.Path);
     if (!TestTrue(TEXT("slot read"), Loaded.Succeeded())) { return false; }
-    TestTrue(TEXT("v8 certified"), Loaded.Validation.SourceVersion == 8 && Loaded.Validation.HashVerified && !Loaded.Validation.Migrated);
+    TestTrue(TEXT("current version certified"), Loaded.Validation.SourceVersion == PsCore::WorldSaveSchemaVersion && Loaded.Validation.HashVerified && !Loaded.Validation.Migrated);
     TestTrue(TEXT("whole world survives"), PsCore::HashWorldState(Loaded.Data->World) == PsCore::HashWorldState(Slot.Sim.State()));
     TestTrue(TEXT("clock survives paid choice"), Loaded.Data->World.Clock.Now() == Slot.Sim.State().Clock.Now());
     TestTrue(TEXT("doors and both swing signs survive"), Loaded.Data->World.Doors == Slot.Sim.State().Doors);
@@ -260,12 +270,14 @@ bool PsPersistenceLegacy::RunTest(const FString& Parameters)
         const auto End = Historical.find("\n  }", Begin);
         if (!TestTrue(TEXT("historical sections found"), Begin != std::string::npos && End != std::string::npos)) { return false; }
         Historical.erase(Begin, End - Begin);
-        Historical.replace(Historical.find("\"schemaVersion\": 8"), std::string_view("\"schemaVersion\": 8").size(),
-            "\"schemaVersion\": " + std::to_string(Version));
-        const auto HashVersion = Historical.find("\"hashVersion\": 5");
+        const std::string CurrentSchema = PsVersionKey("schemaVersion", PsCore::WorldSaveSchemaVersion);
+        const auto Schema = Historical.find(CurrentSchema);
+        if (!TestTrue(TEXT("current world schema found"), Schema != std::string::npos)) { return false; }
+        Historical.replace(Schema, CurrentSchema.size(), PsVersionKey("schemaVersion", Version));
+        const std::string CurrentHash = PsVersionKey("hashVersion", PsCore::WorldHashVersion);
+        const auto HashVersion = Historical.find(CurrentHash);
         if (!TestTrue(TEXT("historical hash version found"), HashVersion != std::string::npos)) { return false; }
-        Historical.replace(HashVersion, std::string_view("\"hashVersion\": 5").size(),
-            "\"hashVersion\": " + std::to_string(Version == 6 ? 3 : 4));
+        Historical.replace(HashVersion, CurrentHash.size(), PsVersionKey("hashVersion", Version == 6 ? 3 : 4));
         TestTrue(TEXT("historical world written"), PsRawWrite(Slot.Path, Historical));
         const auto Loaded = PsStorage::ReadWorldSlot(Slot.Path);
         TestTrue(TEXT("historical world loads without certification"), Loaded.Succeeded() &&

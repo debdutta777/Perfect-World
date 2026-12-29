@@ -69,7 +69,8 @@ public:
      */
     void Reconstruct(NeighbourhoodTrafficTime now);
     /** Fixed-step advance; same-time queries do not move. Backward/day changes reconstruct.
-     * Occupancy blocks swept vehicle bodies, not just endpoints. An externally introduced
+     * Occupancy blocks swept vehicle bodies, not just endpoints. A person on a crossing holds every vehicle
+     * that has not passed its stop line AT that line, in any phase, so nothing waits on the crossing itself. An externally introduced
      * footprint already under a vehicle holds it still; it cannot repair the supplied overlap.
      * Persistent obstruction can hold traffic indefinitely; liveness assumes it eventually clears.
      */
@@ -87,6 +88,7 @@ private:
     {
         std::string Id;
         int BeginCm = 0, EndCm = 0, StopCm = 0;
+        NeighbourhoodRect Bounds;
     };
     struct Lane
     {

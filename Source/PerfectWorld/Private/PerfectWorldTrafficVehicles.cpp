@@ -158,7 +158,13 @@ void APWTrafficVehicle::Build(const PerfectWorld::NeighbourhoodVehicle& V)
             Block({-L * 0.31, Side * (W / 2 - 10), 28}, {50, 20, 50}, R72PRubber);
             if (!bAuto) Block({L * 0.32, Side * (W / 2 - 10), 28}, {50, 20, 50}, R72PRubber);
         }
-        if (bAuto) Block({L * 0.36, 0, 28}, {50, 20, 50}, R72PRubber);
+        if (bAuto)
+        {
+            Block({L * 0.36, 0, 28}, {50, 20, 50}, R72PRubber);
+            // The open-sided cabin: four corner posts carry the canopy (without them it floats 11 cm above the glass).
+            for (double End : {-1.0, 1.0}) for (double Side : {-1.0, 1.0})
+                Block({-L * 0.08 + End * L * 0.29, Side * (W / 2 - 8), 117}, {8, 8, 54}, R72PGreen);
+        }
     }
     for (double Side : {-1.0, 1.0})
         Block({L / 2 - 4, Side * W * 0.32, 65}, {8, 20, 18}, FLinearColor::White, true);

@@ -403,7 +403,8 @@ bool FCpFocusOrderTest::RunTest(const FString& Parameters)
     CpRefresh(Screen);
     TestTrue(TEXT("controller B goes back one step"), CpHas(CpShownTexts(Screen), TEXT("Step 2 of 5")));
 
-    // Pause: Resume first, then Save, Return to Title and Quit; the feedback panel is never a focus stop.
+    // Pause: Resume first, then the screens (Inventory came with R8-08, the week planner with S03), Settings, Save, Return to Title
+    // and Quit; the feedback panel is never a focus stop.
     PWCreationPause::SetPauseSpaceForTest(1280.0f, 720.0f);
     const TSharedRef<SPWPauseMenu> Menu = SNew(SPWPauseMenu).Hud(TWeakObjectPtr<APerfectWorldFrontEndHUD>(Scene.Hud));
     CpRefresh(Menu);
@@ -415,7 +416,7 @@ bool FCpFocusOrderTest::RunTest(const FString& Parameters)
             PauseOrder.Add(CpShownTexts(Widget).Num() > 0 ? CpShownTexts(Widget)[0] : FString());
         }
     });
-    TestEqual(TEXT("pause focus order"), FString::Join(PauseOrder, TEXT("|")), FString(TEXT("Resume|Today|Quests|Settings|Save|Return to Title|Quit")));
+    TestEqual(TEXT("pause focus order"), FString::Join(PauseOrder, TEXT("|")), FString(TEXT("Resume|Today|Quests|Inventory|Week planner|Settings|Save|Return to Title|Quit")));
     PWCreationPause::SetPauseSaveHookForTest([](bool& bOk) { bOk = false; return FText::FromString(TEXT("No.")); });
     CpClick(Menu, TEXT("Save"));
     PauseOrder.Reset();
@@ -423,7 +424,7 @@ bool FCpFocusOrderTest::RunTest(const FString& Parameters)
     {
         if (bShown && Widget->SupportsKeyboardFocus() && Widget->GetTypeAsString() == TEXT("SButton")) PauseOrder.Add(TEXT("b"));
     });
-    TestEqual(TEXT("showing feedback adds no focus stop"), PauseOrder.Num(), 7);
+    TestEqual(TEXT("showing feedback adds no focus stop"), PauseOrder.Num(), 9);
     return true;
 }
 

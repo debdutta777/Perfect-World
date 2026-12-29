@@ -246,7 +246,10 @@ bool FR75PCrowdScenarioTest::RunTest(const FString& Parameters)
     {
         TestFalse(TEXT("unique evidence names"), Names.Contains(Step.Name));
         Names.Add(Step.Name);
-        TestTrue(TEXT("bounded executable steps"), bool(Step.Run) && Step.TimeoutSeconds > 0 && Step.TimeoutSeconds <= 30);
+        // The two shared start-up steps of every scenario wait for a cold load and the first frame of the world (90 and 40 seconds);
+        // the crowd's own steps answer within 30.
+        const bool bSharedStart = Step.Name == PWAcceptance::MakeWorldReadyStep().Name || Step.Name == PWAcceptance::MakeEnterWorldStep().Name;
+        TestTrue(TEXT("bounded executable steps"), bool(Step.Run) && Step.TimeoutSeconds > 0 && Step.TimeoutSeconds <= (bSharedStart ? 90 : 30));
     }
     for (const TCHAR* Name : {TEXT("crowd_schoolday_0940_census"), TEXT("crowd_first_person_visible_band"),
         TEXT("crowd_schoolgate_first"), TEXT("crowd_third_person_visible_band"), TEXT("crowd_schoolgate_third"),

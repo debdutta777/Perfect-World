@@ -416,7 +416,7 @@ void ScAWalkToGate(TArray<FStepDef>& Out)
     Out.Add(MakeWorldReadyStep());
     Out.Add(MakeEnterWorldStep());
     Out.Add(ScACampusBuiltStep());
-    Out.Add(ScACamera(TEXT("camera_first"), false));
+    Out.Add(ScACamera(TEXT("camera_for_the_walk_to_school"), false)); // the scenarios name their own indoor cameras
     Out.Add(ScAHomeToDoorStep());
     Out.Add(ScAHomeDoorStep());
     TArray<FVector> Out1;

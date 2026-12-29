@@ -1,6 +1,9 @@
 #include "PerfectWorldExaminationBridge.h"
 #include "UI/SPWExaminationPanel.h"
 
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
 #include "Input/Events.h"
 #include "InputCoreTypes.h"
 #include "P406BExaminationSupport.h"
@@ -268,6 +271,27 @@ bool FP406BDecisionPauseTest::RunTest(const FString& Parameters)
         TestTrue(TEXT("decision remains required"), P406BFake->Model.World.DecisionRequired);
         TestEqual(TEXT("dismissal submits no exam command"), P406BFake->Submitted.Num(), 0);
     }
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FP406BContentRuleTest, "PerfectWorld.Examination.P406B.MissingContentIsAnErrorOnlyInAGame",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FP406BContentRuleTest::RunTest(const FString& Parameters)
+{
+    TestFalse(TEXT("no world"), P406Exam::P406BWorldRunsGame(nullptr));
+    UWorld* P406BWorld = UWorld::CreateWorld(EWorldType::Game, false);
+    if (!TestNotNull(TEXT("a fixture world"), P406BWorld) || GEngine == nullptr) return false;
+    TestFalse(TEXT("a fixture world without a game instance"), P406Exam::P406BWorldRunsGame(P406BWorld));
+    UGameInstance* P406BInstance = NewObject<UGameInstance>();
+    P406BWorld->SetGameInstance(P406BInstance);
+    TestFalse(TEXT("a bare instance that was never initialised"), P406Exam::P406BWorldRunsGame(P406BWorld));
+    FWorldContext& P406BContext = GEngine->CreateNewWorldContext(EWorldType::Game);
+    P406BContext.OwningGameInstance = P406BInstance;
+    P406BContext.SetCurrentWorld(P406BWorld);
+    TestTrue(TEXT("a game the engine runs must have content"), P406Exam::P406BWorldRunsGame(P406BWorld));
+    GEngine->DestroyWorldContext(P406BWorld);
+    P406BWorld->DestroyWorld(false);
     return true;
 }
 

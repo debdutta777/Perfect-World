@@ -19,6 +19,7 @@
 #include "PerfectWorldInteractionComponent.h"
 #include "PerfectWorldLaneBuildings.h"
 #include "PerfectWorldLaneLifeConversation.h"
+#include "PerfectWorldLaneLifeSubsystem.h"
 #include "PerfectWorldLaneNpcBindings.h"
 #include "PerfectWorldLaneStationeryShop.h"
 #include "PerfectWorldNpcCharacter.h"
@@ -234,6 +235,19 @@ void TalkAndResume(FAutomationTestBase& Test, NpPresenceTest::FNpWorld& Fixture,
     Test.TestTrue(*(Label + TEXT(": they are no longer chatting once the panel closes")),
                   Npc.GetNpcMovement()->GetPresentedState() != EPWNpcState::Chat);
     Test.TestTrue(*(Label + TEXT(": the talk did not move them")), Npc.GetActorLocation().Equals(Before, 1.0));
+    if (bR66Pilot)
+    {
+        // The game has one clock and it only runs forward. Talking to a pilot reads the lane-life clock, so bring it to the instant this
+        // private Sim reached; left at the campaign start it would ask for a pause before the one that was just released.
+        UPWLaneLifeSubsystem* Life = UPWLaneLifeSubsystem::Get(Fixture.World);
+        if (!Test.TestNotNull(*(Label + TEXT(": the lane-life clock exists")), Life)) { return; }
+        const PerfectWorld::GameInstant Reached = Sim.State().Clock.Now();
+        for (int32 Round = 0; Round < 8 && Life->GetNow() < Reached; ++Round)
+        {
+            Life->SubmitAwakeningCommand({PerfectWorld::CommandSource::System, PerfectWorld::AdvanceTime{Reached - Life->GetNow()}});
+        }
+        Test.TestTrue(*(Label + TEXT(": the lane-life clock reaches the talk's instant")), Life->GetNow() == Reached);
+    }
 }
 
 /** A sleeping person is still targeted, declines politely by name, and opens nothing. */

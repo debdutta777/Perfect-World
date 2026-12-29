@@ -90,7 +90,7 @@ NeighbourhoodTraffic::NeighbourhoodTraffic(const NeighbourhoodPlan& plan,std::ui
             if(!crossing || crossing->Kind!=NeighbourhoodFeatureKind::Crossing) continue;
             const auto interval=R72Interval(a,lane.Dx,lane.Dy,crossing->Bounds);
             lane.Crossings.push_back({crossing->Id,interval.first,interval.second,
-                R72Project(a,lane.Dx,lane.Dy,stop.Geometry[0].X,stop.Geometry[0].Y)});
+                R72Project(a,lane.Dx,lane.Dy,stop.Geometry[0].X,stop.Geometry[0].Y),crossing->Bounds});
         }
         if(lane.Crossings.empty() || (lane.Street==NeighbourhoodStreetClass::MainRoad && lane.BusCm<0)) break;
         Lanes_.push_back(std::move(lane));
@@ -241,6 +241,11 @@ void NeighbourhoodTraffic::Step(std::int64_t day,int ms,std::span<const Neighbou
                     limit(crossing.StopCm-half,NeighbourhoodVehicleState::StoppedAtStopLine);
                 if(phase<20000 && old+half>crossing.StopCm && old-half<=crossing.EndCm)
                     limit(old,NeighbourhoodVehicleState::StoppedAtStopLine);
+                // Someone on the crossing: wait at the line, not with the bonnet over the stripes. Touching edges (a footpath) do not count.
+                if(old+half<=crossing.StopCm && std::any_of(pedestrians.begin(),pedestrians.end(),[&](const auto& p){
+                    const auto& c=crossing.Bounds;
+                    return p.Bounds.X0<c.X1 && c.X0<p.Bounds.X1 && p.Bounds.Y0<c.Y1 && c.Y0<p.Bounds.Y1;}))
+                    limit(crossing.StopCm-half,NeighbourhoodVehicleState::YieldingToPedestrians);
             }
             // Dock the REAR at the stop anchor; the west bus then clears the crossing behind it.
             const int busCentre=lane.BusCm+half;

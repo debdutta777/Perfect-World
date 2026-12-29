@@ -247,6 +247,13 @@ bool FCmBuyKeysTest::RunTest(const FString& Parameters)
     const TSharedRef<FCmFakeCommerce> Fake = FCmFakeCommerce::MakeStandard(4);
     const TSharedRef<SPWBuyPanel> Panel = CmMakePanel(Fake, CmTeaShop, FVector2D(853.0, 480.0), Now, &Closed);
     const FGeometry Geometry;
+    // Slate's own handler answers a direction key with "handled, please navigate"; that reply, and not an unhandled one, is what
+    // leaves a key to navigation. The panel's own handling of a key never asks for navigation.
+    const auto Navigates = [&Panel, &Geometry](const FKey& Key, const EUINavigation Direction)
+    {
+        const FReply Reply = Panel->OnKeyDown(Geometry, CmKey(Key));
+        return Reply.IsEventHandled() && Reply.GetNavigationType() == Direction;
+    };
 
     for (const FKey& Key : {EKeys::Right, EKeys::Gamepad_DPad_Right, EKeys::Gamepad_LeftStick_Right, EKeys::Equals, EKeys::Add, EKeys::Gamepad_RightShoulder})
     {
@@ -263,9 +270,10 @@ bool FCmBuyKeysTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("back at the start"), Panel->GetQuantity(), 1);
     TestTrue(TEXT("the quantity never goes below one"), Panel->OnKeyDown(Geometry, CmKey(EKeys::Left)).IsEventHandled() && Panel->GetQuantity() == 1);
     // Up and Down belong to Slate's navigation between the goods and the controls.
-    TestFalse(TEXT("Up is left to navigation"), Panel->OnKeyDown(Geometry, CmKey(EKeys::Up)).IsEventHandled());
-    TestFalse(TEXT("Down is left to navigation"), Panel->OnKeyDown(Geometry, CmKey(EKeys::Down)).IsEventHandled());
-    TestFalse(TEXT("D-pad down is left to navigation"), Panel->OnKeyDown(Geometry, CmKey(EKeys::Gamepad_DPad_Down)).IsEventHandled());
+    TestTrue(TEXT("Up is left to navigation"), Navigates(EKeys::Up, EUINavigation::Up));
+    TestTrue(TEXT("Down is left to navigation"), Navigates(EKeys::Down, EUINavigation::Down));
+    TestTrue(TEXT("D-pad down is left to navigation"), Navigates(EKeys::Gamepad_DPad_Down, EUINavigation::Down));
+    TestEqual(TEXT("and none of them changes the quantity"), Panel->GetQuantity(), 1);
     TestEqual(TEXT("navigation changes no quantity and buys nothing"), Fake->BuyCalls, 0);
 
     TestTrue(TEXT("Escape is handled"), Panel->OnKeyDown(Geometry, CmKey(EKeys::Escape)).IsEventHandled());
@@ -282,7 +290,7 @@ bool FCmBuyKeysTest::RunTest(const FString& Parameters)
     // On the receipt, sideways keys belong to navigation between Buy more and Done.
     Now = 2.0;
     TestTrue(TEXT("buy"), Panel->Confirm());
-    TestFalse(TEXT("Right on the receipt is left to navigation"), Panel->OnKeyDown(Geometry, CmKey(EKeys::Right)).IsEventHandled());
+    TestTrue(TEXT("Right on the receipt is left to navigation"), Navigates(EKeys::Right, EUINavigation::Right));
     TestEqual(TEXT("and changes nothing"), Panel->GetQuantity(), 1);
     return true;
 }

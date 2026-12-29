@@ -13,11 +13,11 @@ namespace PWLane
  * the two kit frontages (building.nabapara.tall_flats on +Y and building.nabapara.caretaker_flat on -Y) into the anchors and
  * polylines the NPC presenter consumes, from the portable layouts and the building frames, never from fixed world numbers.
  *
- * Tall flats (all on the centre line of the 130 cm stair passage, 65 cm from both partitions; the passage is a dead end):
+ * Tall flats (the 130 cm passage between the flats; since NR-06 its first-floor stair fills everything behind V 255):
  *   anchor.tall_flats.front_door    the doorstep, 45 cm outside the front face, facing into the passage.
- *   anchor.tall_flats.noticeboard   in the passage 305 cm behind the front wall's inner face, 20 cm toward the +U partition (45 cm from it).
- *   anchor.tall_flats.stair         75 cm short of the back wall: the foot of the stair, which this file does not build. The UP-06 stair
- *                                   fixture may move it; change SubrataStairFootBackCm and the two tall-flats route lengths follow.
+ *   anchor.tall_flats.noticeboard   on the front wall beside the door, 230 cm along the footpath from it, facing the wall. The passage has
+ *                                   no wall left for it: between the unit doors and the stair a reader would shut the residents in.
+ *   anchor.tall_flats.stair         the foot of the stair, on the passage centre line, 35 cm before the built stair's first riser.
  *
  * The caretaker's flat is a BUILT kit residence with a hung front door, but the presenter has no pose for sleeping in a bed or
  * reading in a chair and nothing in a flat is lit or furnished for a visible resident, so his home is OFF-LANE behind his own front
@@ -30,7 +30,7 @@ namespace PWLane
  * point of a visible route (UaResolveArrival) and leave at the last:
  *   home_to_lane_round     doorstep -> along the -Y footpath 85 cm east -> across the road -> west along the road -> up to the +Y footpath.
  *   lane_round_to_entry    that footpath point -> west along the +Y footpath line (the tea shop's own walking line, Y 340) -> the tall flats' doorstep.
- * The two tall-flats routes are shorter than the schedule's 500 cm ceilings (the passage has only 745 cm from doorstep to stair).
+ * The two tall-flats routes stay inside the schedule's 500 cm ceilings (230 cm to the board, 495 cm from the board to the stair).
  *
  * Integration (the integrator's, PerfectWorldKolkataLane.cpp BuildKolkataLane, next to PbSpawnAnindita(World, Scene)):
  *     #include "PerfectWorldSubrataBindings.h"
@@ -64,9 +64,8 @@ inline constexpr double SubrataNoticeboardToStairCm = 500.0;
 inline constexpr int32 SubrataDoorstepCm = -45;        // V of both doorsteps (the stationery's threshold V)
 inline constexpr int32 SubrataFootpathLineV = -120;    // V of the footpath walking line (+Y: world Y 340, the tea shop's line)
 inline constexpr double SubrataRoadLineY = 80.0;       // world Y of the road crossing line: clear of the taxi (Y -222..-57) and both scooters
-inline constexpr int32 SubrataNoticeboardFrontCm = 305; // passage V0 + this = the noticeboard stand V
-inline constexpr int32 SubrataNoticeboardSideCm = 20;   // toward the +U partition
-inline constexpr int32 SubrataStairFootBackCm = 75;     // passage V1 - this = the stair-foot stand V
+inline constexpr int32 SubrataNoticeboardSideCm = 230;  // along the front wall from the doorway centre, clear of the door's waiting spots (150)
+inline constexpr int32 SubrataStairFootBackCm = 35;     // the first riser's V - this = the stair-foot stand V
 
 /** The building exactly as the lane generator makes it, from its catalogue row; false when the id is not a kit row. */
 bool MakeSubrataBuilding(const TCHAR* BuildingId, FLaneBuilding& Out);

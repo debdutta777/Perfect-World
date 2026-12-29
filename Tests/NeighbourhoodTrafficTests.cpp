@@ -225,6 +225,29 @@ void R72Pedestrians(const NeighbourhoodPlan& plan)
     }
     R72Expect(exercised.size()==4,"occupancy exercised in all four lane directions");
 }
+void R72OccupiedCrossing(const NeighbourhoodPlan& plan)
+{
+    // Someone keeps to the middle of the main crossing for a whole signal cycle and more, from a moment with traffic on its way.
+    const auto& crossing=R72Feature(plan,"crossing.nabapara.main");
+    const auto& c=crossing.Bounds;
+    const std::array occupancy{NeighbourhoodPedestrianOccupancy{{c.X0,(c.Y0+c.Y1)/2-37,c.X1,(c.Y0+c.Y1)/2+37}}};
+    std::set<std::string> yielded;
+    for(std::uint64_t seed=72;seed<82;++seed)
+    {
+        NeighbourhoodTraffic traffic(plan,seed);
+        std::set<std::string> already; // On or past the line when the person appeared: held by the swept-body rule alone.
+        for(const auto& v:traffic.VehiclesAt({420,0},R72Centre,R72Radius,occupancy))
+            if(R72Overlap(R72Bounds(v,R72Feature(plan,v.LaneId)),{c.X0,c.Y0-100,c.X1,c.Y1+100})) already.insert(v.Id);
+        for(int ms=420*60000+100;ms<422*60000;ms+=100)
+            for(const auto& v:traffic.VehiclesAt(R72Time(ms),R72Centre,R72Radius,occupancy))
+            {
+                if(already.contains(v.Id)) continue;
+                R72Expect(!R72Overlap(R72Bounds(v,R72Feature(plan,v.LaneId)),c),"an occupied crossing keeps vehicles at the stop line");
+                if(v.State==NeighbourhoodVehicleState::YieldingToPedestrians) yielded.insert(v.LaneId);
+            }
+    }
+    R72Expect(yielded.size()==2,"both main directions yield at the line");
+}
 void R72Reconstruction(const NeighbourhoodPlan& plan)
 {
     NeighbourhoodTraffic incremental(plan,75),other(plan,75),different(plan,76);
@@ -301,7 +324,7 @@ void R72FrameInputs(const NeighbourhoodPlan& plan)
 int main()
 {
     const auto plan=BuildNeighbourhoodPlan(72);
-    R72Headways(); R72DayRun(plan); R72SignalsAndBuses(plan); R72Pedestrians(plan); R72Reconstruction(plan); R72FrameInputs(plan);
+    R72Headways(); R72DayRun(plan); R72SignalsAndBuses(plan); R72Pedestrians(plan); R72OccupiedCrossing(plan); R72Reconstruction(plan); R72FrameInputs(plan);
     R72Expect(plan==BuildNeighbourhoodPlan(72),"traffic never mutates authored plan");
     std::cout<<"R72: "<<R72Assertions<<" assertions passed\n";
     return 0;

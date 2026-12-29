@@ -623,7 +623,7 @@ FPWRecapModel BuildRecap(const PerfectWorld::SchoolWeekPlan& Plan, const Perfect
                     }
                 }
             }
-            if (!Segment.Disclosures.empty()) Row.Notes.Insert(Text(TEXT("phase2.a6.recap.order")), 0);
+            if (!Segment.Disclosures.empty()) Row.Notes.Insert(Text(TEXT("phase2.a6.mark.order")), 0);
         }
     }
     Recap.Headline = Resolved == 0 && PassedMinutes == 0 ? Text(TEXT("phase2.a6.recap.nothing_ran"))

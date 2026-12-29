@@ -320,9 +320,9 @@ inline bool MeasureDoorGap(const FHome& Home, bool bAlongU, double Line, double 
         const double P1 = bAlongU ? Block.R.V1 : Block.R.U1;
         const double A0 = bAlongU ? Block.R.U0 : Block.R.V0;
         const double A1 = bAlongU ? Block.R.U1 : Block.R.V1;
-        if (Line < P0 || Line > P1)
+        if (Line < P0 || Line > P1 || Block.H1 <= 5.0)
         {
-            continue;
+            continue; // not in this wall, or the floor slab that runs under every inner door
         }
         if (A0 <= Centre && Centre <= A1)
         {

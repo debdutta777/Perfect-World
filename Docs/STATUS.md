@@ -16,6 +16,21 @@
 
 # Starter checkpoint — 19 September 2026
 
+## 2026-12-29: Unreal 5.9 editor verified (branch `upgrade/ue-5.9`)
+
+| Check | Result |
+|---|---|
+| Editor build on 5.9.0 | Succeeded, no warnings or errors |
+| Automation, filter `PerfectWorld`, `-nullrhi`, one process | **338 of 338 pass**. The first 5.9 run was 221 of 337; none of the 116 failures was traced to the engine |
+| Portable CTest, fresh build | 243 of 243 |
+| Save, exit, Continue in the running game (`continue_round9`, uncooked editor build with `-game`) | 26 of 26 steps in both halves |
+
+**Not verified:** the packaged game target on 5.9, the packaged scenarios, a run with deliberately broken examination content, and how the changed screens look.
+
+**Open:** `save_restart` stops at `open_unit_a` (the prompt stays on the calling bell instead of Nirmal's door, cause unknown), so conversation memory and doors across a restart are unproved. `journal_today` and `traffic_round7` did not finish without window focus and must be run again with it. Buy panel: Left and Right probably do nothing while a goods row has focus.
+
+**Visible changes:** pause menu pairs Today with Quests and Settings with Save; Subrata reads the noticeboard outside; vehicles wait at the stop line while someone is on a crossing; the shared auto has canopy posts; a missing recap text is shown.
+
 ## Completed
 
 - C++/Unreal5.7 project structure, portable core, Blueprint subsystem and native Slate creation-menu source.

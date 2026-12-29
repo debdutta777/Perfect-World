@@ -52,6 +52,9 @@ bool P406PauseEntryVisible(const UWorld* World);
 /** Retry hosting while another overlay owns input; never advances the clock or resubmits Enter. */
 bool P406PresentRequired(UWorld* World);
 
+/** True for the world of a running game (packaged, standalone or PIE), which must have content. False for a world that no engine
+ *  context runs: an automation fixture or a bare UWorld, with no game instance or one that was never initialised. */
+bool P406BWorldRunsGame(const UWorld* World);
 /** Shared production content plus the caller-owned life birth, alive for every borrowing sim (including replay). */
 PerfectWorld::P402WorldExamCatalogues P406BExaminationCatalogues(const UWorld* World, const PerfectWorld::DateOfBirth* P410Birth);
 FText P407UFollowupText(const std::string& Key);

@@ -280,7 +280,11 @@ bool FScSchoolCampusSpawnTest::RunTest(const FString& Parameters)
     FScBuilt Reference;
     FScCampus C;
     TestTrue(TEXT("the reference build"), ScTBuild(Reference, C));
-    TestTrue(TEXT("blocks are placed as instances in a few colour components"), Spawned.Instances > 1000 && Spawned.Components > 10);
+    int32 BuiltBoxes = 0;
+    for (int32 Colour = 0; Colour < PWLane::ColourCount; ++Colour) { BuiltBoxes += Reference.Blocks.NumOf(static_cast<PWLane::ELaneColour>(Colour)); }
+    TestTrue(TEXT("the reference campus has blocks"), BuiltBoxes > 0);
+    TestEqual(TEXT("every block of the reference build is spawned"), Spawned.Instances, BuiltBoxes);
+    TestTrue(TEXT("in a few colour components"), Spawned.Components > 10 && Spawned.Components < Spawned.Instances / 10);
     TestTrue(TEXT("the blocks actor carries its tag"), Spawned.BlocksActor != nullptr && Spawned.BlocksActor->ActorHasTag(ScBlocksActorTag));
     int32 Counted = 0;
     if (Spawned.BlocksActor != nullptr)

@@ -1,6 +1,7 @@
 #include "PerfectWorldSubrataBindings.h"
 
 #include "Engine/World.h"
+#include "LaneTallFlatsLayout.h"
 #include "PerfectWorldLaneKitFrontages.h"
 #include "PerfectWorldLaneLifeSubsystem.h"
 #include "PerfectWorldNpcCharacter.h"
@@ -84,7 +85,7 @@ double SbYawOf(const FVector& From, const FVector& To)
     return (To - From).GetSafeNormal2D().Rotation().Yaw;
 }
 
-/** The stand points and the passage routes inside the tall flats; false when the passage cannot hold them. */
+/** The stand points at the tall flats and the routes between them; false when the frontage or the passage cannot hold them. */
 bool SbBuildPassage(const FSbSite& Tall, FNpBindingProvider& Out, FVector& OutDoorstep)
 {
     const FLaneBuilding& B = Tall.Building;
@@ -94,29 +95,31 @@ bool SbBuildPassage(const FSbSite& Tall, FNpBindingProvider& Out, FVector& OutDo
     {
         if (Room.Kind == LI::RoomKind::Passage) { Passage = &Room; }
     }
-    if (Passage == nullptr) { return false; }
+    // The stair the lane really builds in this passage (BuildTallFlatsUpstairs), so its foot can never be inside a step.
+    const PerfectWorld::LaneTallFlats::Layout Upstairs = PerfectWorld::LaneTallFlats::GenerateLayout();
+    if (Passage == nullptr || !Upstairs.Ok() || Upstairs.Stair.Steps.empty()) { return false; }
     const LI::Rect Area = Passage->Area;
     const int32 Centre = (Area.U0 + Area.U1) / 2;
-    const int32 BoardV = Area.V0 + SubrataNoticeboardFrontCm;
     const int32 BoardU = Centre + SubrataNoticeboardSideCm;
-    const int32 StairV = Area.V1 - SubrataStairFootBackCm;
-    // A capsule (radius 34) must clear both partitions on the centre line and at the noticeboard, and the dead end at the stair.
+    const int32 StairV = Upstairs.Stair.Steps.front().Plan.V0 - SubrataStairFootBackCm;
+    // A capsule (radius 34) must clear both partitions on the centre line and the front wall behind him at the stair; the board hangs on the frontage.
     const bool bFits = FMath::Abs(Tall.DoorU - Centre) <= 1.0 && Centre - Area.U0 >= 34 && Area.U1 - Centre >= 34 &&
-                       Area.U1 - BoardU >= 34 && Area.V0 + 34 <= BoardV && BoardV + 34 <= StairV && StairV + 34 <= Area.V1;
+                       BoardU + 34 <= B.Width && Area.V0 + 34 <= StairV && StairV + 34 <= Area.V1;
     if (!bFits) { return false; }
 
     const auto Pt = [&](const int32 U, const int32 V) { return KitPoint(B, L, U, V, 0.0); };
     const FVector Doorstep = Pt(Centre, SubrataDoorstepCm);
-    const FVector Board = Pt(BoardU, BoardV);
+    const FVector Board = Pt(BoardU, SubrataDoorstepCm);
     const FVector Stair = Pt(Centre, StairV);
     OutDoorstep = Doorstep;
     Out.Anchors.Add(FName(SubrataAnchorFrontDoor), SbLocalAnchor(Doorstep, KitYaw(B, 0, 1)));
-    Out.Anchors.Add(FName(SubrataAnchorNoticeboard), SbLocalAnchor(Board, KitYaw(B, 1, 0)));
+    Out.Anchors.Add(FName(SubrataAnchorNoticeboard), SbLocalAnchor(Board, KitYaw(B, 0, 1)));
     Out.Anchors.Add(FName(SubrataAnchorStair), SbLocalAnchor(Stair, KitYaw(B, 0, 1)));
 
-    // Straight in through the doorway on the centre line, then the 20 cm step sideways to the board and back to the line for the stair.
-    Out.Routes.Add(FName(SubrataRouteEntryToNoticeboard), FNpRouteBinding{{Doorstep, Pt(Centre, BoardV), Board}, false});
-    Out.Routes.Add(FName(SubrataRouteNoticeboardToStair), FNpRouteBinding{{Board, Pt(Centre, BoardV), Stair}, false});
+    // Along the front wall to the board; from the board back to the doorstep, then straight in through the doorway to the stair.
+    // A walk from the door to the stair joins both: the presenter's polyline folds the way to the board and back out of it.
+    Out.Routes.Add(FName(SubrataRouteEntryToNoticeboard), FNpRouteBinding{{Doorstep, Board}, false});
+    Out.Routes.Add(FName(SubrataRouteNoticeboardToStair), FNpRouteBinding{{Board, Doorstep, Stair}, false});
     return true;
 }
 

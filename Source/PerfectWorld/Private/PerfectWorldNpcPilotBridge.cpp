@@ -148,7 +148,10 @@ bool UPWNpcPresenceSubsystem::RequestPilotTalk(const FName PersonId, APawn* By)
         if (auto* Life = UPWLaneLifeSubsystem::Get(this))
         {
             const auto* Intent = FindIntent(PersonId);
-            const FText Reason = Intent != nullptr ? R55NpcReasonText(FName(UTF8_TO_TCHAR(std::string(Intent->DeclineReasonKey).c_str()))) : FText();
+            const FName Key = Intent != nullptr ? FName(UTF8_TO_TCHAR(std::string(Intent->DeclineReasonKey).c_str())) : FName();
+            const APWNpcCharacter* Actor = FindPerson(PersonId);
+            // A sleeper is declined by name, as everybody else in the lane is.
+            const FText Reason = Actor != nullptr && Key == FName(TEXT("npc.reason.asleep")) ? Actor->GetDeclineText() : R55NpcReasonText(Key);
             Life->ShowPlayerNotice(Reason.IsEmpty() ? NSLOCTEXT("PerfectWorldWork", "Unavailable", "Please try again later.") : Reason, By);
         }
         return true;
