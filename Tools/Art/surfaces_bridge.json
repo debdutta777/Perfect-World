@@ -1,0 +1,22 @@
+{
+ "about": "Bridge family: aluminium-grey bridge paint (fresh and weathered), the rust-brown parapet, the red hanger foot, road paint, dressed stone and the lamp lens. asphalt, footpath and bridge_stone are the slots meant for displacement; bridge_lamp is the only light-giving slot; nothing here is lacquered, so no slot asks for clear coat.",
+ "surfaces": [
+  {"id": "bridge_paint", "set": "steel_painted", "tile_m": 1.5, "tint": [152, 157, 157],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "bridge_paint_aged", "set": "steel_worn", "tile_m": 2.0, "tint": [134, 138, 136],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.10}},
+  {"id": "bridge_rail", "set": "steel_worn", "tile_m": 2.0, "tint": [112, 80, 64],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "bridge_guard", "set": "steel_painted", "tile_m": 1.5, "tint": [118, 140, 138],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.06}},
+  {"id": "bridge_band_red", "set": "steel_painted", "tile_m": 1.5, "tint": [138, 44, 38],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.3, "MacroVariation": 0.06}},
+  {"id": "bridge_stone", "set": "scan_dirty_concrete", "tile_m": 2.0, "tint": [158, 150, 138],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.4, "GroundSplash": 0.6, "MacroVariation": 0.14}},
+  {"id": "bridge_road_mend", "set": "scan_worn_asphalt", "tile_m": 2.5, "tint": [104, 100, 94],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.10}},
+  {"id": "bridge_road_paint", "kind": "plain", "tint": [206, 202, 188], "roughness": 0.72, "metallic": 0.0},
+  {"id": "bridge_wire", "kind": "plain", "tint": [150, 154, 156], "roughness": 0.45, "metallic": 0.9},
+  {"id": "bridge_lamp", "kind": "emissive", "tint": [255, 210, 150], "strength": 8}
+ ]
+}

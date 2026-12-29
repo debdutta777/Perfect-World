@@ -1,0 +1,27 @@
+{
+ "about": "North facade family: old Kolkata houses. 'treat' is a hint for the material system: displacement (near-camera relief), clearcoat (gloss enamel or lacquer) or emissive.",
+ "surfaces": [
+  {"id": "northfacade_stucco", "set": "scan_plastered_wall_04", "tile_m": 2.5, "tint": [226, 214, 186], "treat": "displacement", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.55, "GroundSplash": 0.0, "MacroVariation": 0.14}},
+  {"id": "northfacade_stucco_mossy", "set": "scan_worn_mossy_plasterwall", "tile_m": 2.5, "tint": [186, 178, 158], "treat": "displacement", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.6, "GroundSplash": 0.0, "MacroVariation": 0.16}},
+  {"id": "northfacade_brick_wall", "set": "scan_brick_wall_006", "tile_m": 3.0, "treat": "displacement", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.45, "GroundSplash": 0.4, "MacroVariation": 0.12}},
+  {"id": "northfacade_brick_unit", "set": "cement_render", "tile_m": 1.6, "tint": [158, 82, 58], "treat": "displacement", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.2}},
+  {"id": "northfacade_brick_unit_dark", "set": "cement_render", "tile_m": 1.6, "tint": [118, 64, 50], "treat": "displacement", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.2}},
+  {"id": "northfacade_mortar", "set": "cement_render", "tile_m": 1.6, "tint": [156, 146, 128], "treat": "displacement", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.1}},
+  {"id": "northfacade_limewash", "set": "scan_red_plaster_weathered", "tile_m": 3.0, "tint": [214, 184, 156], "treat": "displacement", "scalars": {"Streaks": 0.6, "GroundSplash": 0.7, "MacroVariation": 0.16}},
+  {"id": "northfacade_bamboo", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [204, 170, 108], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.12}},
+  {"id": "northfacade_dado", "set": "scan_white_plaster_rough_01", "tile_m": 2.0, "tint": [176, 158, 136], "treat": "displacement", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.4, "GroundSplash": 0.7, "MacroVariation": 0.14}},
+  {"id": "northfacade_iron_enamel", "kind": "plain", "tint": [36, 56, 48], "roughness": 0.42, "metallic": 0.0, "treat": "clearcoat"},
+  {"id": "northfacade_iron_rust", "set": "cement_render", "tile_m": 0.5, "tint": [112, 62, 42], "treat": "displacement", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.3, "GroundSplash": 0.0, "MacroVariation": 0.2}},
+  {"id": "northfacade_paint_blue", "set": "shutter_paint", "tile_m": 1.0, "tint": [74, 116, 132], "treat": "clearcoat", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.15, "GroundSplash": 0.0, "MacroVariation": 0.06}},
+  {"id": "northfacade_paint_brown", "set": "shutter_paint", "tile_m": 1.0, "tint": [104, 60, 42], "treat": "clearcoat", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.15, "GroundSplash": 0.0, "MacroVariation": 0.06}},
+  {"id": "northfacade_ac_enamel", "kind": "plain", "tint": [222, 220, 208], "roughness": 0.34, "metallic": 0.0, "treat": "clearcoat"},
+  {"id": "northfacade_foam", "kind": "plain", "tint": [44, 44, 42], "roughness": 0.92, "metallic": 0.0},
+  {"id": "northfacade_copper", "kind": "plain", "tint": [184, 112, 74], "roughness": 0.4, "metallic": 1.0},
+  {"id": "northfacade_room_dark", "kind": "plain", "tint": [30, 26, 23], "roughness": 0.95, "metallic": 0.0},
+  {"id": "northfacade_board", "kind": "plain", "tint": [158, 126, 88], "roughness": 0.92, "metallic": 0.0},
+  {"id": "northfacade_glass_red", "kind": "glass", "tint": [176, 28, 30]},
+  {"id": "northfacade_glass_blue", "kind": "glass", "tint": [32, 74, 164]},
+  {"id": "northfacade_glass_green", "kind": "glass", "tint": [34, 128, 72]},
+  {"id": "northfacade_glass_amber", "kind": "glass", "tint": [232, 156, 36]}
+ ]
+}

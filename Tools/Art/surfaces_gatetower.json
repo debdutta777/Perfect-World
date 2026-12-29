@@ -1,0 +1,36 @@
+{
+ "about": "Gate containment towers. Teal and violet appear only in gatetower_rift_* rows (reserved for Gates). See 'treatments' for the slots that want special shading.",
+ "treatments": {
+  "displacement": ["gatetower_concrete", "gatetower_concrete_dark", "gatetower_mortar", "gatetower_brick", "gatetower_brick_dark", "gatetower_paving"],
+  "clear_coat": ["gatetower_seal_clearcoat", "gatetower_hazard_yellow", "gatetower_rift_shard"],
+  "emissive": ["gatetower_beacon_red", "gatetower_lamp_amber", "gatetower_rift_membrane", "gatetower_rift_deep", "gatetower_rift_core", "gatetower_rift_edge"],
+  "translucent_or_masked": ["gatetower_rift_membrane", "gatetower_rift_deep", "gatetower_net"]
+ },
+ "surfaces": [
+  {"id": "gatetower_concrete", "set": "scan_worn_mossy_plasterwall", "tile_m": 4.6, "tint": [206, 203, 196], "scalars": {"Streaks": 0.6, "GroundSplash": 0.7, "MacroVariation": 0.18}},
+  {"id": "gatetower_concrete_dark", "set": "scan_worn_mossy_plasterwall", "tile_m": 4.6, "tint": [92, 91, 92], "scalars": {"Streaks": 0.6, "GroundSplash": 0.6, "MacroVariation": 0.18}},
+  {"id": "gatetower_mortar", "set": "scan_dirty_concrete", "tile_m": 2.0, "tint": [216, 212, 202], "scalars": {"Streaks": 0.3, "GroundSplash": 0.2, "MacroVariation": 0.10}},
+  {"id": "gatetower_brick", "set": "scan_white_plaster_rough_01", "tile_m": 1.1, "tint": [150, 78, 56], "scalars": {"Streaks": 0.3, "GroundSplash": 0.5, "MacroVariation": 0.16}},
+  {"id": "gatetower_brick_dark", "set": "scan_white_plaster_rough_01", "tile_m": 1.1, "tint": [116, 62, 48], "scalars": {"Streaks": 0.3, "GroundSplash": 0.5, "MacroVariation": 0.16}},
+  {"id": "gatetower_hall_wall", "set": "scan_plastered_wall_04", "tile_m": 2.5, "tint": [226, 220, 196], "scalars": {"Streaks": 0.45, "GroundSplash": 0.7, "MacroVariation": 0.12}},
+  {"id": "gatetower_paving", "set": "scan_dirty_concrete", "tile_m": 2.6, "tint": [176, 168, 152], "scalars": {"Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.16}},
+  {"id": "gatetower_paving_red", "set": "scan_dirty_concrete", "tile_m": 2.6, "tint": [172, 104, 82], "scalars": {"Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.16}},
+  {"id": "gatetower_oxide_steel", "set": "steel_worn", "tile_m": 2.0, "tint": [136, 70, 54], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.10}},
+  {"id": "gatetower_grey_steel", "set": "steel_worn", "tile_m": 2.0, "tint": [112, 118, 118], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "gatetower_galvanised", "set": "steel_painted", "tile_m": 1.5, "tint": [160, 164, 164], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.06}},
+  {"id": "gatetower_seal_clearcoat", "set": "steel_painted", "tile_m": 1.5, "tint": [38, 39, 44], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.06}},
+  {"id": "gatetower_forged", "kind": "plain", "tint": [70, 64, 60], "roughness": 0.5, "metallic": 0.9},
+  {"id": "gatetower_cable", "kind": "plain", "tint": [92, 94, 96], "roughness": 0.55, "metallic": 0.3},
+  {"id": "gatetower_hazard_yellow", "set": "steel_painted", "tile_m": 1.5, "tint": [222, 166, 34], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "gatetower_hazard_black", "set": "steel_painted", "tile_m": 1.5, "tint": [32, 32, 34], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "gatetower_bamboo", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [206, 204, 150], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "gatetower_net", "set": "cotton_weave", "tile_m": 0.25, "tint": [58, 112, 78], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.06}},
+  {"id": "gatetower_beacon_red", "kind": "emissive", "tint": [255, 44, 28], "strength": 5.0},
+  {"id": "gatetower_lamp_amber", "kind": "emissive", "tint": [255, 158, 52], "strength": 3.5},
+  {"id": "gatetower_rift_membrane", "kind": "emissive", "tint": [18, 92, 88], "strength": 0.8},
+  {"id": "gatetower_rift_deep", "kind": "emissive", "tint": [6, 26, 34], "strength": 0.5},
+  {"id": "gatetower_rift_core", "kind": "emissive", "tint": [47, 209, 196], "strength": 2.6},
+  {"id": "gatetower_rift_edge", "kind": "emissive", "tint": [138, 79, 224], "strength": 2.4},
+  {"id": "gatetower_rift_shard", "kind": "plain", "tint": [22, 24, 34], "roughness": 0.10, "metallic": 0.0}
+ ]
+}
