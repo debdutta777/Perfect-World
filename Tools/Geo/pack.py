@@ -3,7 +3,7 @@
 Usage: pack.py [--tiles first|all|29_15,...] [--out FOLDER] [--lock FILE]
 Writes FOLDER/t29_15.pwtile and FOLDER/manifest.json. The lock file keeps building IDs when the map changes.
 """
-import collections, json, pathlib, statistics, sys
+import collections, hashlib, json, pathlib, statistics, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import shapely
 from shapely import STRtree
@@ -96,14 +96,22 @@ def main():
     for block in sorted(blocks):
         for name, data, count in build(blocks[block], table, ground, hand, lock):
             g.replace_atomic(out / name, data)
-            done[name] = {"bytes": len(data), "sha256": __import__("hashlib").sha256(data).hexdigest(), **count}
+            done[name] = entry(data, count)
             totals.update(count)
         print(block, dict(totals), flush=True)
     save_lock(lock_path, lock)
-    g.replace_atomic(manifest_path, json.dumps({
+    write_manifest(manifest_path, inputs, done)
+
+
+def entry(data, count):
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), **count}
+
+
+def write_manifest(path, inputs, done, **more):
+    g.replace_atomic(path, json.dumps({
         "schema": "pw.city_pack/1", "format": pf.VERSION, "revision": g.PACK_REVISION, "licence": "ODbL-1.0",
         "projection": g.PROJ, "gridWestE": g.GRID_WEST_E, "gridNorthN": g.GRID_NORTH_N, "tileMetres": g.TILE_M,
-        "columns": g.COLS, "rows": g.ROWS, "inputs": inputs, "tiles": done}, indent=1, sort_keys=True) + "\n")
+        "columns": g.COLS, "rows": g.ROWS, "inputs": inputs, "tiles": done, **more}, indent=1, sort_keys=True) + "\n")
 
 
 def build(tiles, table, ground, hand, lock):
@@ -115,6 +123,7 @@ def build(tiles, table, ground, hand, lock):
     print("buildings", dict(city.stats), "roads", dict(road_stats), flush=True)
     T = g.TILE_CM
     parts = {t: collections.defaultdict(list) for t in tiles}
+    here = set()                                       # (tile, street end) for the neighbours too
 
     for b in city.buildings:
         t = g.tile_of(b["shape"].centroid.x, b["shape"].centroid.y)
@@ -128,11 +137,13 @@ def build(tiles, table, ground, hand, lock):
             pts, ends = pts[::-1], ends[::-1]
         runs = list(shapes.cut_at_tiles(pts))
         for i, (c, w, run) in enumerate(runs):
-            if (c, w) not in parts:
-                continue
             a = ends[0] if i == 0 else f"t{run[0][0]},{run[0][1]},{r['i']}"
             z = ends[1] if i == len(runs) - 1 else f"t{run[-1][0]},{run[-1][1]},{r['i']}"
-            parts[c, w]["edges"].append((r, e, a, z, run))
+            here |= {(c, w, a), (c, w, z)}
+            if (c, w) in parts:
+                parts[c, w]["edges"].append((r, e, a, z, run))
+    for (c, w), part in parts.items():
+        part["edges"] = [(r, e, a, z, [step_in(run[0], a, c, w, here), *run[1:-1], step_in(run[-1], z, c, w, here)]) for r, e, a, z, run in part["edges"]]
     for kind in ("rail", "waterway"):
         for r, s in city.records[kind]:
             for c, w, run in shapes.cut_at_tiles(shapely.get_coordinates(s)):
@@ -156,6 +167,19 @@ def build(tiles, table, ground, hand, lock):
 
     for t in tiles:
         yield finish(t, parts[t], ground[t], lock, wet)
+
+
+def step_in(p, end, c, w, here):
+    """A street that stops exactly on a tile edge, with nothing going on in the next tile, ends 1 cm inside its own tile.
+    So a point on the edge always means a street that goes on."""
+    out = []
+    for v, tile, before, after in ((p[0], c, (c - 1, w), (c + 1, w)), (p[1], w, (c, w - 1), (c, w + 1))):
+        if v == tile * g.TILE_CM and (*before, end) not in here:
+            v += 1
+        elif v == (tile + 1) * g.TILE_CM and (*after, end) not in here:
+            v -= 1
+        out.append(v)
+    return tuple(out)
 
 
 def key_of(ref):

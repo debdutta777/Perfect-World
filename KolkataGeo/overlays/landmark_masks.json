@@ -1,0 +1,211 @@
+{
+ "about": "Where a landmark model takes the place of map geometry. Positions are worked out from the map (ODbL), so this file belongs to the KolkataGeo database. It is not part of the pack.",
+ "frame": "EN: metres in the city projection. Game: X = (E - originE) x 100, Y = (originN - N) x 100, Y south.",
+ "packManifestSha256": "0d7c75dde606e881f15fe9b0607662ab95821a4208f070f99ee6398589e685d8",
+ "masks": [
+  {
+   "id": "landmark.kolkata.howrah_bridge",
+   "name": "Howrah Bridge",
+   "status": "provisional",
+   "modelReady": true,
+   "farAsset": "SM_bridge_far",
+   "modelFrom": "Tools/Art/blender/kit_bridge_lib.py and bridge_placement.json; heights are above the model's high-water level",
+   "centreEN": [
+    -2372.59,
+    3329.48
+   ],
+   "centreGameXY_cm": [
+    -230759,
+    283452
+   ],
+   "gameYawDegrees": 14.801,
+   "yawNote": "Direction of the model's +X, from the west (Howrah) end to the east end, X east and Y south, clockwise seen from above.",
+   "outlineEN": [
+    [
+     -2685.45,
+     3428.08
+    ],
+    [
+     -2051.87,
+     3260.67
+    ],
+    [
+     -2059.74,
+     3230.89
+    ],
+    [
+     -2693.32,
+     3398.3
+    ]
+   ],
+   "endsEN": {
+    "west": [
+     -2689.38,
+     3413.19
+    ],
+    "east": [
+     -2055.81,
+     3245.78
+    ]
+   },
+   "deckKerbMetresAboveHighWater": {
+    "middle": 10.9,
+    "ends": 3.09
+   },
+   "fit": {
+    "riverOnAxisMetres": 391.4,
+    "mainSpanMetres": 457.2,
+    "modelLengthMetres": 655.32,
+    "mappedDeckMetres": 493.1,
+    "middleOfMappedWayFromMidRiverMetres": 5.1
+   },
+   "leaveOut": {
+    "roads": [
+     {
+      "tile": "t25_20",
+      "edge": 11,
+      "way": 204283631,
+      "cls": "primary",
+      "layer": 1,
+      "insideShare": 1.0
+     },
+     {
+      "tile": "t25_20",
+      "edge": 13,
+      "way": 239266483,
+      "cls": "primary",
+      "layer": 1,
+      "insideShare": 1.0
+     },
+     {
+      "tile": "t25_21",
+      "edge": 12,
+      "way": 204283631,
+      "cls": "primary",
+      "layer": 1,
+      "insideShare": 1.0
+     },
+     {
+      "tile": "t26_21",
+      "edge": 66,
+      "way": 204283631,
+      "cls": "primary",
+      "layer": 1,
+      "insideShare": 1.0
+     },
+     {
+      "tile": "t26_21",
+      "edge": 101,
+      "way": 875641793,
+      "cls": "primary",
+      "layer": 1,
+      "insideShare": 1.0
+     }
+    ],
+    "note": "bridge road pieces wholly inside the outline: the model's deck replaces drawing and collision; keep them in the street net, with the model's deck height"
+   },
+   "trimAtOutline": {
+    "roads": [
+     {
+      "tile": "t25_20",
+      "edge": 12,
+      "way": 239266480,
+      "cls": "primary",
+      "layer": 1,
+      "insideShare": 0.93
+     },
+     {
+      "tile": "t26_21",
+      "edge": 102,
+      "way": 875641794,
+      "cls": "primary",
+      "layer": 1,
+      "insideShare": 0.71
+     }
+    ],
+    "note": "bridge road pieces that cross the outline: draw only the part outside and join it to the deck end"
+   },
+   "keepBelow": {
+    "roads": [
+     {
+      "tile": "t25_20",
+      "edge": 6,
+      "way": 204145250,
+      "cls": "secondary",
+      "layer": 0,
+      "insideShare": 0.18
+     },
+     {
+      "tile": "t25_20",
+      "edge": 22,
+      "way": 474277307,
+      "cls": "secondary",
+      "layer": 0,
+      "insideShare": 0.18
+     },
+     {
+      "tile": "t25_20",
+      "edge": 28,
+      "way": 1126612289,
+      "cls": "primary",
+      "layer": 0,
+      "insideShare": 0.3
+     },
+     {
+      "tile": "t26_21",
+      "edge": 0,
+      "way": 52087215,
+      "cls": "primary",
+      "layer": 0,
+      "insideShare": 0.38
+     },
+     {
+      "tile": "t26_21",
+      "edge": 21,
+      "way": 101750906,
+      "cls": "service",
+      "layer": 0,
+      "insideShare": 0.56
+     },
+     {
+      "tile": "t26_21",
+      "edge": 22,
+      "way": 101750906,
+      "cls": "service",
+      "layer": 0,
+      "insideShare": 0.03
+     }
+    ],
+    "note": "ground streets under the deck stay"
+   },
+   "housesInOutline": {
+    "houses": [],
+    "note": "not removed. Compare each height with the deck above it; those at the river bank may be ghat sheds and market roofs"
+   },
+   "tiles": [
+    "t25_20",
+    "t25_21",
+    "t26_21"
+   ]
+  }
+ ],
+ "bridgesWithoutModel": [
+  {
+   "name": "Vidyasagar Setu",
+   "ways": [
+    22828588,
+    36166905,
+    52097406,
+    92642039,
+    205161181,
+    411844682,
+    449226781,
+    1133378199,
+    1201590986,
+    1314809679,
+    1452329233
+   ],
+   "note": "no model yet: the mapped decks stay"
+  }
+ ]
+}

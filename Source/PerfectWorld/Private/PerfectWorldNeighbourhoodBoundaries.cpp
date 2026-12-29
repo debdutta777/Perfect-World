@@ -1,3 +1,4 @@
+#include "PerfectWorldCitySubsystem.h"
 #include "PerfectWorldNeighbourhoodFacade.h"
 #include "PerfectWorldNeighbourhoodRoads.h"
 #include "PerfectWorldNeighbourhoodStreets.h"
@@ -132,6 +133,14 @@ void NsPerimeter(FNsSink& K, const FNsContext& Ctx)
     K.Barrier(MinX - T, MinY - T, Z0, MinX, MaxY + T, Z1);
     K.Barrier(MaxX, MinY - T, Z0, MaxX + T, MaxY + T, Z1);
     K.Barrier(MinX, MinY - T, Z0, MaxX, MinY, Z1);
+    if (Ctx.bCityOpen)
+    {
+        const double ExitX = PWCity::ExitPoint().X;
+        const double Half = PWCity::ExitWidth() * 0.5;
+        K.Barrier(MinX, MaxY, Z0, ExitX - Half, MaxY + T, Z1);
+        K.Barrier(ExitX + Half, MaxY, Z0, MaxX, MaxY + T, Z1);
+        return;
+    }
     K.Barrier(MinX, MaxY, Z0, MaxX, MaxY + T, Z1);
 }
 } // namespace
@@ -161,7 +170,10 @@ void NsBuildBoundaries(FNsSink& K, FNsContext& Ctx)
     const double MainW = MainWest.X0 - 100.0;
     const double MainE = MainEast.X1 + 100.0;
     NsRoadEnd(K, Ctx, FNsRect(MainW, MainRoad.Y0, MainE, MainRoad.Y0 + 40.0), ENsFace::PlusY, "ROAD WORK", 2u);
-    NsRoadEnd(K, Ctx, FNsRect(MainW, MainRoad.Y1 - 40.0, MainE, MainRoad.Y1), ENsFace::MinusY, "ROAD WORK", 3u);
+    if (!Ctx.bCityOpen)
+    {
+        NsRoadEnd(K, Ctx, FNsRect(MainW, MainRoad.Y1 - 40.0, MainE, MainRoad.Y1), ENsFace::MinusY, "ROAD WORK", 3u);
+    }
 
     NsPerimeter(K, Ctx);
 }

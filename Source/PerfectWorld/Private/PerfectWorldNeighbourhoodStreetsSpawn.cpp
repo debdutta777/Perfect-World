@@ -2,6 +2,7 @@
 
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
+#include "PerfectWorldCitySubsystem.h"
 #include "UObject/UObjectGlobals.h"
 
 /*
@@ -31,6 +32,7 @@ int32 SpawnNeighbourhoodStreets(UWorld& World, const FLaneScene& Scene, UStaticM
     PWNs::FNsContext Ctx;
     Ctx.Plan = PerfectWorld::BuildNeighbourhoodPlan(0);
     Ctx.Lane = &Scene;
+    Ctx.bCityOpen = PWCity::Enabled();
     const std::vector<std::string> Problems = PerfectWorld::ValidateNeighbourhoodPlan(Ctx.Plan);
     if (!Problems.empty())
     {

@@ -1,4 +1,5 @@
 // Reader of the real map tiles (CityPack.h). Argument: the folder with the committed test tiles.
+#include "CityFrame.h"
 #include "CityPack.h"
 
 #include <algorithm>
@@ -80,7 +81,9 @@ void TestFrame()
 {
     using namespace CityFrameConstants;
     const CityPackPoint a = CityPackTileOrigin(0, 0);
-    Check(a.X == (GridWestE - OriginE) * 100 && a.Y == (OriginN - GridNorthN) * 100, "north-west corner");
+    Check(a.X == (GridWestE - CityFrame::GameOrigin.EastM) * 100 && a.Y == (CityFrame::GameOrigin.NorthM - GridNorthN) * 100, "north-west corner");
+    const CityFrame::CityPoint corner = CityFrame::ToCity({static_cast<double>(GridWestE), static_cast<double>(GridNorthN)});
+    Check(a.X == corner.XCm && a.Y == corner.YCm, "the pack and the city frame put the corner in one place");
     Check(CityPackTileOrigin(1, 0).X - a.X == 51200 && CityPackTileOrigin(1, 0).Y == a.Y, "a column further is east, +X");
     Check(CityPackTileOrigin(0, 1).Y - a.Y == 51200 && CityPackTileOrigin(0, 1).X == a.X, "a row further is south, +Y");
     const auto home = CityPackTileAt(0, 0);

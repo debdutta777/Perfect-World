@@ -2,6 +2,7 @@
 
 #include "NeighbourhoodPlan.h"
 
+#include "PerfectWorldCitySubsystem.h"
 #include "PerfectWorldLaneEndInteriors.h"
 #include "PerfectWorldLaneInteriors.h"
 #include "PerfectWorldLaneShops.h"
@@ -237,7 +238,8 @@ void BuildStrip(FLaneScene& S, bool bAlongX, int32 Sign, double Distance, double
         const PerfectWorld::NeighbourhoodRect R71Lot{
             static_cast<int>(FMath::Min(R71A.X, R71B.X)) - 101, static_cast<int>(FMath::Min(R71A.Y, R71B.Y)) - 101,
             static_cast<int>(FMath::Max(R71A.X, R71B.X)) + 101, static_cast<int>(FMath::Max(R71A.Y, R71B.Y)) + 101};
-        if (!PerfectWorld::NeighbourhoodReservesRect(R71Plan, R71Lot))
+        // With -PWCity the skyline stops at the parcel: the real houses stand outside it.
+        if (!PerfectWorld::NeighbourhoodReservesRect(R71Plan, R71Lot) && !(PWCity::Enabled() && PWCity::LeavesParcel(R71A.X, R71A.Y, R71B.X, R71B.Y)))
         {
             BuildLaneBuilding(S, B);
         }

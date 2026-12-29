@@ -7,6 +7,8 @@
   "piecesLeavingThePack": 4,
   "cutOffPieces": 0,
   "cutOffMetres": 0,
+  "cutOffExplained": {},
+  "cutOffUnexplained": 0,
   "notJoinedInTheWholeCityMetres": 0,
   "coveredPassagePieces": 2,
   "coveredPassageMetres": 101,
@@ -47,7 +49,8 @@
   "tight street metres": 762,
   "vehicle street metres under 2 m wide": 441,
   "vehicle street metres under 1 m wide": 0,
-  "passage metres": 101
+  "passage metres": 101,
+  "street ends joined at tile edges": 15
  },
  "heightRules": {
   "raster": 1589,
@@ -76,7 +79,7 @@
    "mirroredNorthSouth": 0.118
   },
   "road": {
-   "asIs": 0.881,
+   "asIs": 0.88,
    "mirroredEastWest": 0.015,
    "mirroredNorthSouth": 0.032
   },
@@ -84,6 +87,81 @@
    "asIs": 1.0,
    "mirroredEastWest": 0.099,
    "mirroredNorthSouth": 0.504
+  }
+ },
+ "agreementByTile": {
+  "water": {
+   "tiles": 4,
+   "median": 1.0,
+   "lowest": [
+    [
+     0.995,
+     "t30_16"
+    ],
+    [
+     1.0,
+     "t29_15"
+    ],
+    [
+     1.0,
+     "t29_16"
+    ],
+    [
+     1.0,
+     "t30_15"
+    ]
+   ]
+  },
+  "building": {
+   "tiles": 3,
+   "median": 0.974,
+   "lowest": [
+    [
+     0.97,
+     "t30_16"
+    ],
+    [
+     0.974,
+     "t29_16"
+    ],
+    [
+     0.981,
+     "t30_15"
+    ]
+   ]
+  },
+  "road": {
+   "tiles": 3,
+   "median": 0.876,
+   "lowest": [
+    [
+     0.874,
+     "t29_16"
+    ],
+    [
+     0.876,
+     "t30_16"
+    ],
+    [
+     0.887,
+     "t30_15"
+    ]
+   ]
+  }
+ },
+ "failuresByTile": {},
+ "tilesWithoutFailure": 4,
+ "worthALookByTile": {
+  "t29_16": {
+   "tight street metres": 182
+  },
+  "t30_15": {
+   "houses under or beside a main bridge deck": 3,
+   "tight street metres": 180
+  },
+  "t30_16": {
+   "houses under or beside a main bridge deck": 2,
+   "tight street metres": 401
   }
  },
  "problems": []

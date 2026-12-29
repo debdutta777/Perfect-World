@@ -53,10 +53,10 @@
   },
   "facts": {
    "duplicate_outlines_dropped": 2,
-   "outlines": 53753,
-   "outlines_split": 5601,
-   "plots_from_split": 15271,
-   "buildings": 63423
+   "outlines": 53751,
+   "outlines_split": 5600,
+   "plots_from_split": 15268,
+   "buildings": 63419
   }
  },
  "22.64,88.37": {
@@ -83,14 +83,14 @@
   },
   "facts": {
    "duplicate_outlines_dropped": 0,
-   "outlines": 72496,
+   "outlines": 72493,
    "outlines_split": 4773,
    "plots_from_split": 12200,
-   "buildings": 79923
+   "buildings": 79920
   }
  },
  "inputs": {
   "osm_extract.jsonl.zst": "e2bd33bb144d0b8553c044c4187f7198972caf365d70cc9820daed89a6d0c460",
-  "gap_outlines.jsonl.zst": "04b985ee66407472462db747d4f743551b8e4e5d6f69dbdc82c0518560f78cfa"
+  "gap_outlines.jsonl.zst": "2aac8a22d5b5695984822c922c768f32f2eeabd1ae73e1badc5f6f5146287727"
  }
 }

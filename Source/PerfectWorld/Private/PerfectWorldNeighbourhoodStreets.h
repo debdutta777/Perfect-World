@@ -54,6 +54,7 @@ struct FNsContext
     TArray<FNsRect> Roads;    // emitted carriageway pieces
     TArray<FNsRect> Ramps;    // the ground footprint of each crossing ramp
     int32 SignCount = 0;      // block-lettered signboards emitted
+    bool bCityOpen = false;   // -PWCity: Main Road's south end leads into the city instead of ending in road works
 
     const PerfectWorld::NeighbourhoodFeature* Feature(const char* Id) const;
     /** XY bounds of a plan feature; an empty rectangle for an unknown id. */

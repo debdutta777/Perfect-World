@@ -1,0 +1,770 @@
+{
+ "tiles": 208,
+ "overlappingHousesOver1m2": {
+  "mapped and mapped": 4,
+  "more than half of the smaller one": 0
+ },
+ "streets": {
+  "metres": 1000596,
+  "largestPieceMetres": 996864,
+  "piecesLeavingThePack": 43,
+  "cutOffPieces": 7,
+  "cutOffMetres": 1300,
+  "cutOffExplained": {
+   "island next to closed ground: its link was blanked": 2,
+   "island next to closed ground: its link was blanked, metres": 731,
+   "island in the source map itself": 5,
+   "island in the source map itself, metres": 569
+  },
+  "cutOffUnexplained": 0,
+  "notJoinedInTheWholeCityMetres": 1300,
+  "coveredPassagePieces": 532,
+  "coveredPassageMetres": 20610,
+  "tightMetres": 118244,
+  "tight": {
+   "t20_16 way 164999492 primary": 261,
+   "t22_15 way 1043343040 residential": 258,
+   "t22_22 way 206368168 primary": 258,
+   "t29_20 way 102015151 tertiary": 249,
+   "t30_28 way 112075914 tertiary": 223,
+   "t21_21 way 468714686 residential": 222,
+   "t21_19 way 468693738 residential": 219,
+   "t28_24 way 104043544 tertiary": 216,
+   "t27_23 way 101966416 service": 209,
+   "t22_24 way 473534540 service": 208,
+   "t28_20 way 540139649 tertiary_link": 205,
+   "t26_21 way 563179861 primary": 204,
+   "t21_20 way 468712697 unclassified": 200,
+   "t28_23 way 101966443 tertiary": 199,
+   "t22_20 way 103034852 tertiary": 198,
+   "t29_28 way 112390554 tertiary": 195,
+   "t21_25 way 377575378 secondary": 192,
+   "t30_20 way 1124391475 primary": 191,
+   "t20_20 way 468713832 residential": 190,
+   "t30_22 way 103477684 tertiary": 190,
+   "t20_14 way 718849174 residential": 187,
+   "t20_19 way 468706277 residential": 187,
+   "t27_20 way 562638719 tertiary": 186,
+   "t22_15 way 1043343047 residential": 184,
+   "t29_22 way 103568938 service": 182,
+   "t24_17 way 44607127 secondary": 180,
+   "t27_22 way 52152191 tertiary": 179,
+   "t20_20 way 468286769 unclassified": 177,
+   "t22_15 way 1043343034 residential": 177,
+   "t29_26 way 106086751 tertiary": 174,
+   "t22_15 way 1043343032 residential": 173,
+   "t29_21 way 102023534 service": 171,
+   "t31_14 way 803534792 residential": 171,
+   "t22_22 way 996279349 living_street": 170,
+   "t28_20 way 101943189 service": 169,
+   "t27_21 way 102953476 tertiary": 169,
+   "t31_22 way 105741941 secondary": 166,
+   "t21_14 way 719004222 tertiary": 164,
+   "t20_18 way 473759747 residential": 164,
+   "t29_25 way 103212700 service": 163,
+   "t20_19 way 1050943589 residential": 162,
+   "t25_24 way 1419352711 secondary": 158,
+   "t30_22 way 103477659 service": 157,
+   "t30_23 way 104045544 tertiary": 157,
+   "t20_19 way 325490561 secondary": 157,
+   "t23_14 way 1094733709 residential": 155,
+   "t20_24 way 472469057 living_street": 155,
+   "t31_16 way 116481985 secondary": 155,
+   "t29_28 way 112075920 tertiary": 154,
+   "t28_27 way 111390977 residential": 153,
+   "t27_23 way 101966443 tertiary": 153,
+   "t22_21 way 325475070 tertiary": 151,
+   "t20_15 way 781993072 living_street": 151,
+   "t20_17 way 852437093 residential": 151,
+   "t29_28 way 112390543 tertiary": 151,
+   "t27_20 way 103010074 tertiary": 150,
+   "t31_21 way 105741927 secondary": 149,
+   "t29_21 way 102023558 tertiary": 148,
+   "t20_24 way 377848959 unclassified": 148,
+   "t20_15 way 1050942804 residential": 148
+  },
+  "mainStreetsUnderTheirFloorWidth": {},
+  "note": "A minor street drawn through or within 20 cm of a house is packed as a covered passage; a street with a mapped house inside its least width is marked tight. Both are left out of the next number, so look at them.",
+  "streetsThroughBuildings": 0,
+  "examples": []
+ },
+ "counts": {
+  "machine outlines": 85688,
+  "split plots": 44968,
+  "tall unknown": 1,
+  "buildings": 150819,
+  "edges": 26243,
+  "rails": 1123,
+  "water": 239,
+  "trees": 48632,
+  "street metres": 1000596,
+  "passage pieces": 532,
+  "island metres": 1300,
+  "vehicle street metres under 2 m wide": 110671,
+  "vehicle street metres under 1 m wide": 0,
+  "tight street metres": 118244,
+  "passage metres": 20610,
+  "street ends joined at tile edges": 2234
+ },
+ "heightRules": {
+  "raster": 139983,
+  "default": 10430,
+  "osm_floors": 223,
+  "osm_height": 182,
+  "hand_list": 1
+ },
+ "density": {
+  "buildingsPerRenderTile": {
+   "median": 185,
+   "p95": 383,
+   "max": 521
+  },
+  "instancesAt140Each": {
+   "median": 25900,
+   "p95": 53620,
+   "max": 72940
+  }
+ },
+ "names": {
+  "count": 979,
+  "blocked": []
+ },
+ "agreementWithSource": {
+  "building": {
+   "asIs": 0.973,
+   "mirroredEastWest": 0.113,
+   "mirroredNorthSouth": 0.132
+  },
+  "road": {
+   "asIs": 0.866,
+   "mirroredEastWest": 0.029,
+   "mirroredNorthSouth": 0.034
+  },
+  "water": {
+   "asIs": 0.977,
+   "mirroredEastWest": 0.038,
+   "mirroredNorthSouth": 0.03
+  }
+ },
+ "agreementByTile": {
+  "building": {
+   "tiles": 189,
+   "median": 0.987,
+   "lowest": [
+    [
+     0.968,
+     "t31_14"
+    ],
+    [
+     0.97,
+     "t28_15"
+    ],
+    [
+     0.971,
+     "t27_29"
+    ],
+    [
+     0.971,
+     "t32_27"
+    ],
+    [
+     0.976,
+     "t22_29"
+    ]
+   ]
+  },
+  "road": {
+   "tiles": 192,
+   "median": 0.89,
+   "lowest": [
+    [
+     0.761,
+     "t24_24"
+    ],
+    [
+     0.767,
+     "t26_19"
+    ],
+    [
+     0.775,
+     "t25_26"
+    ],
+    [
+     0.782,
+     "t25_27"
+    ],
+    [
+     0.805,
+     "t26_20"
+    ]
+   ]
+  },
+  "water": {
+   "tiles": 105,
+   "median": 0.999,
+   "lowest": [
+    [
+     0.926,
+     "t29_17"
+    ],
+    [
+     0.979,
+     "t25_18"
+    ],
+    [
+     0.979,
+     "t32_25"
+    ],
+    [
+     0.981,
+     "t21_29"
+    ],
+    [
+     0.984,
+     "t32_26"
+    ]
+   ]
+  }
+ },
+ "failuresByTile": {},
+ "tilesWithoutFailure": 208,
+ "worthALookByTile": {
+  "t20_14": {
+   "tight street metres": 1186
+  },
+  "t20_15": {
+   "tight street metres": 1207
+  },
+  "t20_16": {
+   "tight street metres": 1039
+  },
+  "t20_17": {
+   "tight street metres": 617
+  },
+  "t20_18": {
+   "tight street metres": 991
+  },
+  "t20_19": {
+   "tight street metres": 1566
+  },
+  "t20_20": {
+   "tight street metres": 1497
+  },
+  "t20_21": {
+   "tight street metres": 742
+  },
+  "t20_22": {
+   "tight street metres": 1051
+  },
+  "t20_23": {
+   "tight street metres": 1190
+  },
+  "t20_24": {
+   "tight street metres": 1633
+  },
+  "t20_25": {
+   "houses under or beside a main bridge deck": 1,
+   "tight street metres": 345
+  },
+  "t20_28": {
+   "street metres not joined to the city": 731
+  },
+  "t20_29": {
+   "tight street metres": 612
+  },
+  "t21_14": {
+   "tight street metres": 1018
+  },
+  "t21_15": {
+   "tight street metres": 248
+  },
+  "t21_16": {
+   "tight street metres": 112
+  },
+  "t21_17": {
+   "tight street metres": 625
+  },
+  "t21_18": {
+   "tight street metres": 510
+  },
+  "t21_19": {
+   "tight street metres": 965
+  },
+  "t21_20": {
+   "tight street metres": 1607
+  },
+  "t21_21": {
+   "tight street metres": 1133
+  },
+  "t21_22": {
+   "tight street metres": 921
+  },
+  "t21_23": {
+   "tight street metres": 908
+  },
+  "t21_24": {
+   "tight street metres": 927
+  },
+  "t21_25": {
+   "tight street metres": 538
+  },
+  "t21_28": {
+   "tight street metres": 234
+  },
+  "t21_29": {
+   "tight street metres": 903
+  },
+  "t22_14": {
+   "tight street metres": 249
+  },
+  "t22_15": {
+   "tight street metres": 2766
+  },
+  "t22_16": {
+   "tight street metres": 655
+  },
+  "t22_17": {
+   "tight street metres": 117
+  },
+  "t22_19": {
+   "tight street metres": 1341
+  },
+  "t22_20": {
+   "tight street metres": 2682
+  },
+  "t22_21": {
+   "tight street metres": 1187
+  },
+  "t22_22": {
+   "tight street metres": 1254
+  },
+  "t22_23": {
+   "tight street metres": 378
+  },
+  "t22_24": {
+   "tight street metres": 894
+  },
+  "t22_25": {
+   "tight street metres": 48
+  },
+  "t22_26": {
+   "houses under or beside a main bridge deck": 0
+  },
+  "t22_28": {
+   "tight street metres": 50
+  },
+  "t22_29": {
+   "houses under or beside a main bridge deck": 3,
+   "tight street metres": 103
+  },
+  "t23_14": {
+   "tight street metres": 694
+  },
+  "t23_15": {
+   "tight street metres": 145
+  },
+  "t23_16": {
+   "tight street metres": 370
+  },
+  "t23_17": {
+   "tight street metres": 142
+  },
+  "t23_18": {
+   "tight street metres": 514
+  },
+  "t23_19": {
+   "tight street metres": 477
+  },
+  "t23_20": {
+   "houses under or beside a main bridge deck": 1,
+   "tight street metres": 406
+  },
+  "t23_21": {
+   "houses under or beside a main bridge deck": 9,
+   "tight street metres": 258
+  },
+  "t23_22": {
+   "tight street metres": 348
+  },
+  "t23_23": {
+   "tight street metres": 494
+  },
+  "t23_24": {
+   "tight street metres": 130
+  },
+  "t24_14": {
+   "tight street metres": 39
+  },
+  "t24_15": {
+   "tight street metres": 226
+  },
+  "t24_16": {
+   "tight street metres": 990
+  },
+  "t24_17": {
+   "tight street metres": 948
+  },
+  "t24_18": {
+   "tight street metres": 1025
+  },
+  "t24_19": {
+   "tight street metres": 720
+  },
+  "t24_20": {
+   "houses under or beside a main bridge deck": 4,
+   "tight street metres": 218
+  },
+  "t24_21": {
+   "street metres not joined to the city": 192
+  },
+  "t25_14": {
+   "tight street metres": 33
+  },
+  "t25_15": {
+   "tight street metres": 564
+  },
+  "t25_16": {
+   "tight street metres": 891
+  },
+  "t25_17": {
+   "tight street metres": 745
+  },
+  "t25_18": {
+   "tight street metres": 1335
+  },
+  "t25_19": {
+   "houses under or beside a main bridge deck": 1,
+   "tight street metres": 132
+  },
+  "t25_24": {
+   "tight street metres": 297
+  },
+  "t26_14": {
+   "tight street metres": 18
+  },
+  "t26_15": {
+   "tight street metres": 837
+  },
+  "t26_16": {
+   "tight street metres": 836
+  },
+  "t26_17": {
+   "tight street metres": 633
+  },
+  "t26_18": {
+   "tight street metres": 34
+  },
+  "t26_19": {
+   "tight street metres": 161
+  },
+  "t26_20": {
+   "tight street metres": 551
+  },
+  "t26_21": {
+   "tight street metres": 605
+  },
+  "t26_22": {
+   "tight street metres": 632
+  },
+  "t26_23": {
+   "tight street metres": 80
+  },
+  "t26_24": {
+   "tight street metres": 450
+  },
+  "t26_27": {
+   "street metres not joined to the city": 169,
+   "tight street metres": 176
+  },
+  "t26_28": {
+   "tight street metres": 138
+  },
+  "t26_29": {
+   "tight street metres": 203
+  },
+  "t27_14": {
+   "tight street metres": 201
+  },
+  "t27_15": {
+   "tight street metres": 106
+  },
+  "t27_16": {
+   "tight street metres": 112
+  },
+  "t27_18": {
+   "tight street metres": 262
+  },
+  "t27_19": {
+   "tight street metres": 398
+  },
+  "t27_20": {
+   "tight street metres": 1478
+  },
+  "t27_21": {
+   "tight street metres": 1752
+  },
+  "t27_22": {
+   "tight street metres": 1033
+  },
+  "t27_23": {
+   "tight street metres": 1285
+  },
+  "t27_24": {
+   "tight street metres": 1033
+  },
+  "t27_25": {
+   "tight street metres": 281
+  },
+  "t27_26": {
+   "street metres not joined to the city": 70,
+   "tight street metres": 959
+  },
+  "t27_27": {
+   "tight street metres": 607
+  },
+  "t27_28": {
+   "tight street metres": 117
+  },
+  "t27_29": {
+   "tight street metres": 200
+  },
+  "t28_14": {
+   "tight street metres": 119
+  },
+  "t28_15": {
+   "tight street metres": 4
+  },
+  "t28_17": {
+   "tight street metres": 130
+  },
+  "t28_18": {
+   "tight street metres": 539
+  },
+  "t28_19": {
+   "tight street metres": 792
+  },
+  "t28_20": {
+   "tight street metres": 2850
+  },
+  "t28_21": {
+   "tight street metres": 1284
+  },
+  "t28_22": {
+   "tight street metres": 668
+  },
+  "t28_23": {
+   "tight street metres": 907
+  },
+  "t28_24": {
+   "tight street metres": 1816
+  },
+  "t28_25": {
+   "street metres not joined to the city": 38,
+   "tight street metres": 1342
+  },
+  "t28_26": {
+   "tight street metres": 690
+  },
+  "t28_27": {
+   "tight street metres": 1125
+  },
+  "t28_28": {
+   "tight street metres": 306
+  },
+  "t28_29": {
+   "tight street metres": 357
+  },
+  "t29_16": {
+   "tight street metres": 182
+  },
+  "t29_17": {
+   "tight street metres": 875
+  },
+  "t29_18": {
+   "tight street metres": 764
+  },
+  "t29_19": {
+   "tight street metres": 837
+  },
+  "t29_20": {
+   "tight street metres": 1854
+  },
+  "t29_21": {
+   "tight street metres": 2811
+  },
+  "t29_22": {
+   "tight street metres": 1928
+  },
+  "t29_23": {
+   "tight street metres": 1410
+  },
+  "t29_24": {
+   "tight street metres": 704
+  },
+  "t29_25": {
+   "tight street metres": 977
+  },
+  "t29_26": {
+   "street metres not joined to the city": 100,
+   "tight street metres": 516
+  },
+  "t29_27": {
+   "tight street metres": 1073
+  },
+  "t29_28": {
+   "tight street metres": 1057
+  },
+  "t29_29": {
+   "tight street metres": 508
+  },
+  "t30_14": {
+   "tight street metres": 40
+  },
+  "t30_15": {
+   "houses under or beside a main bridge deck": 3,
+   "tight street metres": 180
+  },
+  "t30_16": {
+   "houses under or beside a main bridge deck": 2,
+   "tight street metres": 401
+  },
+  "t30_17": {
+   "tight street metres": 558
+  },
+  "t30_18": {
+   "tight street metres": 871
+  },
+  "t30_19": {
+   "tight street metres": 632
+  },
+  "t30_20": {
+   "tight street metres": 1048
+  },
+  "t30_21": {
+   "tight street metres": 1366
+  },
+  "t30_22": {
+   "tight street metres": 1519
+  },
+  "t30_23": {
+   "tight street metres": 1061
+  },
+  "t30_24": {
+   "houses under or beside a main bridge deck": 17,
+   "tight street metres": 482
+  },
+  "t30_25": {
+   "houses under or beside a main bridge deck": 1,
+   "tight street metres": 264
+  },
+  "t30_26": {
+   "tight street metres": 665
+  },
+  "t30_27": {
+   "tight street metres": 830
+  },
+  "t30_28": {
+   "tight street metres": 1078
+  },
+  "t30_29": {
+   "tight street metres": 488
+  },
+  "t31_14": {
+   "tight street metres": 277
+  },
+  "t31_15": {
+   "houses under or beside a main bridge deck": 1,
+   "tight street metres": 152
+  },
+  "t31_16": {
+   "tight street metres": 662
+  },
+  "t31_17": {
+   "tight street metres": 665
+  },
+  "t31_18": {
+   "tight street metres": 1035
+  },
+  "t31_19": {
+   "tight street metres": 628
+  },
+  "t31_20": {
+   "tight street metres": 659
+  },
+  "t31_21": {
+   "tight street metres": 675
+  },
+  "t31_22": {
+   "tight street metres": 808
+  },
+  "t31_23": {
+   "tight street metres": 266
+  },
+  "t31_25": {
+   "tight street metres": 118
+  },
+  "t31_26": {
+   "tight street metres": 536
+  },
+  "t31_27": {
+   "houses under or beside a main bridge deck": 1,
+   "tight street metres": 692
+  },
+  "t31_28": {
+   "tight street metres": 109
+  },
+  "t31_29": {
+   "tight street metres": 573
+  },
+  "t32_14": {
+   "tight street metres": 190
+  },
+  "t32_15": {
+   "tight street metres": 475
+  },
+  "t32_16": {
+   "tight street metres": 118
+  },
+  "t32_17": {
+   "tight street metres": 252
+  },
+  "t32_18": {
+   "houses under or beside a main bridge deck": 2,
+   "tight street metres": 874
+  },
+  "t32_19": {
+   "tight street metres": 442
+  },
+  "t32_20": {
+   "tight street metres": 240
+  },
+  "t32_21": {
+   "tight street metres": 185
+  },
+  "t32_22": {
+   "tight street metres": 1007
+  },
+  "t32_23": {
+   "tight street metres": 454
+  },
+  "t32_24": {
+   "tight street metres": 259
+  },
+  "t32_25": {
+   "tight street metres": 232
+  },
+  "t32_26": {
+   "tight street metres": 346
+  },
+  "t32_27": {
+   "tight street metres": 862
+  },
+  "t32_28": {
+   "tight street metres": 494
+  },
+  "t32_29": {
+   "tight street metres": 687
+  }
+ },
+ "problems": []
+}

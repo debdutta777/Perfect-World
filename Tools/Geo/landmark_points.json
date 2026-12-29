@@ -1,0 +1,24 @@
+{
+ "about": "Places with a published position, used by landmarks.py to check the packed map. Positions marked survey come from Docs/Kolkata/landmarks.md (Wikipedia or Wikidata). Positions marked memory were written down from general knowledge and prove less.",
+ "places": [
+  {"name": "Howrah Bridge", "lat": 22.58527, "lon": 88.34694, "from": "survey", "is": "bridge", "ways": [204283631], "limit_m": 40},
+  {"name": "Vidyasagar Setu", "lat": 22.55694, "lon": 88.32778, "from": "survey", "is": "bridge", "named": "Vidyasagar Setu", "limit_m": 60},
+  {"name": "Esplanade", "lat": 22.5645, "lon": 88.3510, "from": "survey", "is": "point", "kinds": ["metro_station"], "limit_m": 150},
+  {"name": "Sealdah station", "lat": 22.56797, "lon": 88.3711, "from": "survey", "is": "point", "kinds": ["station"], "limit_m": 150},
+  {"name": "Howrah station", "lat": 22.58287, "lon": 88.34281, "from": "survey", "is": "building", "limit_m": 30},
+  {"name": "College Street", "lat": 22.5755, "lon": 88.3636, "from": "memory", "is": "street", "named": "College Street", "limit_m": 60},
+  {"name": "Prinsep Ghat", "lat": 22.5569, "lon": 88.3311, "from": "memory", "is": "point", "kinds": ["ghat"], "named": "Prinsep Ghat", "limit_m": 100},
+  {"name": "Maidan", "lat": 22.55139, "lon": 88.34722, "from": "survey", "is": "land", "kinds": ["park", "grass", "pitch"], "limit_m": 0},
+  {"name": "Victoria Memorial", "lat": 22.5449, "lon": 88.3425, "from": "survey", "is": "building", "limit_m": 15},
+  {"name": "Shaheed Minar", "lat": 22.56286, "lon": 88.34923, "from": "survey", "is": "building", "limit_m": 30},
+  {"name": "Old secretariat", "lat": 22.57369, "lon": 88.34963, "from": "survey", "is": "building", "limit_m": 15},
+  {"name": "Domed post office", "lat": 22.57305, "lon": 88.34777, "from": "survey", "is": "building", "limit_m": 15},
+  {"name": "New Market", "lat": 22.5607, "lon": 88.3532, "from": "survey", "is": "building", "limit_m": 15}
+ ],
+ "models": [
+  {"id": "landmark.kolkata.howrah_bridge", "name": "Howrah Bridge", "far_asset": "SM_bridge_far", "axis_way": 204283631,
+   "length_m": 655.32, "width_m": 30.8, "main_span_m": 457.2, "deck_kerb_mid_m": 10.9, "deck_kerb_end_m": 3.09, "ready": true,
+   "from": "Tools/Art/blender/kit_bridge_lib.py and bridge_placement.json; heights are above the model's high-water level"}
+ ],
+ "bridgesWithoutModel": ["Vidyasagar Setu"]
+}

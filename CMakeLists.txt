@@ -1064,3 +1064,28 @@ target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/CityPack
 add_executable(PerfectWorldCityPackTests Tests/CityPackTests.cpp)
 target_link_libraries(PerfectWorldCityPackTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldCityPackTests COMMAND PerfectWorldCityPackTests ${CMAKE_SOURCE_DIR}/KolkataGeo/tiles)
+
+# WO-2: walkable geometry of a map tile (ground, houses, streets, bridges, collision), without Unreal.
+target_sources(PerfectWorldCore PRIVATE
+    Source/PerfectWorldCore/Private/CityTile.cpp
+    Source/PerfectWorldCore/Private/CityTileBuildings.cpp
+    Source/PerfectWorldCore/Private/CityTileClearance.cpp
+    Source/PerfectWorldCore/Private/CityTileContext.cpp
+    Source/PerfectWorldCore/Private/CityTileDecks.cpp
+    Source/PerfectWorldCore/Private/CityTileGround.cpp
+    Source/PerfectWorldCore/Private/CityTilePlane.cpp
+    Source/PerfectWorldCore/Private/CityTileWorks.cpp)
+foreach(city_tile_test CityTileTests CityTileWalkTests)
+    add_executable(PerfectWorld${city_tile_test} Tests/${city_tile_test}.cpp)
+    target_link_libraries(PerfectWorld${city_tile_test} PRIVATE PerfectWorldCore)
+    add_test(NAME PerfectWorld${city_tile_test} COMMAND PerfectWorld${city_tile_test} ${CMAKE_SOURCE_DIR}/KolkataGeo/tiles
+        ${CMAKE_SOURCE_DIR}/Data/Content/city_site/city_site.kolkata.json.draft)
+endforeach()
+# Optional, for a new map area before it is baked: the same checks over every tile of any pack folder (minutes, not part of the normal suite).
+set(PERFECTWORLD_CITY_PACKS "" CACHE PATH "Folder of map tiles (*.pwtile) for the city tile sweep")
+if(PERFECTWORLD_CITY_PACKS)
+    foreach(city_tile_test CityTileTests CityTileWalkTests)
+        add_test(NAME PerfectWorld${city_tile_test}Sweep COMMAND PerfectWorld${city_tile_test} ${PERFECTWORLD_CITY_PACKS}
+            ${CMAKE_SOURCE_DIR}/Data/Content/city_site/city_site.kolkata.json.draft sweep)
+    endforeach()
+endif()

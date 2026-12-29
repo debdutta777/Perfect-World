@@ -1,0 +1,10 @@
+{
+ "about": "Areas that area.py packs as one piece. columns and rows are first and last tile, both included; columns count from the west, rows from the NORTH.",
+ "areas": {
+  "river_core": {
+   "columns": [20, 32],
+   "rows": [14, 29],
+   "why": "Plan stage 2a: the four canal-mouth tiles, both river banks from Chitpur to Prinsep Ghat, Howrah station, the Maidan, College Street and Sealdah. 13 x 16 tiles, 6.7 x 8.2 km, 54.5 km2."
+  }
+ }
+}

@@ -65,10 +65,20 @@ def tile_rows(col, row, buildings, files, tf):
     return sorted(rows)
 
 
+def cache():
+    return g.cache_for(g.WORK / "heights", __file__, shapes.EXTRACT, shapes.GAPS)
+
+
 def main():
     arg = sys.argv[sys.argv.index("--tiles") + 1] if "--tiles" in sys.argv else "first"
-    folder = g.cache_for(g.WORK / "heights", __file__, shapes.EXTRACT, shapes.GAPS)
-    tiles = [t for t in g.parse_tiles(arg) if not (folder / f"{g.tile_name(*t)}.json").exists()]
+    folder = cache()
+    run(g.parse_tiles(arg), folder)
+    join(folder)
+
+
+def run(tiles, folder):
+    """Writes one part file for every asked tile that has none."""
+    tiles = [t for t in tiles if not (folder / f"{g.tile_name(*t)}.json").exists()]
     files = sources()
     assert files, "no height files yet"
     tf = pyproj.Transformer.from_crs(g.PROJ, files[0][2], always_xy=True)
@@ -82,6 +92,9 @@ def main():
             rows = tile_rows(*t, city.buildings, files, tf)
             g.replace_atomic(folder / f"{g.tile_name(*t)}.json", g.dump(rows))
         print(block, len(blocks[block]), "tiles done", flush=True)
+
+
+def join(folder):
     rows = {}
     for path in sorted(folder.glob("*.json")):
         for r in json.loads(path.read_text(encoding="utf-8")):

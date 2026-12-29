@@ -2,7 +2,7 @@
 Output (released): release/ground_trees.jsonl.zst, one record per tile. Resumable through work/ground/<tile>.json.
 
 Ground: the 30 m surface model includes roofs, so take a low percentile over 330 m, blur, clamp to 1-10 m.
-Trees: peaks of the 1 m canopy raster, 4 m or taller, not on buildings, water or street centres.
+Trees: peaks of the 1 m canopy raster, 4 m or taller, not on buildings, water, carriageways or tracks.
 """
 import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -16,6 +16,8 @@ import shapes
 
 STEP_CM, SIDE = 1600, 33           # ground samples every 16 m, edges shared with the neighbour
 COVER_CM, COVER_SIDE = 800, 64     # ground cover every 8 m
+KERB_CM, TRACK_CM = 30, 200        # a trunk stands this far outside the widest carriageway, and from a track's middle
+GRASS = 30                         # ESA WorldCover class
 
 
 def smooth_ground():
@@ -36,10 +38,20 @@ def sample_grid(col, row, step, side, half):
     return xx, yy
 
 
+def cache():
+    return g.cache_for(g.WORK / "ground", __file__, shapes.EXTRACT, shapes.GAPS)
+
+
 def main():
     arg = sys.argv[sys.argv.index("--tiles") + 1] if "--tiles" in sys.argv else "first"
-    folder = g.cache_for(g.WORK / "ground", __file__, shapes.EXTRACT, shapes.GAPS)
-    todo = [t for t in g.parse_tiles(arg) if not (folder / f"{g.tile_name(*t)}.json").exists()]
+    folder = cache()
+    run(g.parse_tiles(arg), folder)
+    join(folder)
+
+
+def run(tiles, folder):
+    """Writes one part file for every asked tile that has none."""
+    todo = [t for t in tiles if not (folder / f"{g.tile_name(*t)}.json").exists()]
     dem, tr = smooth_ground()
     print("ground", float(dem.min()), float(dem.max()), "todo", len(todo), flush=True)
     cover = rasterio.open(next((g.SRC / "landcover").glob("*.tif")))
@@ -53,9 +65,13 @@ def main():
     for block in sorted(blocks):
         city = shapes.City(blocks[block], 60, split=False)
         solid = STRtree([b["shape"] for b in city.buildings])
+        shut = STRtree([p for r, s in city.records["closed"] for p in shapes.parts_of(s)])
         wet = STRtree([p for r, s in city.records["water"] for p in shapes.parts_of(s)])
         frame = city.frame
-        streets = STRtree([ln for ln in (shapely.LineString(p) for r, p in city.roads if not r.get("br") and not r.get("tu")) if ln.intersects(frame)])
+        open_lines = [(shapely.LineString(p), max(120, shapes.wanted(r) * 50 + KERB_CM)) for r, p in city.roads if shapes.at_ground(r) and len(p) > 1]
+        open_lines = [(ln, d) for ln, d in open_lines if ln.dwithin(frame, 2000)]
+        open_lines += [(s, TRACK_CM) for r, s in city.records["rail"] if shapes.at_ground(r) and r["c"] != "subway"]
+        lines, room = np.array([ln for ln, d in open_lines]), np.array([d for ln, d in open_lines], float)
         for c, r in blocks[block]:
             xx, yy = sample_grid(c, r, STEP_CM, SIDE, 0)
             lon, lat = g.to_lonlat(*g.grid_to_en(xx.ravel(), yy.ravel()))
@@ -68,19 +84,28 @@ def main():
             patch, pt = cover.read(1, window=win), cover.window_transform(win)
             cx, cy = ~pt * (np.asarray(lon), np.asarray(lat))
             kinds = patch[cy.astype(int), cx.astype(int)]
+            # Closed ground shows nothing of its inside: no real tree positions, and plain grass as its cover.
+            hidden = shut.query(shapely.points(xx.ravel(), yy.ravel()), predicate="intersects")[0]
+            kinds = kinds.copy()
+            kinds[hidden] = GRASS
             trees = tree_points(c, r, canopy, merc, back)
             if len(trees):
                 pts = shapely.points(trees[:, 0], trees[:, 1])
                 bad = np.zeros(len(pts), bool)
                 bad[solid.query(pts, predicate="intersects")[0]] = True
+                bad[shut.query(pts, predicate="intersects")[0]] = True
                 bad[wet.query(pts, predicate="intersects")[0]] = True
-                bad[streets.query(pts, predicate="dwithin", distance=120)[0]] = True
+                if len(lines):
+                    bad[STRtree(pts).query(lines, predicate="dwithin", distance=room)[1]] = True
                 trees = trees[~bad]
             trees = trees - np.array([c * g.TILE_CM, r * g.TILE_CM, 0])
             g.replace_atomic(folder / f"{g.tile_name(c, r)}.json", g.dump(
                 {"t": [c, r], "z": np.rint(z * 100).astype(int).tolist(), "c": kinds.astype(int).tolist(),
                  "tr": trees.astype(int).ravel().tolist()}))
         print(block, "done", flush=True)
+
+
+def join(folder):
     paths = sorted(folder.glob("*.json"))
     with g.LinesOut(shapes.GROUND) as f:
         for p in paths:

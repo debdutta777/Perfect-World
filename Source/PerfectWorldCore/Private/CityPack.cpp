@@ -1,5 +1,7 @@
 #include "CityPack.h"
 
+#include "CityFrame.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -659,7 +661,11 @@ std::string CityPackBuildingId(const CityPackBuilding& building)
 CityPackPoint CityPackTileOrigin(std::int32_t column, std::int32_t row)
 {
     using namespace CityFrameConstants;
-    return {(GridWestE + column * TileMetres - OriginE) * 100, -(GridNorthN - row * TileMetres - OriginN) * 100};
+    // Tile corners must stay whole centimetres in the game, so the game origin has to lie on a whole centimetre.
+    constexpr std::int32_t originECm = static_cast<std::int32_t>(CityFrame::GameOrigin.EastM * 100.0);
+    constexpr std::int32_t originNCm = static_cast<std::int32_t>(CityFrame::GameOrigin.NorthM * 100.0);
+    static_assert(originECm == CityFrame::GameOrigin.EastM * 100.0 && originNCm == CityFrame::GameOrigin.NorthM * 100.0);
+    return {(GridWestE + column * TileMetres) * 100 - originECm, originNCm - (GridNorthN - row * TileMetres) * 100};
 }
 
 std::optional<CityPackPoint> CityPackTileAt(double gameX, double gameY)

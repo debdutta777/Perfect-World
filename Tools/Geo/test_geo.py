@@ -16,12 +16,10 @@ class Frame(unittest.TestCase):
     def test_same_numbers_as_cpp(self):
         text = (g.REPO / "Source/PerfectWorldCore/Public/CityPack.h").read_text(encoding="utf-8")
         cpp = {k: float(v) for k, v in re.findall(r"inline constexpr \S+ (\w+) = (-?[\d.]+);", text)}
-        self.assertEqual((cpp["OriginE"], cpp["OriginN"]), (g.ORIGIN_E, g.ORIGIN_N))
         self.assertEqual((cpp["GridWestE"], cpp["GridNorthN"]), (g.GRID_WEST_E, g.GRID_NORTH_N))
         self.assertEqual((cpp["TileMetres"], cpp["TileColumns"], cpp["TileRows"]), (g.TILE_M, g.COLS, g.ROWS))
-        self.assertIn(f"+lat_0={cpp['ProjectionLatitude']} +lon_0={cpp['ProjectionLongitude']} ", g.PROJ)
+        self.assertNotIn("OriginE", cpp)               # one definition: the origin lives in CityFrame.h only
 
-    @unittest.skipUnless((g.REPO / "Source/PerfectWorldCore/Public/CityFrame.h").exists(), "CityFrame.h is not in this branch yet")
     def test_same_numbers_as_city_frame(self):
         text = (g.REPO / "Source/PerfectWorldCore/Public/CityFrame.h").read_text(encoding="utf-8")
         pair = lambda name: [float(v) for v in re.search(name + r"\{([^}]*)\}", text).group(1).split(",")]
@@ -110,6 +108,13 @@ class Shapes(unittest.TestCase):
         along = list(shapes.cut_at_tiles(np.array([[T, 10], [T, 500]])))
         self.assertEqual(len(along), 1)
 
+    def test_street_that_stops_on_a_tile_edge_steps_in(self):
+        import pack
+        T = g.TILE_CM
+        self.assertEqual(pack.step_in((500, T), "n1", 0, 0, {(0, 0, "n1")}), (500, T - 1))
+        self.assertEqual(pack.step_in((500, T), "n1", 0, 1, {(0, 1, "n1")}), (500, T + 1))
+        self.assertEqual(pack.step_in((500, T), "n1", 0, 0, {(0, 0, "n1"), (0, 1, "n1")}), (500, T))
+
     def test_plots(self):
         from shapely import STRtree
         from shapely.geometry import LineString, box
@@ -143,8 +148,50 @@ class Shapes(unittest.TestCase):
         for away in (0, 15, 40):                       # a mapped house on the line, against it, and 40 cm from it
             got, _ = shapes.narrow([edge("primary")], [box(1000, away, 2000, 900)])
             self.assertEqual([(e["width"], e["passage"], e["tight"]) for e in got], [(550, False, True)])
+        self.assertEqual(shapes.wanted({"c": "tertiary", "ln": 1}), 4.0)   # one mapped lane is not a 3.2 m main street
         got, _ = shapes.narrow([edge("residential")], [box(1000, 15, 2000, 900)])
         self.assertEqual([(e["width"], e["passage"], e["tight"]) for e in got], [(180, True, False)])
+
+    def test_layer_number_alone_does_not_lift_a_street(self):
+        from shapely.geometry import box
+        edge = lambda **tags: dict(r={"c": "residential", "i": "w1", **tags}, a=1, b=2, pts=np.array([[0, 0], [4000, 0]]), island=False)
+        house = [box(1000, -500, 2000, 500)]
+        for tags, passage in (({"ly": 1}, True), ({"ly": -1}, True), ({"ly": 1, "br": 1}, False), ({"ly": -1, "tu": 1}, False)):
+            got, _ = shapes.narrow([edge(**tags)], house)
+            self.assertEqual([e["passage"] for e in got], [passage], tags)
+
+    def test_house_on_a_main_street_gives_way(self):
+        import collections
+        from shapely.geometry import LineString, box
+        pts = np.array([[-5000, 0], [5000, 0]])
+        main = shapes.MainStreets([({"c": "tertiary"}, pts)], box(-9000, -9000, 9000, 9000))
+        stats = collections.Counter()
+        left = shapes.open_main_street(box(0, -100, 1000, 1000), main, stats)
+        self.assertEqual(left.bounds, (0, 210, 1000, 1000))            # half of 4 m, and 10 cm
+        got, _ = shapes.narrow([dict(r={"c": "tertiary", "i": "w1"}, a=1, b=2, pts=pts, island=False)], [left])
+        self.assertFalse(any(e["tight"] or e["passage"] for e in got))
+        beside = box(0, 50, 1000, 1000)                                # close, but the street passes: left alone
+        self.assertIs(shapes.open_main_street(beside, main, stats), beside)
+        for tags in ({"c": "residential"}, {"c": "tertiary", "br": 1}, {"c": "tertiary", "bp": 1}):
+            other = shapes.MainStreets([(tags, pts)], box(-9000, -9000, 9000, 9000))
+            self.assertEqual(len(other.lines), 0)
+
+    def test_free_width(self):
+        import verify
+        from shapely import STRtree
+        from shapely.geometry import LineString, box
+        line = LineString([(0, 0), (4000, 0)])
+        self.assertEqual(verify.free_width(line, 400, STRtree([box(1000, -300, 2000, 300)])), 0)
+        self.assertEqual(verify.free_width(line, 400, STRtree([box(1000, 50, 2000, 300), box(1500, -300, 1900, -100)])), 150)
+        self.assertEqual(verify.free_width(line, 400, STRtree([box(1000, 900, 2000, 1000)])), 400)
+
+    def test_tower_is_not_cut_into_plots(self):
+        from shapely import STRtree
+        from shapely.geometry import LineString, box
+        street = [LineString([(-5000, -400), (9000, -400)])]
+        cut = lambda r: len(shapes.split_plots("osm:w1", r, box(0, 0, 4000, 1200), street, STRtree(street)))
+        self.assertEqual([cut({"l": 25}), cut({"l": 8}), cut({"h": 40})], [1, 1, 1])
+        self.assertGreater(cut({"l": 7}), 3)
 
     def test_machine_outline_is_cut_back_or_dropped(self):
         from shapely.geometry import LineString, box
@@ -153,6 +200,27 @@ class Shapes(unittest.TestCase):
         q = gaps.cut_back(box(0, 100, 1000, 1100), [street], 1000 * 1000)
         self.assertGreaterEqual(q.distance(LineString([(-5000, 0), (5000, 0)])), 364.9)
         self.assertIsNone(gaps.cut_back(box(0, -500, 1000, 500), [street], 1000 * 1000))
+
+
+class Area(unittest.TestCase):
+    def test_blocks_cover_the_area_once_and_start_at_the_canal(self):
+        import area
+        tiles = area.area_tiles("river_core")
+        blocks = area.blocks_of(tiles)
+        self.assertEqual(sorted(t for key, some in blocks for t in some), sorted(tiles))
+        self.assertTrue(set(g.FIRST_TILES) <= set(tiles))
+        self.assertTrue(set(blocks[0][1]) & set(g.FIRST_TILES))
+        self.assertTrue(set(tiles) < set(area.with_ring(tiles)))
+
+    @unittest.skipUnless((g.PACK / "river_core/manifest.json").exists(), "the river core is not on this disk")
+    def test_test_tiles_are_the_ones_of_the_big_pack(self):
+        big = json.loads((g.PACK / "river_core/manifest.json").read_text(encoding="utf-8"))
+        listed = json.loads((g.KOLKATA_GEO / "reports/river_core.manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(big, listed)
+        for p in sorted(TILES.glob("*.pwtile")):
+            self.assertEqual(g.sha256(p), big["tiles"][p.name]["sha256"])
+        for name, e in big["tiles"].items():
+            self.assertEqual(g.sha256(g.PACK / "river_core" / name), e["sha256"], name)
 
 
 class Tiles(unittest.TestCase):

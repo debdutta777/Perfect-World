@@ -1,0 +1,427 @@
+{
+ "area": "river_core",
+ "tiles": 208,
+ "km2": 54.53,
+ "renderTiles": 832,
+ "renderTilesWith20HousesOrMore": 682,
+ "houses": 150819,
+ "housesPerKm2": 2766,
+ "bytesPerTile": {
+  "median": 25701,
+  "p95": 44471,
+  "max": 47850,
+  "sum": 5083582
+ },
+ "largestFiles": [
+  [
+   47850,
+   "t21_21"
+  ],
+  [
+   47228,
+   "t21_22"
+  ],
+  [
+   47131,
+   "t22_15"
+  ],
+  [
+   46821,
+   "t20_24"
+  ],
+  [
+   46053,
+   "t29_19"
+  ],
+  [
+   45991,
+   "t22_20"
+  ],
+  [
+   45947,
+   "t28_18"
+  ],
+  [
+   44781,
+   "t21_20"
+  ]
+ ],
+ "perRenderTile": {
+  "houses": {
+   "median": 185,
+   "p95": 381,
+   "max": 521,
+   "sum": 150819
+  },
+  "wallPanels": {
+   "median": 4714,
+   "p95": 8984,
+   "max": 12605,
+   "sum": 3703740
+  },
+  "corners": {
+   "median": 928,
+   "p95": 1860,
+   "max": 2482,
+   "sum": 740724
+  },
+  "trees": {
+   "median": 64,
+   "p95": 99,
+   "max": 171,
+   "sum": 48632
+  },
+  "street m": {
+   "median": 1286,
+   "p95": 2143,
+   "max": 2834,
+   "sum": 1000595
+  }
+ },
+ "perBuiltRenderTile": {
+  "houses": {
+   "median": 229,
+   "p95": 389,
+   "max": 521,
+   "sum": 150338
+  },
+  "wallPanels": {
+   "median": 5651,
+   "p95": 9271,
+   "max": 12605,
+   "sum": 3679448
+  }
+ },
+ "overTheCapOf20000": {
+  "byFlat140": 485,
+  "byWallPanels": 0,
+  "byHalfOfCapInWallPanels": 18
+ },
+ "blindWallShare": 0.25,
+ "worstByWallPanels": [
+  {
+   "tile": "t24_19/NE",
+   "houses": 229,
+   "wallPanels": 12605,
+   "corners": 1102,
+   "trees": 53,
+   "street m": 1405,
+   "machine": 94,
+   "over 10 floors": 3,
+   "x140": 32060
+  },
+  {
+   "tile": "t21_24/SE",
+   "houses": 387,
+   "wallPanels": 12483,
+   "corners": 1886,
+   "trees": 66,
+   "street m": 1221,
+   "machine": 124,
+   "over 10 floors": 0,
+   "x140": 54180
+  },
+  {
+   "tile": "t24_19/NW",
+   "houses": 284,
+   "wallPanels": 12050,
+   "corners": 1284,
+   "trees": 49,
+   "street m": 1852,
+   "machine": 108,
+   "over 10 floors": 0,
+   "x140": 39760
+  },
+  {
+   "tile": "t24_18/SW",
+   "houses": 309,
+   "wallPanels": 11792,
+   "corners": 1450,
+   "trees": 49,
+   "street m": 1186,
+   "machine": 107,
+   "over 10 floors": 0,
+   "x140": 43260
+  },
+  {
+   "tile": "t26_23/NW",
+   "houses": 37,
+   "wallPanels": 11618,
+   "corners": 205,
+   "trees": 27,
+   "street m": 1221,
+   "machine": 5,
+   "over 10 floors": 1,
+   "x140": 5180
+  },
+  {
+   "tile": "t27_22/SE",
+   "houses": 289,
+   "wallPanels": 10958,
+   "corners": 1388,
+   "trees": 39,
+   "street m": 1535,
+   "machine": 123,
+   "over 10 floors": 0,
+   "x140": 40460
+  },
+  {
+   "tile": "t23_19/NE",
+   "houses": 291,
+   "wallPanels": 10921,
+   "corners": 1379,
+   "trees": 53,
+   "street m": 1321,
+   "machine": 118,
+   "over 10 floors": 0,
+   "x140": 40740
+  },
+  {
+   "tile": "t27_20/SW",
+   "houses": 218,
+   "wallPanels": 10911,
+   "corners": 1079,
+   "trees": 54,
+   "street m": 1997,
+   "machine": 69,
+   "over 10 floors": 0,
+   "x140": 30520
+  },
+  {
+   "tile": "t27_21/NW",
+   "houses": 237,
+   "wallPanels": 10779,
+   "corners": 1159,
+   "trees": 49,
+   "street m": 1925,
+   "machine": 55,
+   "over 10 floors": 0,
+   "x140": 33180
+  },
+  {
+   "tile": "t26_24/NW",
+   "houses": 86,
+   "wallPanels": 10770,
+   "corners": 406,
+   "trees": 45,
+   "street m": 1674,
+   "machine": 43,
+   "over 10 floors": 4,
+   "x140": 12040
+  },
+  {
+   "tile": "t28_22/SW",
+   "houses": 215,
+   "wallPanels": 10715,
+   "corners": 1113,
+   "trees": 35,
+   "street m": 1719,
+   "machine": 105,
+   "over 10 floors": 0,
+   "x140": 30100
+  },
+  {
+   "tile": "t23_18/SE",
+   "houses": 250,
+   "wallPanels": 10538,
+   "corners": 1189,
+   "trees": 49,
+   "street m": 945,
+   "machine": 83,
+   "over 10 floors": 0,
+   "x140": 35000
+  }
+ ],
+ "worstByHouses": [
+  {
+   "tile": "t22_15/SW",
+   "houses": 521,
+   "wallPanels": 6265,
+   "corners": 2482,
+   "trees": 80,
+   "street m": 1458,
+   "machine": 204,
+   "over 10 floors": 0,
+   "x140": 72940
+  },
+  {
+   "tile": "t29_19/NE",
+   "houses": 456,
+   "wallPanels": 6732,
+   "corners": 2276,
+   "trees": 95,
+   "street m": 1967,
+   "machine": 408,
+   "over 10 floors": 0,
+   "x140": 63840
+  },
+  {
+   "tile": "t21_21/NW",
+   "houses": 442,
+   "wallPanels": 6167,
+   "corners": 2226,
+   "trees": 104,
+   "street m": 748,
+   "machine": 244,
+   "over 10 floors": 0,
+   "x140": 61880
+  },
+  {
+   "tile": "t29_19/SE",
+   "houses": 436,
+   "wallPanels": 7544,
+   "corners": 2126,
+   "trees": 88,
+   "street m": 1969,
+   "machine": 382,
+   "over 10 floors": 0,
+   "x140": 61040
+  },
+  {
+   "tile": "t29_25/NW",
+   "houses": 431,
+   "wallPanels": 7125,
+   "corners": 2072,
+   "trees": 106,
+   "street m": 2040,
+   "machine": 285,
+   "over 10 floors": 0,
+   "x140": 60340
+  },
+  {
+   "tile": "t29_23/SW",
+   "houses": 429,
+   "wallPanels": 7266,
+   "corners": 2038,
+   "trees": 91,
+   "street m": 1864,
+   "machine": 200,
+   "over 10 floors": 0,
+   "x140": 60060
+  },
+  {
+   "tile": "t28_17/SE",
+   "houses": 428,
+   "wallPanels": 6074,
+   "corners": 2158,
+   "trees": 78,
+   "street m": 1989,
+   "machine": 338,
+   "over 10 floors": 0,
+   "x140": 59920
+  },
+  {
+   "tile": "t21_21/NE",
+   "houses": 427,
+   "wallPanels": 6759,
+   "corners": 2076,
+   "trees": 96,
+   "street m": 1201,
+   "machine": 283,
+   "over 10 floors": 0,
+   "x140": 59780
+  },
+  {
+   "tile": "t29_24/NW",
+   "houses": 426,
+   "wallPanels": 6166,
+   "corners": 1959,
+   "trees": 98,
+   "street m": 2070,
+   "machine": 245,
+   "over 10 floors": 0,
+   "x140": 59640
+  },
+  {
+   "tile": "t28_19/NW",
+   "houses": 424,
+   "wallPanels": 7602,
+   "corners": 2022,
+   "trees": 124,
+   "street m": 1574,
+   "machine": 345,
+   "over 10 floors": 0,
+   "x140": 59360
+  },
+  {
+   "tile": "t21_22/NW",
+   "houses": 421,
+   "wallPanels": 6184,
+   "corners": 2025,
+   "trees": 98,
+   "street m": 1094,
+   "machine": 222,
+   "over 10 floors": 0,
+   "x140": 58940
+  },
+  {
+   "tile": "t28_19/NE",
+   "houses": 421,
+   "wallPanels": 6762,
+   "corners": 2072,
+   "trees": 99,
+   "street m": 1481,
+   "machine": 278,
+   "over 10 floors": 0,
+   "x140": 58940
+  }
+ ],
+ "worstByTrees": [
+  {
+   "tile": "t31_28/SE",
+   "houses": 45,
+   "wallPanels": 1283,
+   "corners": 263,
+   "trees": 171,
+   "street m": 363,
+   "machine": 36,
+   "over 10 floors": 0,
+   "x140": 6300
+  },
+  {
+   "tile": "t25_20/NW",
+   "houses": 48,
+   "wallPanels": 1710,
+   "corners": 233,
+   "trees": 168,
+   "street m": 287,
+   "machine": 26,
+   "over 10 floors": 0,
+   "x140": 6720
+  },
+  {
+   "tile": "t32_29/SW",
+   "houses": 65,
+   "wallPanels": 1477,
+   "corners": 296,
+   "trees": 156,
+   "street m": 1620,
+   "machine": 30,
+   "over 10 floors": 0,
+   "x140": 9100
+  },
+  {
+   "tile": "t31_29/SE",
+   "houses": 107,
+   "wallPanels": 2449,
+   "corners": 476,
+   "trees": 154,
+   "street m": 924,
+   "machine": 42,
+   "over 10 floors": 0,
+   "x140": 14980
+  },
+  {
+   "tile": "t29_29/NW",
+   "houses": 82,
+   "wallPanels": 1336,
+   "corners": 394,
+   "trees": 135,
+   "street m": 394,
+   "machine": 55,
+   "over 10 floors": 0,
+   "x140": 11480
+  }
+ ],
+ "packManifestSha256": "0d7c75dde606e881f15fe9b0607662ab95821a4208f070f99ee6398589e685d8"
+}

@@ -1,7 +1,7 @@
 """Shared constants and helpers of the Kolkata map pipeline (Docs/KOLKATA_CITY_PLAN.md sections 2-4).
 
-FRAME CONSTANTS. The same numbers are defined once for C++ in the block marked CITY FRAME CONSTANTS
-in Source/PerfectWorldCore/Public/CityPack.h. test_geo.py fails if the two ever differ.
+FRAME CONSTANTS. The same numbers are defined once for C++: projection and game origin in
+Source/PerfectWorldCore/Public/CityFrame.h, the tile grid in CityPack.h. test_geo.py fails if they ever differ.
 """
 import hashlib, json, math, os, pathlib
 

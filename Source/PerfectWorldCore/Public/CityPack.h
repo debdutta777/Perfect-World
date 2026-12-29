@@ -12,27 +12,20 @@
 
 namespace PerfectWorld
 {
-// ===== CITY FRAME CONSTANTS (Docs/KOLKATA_CITY_PLAN.md section 3) =================================
-// The only C++ definition in this branch. Tools/Geo/citygeo.py holds the same numbers for the
-// pipeline, and Tools/Geo/test_geo.py fails if the two differ. When CityFrame.h is in the same
-// branch, test_geo.py compares it too; then take the first four values from CityFrame.h
-// (ProjectionOrigin, GameOrigin) and keep only the tile grid here.
+/**
+ * The tile grid of the map pack. The projection and the game origin are in CityFrame.h and nowhere else in C++;
+ * Tools/Geo/citygeo.py holds the same numbers for the pipeline, and Tools/Geo/test_geo.py fails if they differ.
+ */
 namespace CityFrameConstants
 {
-/** Transverse Mercator on WGS84, scale 1, no false easting or northing. */
-inline constexpr double ProjectionLatitude = 22.555;
-inline constexpr double ProjectionLongitude = 88.37;
-/** Game origin in projection metres. Provisional until Stage 1 freezes it. */
-inline constexpr std::int32_t OriginE = -65;
-inline constexpr std::int32_t OriginN = 6164;
-/** Tile grid. Columns count from the west (+X), rows count from the NORTH (+Y), as in the game. */
+/** Columns count from the west (+X), rows count from the NORTH (+Y), as in the game. */
 inline constexpr std::int32_t TileMetres = 512;
 inline constexpr std::int32_t TileColumns = 61;
 inline constexpr std::int32_t TileRows = 55;
+/** North-west corner of the grid, projection metres. */
 inline constexpr std::int32_t GridWestE = -15616;
 inline constexpr std::int32_t GridNorthN = 14080;
 } // namespace CityFrameConstants
-// ===== END CITY FRAME CONSTANTS ===================================================================
 
 /**
  * Reader for one 512 m tile of the real map (city plan section 4.2 step 8), written by

@@ -34,6 +34,8 @@ MAIN = {c for c in CLEAR if c.removesuffix("_link") in ("motorway", "trunk", "pr
 FOOT = {"footway", "path", "steps", "cycleway", "pedestrian", "track"}
 SPLIT_FRONT_M, PLOT_MIN_M, PLOT_MAX_M = 14.0, 4.5, 9.0
 NEVER_SPLIT = {"flats", "works", "civic", "worship", "roof", "construction"}
+TALL_FLOORS = 8                    # a building mapped this tall is one tower, never a row of plots
+ON_LINE_CM = 20                    # a street this close to a house runs through it or against it
 PIECE_CM = 4800
 
 
@@ -80,6 +82,11 @@ def lonlat_box(win):
 def near(first_ring, b, slack=300000):
     """Cheap test on the first point of an outline; slack is 3 km, outlines are far smaller."""
     return b[0] - slack <= first_ring[0] <= b[2] + slack and b[1] - slack <= first_ring[1] <= b[3] + slack
+
+
+def at_ground(r):
+    """Only real bridges and tunnels leave the ground. A layer number alone does not: the game reads it the same way."""
+    return not r.get("br") and not r.get("tu")
 
 
 class City:
@@ -149,11 +156,14 @@ class City:
         self.buildings = []
         lines = [LineString(pts) for r, pts in self.roads if not r.get("tu") and len(pts) > 1]
         streets = STRtree(lines)
+        main_streets = MainStreets(self.roads, self.frame)
         works = STRtree([q for r, s in self.records["land"] if r["c"] in ("industrial", "railway") for q in parts_of(s)])
         for ident, source, r, p in outlines:
             # Sheds and yards are long by nature: only street rows outside works and rail land are cut.
             cut = split and len(works.query(p.centroid, predicate="intersects")) == 0
             pieces = split_plots(ident, r, p, lines, streets) if cut else [p]
+            if source == 0:
+                pieces = [open_main_street(q, main_streets, self.stats) for q in pieces]
             if len(pieces) > 1:
                 self.stats["outlines_split"] += 1
                 self.stats["plots_from_split"] += len(pieces)
@@ -167,9 +177,35 @@ class City:
         self.stats["buildings"] = len(self.buildings)
 
 
+class MainStreets:
+    """Ground-level main streets: their middle line, and the ground their FLOOR width needs."""
+
+    def __init__(self, roads, frame):
+        self.lines, self.ground = [], []
+        for r, pts in roads:
+            if r["c"] in MAIN and at_ground(r) and not r.get("bp") and len(pts) > 1:
+                line = LineString(pts)
+                if line.intersects(frame):
+                    self.lines.append(line)
+                    self.ground.append(line.buffer(FLOOR[r["c"]] * 50 + 10, quad_segs=16))
+        self.tree = STRtree(self.lines)
+
+
+def open_main_street(p, main, stats):
+    """A mapped house drawn onto the middle of a main street gives way to the street's FLOOR width; its largest part stays.
+    The map cannot have both, and a closed main street is the worse fault. Houses that only stand close are not touched."""
+    if not len(main.tree.query(p, predicate="dwithin", distance=ON_LINE_CM)):
+        return p
+    away = [main.ground[i] for i in main.tree.query(p, predicate="dwithin", distance=1000)]
+    left = sorted(parts_of(p.difference(shapely.union_all(away))), key=lambda s: -s.area)
+    stats["houses_cut_back_from_main_street"] += 1
+    stats["m2_cut_from_main_street"] += round((p.area - (left[0].area if left else 0)) / 1e4)
+    return left[0] if left else Polygon()
+
+
 def split_plots(ident, r, p, lines, streets):
     """Cuts a long street outline into plots 4.5-9 m wide, square to its own front. Rule-made, not surveyed."""
-    if r.get("c") in NEVER_SPLIT or p.area > 900e4 or p.interiors:
+    if r.get("c") in NEVER_SPLIT or p.area > 900e4 or p.interiors or (r.get("l") or 0) >= TALL_FLOORS or (r.get("h") or 0) >= TALL_FLOORS * 3.1:
         return [p]
     hull = shapely.oriented_envelope(p)
     if hull.geom_type != "Polygon":
@@ -265,15 +301,16 @@ def make_graph(city):
 
 
 def wanted(r):
-    """Width in metres from the map's own tags, else from the class."""
+    """Width in metres from the map's own tags, else from the class. A main street never asks for less than its FLOOR,
+    also when the map says one lane or a smaller width."""
     want = r.get("w") or (r["ln"] * 3.2 if r.get("ln") else WIDTH[r["c"]])
     if not r.get("w") and not r.get("ln") and r.get("ow") and r["c"] in ("primary", "secondary", "tertiary"):
         want *= 0.85
-    return want
+    return max(want, FLOOR[r["c"]]) if r["c"] in MAIN else want
 
 
 def narrow(edges, solid):
-    """Sets widths. Ground-level edges are measured in pieces of 48 m or less, each against its own houses;
+    """Sets widths. Every edge that is not a bridge or tunnel, whatever its layer number, is measured in pieces of 48 m or less, each against its own houses;
     neighbouring pieces of equal width are joined again. Buildings are never changed. No piece gets narrower
     than FLOOR: a minor street drawn through a house becomes a covered passage, and any other piece with a
     house inside its floor width is marked tight, so a person or a later rule can settle it."""
@@ -283,7 +320,7 @@ def narrow(edges, solid):
         e["width"], e["passage"], e["tight"] = round(wanted(r) * 100), bool(r.get("bp")), False
         if len(e["pts"]) < 2 or not np.diff(e["pts"], axis=0).any():
             continue
-        if r.get("br") or r.get("tu") or r.get("ly", 0) != 0:
+        if not at_ground(r):
             out.append(e)
         else:
             work += [(e, k, *p) for k, p in enumerate(pieces(e))]
@@ -297,7 +334,7 @@ def narrow(edges, solid):
     for (e, k, pts, a, b), d in zip(work, gap):
         f = dict(e, pts=pts, a=a, b=b)
         floor = min(e["width"], round(FLOOR[e["r"]["c"]] * 100))
-        if d <= 20 and (e["passage"] or e["r"]["c"] not in MAIN):   # the map draws the line through or against a house
+        if d <= ON_LINE_CM and (e["passage"] or e["r"]["c"] not in MAIN):   # the map draws the line through or against a house
             stats["pieces_through_building"] += not e["passage"]
             f["passage"], f["width"] = True, floor
         elif d * 2 - 10 < floor:
