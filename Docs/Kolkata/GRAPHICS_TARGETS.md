@@ -3,7 +3,9 @@
 Owner request, 2026-12-29: "the graphics will be== displacement map, clear coat. amibient occulusion. hdri sky. roughness map.
 planar reflection. particle system. volumetric fog. depth of field color grading for make the game more realistics the city kolkata".
 
-All ten are required. "Written" means the code exists but has never been compiled or run in Unreal 5.9.
+Added the same day: "procedural instancing pbr materials planer reflections emissive lighting motion blur as well".
+
+All fourteen are required (planar reflection was named twice). "Written" means the code exists but has never been compiled or run in Unreal 5.9.
 
 | Effect | State on 2026-12-29 | Where it goes | Finished when |
 |---|---|---|---|
@@ -17,6 +19,10 @@ All ten are required. "Written" means the code exists but has never been compile
 | Volumetric fog | Written | Morning river mist, monsoon haze, winter smog, light shafts, glow around gate towers | Shafts visible at dawn; no flicker while walking |
 | Depth of field | Missing | Conversations, photo mode, cutscenes, close inspection | Off during walking and fights; can be switched off in options |
 | Colour grading | Written (basic) | One look each for dawn, noon, dusk, night, monsoon and winter | Six matching pictures; skin tones stay natural |
+| Procedural instancing | Partly written: art pieces are drawn as instances, but the city generator is still the old block grid | Every repeated part of the city: windows, balconies, kerbs, poles, trees, stalls. Placed by seeded rules from real map data | The same seed gives the same city; no two neighbouring houses match; draw calls stay inside the budget |
+| PBR materials | Written: base colour, normal, roughness, metallic, occlusion and height per surface | Everything. No flat-coloured surface in a finished area | A picture check in noon sun, shade and rain shows believable stone, metal, paint, cloth and wood |
+| Emissive lighting | Written for simple lamps and glowing panels | Windows, shop signs, tube lights, lamps, vehicle lights, screens, gate-tower rift and warning lamps | Lights nearby surfaces through Lumen at night; important lamps also get a real light, because small emissive shapes alone are noisy |
+| Motion blur | Missing | Light, per-object blur on vehicles, wheels, fast swings and quick camera turns | Off by a switch in options; low by default in first person; never smears text or the reading view |
 
 ## Two rules
 
@@ -29,5 +35,5 @@ All ten are required. "Written" means the code exists but has never been compile
 
 ## Test
 
-The first Kolkata speed test includes all ten, each switchable, and records milliseconds and video memory for each on the
+The first Kolkata speed test includes all fourteen, each switchable, and records milliseconds and video memory for each on the
 RTX 5060 at 1080p. An effect that does not fit the frame budget is made cheaper or limited to fewer places, and the owner is told.
