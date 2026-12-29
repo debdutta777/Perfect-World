@@ -14,6 +14,8 @@ using namespace PerfectWorld;
 namespace
 {
 int R71Assertions=0;
+/** Taken from the plan as it stood before WO-1 (commit 1310d32). */
+constexpr std::uint64_t R71FrozenHash=7714537419602958751ULL;
 void R71Expect(bool value,const std::string& message)
 {
     ++R71Assertions;
@@ -131,7 +133,7 @@ void R71Spatial(const NeighbourhoodPlan& p)
             R71Expect(centre && centre->Kind==NeighbourhoodFeatureKind::CentreLine,"lane parent is a street");
             const auto u=f.Geometry[0],v=f.Geometry[1],c=centre->Geometry[0];
             const auto cross=std::int64_t(v.X-u.X)*(u.Y-c.Y)-std::int64_t(v.Y-u.Y)*(u.X-c.X);
-            R71Expect(cross>0,"directed vehicle lane lies left of its direction of travel");
+            R71Expect(cross<0,"directed vehicle lane lies left of its direction of travel, with south at +Y");
         }
         if(f.Kind==NeighbourhoodFeatureKind::StopLine)
         {
@@ -141,10 +143,40 @@ void R71Spatial(const NeighbourhoodPlan& p)
             const auto ahead=std::int64_t(v.X-u.X)*(crossing.Bounds.X0+crossing.Bounds.X1-f.Bounds.X0-f.Bounds.X1)+
                 std::int64_t(v.Y-u.Y)*(crossing.Bounds.Y0+crossing.Bounds.Y1-f.Bounds.Y0-f.Bounds.Y1);
             R71Expect(ahead>0,"stop line precedes crossing in travel direction");
+            const auto a=f.Geometry[0],b=f.Geometry[1];
+            const bool alongX=u.Y==v.Y;
+            const int low=alongX?std::min(a.Y,b.Y):std::min(a.X,b.X),high=alongX?std::max(a.Y,b.Y):std::max(a.X,b.X),middle=alongX?u.Y:u.X;
+            R71Expect(low+high==2*middle && high-low==lane.WidthCm && (alongX?a.X==b.X:a.Y==b.Y),"stop line spans exactly its own lane: "+f.Id);
         }
         if(f.Kind==NeighbourhoodFeatureKind::Footpath) for(const auto& road:p.Features)
             if(road.Kind==NeighbourhoodFeatureKind::Carriageway)
                 R71Expect(!(f.Bounds.X0<road.Bounds.X1 && road.Bounds.X0<f.Bounds.X1 && f.Bounds.Y0<road.Bounds.Y1 && road.Bounds.Y0<f.Bounds.Y1),"raised footpath excludes junction traffic: "+f.Id+":"+road.Id);
+    }
+}
+/** WO-1 turned the compass: only lane sides, stop lines and the lane each bus stop serves may differ. Everything a person or a save uses is pinned. */
+void R71Frozen(const NeighbourhoodPlan& p)
+{
+    std::uint64_t hash=14695981039346656037ULL;
+    const auto number=[&](std::int64_t value){ for(int i=0;i<8;++i) { hash^=static_cast<std::uint8_t>(value>>(8*i)); hash*=1099511628211ULL; } };
+    const auto text=[&](const std::string& value){ for(char c:value) { hash^=static_cast<std::uint8_t>(c); hash*=1099511628211ULL; } number(std::int64_t(value.size())); };
+    const auto points=[&](const std::vector<NeighbourhoodPoint>& values){ for(const auto& v:values) { number(v.X); number(v.Y); number(v.Z); } number(std::int64_t(values.size())); };
+    for(const auto& f:p.Features)
+    {
+        text(f.Id); number(std::int64_t(f.Kind)); text(f.RelatedId); text(f.LinkNodeId); number(std::int64_t(f.StreetClass));
+        number(std::int64_t(f.FootprintKind)); number(f.WidthCm); number(f.Storeys); number(f.Existing);
+        if(f.Kind!=NeighbourhoodFeatureKind::BusStop) text(f.ParentId);
+        if(f.Kind!=NeighbourhoodFeatureKind::VehicleLane && f.Kind!=NeighbourhoodFeatureKind::StopLine) points(f.Geometry);
+    }
+    for(const auto& n:p.Nodes) { text(n.Id); points({n.Position}); }
+    for(const auto& e:p.Links) { text(e.Id); text(e.From); text(e.To); points(e.Points); number(e.LengthCm); number(std::int64_t(e.Kind)); text(e.ConstraintId); }
+    for(const auto& h:p.HomeEntrances) text(h);
+    std::cout<<"R71 frozen geometry "<<hash<<'\n';
+    R71Expect(hash==R71FrozenHash,"no id, place, footpath, node or route moved");
+    for(const auto& f:p.Features) if(f.Kind==NeighbourhoodFeatureKind::BusStop)
+    {
+        const auto& lane=R71Feature(p,f.ParentId); const auto& road=R71Feature(p,lane.ParentId);
+        const int middle=road.Geometry[0].X;
+        R71Expect((f.Geometry[0].X<middle)==(lane.Geometry[0].X<middle),"a bus stop serves the lane beside it: "+f.Id);
     }
 }
 void R71Queries(const NeighbourhoodPlan& p)
@@ -200,7 +232,7 @@ int main()
     const auto errors=ValidateNeighbourhoodPlan(plan);
     for(const auto& e:errors) std::cerr<<e<<'\n';
     R71Expect(errors.empty(),"authored plan passes spatial validation");
-    R71Preservation(plan); R71Spatial(plan); R71Routes(plan); R71Queries(plan); R71Refusals(plan);
+    R71Preservation(plan); R71Frozen(plan); R71Spatial(plan); R71Routes(plan); R71Queries(plan); R71Refusals(plan);
     for(auto seed:{std::uint64_t{0},std::uint64_t{71},std::numeric_limits<std::uint64_t>::max()})
     {
         auto first=BuildNeighbourhoodPlan(seed); const auto second=BuildNeighbourhoodPlan(seed);

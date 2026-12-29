@@ -1,6 +1,7 @@
 #include "PerfectWorldSky.h"
 
 #include "Camera/PlayerCameraManager.h"
+#include "CityFrame.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
@@ -55,8 +56,8 @@ FSunPosition SunOverKolkata(int32 DayOfYear, double MinuteOfDay)
 FVector LightDirection(const FSunPosition& Sun)
 {
     const double Elevation = FMath::DegreesToRadians(Sun.Elevation);
-    const double Azimuth = FMath::DegreesToRadians(Sun.Azimuth);
-    const FVector Toward(FMath::Sin(Azimuth) * FMath::Cos(Elevation), FMath::Cos(Azimuth) * FMath::Cos(Elevation), FMath::Sin(Elevation));
+    const PerfectWorld::CityFrame::CityDirection Level = PerfectWorld::CityFrame::DirectionOfBearing(Sun.Azimuth);
+    const FVector Toward(Level.X * FMath::Cos(Elevation), Level.Y * FMath::Cos(Elevation), FMath::Sin(Elevation));
     return -Toward;
 }
 

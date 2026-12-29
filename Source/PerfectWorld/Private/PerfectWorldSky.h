@@ -21,7 +21,7 @@ struct FSunPosition
 /** The sun over Kolkata (22.57 N, Indian Standard Time) on a day of the year (1..366) at a minute of the day (0..1439). */
 FSunPosition SunOverKolkata(int32 DayOfYear, double MinuteOfDay);
 
-/** The way sunlight travels in the game's world, where north is +Y and east is +X (see NeighbourhoodPlan). */
+/** The way sunlight travels in the game's world, where east is +X and south is +Y (see CityFrame.h). */
 FVector LightDirection(const FSunPosition& Sun);
 
 /** How the camera's exposure is held, in EV100: a night street stays dark and a room at noon stays readable. */
