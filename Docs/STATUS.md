@@ -1,3 +1,20 @@
+# 2026-12-30, 00:17: stopped for the night
+
+All running work was stopped on purpose, committed as work in progress and pushed. **Nothing in the table is finished or independently checked.**
+
+| Branch | What is there | What is left |
+|---|---|---|
+| `upgrade/ue-5.9` | Model kits. Bridge, riverside and transit finished their fix round | Gate tower and northern house fixes were interrupted; look at the final sheets |
+| `city/stage-0` | Unreal city streamer behind `-PWCity`; river-core tiles | Finish the tile fixes and streamer, full CTest on the merged tree, first Unreal build |
+| `core/fight-rules` | SP-1: rules, bots, tests | Finish, fresh build, whole suite, check |
+| `core/life-timeline` | SP-2: code and tests | Whole suite, check |
+| `art/school-metro` | Classroom, practice beings, metro kits | Finish, render, review |
+| `docs/story-powers` | Design partly changed to the owner's answers; `STORY_SECRET_OPTIONS.md` | Finish the defeat, examination and pace changes, then check. The documents may disagree with each other until then |
+
+**Waiting for the owner:** which central secret (1 Somebody's Hands, recommended; 2 Tomorrow's Stairs; 3 The Other Bank).
+
+**Then, in order:** resume the jobs above; the first Unreal model import once the Going Back packaging has ended; `homes_round5` and `resident_homes`; package 5.9 and play the packaged scenarios.
+
 # 2026-12-29, late: play tests in the running game on 5.9 (uncooked, not packaged)
 
 **346 of 346 automation tests pass.** Played with `run_scenarios_uncooked.ps1`:
