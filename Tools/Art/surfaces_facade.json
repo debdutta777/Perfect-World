@@ -1,0 +1,11 @@
+{
+ "about": "Facade family: painted roller-shutter colours the base list lacks (the game's shutters are mostly blue and red) and galvanised sheet.",
+ "surfaces": [
+  {"id": "facade_steel_blue", "set": "steel_painted", "tile_m": 1.5, "tint": [58, 96, 146],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "facade_steel_red", "set": "steel_painted", "tile_m": 1.5, "tint": [150, 52, 44],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "facade_galvanised", "set": "steel_painted", "tile_m": 1.5, "tint": [168, 174, 176],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.08}}
+ ]
+}

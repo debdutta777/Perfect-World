@@ -20,12 +20,14 @@ def timebase(seconds):
 def noise(rng, seconds, low=30, high=6000):
     """Periodic band-limited stochastic pressure; no external audio."""
     n = round(seconds * RATE)
-    f = np.fft.rfftfreq(n, 1 / RATE)
+    # Random grain lengths can be prime: pad the FFT to keep their cost bounded.
+    size = 1 << (n-1).bit_length()
+    f = np.fft.rfftfreq(size, 1 / RATE)
     shape = (f / np.maximum(f, low)) ** 2 / (1 + (f / high) ** 6)
     spectrum = (rng.normal(size=len(f)) + 1j * rng.normal(size=len(f))) * shape
     spectrum[0] = 0
     spectrum[-1] = spectrum[-1].real
-    x = np.fft.irfft(spectrum, n)
+    x = np.fft.irfft(spectrum, size)[:n]
     return x / max(np.std(x), 1e-12)
 
 
@@ -50,12 +52,16 @@ def modes(rng, seconds, base=300, decay=0.12, material="wood"):
 
 
 def impact(rng, seconds, base=160, decay=0.08, brightness=2200,
-           material="wood", firmness=0.3):
+           material="wood", firmness=0.3, ring=1.0):
     t = timebase(seconds)
-    low = noise(rng, seconds, 35, 420) * envelope(t, decay * 0.65)
-    skin = noise(rng, seconds, 500, brightness) * envelope(t, decay * 0.3)
-    body = modes(rng, seconds, base, decay, material)
-    return 0.7 * low + 0.22 * skin + firmness * body
+    # One 1-4 ms contact, a slower pressure thud and freely decaying material.
+    contact = rng.uniform(0.001, 0.004)
+    skin = noise(rng, seconds, 500, brightness)
+    skin *= np.sin(np.pi * np.minimum(t / contact, 1)) ** 2 * (t < contact)
+    low = noise(rng, seconds, 35, 420) * envelope(t, decay * 0.65, 0.002)
+    body = modes(rng, seconds, base, decay * ring, material)
+    tail = noise(rng, seconds, 180, brightness * 0.65) * envelope(t, decay * 0.4, 0.004)
+    return 0.7 * low + 0.3 * skin + firmness * body + 0.08 * tail
 
 
 def add_at(dest, source, seconds, gain=1, pan=None, wrap=False):
@@ -86,9 +92,13 @@ def taper(x, loop):
         x[:n] += w * delta
         x[-n:] -= w[::-1] * delta
     else:
-        n = min(960, len(x) // 8)
-        x[-n:] *= np.linspace(1, 0, n) ** 2
+        n = round(0.005 * RATE)
+        x[-n:] *= np.linspace(1, 0, n)
         x[:24] *= np.linspace(0, 1, 24)
+        # Remove DC in proportion to existing pressure, never by adding a
+        # constant to the quiet tail. Zero stays zero, including the last sample.
+        weight = np.abs(x)
+        return x - weight * (np.sum(x, axis=0) / np.maximum(np.sum(weight, axis=0), 1e-12))
     return x - np.mean(x, axis=0)
 
 
@@ -130,14 +140,49 @@ def peak_dbfs(x):
     return float(20 * np.log10(max(float(np.max(np.abs(x))), 1e-12)))
 
 
-def finish(x, spec):
-    """Set crest and level together using a gentle monotonic waveshaper.
+def lift_quiet_variation(x, spec):
+    """Round only the tallest peaks of a variation that is over 1.2 LU quiet.
 
-    The exponent is bounded; impossible targets fail instead of silently clipping.
-    The shaping follows resonator synthesis, before final edge/DC correction.
+    Everything under the knee stays linear, so envelopes and tails are kept.
+    Gated loudness of a short sound can jump, so the closest ceiling is kept.
+    """
+    # Measure at the final level: the meter's absolute gate is not scale-free.
+    target, gain = spec["integrated_lufs"], 10 ** (spec["peak_dbfs"] / 20)
+    best, error = x, target - integrated_lufs(x * gain)
+    if error <= 1.2:
+        return x
+    for ceiling in np.arange(0.95, 0.44, -0.05):
+        knee = 0.6 * ceiling
+        over = np.maximum(np.abs(x) - knee, 0)
+        y = np.where(over > 0, np.sign(x) * (knee + (ceiling-knee) *
+                     np.tanh(over / (ceiling-knee))), x)
+        # Rounding unequal positive and negative peaks leaves DC; remove it
+        # and renormalise before measuring, since that gain is part of the lift.
+        y = taper(y / max(float(np.max(np.abs(y))), 1e-12), False)
+        y /= max(float(np.max(np.abs(y))), 1e-12)
+        off = target - integrated_lufs(y * gain)
+        if abs(off) < abs(error):
+            best, error = y, off
+        if abs(off) <= 1.2:
+            break
+    return best
+
+
+def finish(x, spec):
+    """Set level. Steady object loops also have their crest shaped to loudness.
+
+    One-shots and ambiences are scaled to their peak; see lift_quiet_variation.
+    Impossible targets fail the checker instead of silently clipping.
     """
     x = taper(x, spec["loop"])
     x /= max(float(np.max(np.abs(x))), 1e-12)
+    # Preserve gesture envelopes and event/bed contrast: their peak targets are
+    # chosen so the natural crest meets the loudness target.
+    if not spec["loop"] or spec["id"].startswith("ambience."):
+        if not spec["loop"]:
+            x = lift_quiet_variation(x, spec)
+        x *= 10 ** (spec["peak_dbfs"] / 20)
+        return np.rint(x * 32767).astype("<i2")
     goal = spec["integrated_lufs"] - spec["peak_dbfs"]
     power = 1.0
     for _ in range(5):

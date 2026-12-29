@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Numerical asset checks and a full independent repeat build; never plays audio."""
+"""Numerical asset checks and a full independent repeat build; never plays audio.
+
+Flutter, tail and ambience-event tests live in check_quality.py.
+"""
 import os
 
 for _key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
@@ -19,6 +22,7 @@ import numpy as np
 
 from audio_dsp import RATE, integrated_lufs, peak_dbfs
 from build_sounds import MANIFEST, build, filename, load_manifest
+from check_quality import measure
 
 # Independent requirement inventory: editing sounds.json cannot hide a missing ID.
 EXPECTED = {
@@ -184,6 +188,10 @@ def run(out, manifest=MANIFEST, budget=40):
                 onset = float(active[0] / RATE) if len(active) else 999
                 require(onset < 0.005, f"{name}: impact onset {onset*1000:.2f}ms")
                 metric["onset_ms"] = onset*1000
+            quality, faults = measure(spec["id"], spec["loop"], x)
+            metric.update(quality)
+            for fault in faults:
+                require(False, f"{name}: {fault}")
             if channels == 2:
                 require(not np.array_equal(pcm[:, 0], pcm[:, 1]), f"{name}: dual mono ambience")
             signatures.append(spectral_signature(x))

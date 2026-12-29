@@ -1,14 +1,38 @@
 """Padded practice, shoes and UI: original analytic pressure models."""
+import itertools
+
 import numpy as np
 
 from audio_dsp import add_at, envelope, impact, modes, noise, timebase
 
 
+def evenly_spaced(centres):
+    """True if any three folds sit at near-equal intervals, heard as a pulse."""
+    for a, b, c in itertools.combinations(centres, 3):
+        if abs((c-b) - (b-a)) < 0.3 * min(b-a, c-b):
+            return True
+    return False
+
+
 def cloth(rng, seconds, pitch=1):
-    t = timebase(seconds)
-    scrape = noise(rng, seconds, 650 * pitch, 5000 * pitch)
-    folds = 0.15 + np.sin(2 * np.pi * rng.uniform(7, 15) * t) ** 4
-    return scrape * folds * envelope(t, seconds * 0.23, 0.008)
+    x = np.zeros(len(timebase(seconds)))
+    # Independent folds: timing, width, colour and pressure all vary. No LFO.
+    span = min(seconds * 0.65, 0.36)
+    count = rng.integers(3, 6)
+    reach = max(0.04, span - 0.085)
+    for _ in range(20):
+        lengths = rng.uniform(0.018, 0.085, count)
+        gaps = rng.permutation(1.7 ** np.arange(count-1)) * rng.uniform(0.85, 1.15, count-1)
+        starts = 0.006 + reach * np.concatenate(([0], np.cumsum(gaps))) / gaps.sum()
+        if not evenly_spaced(starts + lengths/2):
+            break
+    for start, length in zip(starts, lengths):
+        tt = timebase(length)
+        burst = noise(rng, length, rng.uniform(350, 1300) * pitch,
+                      rng.uniform(2100, 6500) * pitch)
+        burst *= np.sin(np.pi * tt / length) ** rng.uniform(1.1, 2.8)
+        add_at(x, burst, start, rng.uniform(0.3, 0.65))
+    return x
 
 
 def foot(rng, seconds, surface, running=False, pitch=1):
@@ -46,11 +70,11 @@ def synthesize(spec, variation, rng):
     if name.startswith("combat.whoosh"):
         heavy = name.endswith("heavy")
         gust = noise(rng, seconds, 150 * pitch, (1600 if heavy else 2800) * pitch)
-        center = seconds * rng.uniform(0.38, 0.58)
-        width = seconds * (0.19 if heavy else 0.15)
+        gesture = spec.get("gesture_seconds", seconds)
+        center = gesture * rng.uniform(0.38, 0.58)
+        width = gesture * (0.19 if heavy else 0.15)
         swing = np.exp(-0.5 * ((t - center) / width) ** 2)
-        air = 0.65 + 0.35 * np.sin(2 * np.pi * (16 + 8 * pitch) * t) ** 2
-        return gust * swing * air + 0.08 * cloth(rng, seconds, pitch)
+        return gust * swing + 0.08 * cloth(rng, seconds, pitch)
     if name in ("combat.body_light", "combat.body_heavy", "combat.guard",
                 "combat.parry", "combat.guard_broken"):
         heavy = name.endswith("heavy") or name.endswith("broken")
@@ -59,8 +83,10 @@ def synthesize(spec, variation, rng):
         base = (580 if parry else 220 if guarded else 80 if heavy else 125) * pitch
         decay = 0.11 if parry else 0.06 if guarded else 0.085 if heavy else 0.05
         x = impact(rng, seconds, base, decay, (5200 if parry else 1500) * pitch,
-                   firmness=0.85 if parry else 0.32 if guarded else 0.07)
-        x += 0.23 * cloth(rng, seconds, pitch)
+                   firmness=0.85 if parry else 0.32 if guarded else 0.07,
+                   # Padding damps the torso: a long resonance beats with the thud.
+                   ring=0.35 if name.startswith("combat.body") else 1.0)
+        add_at(x, cloth(rng, 0.17, pitch), 0.003, 0.08)
         if parry:
             add_at(x, modes(rng, 0.3, base * 1.42, 0.06), 0.027, 0.3)
         if name.endswith("broken"):
@@ -73,11 +99,14 @@ def synthesize(spec, variation, rng):
         scrape = noise(rng, seconds, 400 * pitch, 2400 * pitch)
         return x + scrape * envelope(t, 0.17, 0.012) * 0.3
     if name == "combat.stamina_empty":
-        # No vocal folds/formants: one turbulent exhalation with a soft recovery.
-        air = noise(rng, seconds, 500 * pitch, 2200 * pitch)
-        shape = np.exp(-((t - 0.37) / 0.2) ** 2)
-        shape += 0.27 * np.exp(-((t - 0.98) / 0.17) ** 2)
-        return air * shape * (0.8 + 0.2 * np.sin(2 * np.pi * 19 * pitch * t))
+        # Mouth air and chest turbulence, irregular pressure; no voiced source.
+        slow_t = np.linspace(0, seconds, 19)
+        pressure = np.interp(t, slow_t, rng.uniform(0.68, 1.13, len(slow_t)))
+        exhale = np.exp(-((t - 0.34) / 0.17) ** 2)
+        inhale = 0.3 * np.exp(-((t - 0.96) / 0.14) ** 2)
+        chest = noise(rng, seconds, 100 * pitch, 650 * pitch)
+        mouth = noise(rng, seconds, 850 * pitch, 3600 * pitch)
+        return pressure * ((0.55*chest + mouth)*exhale + (0.3*chest + mouth)*inhale)
     if name in ("combat.touch", "combat.bout_start", "combat.bout_end"):
         count = {"combat.touch": 1, "combat.bout_start": 2, "combat.bout_end": 3}[name]
         x = np.zeros(len(t))
@@ -88,8 +117,11 @@ def synthesize(spec, variation, rng):
     if name.startswith("ui."):
         base = {"ui.confirm": 430, "ui.back": 270,
                 "ui.refuse": 180, "ui.notice": 860}[name]
-        x = impact(rng, seconds, base, 0.045, 1800, firmness=0.8)
         if name == "ui.refuse":
-            x += 0.35 * cloth(rng, seconds)
+            x = impact(rng, seconds, base, 0.018, 650, firmness=0.35)
+            add_at(x, impact(rng, 0.25, base * 0.94, 0.02, 600, firmness=0.3),
+                   rng.uniform(0.1, 0.13), 0.65)
+            return x
+        x = impact(rng, seconds, base, 0.045, 1800, firmness=0.8)
         return x
     raise ValueError(f"Unhandled sound: {name}")

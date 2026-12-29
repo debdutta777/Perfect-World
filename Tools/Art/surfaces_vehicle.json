@@ -1,0 +1,33 @@
+{
+ "about": "Vehicle paints, trims and lamps. The game swaps or drives the vehicle_lamp_* slots at night. vehicle_glass must be truly see-through: the interiors are modelled.",
+ "surfaces": [
+  {"id": "vehicle_paint_yellow", "kind": "plain", "tint": [238, 170, 18], "roughness": 0.24, "metallic": 0.0},
+  {"id": "vehicle_paint_green", "kind": "plain", "tint": [22, 98, 54], "roughness": 0.26, "metallic": 0.0},
+  {"id": "vehicle_paint_blue", "kind": "plain", "tint": [30, 66, 128], "roughness": 0.24, "metallic": 0.0},
+  {"id": "vehicle_paint_red", "kind": "plain", "tint": [158, 32, 28], "roughness": 0.24, "metallic": 0.0},
+  {"id": "vehicle_paint_cream", "kind": "plain", "tint": [228, 216, 184], "roughness": 0.26, "metallic": 0.0},
+  {"id": "vehicle_paint_white", "kind": "plain", "tint": [226, 228, 226], "roughness": 0.24, "metallic": 0.0},
+  {"id": "vehicle_paint_teal", "kind": "plain", "tint": [60, 122, 128], "roughness": 0.22, "metallic": 0.0},
+  {"id": "vehicle_chassis_black", "kind": "plain", "tint": [24, 24, 25], "roughness": 0.62, "metallic": 0.0},
+  {"id": "vehicle_chrome", "kind": "plain", "tint": [214, 216, 218], "roughness": 0.1, "metallic": 1.0},
+  {"id": "vehicle_reflector", "kind": "plain", "tint": [222, 224, 226], "roughness": 0.3, "metallic": 1.0},
+  {"id": "vehicle_rim_silver", "kind": "plain", "tint": [168, 171, 174], "roughness": 0.34, "metallic": 0.8},
+  {"id": "vehicle_glass_dark_edge", "kind": "plain", "tint": [16, 17, 18], "roughness": 0.35, "metallic": 0.0},
+  {"id": "vehicle_vinyl_tan", "kind": "plain", "tint": [134, 92, 60], "roughness": 0.48, "metallic": 0.0},
+  {"id": "vehicle_vinyl_black", "kind": "plain", "tint": [34, 33, 34], "roughness": 0.5, "metallic": 0.0},
+  {"id": "vehicle_vinyl_green", "kind": "plain", "tint": [36, 78, 58], "roughness": 0.48, "metallic": 0.0},
+  {"id": "vehicle_vinyl_red", "kind": "plain", "tint": [128, 38, 34], "roughness": 0.48, "metallic": 0.0},
+  {"id": "vehicle_lining_cream", "kind": "plain", "tint": [206, 196, 172], "roughness": 0.75, "metallic": 0.0},
+  {"id": "vehicle_dial_face", "kind": "plain", "tint": [238, 236, 226], "roughness": 0.5, "metallic": 0.0},
+  {"id": "vehicle_leather_brown", "kind": "plain", "tint": [96, 58, 36], "roughness": 0.55, "metallic": 0.0},
+  {"id": "vehicle_canvas_yellow", "set": "cotton_weave", "tile_m": 0.25, "tint": [222, 166, 36], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},
+  {"id": "vehicle_canvas_black", "set": "cotton_weave", "tile_m": 0.25, "tint": [40, 40, 42], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},
+  {"id": "vehicle_canvas_blue", "set": "cotton_weave", "tile_m": 0.25, "tint": [40, 78, 140], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},
+  {"id": "vehicle_carpet", "set": "cotton_weave", "tile_m": 0.12, "tint": [58, 54, 50], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},
+  {"id": "vehicle_glass", "kind": "glass", "see_through": true, "tint": [206, 222, 216]},
+  {"id": "vehicle_lamp_head", "kind": "emissive", "tint": [255, 244, 222], "strength": 2.0},
+  {"id": "vehicle_lamp_tail", "kind": "plain", "tint": [168, 16, 12], "roughness": 0.12, "metallic": 0.0},
+  {"id": "vehicle_lamp_amber", "kind": "plain", "tint": [226, 112, 14], "roughness": 0.12, "metallic": 0.0},
+  {"id": "vehicle_lamp_sign", "kind": "emissive", "tint": [255, 240, 206], "strength": 0.9}
+ ]
+}

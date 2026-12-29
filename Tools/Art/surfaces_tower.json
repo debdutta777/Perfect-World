@@ -1,0 +1,27 @@
+{
+ "about": "Stone, ceramic and metal of the virtual tower and its two machines. Accents are bone white and amber; the teal and violet of Gates are never used here.",
+ "surfaces": [
+  {"id": "tower_basalt", "set": "scan_asphalt_04", "tile_m": 1.4, "tint": [122, 122, 127], "scalars": {"MacroVariation": 0.14}},
+  {"id": "tower_basalt_dark", "set": "scan_asphalt_04", "tile_m": 1.4, "tint": [94, 95, 101], "scalars": {"MacroVariation": 0.10}},
+  {"id": "tower_basalt_pale", "set": "scan_asphalt_04", "tile_m": 1.4, "tint": [154, 151, 144], "scalars": {"MacroVariation": 0.14}},
+  {"id": "tower_laterite", "set": "scan_white_plaster_rough_01", "tile_m": 1.6, "tint": [190, 116, 82], "scalars": {"MacroVariation": 0.14}},
+  {"id": "tower_laterite_deep", "set": "scan_white_plaster_rough_01", "tile_m": 1.6, "tint": [164, 94, 68], "scalars": {"MacroVariation": 0.12}},
+  {"id": "tower_laterite_pale", "set": "scan_white_plaster_rough_01", "tile_m": 1.6, "tint": [208, 146, 104], "scalars": {"MacroVariation": 0.14}},
+  {"id": "tower_laterite_wet", "set": "scan_white_plaster_rough_01", "tile_m": 1.6, "tint": [116, 70, 56], "scalars": {"MacroVariation": 0.12, "Wetness": 0.8}},
+  {"id": "tower_laterite_pore", "kind": "plain", "tint": [62, 32, 24], "roughness": 0.95, "metallic": 0.0},
+  {"id": "tower_iron", "set": "steel_worn", "tile_m": 1.6, "tint": [86, 86, 88]},
+  {"id": "tower_ceramic", "kind": "plain", "tint": [208, 203, 190], "roughness": 0.30, "metallic": 0.0},
+  {"id": "tower_inlay", "kind": "plain", "tint": [214, 206, 186], "roughness": 0.55, "metallic": 0.0},
+  {"id": "tower_ink", "kind": "plain", "tint": [38, 40, 43], "roughness": 0.6, "metallic": 0.0},
+  {"id": "tower_steel", "kind": "plain", "tint": [138, 142, 146], "roughness": 0.38, "metallic": 0.9},
+  {"id": "tower_steel_dark", "kind": "plain", "tint": [88, 92, 97], "roughness": 0.46, "metallic": 0.8},
+  {"id": "tower_bronze", "kind": "plain", "tint": [158, 112, 62], "roughness": 0.34, "metallic": 1.0},
+  {"id": "tower_band", "kind": "plain", "tint": [178, 92, 40], "roughness": 0.42, "metallic": 0.0},
+  {"id": "tower_lens", "kind": "plain", "tint": [16, 19, 27], "roughness": 0.04, "metallic": 0.0},
+  {"id": "tower_amber", "kind": "emissive", "tint": [255, 158, 48], "strength": 3.0},
+  {"id": "tower_flag", "set": "cotton_weave", "tile_m": 0.25, "tint": [206, 112, 58]},
+  {"id": "tower_bamboo", "kind": "plain", "tint": [204, 170, 104], "roughness": 0.40, "metallic": 0.0},
+  {"id": "tower_straw", "kind": "plain", "tint": [208, 176, 104], "roughness": 0.78, "metallic": 0.0},
+  {"id": "tower_rope", "set": "cotton_weave", "tile_m": 0.12, "tint": [214, 182, 130]}
+ ]
+}
