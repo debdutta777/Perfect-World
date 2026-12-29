@@ -65,7 +65,7 @@ def ribbon3(p, line, ys, mat, smooth=30, stations=None):
     V = [line.at(s, y, z) for s in st for y, z in ys]
     m = len(ys)
     F = [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(len(st) - 1) for j in range(m - 1)]
-    return raw(p, V, [f[::-1] for f in F], mat, smooth=smooth)
+    return raw(p, V, F, mat, smooth=smooth)
 
 
 def rails(p, line):
@@ -105,7 +105,7 @@ def paving(p, line, mat, seed):
         m = ny + 1
         for i in range(nx):
             F += [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for j in range(ny)]
-        raw(p, V, [f[::-1] for f in F], mat, smooth=50)
+        raw(p, V, F, mat, smooth=50)
     skirts(p, line, mat)
 
 
@@ -130,15 +130,15 @@ def sett_mesh(p, polys):
             off = (p.rng.random() * 5, p.rng.random() * 5)
             worn = p.rng.uniform(0.7, 1.45)  # some crowns are rounder than others
             rings, made = [], []
-            for k, (grow, h) in enumerate(((0.0, -0.034), (0.0005, -0.0125), (0.007 * worn, -0.0036), (0.026 * worn, 0.0))):
+            for k, (grow, h) in enumerate(((0.0, -0.030), (0.0055 * worn, -0.0042), (0.025 * worn, 0.0))):
                 ring = []
                 for a, b in pts:
                     v = Vector((a, b)) - mid
                     ln = v.length
                     v *= max(0.15, (ln - grow * 1.3) / ln)
                     q = mid + v
-                    rough = noise.noise(Vector((q.x * 19, q.y * 19, k * 3.1))) * (0.0018 if k > 1 else 0.0035)
-                    ring.append(bm.verts.new((q.x + (rough if k < 3 else 0), q.y + (rough if k < 3 else 0), z + h * worn ** 0.5 + (v.x * tilt[0] + v.y * tilt[1]) + (rough if k > 1 else 0))))
+                    rough = noise.noise(Vector((q.x * 19, q.y * 19, k * 3.1))) * (0.0018 if k else 0.0035)
+                    ring.append(bm.verts.new((q.x + (rough if k < 2 else 0), q.y + (rough if k < 2 else 0), z + h * worn ** 0.5 + (v.x * tilt[0] + v.y * tilt[1]) + (rough if k else 0))))
                 rings.append(ring)
             for A, B in zip(rings, rings[1:]):
                 made += [bm.faces.new((A[j], A[(j + 1) % n], B[(j + 1) % n], B[j])) for j in range(n)]
@@ -257,7 +257,7 @@ def joint_bed(p, line):
         st = [line.length * k / 40 for k in range(41)]
         V = [line.at(s, y1 + (y0 - y1) * j / n, -0.017 + 0.003 * noise.noise(Vector((s * 6, j, y0)))) for s in st for j in range(n + 1)]
         m = n + 1
-        F = [((i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1, i * m + j) for i in range(40) for j in range(n)]
+        F = [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(40) for j in range(n)]
         raw(p, V, F, "transit_sett_joint", smooth=60)
 
 

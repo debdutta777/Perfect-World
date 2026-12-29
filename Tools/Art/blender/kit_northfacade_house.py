@@ -9,6 +9,7 @@ neighbours and street dressing for the pictures only."""
 import json
 import math
 import os
+import random
 import sys
 import time
 
@@ -23,21 +24,21 @@ ROWS, BLOCKS = [], []
 N = "kit.northfacade."
 
 
-def put(pid, x, y, z, yaw=0.0, scale=(1, 1, 1), side=False, context=False, skin=None):
+def put(pid, x, y, z, yaw=0.0, scale=(1, 1, 1), side=False, context=False, skin=None, trim=None):
     """side=True: x runs along the side street wall from the corner, y is the distance behind its face."""
     from kit_northfacade_d import TURN
     if side:
         v = Matrix.Rotation(math.radians(TURN), 4, "Z") @ Vector((x, y, z))
         x, y, z, yaw = v.x, v.y, v.z, yaw + TURN
-    ROWS.append(dict(piece=pid if pid.startswith("kit.") else N + pid, at=[round(x, 4), round(y, 4), round(z, 4)], yaw=round(yaw, 3), scale=list(scale), context=context, **(dict(skin=skin) if skin else {})))
+    ROWS.append(dict(piece=pid if pid.startswith("kit.") else N + pid, at=[round(x, 4), round(y, 4), round(z, 4)], yaw=round(yaw, 3), scale=list(scale), context=context, **(dict(skin=skin) if skin else {}), **(dict(trim=trim) if trim else {})))
 
 
-def run(pid, x0, x1, z, side=False, unit=2.0, y=0.0):
-    """Fills a length with whole tiles, stretched or squeezed by at most about 15 percent."""
+def run(pid, x0, x1, z, side=False, unit=2.0, y=0.0, worn=()):
+    """Fills a length with whole tiles, stretched or squeezed by at most about 15 percent; tiles numbered in `worn` use the broken version."""
     n = max(1, round((x1 - x0) / unit))
     w = (x1 - x0) / n
     for i in range(n):
-        put(pid, x0 + w * (i + 0.5), y, z, scale=(w / unit, 1, 1), side=side)
+        put(pid + ("_worn" if i in worn else ""), x0 + w * (i + 0.5), y, z, scale=(w / unit, 1, 1), side=side)
 
 
 def house():
@@ -51,7 +52,7 @@ def house():
         put(name, x, 0, z, side=True)
     # Arcade
     for x in (-6.10, -3.70):
-        put("arcade_arch_240", x, 0, 2.65)
+        put("arcade_arch_240_plain", x, 0, 2.65)
     put("arcade_column", -4.90, 0.23, 0.30)
     put("arcade_pier", -7.03, 0.23, 0.30)
     put("arcade_pier", -2.50, 0.23, 0.30)
@@ -63,8 +64,8 @@ def house():
     put("kit.facade.house_door_double", DOOR, 0.10, 0.45, side=True)
     put("collapsible_gate_closed", GATE, 0.10, 0.16, side=True)
     # Balconies
-    put("veranda_left_200", -5.90, 0, F1)
-    put("veranda_right_200", -3.90, 0, F1)
+    put("veranda_left_240", -6.10, 0, F1)                    # columns and brackets on the arcade's own lines: -7.25, -4.90, -2.56
+    put("veranda_right_240", -3.70, 0, F1)
     put("balcony_cast_iron", -1.38, 0, F2)
     put("balcony_rusted_repaired", -3.75, 0, F3)
     put("balcony_enclosed_louvred", 1.50, 0, F1, side=True)
@@ -74,23 +75,30 @@ def house():
         run("kit.facade.floor_band_200", -2.4 if z == F1 else -FRONT, -0.45, z - 0.16)
         run("kit.facade.floor_band_200", 0.45, SIDE, z - 0.16, side=True)
     for i in range(22):
-        put("quoin_75_060", 0, 0, i * 0.623, scale=(1, 1, 1.038))
+        kind = {1: "_c", 4: "_b", 7: "_b", 9: "_c", 13: "_b", 16: "_c", 19: "_b"}.get(i, "")
+        put("quoin_75_060" + kind, 0, 0, i * 0.623, scale=(1, 1, 1.038))
     put("cornice_dentil_corner_75", 0, 0, ROOF - 0.42)
-    run("cornice_dentil_200", -FRONT, -0.5, ROOF - 0.42)
+    run("cornice_dentil_200", -FRONT, -0.5, ROOF - 0.42, worn=(1,))
     run("cornice_dentil_200", 0.5, SIDE, ROOF - 0.42, side=True)
     put("parapet_balustrade_corner_75", 0, 0, ROOF)
-    run("parapet_balustrade_200", -FRONT + 0.28, -0.5, ROOF)
+    run("parapet_balustrade_200", -FRONT + 0.28, -0.5, ROOF, worn=(2,))
     put("parapet_balustrade_end_left", -FRONT, 0, ROOF)
     run("parapet_pierced_200", 0.5, SIDE - 0.28, ROOF, side=True)
     put("parapet_pierced_end_right", SIDE, 0, ROOF, side=True)
     # Services
     put("ac_split_outdoor", -2.47, 0, F3 - 0.13)             # between balcony and box grille; its pipes enter below the sill
     put("ac_split_outdoor", 4.73, 0, F1 + 0.02, side=True)
-    put("dish_aerial", -5.02, 0, ROOF + 0.50)
+    put("dish_aerial", -5.934, -0.022, ROOF + 0.47)          # bolted to the solid post in the middle of the first parapet length
     for z in (0.75, 3.75, 6.75, 9.75):
         put("kit.facade.drain_pipe_300", 5.50, 0, z, side=True)
     put("kit.facade.drain_pipe_foot", 5.50, 0, 0, side=True)
     put("kit.facade.meter_board", 2.62, 0, 1.45, side=True)
+    # What people added
+    put("grille_pot", -1.70, -0.055, F3 + 0.801)
+    put("pots_b", 1.95, -0.40, F3 + 0.002, side=True)
+    put("pots_a", -1.80, -0.62, F2 + 0.002)
+    put("balcony_cloth_sheet", -5.55, -1.045, F1 + 1.0)
+    put("balcony_cloth_small", -3.30, -0.95, F3 + 0.978)
     # Roof
     put("kit.facade.roof_stair_room", -5.4, 4.2, ROOF)
     put("roof_shed", -2.6, 4.1, ROOF, yaw=8)
@@ -101,90 +109,74 @@ def house():
 
 FITS = dict(fan=("window_half_louvre_fan", 0.55), window=("window_broken_mended", 0.75), tall=("window_louvred_tall", 0.0), paired=("window_paired_arched", 0.50),
             stair=("window_stair_small", 0.90), slide=("window_modern_sliding", 0.75), brick=("window_bricked_up", 0.75))
+MIX = dict(tall=("window_louvred_tall_closed", "window_louvred_tall", "window_louvred_tall_open", "window_louvred_tall_slats_lost"), window=("window_broken_mended", "window_broken_mended_b"))
+BALCONIES = ("balcony_plain_slab", "balcony_cast_iron", "balcony_masonry", "balcony_rusted_repaired")
+RAIL = dict(balcony_plain_slab=(-0.955, 0.998), balcony_cast_iron=(-0.945, 1.0), balcony_rusted_repaired=(-0.95, 0.978))
+COUNT = [0]
 
 
-def terrace(x0, y0, yaw, z0, rows, skin, ground, top="cornice_chajja_200", parapet=None):
-    """A stand-in house for the pictures: bays run along +X of its own frame from the left end; rows go from the first floor up."""
+def terrace(x0, y0, yaw, z0, rows, skin, ground, top="cornice_chajja_200", parapet=None, trim=None, side=False):
+    """A stand-in house for the pictures: bays run along +X of its own frame from the left end; rows go from the first floor up.
+    Variants are dealt out in turn, so that no two neighbours in a row are alike."""
     turn = Matrix.Translation((x0, y0, 0)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
-    n = len(rows[0])
+    n, rng = len(rows[0]), random.Random(int(abs(x0) * 100) + len(rows))
 
     def at(pid, x, y, z, **more):
         v = turn @ Vector((x, y, z))
-        put(pid, v.x, v.y, v.z, yaw=yaw, context=True, **more)
+        put(pid, v.x, v.y, v.z, yaw=yaw, context=True, trim=trim, **more)
     for i in range(n):
         x = 1.2 + 2.4 * i
-        at("wall_bay_240_blank", x, 0, z0 - 3.35, skin=skin)
-        at("kit.facade." + ground[i % len(ground)], x, 0, 0.05)
-        if ground[i % len(ground)].startswith("shutter"):
-            at("kit.facade.sign_board_144" if i % 2 else "kit.facade.awning_canvas_220", x, 0, 2.55 if i % 2 else 0.0)
+        at("wall_bay_240_ground", x, 0, z0 - 3.35, skin=skin)
+        kind = ground[i % len(ground)]
+        at("kit.facade." + kind, x, 0, 0.05)
+        if kind.startswith("shutter"):
+            at("kit.facade.sign_board_144" if (i + len(rows)) % 2 else "kit.facade.awning_canvas_220", x, 0, 2.55 if (i + len(rows)) % 2 else 0.0)
         for j, row in enumerate(rows):
             name, z = row[i], z0 + 3.35 * j
-            at("wall_bay_240_" + (name if name not in ("slide", "brick") else "window"), x, 0, z, skin=skin)
-            at(FITS[name][0], x, 0, z + FITS[name][1])
+            COUNT[0] += 1
+            c = COUNT[0]
+            at("wall_bay_240_" + (name if name not in ("slide", "brick") else "window") + ("_worn" if c % 3 == 0 else ""), x, 0, z, skin=skin)
+            at(MIX[name][(c + j) % len(MIX[name])] if name in MIX else FITS[name][0], x, 0, z + FITS[name][1])
+            if name == "slide" and c % 2:
+                at("grille_pot", x + rng.uniform(-0.5, 0.5), -0.055, z + 0.801)
             if name == "tall":
-                at(("balcony_plain_slab", "balcony_cast_iron", "balcony_masonry")[(i + j) % 3], x, 0, z)
+                b = BALCONIES[c % 4]
+                at(b, x, 0, z)
+                if b in RAIL and rng.random() < 0.6:
+                    y, h = RAIL[b]
+                    at(rng.choice(("balcony_cloth_sheet", "balcony_cloth_quilt", "balcony_cloth_small")), x + rng.uniform(-0.2, 0.2), y, z + h)
+                if rng.random() < 0.6:
+                    at(rng.choice(("pots_a", "pots_b")), x + rng.choice((-0.45, 0.45)), -0.55, z + 0.004)
+            if j:
+                at("kit.facade.floor_band_200", x, 0, z - 0.16, scale=(1.2, 1, 1))
         head = z0 + 3.35 * len(rows)
-        at(top, x, 0, head, scale=(1.2, 1, 1))
+        broken = "_worn" if i % 3 == 1 else ""
+        at(top + broken, x, 0, head, scale=(1.2, 1, 1))
         if parapet:
-            at(parapet, x, 0, head + (0.45 if "dentil" in top else 0.5 if "bracket" in top else 0.2), scale=(1.2, 1, 1))
+            at(parapet + (broken if "balustrade" in parapet else ""), x, 0, head + (0.45 if "dentil" in top else 0.5 if "bracket" in top else 0.2), scale=(1.2, 1, 1))
     BLOCKS.append((turn, 2.4 * n, z0 + 3.35 * len(rows)))
 
 
 def neighbours():
-    terrace(-23.35, 0.0, 0, 3.5, [["slide", "tall", "fan"], ["fan", "tall", "stair"], ["window", "slide", "slide"]], "wall_dusty_blue", ["shutter_closed_a", "shutter_half_open", "house_door_double"], "cornice_dentil_200", "parapet_balustrade_200")
-    terrace(-33.1, 0.15, 0, 3.4, [["fan", "slide", "tall", "window"], ["brick", "slide", "tall", "fan"]], "wall_pink", ["shutter_closed_b", "house_door_single"], "cornice_bracketed_200")
-    terrace(-9.6, 19.5, 0, 3.5, [["tall", "fan", "slide", "tall"], ["tall", "paired", "slide", "stair"], ["slide", "tall", "window", "fan"]], "wall_sage", ["shutter_closed_a", "house_door_double"], "cornice_dentil_200", "parapet_pierced_200")
-    terrace(5.45, 15.6, -90, 3.6, [["fan", "tall", "slide"], ["slide", "tall", "stair"]], "wall_butter", ["shutter_closed_b", "house_door_double"], "cornice_bracketed_200", "parapet_balustrade_200")
-    terrace(13.6, 0.2, 0, 3.5, [["slide", "tall", "fan", "tall"], ["fan", "tall", "slide", "brick"], ["fan", "stair", "slide", "tall"]], "wall_pink", ["shutter_closed_a", "house_door_single"], "cornice_dentil_200")
-    put("kit.street.lamp_post", -15.4, -1.05, 0, context=True)
-    put("kit.street.vendor_cart", -11.6, -1.75, 0, yaw=4, context=True)
-    put("kit.street.pole_power", 5.05, 12.6, 0, yaw=90, context=True)
+    from kit_northfacade_d import SIDE, TURN
+    white, ochre = "northfacade_trim_white", "northfacade_trim_ochre"
+    terrace(-14.52, 0.12, 0, 3.6, [["window", "tall", "fan"], ["fan", "paired", "window"]], "northfacade_lime_ochre", ["shutter_closed_b", "house_door_single", "shutter_closed_a"], "cornice_bracketed_200", "parapet_pierced_200")
+    terrace(-21.76, 0.0, 0, 3.5, [["slide", "tall", "fan"], ["fan", "tall", "stair"], ["window", "slide", "slide"]], "northfacade_lime_blue", ["shutter_closed_a", "shutter_half_open", "house_door_double"], "cornice_dentil_200", "parapet_balustrade_200", white)
+    terrace(-31.4, 0.15, 0, 3.4, [["fan", "slide", "tall", "window"], ["brick", "slide", "tall", "fan"]], "northfacade_lime_cream", ["shutter_closed_b", "house_door_single"], "cornice_bracketed_200", trim=ochre)
+    d = Matrix.Rotation(math.radians(TURN), 4, "Z") @ Vector((SIDE + 0.05, 0.05, 0))                                  # beyond the house on the side street
+    terrace(d.x, d.y, TURN, 3.6, [["fan", "tall", "window"], ["slide", "tall", "fan"]], "northfacade_lime_cream", ["shutter_closed_a", "house_door_double", "shutter_closed_b"], "cornice_chajja_200", None, ochre)
+    terrace(-9.6, 19.5, 0, 3.5, [["tall", "fan", "slide", "tall"], ["tall", "paired", "slide", "stair"], ["slide", "tall", "window", "fan"]], "northfacade_lime_green", ["shutter_closed_a", "house_door_double"], "cornice_dentil_200", "parapet_pierced_200", white)
+    terrace(5.60, 15.2, -90, 3.6, [["fan", "tall", "slide"], ["slide", "tall", "stair"]], "northfacade_lime_rose", ["shutter_closed_b", "house_door_double"], "cornice_bracketed_200", "parapet_balustrade_200")
+    terrace(5.60, 7.75, -90, 3.65, [["slide", "tall", "stair"], ["window", "fan", "slide"]], "northfacade_lime_ochre", ["shutter_closed_b", "house_door_single"], "cornice_chajja_200", None, white)
+    terrace(5.62, 0.30, 0, 3.65, [["window", "tall", "fan"], ["fan", "slide", "tall"]], "northfacade_lime_ochre", ["shutter_closed_a", "house_door_double"], "cornice_chajja_200", None, white)
+    terrace(12.95, 0.2, 0, 3.5, [["slide", "tall", "fan", "tall"], ["fan", "tall", "slide", "brick"], ["fan", "stair", "slide", "tall"]], "northfacade_lime_rose", ["shutter_closed_a", "house_door_single"], "cornice_dentil_200", None, ochre)
     c = dict(context=True)
-    z0 = 3.6
-    left = ["fan", "window", "tall"], ["window", "paired", "fan"], ["window", "stair", "window"]
-    fits = dict(fan=("window_half_louvre_fan", 0.55), window=("window_broken_mended", 0.75), tall=("window_louvred_tall", 0.0), paired=("window_paired_arched", 0.50), stair=("window_stair_small", 0.90))
-    for j, row in enumerate(left[:2]):
-        for i, name in enumerate(row):
-            x, z = -7.30 - 1.25 - 2.4 * i, z0 + 3.35 * j
-            put("wall_bay_240_" + name, x, 0.12, z, **c)
-            w, sill = fits[name]
-            put("window_bricked_up" if (i, j) == (0, 1) and name == "window" else "window_modern_sliding" if name == "window" and j else w, x, 0.12, z + sill, **c)
-            if name == "tall":
-                put("balcony_plain_slab", x, 0.12, z, **c)
-    for i in range(3):
-        x = -7.30 - 1.25 - 2.4 * i
-        put("wall_bay_240_blank", x, 0.12, 0.25, **c)
-        put(("kit.facade.shutter_closed_a", "kit.facade.house_door_single", "kit.facade.shutter_closed_b")[i], x, 0.12, 0.05 if i != 1 else 0.15, **c)
-        put("cornice_bracketed_200", x, 0.12, z0 + 6.7, scale=(1.2, 1, 1), **c)
-        put("parapet_pierced_200", x, 0.12, z0 + 7.2, scale=(1.2, 1, 1), **c)
-    for j in range(3):                                        # beyond the house on the side street
-        for i, name in enumerate(("fan", "tall", "window")):
-            s, z = 5.70 + 1.25 + 2.4 * i, 0.4 + 3.35 * j
-            put("wall_bay_240_" + (name if j else "blank"), s, 0.05, z, side=True, **c)
-            if j:
-                w, sill = fits[name]
-                put("window_modern_sliding" if name == "window" else w, s, 0.05, z + sill, side=True, **c)
-                if name == "tall":
-                    put("balcony_masonry" if j == 1 else "balcony_plain_slab", s, 0.05, z, side=True, **c)
-            else:
-                put("kit.facade.shutter_closed_a" if i != 1 else "kit.facade.house_door_double", s, 0.05, 0.1, side=True, **c)
-            if j == 2:
-                put("cornice_chajja_200", s, 0.05, z + 3.35, scale=(1.2, 1, 1), side=True, **c)
-    for j in range(3):                                        # across the side street
-        for i, name in enumerate(("window", "fan", "stair")):
-            z = 0.3 + 3.35 * j
-            for x, y, yaw in ((5.60, 6.25 - 2.4 * i, -90), (6.82 + 2.4 * i, 0.30, 0)):
-                put("wall_bay_240_" + (name if j else "blank"), x, y, z, yaw=yaw, **c)
-                if j:
-                    w, sill = fits[name]
-                    put("window_modern_sliding" if name == "window" else w, x, y, z + sill, yaw=yaw, **c)
-                else:
-                    put("kit.facade.shutter_closed_b", x, y, 0.05, yaw=yaw, **c)
-                if j == 2:
-                    put("cornice_chajja_200", x, y, z + 3.35, yaw=yaw, scale=(1.2, 1, 1), **c)
     put("scaffold_bay_240", 9.35, 0.05, 0.0, side=True, **c)
     put("scaffold_bay_240", 9.35, 0.05, 3.6, side=True, **c)
     put("scaffold_end", 10.55, 0.05, 0.0, side=True, **c)
+    put("kit.street.lamp_post", -15.4, -1.05, 0, **c)
+    put("kit.street.vendor_cart", -11.6, -1.75, 0, yaw=4, **c)
+    put("kit.street.pole_power", 5.05, 12.6, 0, yaw=90, **c)
     put("kit.street.pole_power", -8.7, -1.15, 0, yaw=0, **c)
     put("kit.street.bicycle", -1.35, -0.92, 0.02, yaw=3, **c)
     put("kit.street.goods_sack_stack", -5.1, 1.45, 0.30, yaw=15, **c)
@@ -205,17 +197,14 @@ def ground_and_wires():
     p.box((-45, -45, -0.4), (45, -8.9, -0.05), "footpath", bevel=0.0)
     q = p.box((0.02, -0.55, -0.2), (13, 0.3, -0.012), "footpath", bevel=0.006)
     q.data.transform(Matrix.Rotation(math.radians(105), 4, "Z"))
-    p.box((-16, 0.42, 0.0), (-7.32, 7, 10.2), "brick", bevel=0.0)
-    q = p.box((5.75, 0.40, 0.0), (13.2, 6, 10.3), "brick", bevel=0.0)
-    q.data.transform(Matrix.Rotation(math.radians(105), 4, "Z"))
-    p.box((5.92, 0.6, 0.0), (12, 7.6, 10.4), "brick", bevel=0.0)
     ends = [(-8.7, -1.15, 8.1), (-2.3, -0.20, 6.9), (-7.1, -0.12, 9.9), (16.0, -1.4, 8.0), (16.0, -1.3, 7.4), (-30, -1.2, 8.2), (-30, -1.1, 7.6)]
     for a, b, sag, r in ((0, 1, 0.35, 0.007), (0, 2, 0.12, 0.007), (0, 3, 1.1, 0.010), (0, 4, 1.3, 0.008), (0, 3, 1.35, 0.006), (0, 5, 0.9, 0.010), (0, 6, 1.1, 0.008), (0, 3, 0.95, 0.006)):
         A, B = Vector(ends[a]), Vector(ends[b])
         off = p.rng.uniform(-0.25, 0.15)
         p.tube([tuple(A.lerp(B, t) + Vector((0, 0, off * (1 - t) - sag * 4 * t * (1 - t)))) for t in [i / 30 for i in range(31)]], r, "wire_black", sides=6)
-    for turn, width, height in BLOCKS:                        # bodies behind the stand-in fronts
-        p.box((0.02, 0.29, 0.0), (width - 0.02, 6.0, height), "brick", bevel=0.0).data.transform(turn)
+    for turn, width, height in BLOCKS:                        # bodies behind the stand-in fronts, hollow just behind the windows
+        for lo, hi in (((0.02, 0.29, 0.0), (0.22, 6.0, height)), ((width - 0.22, 0.29, 0.0), (width - 0.02, 6.0, height)), ((0.22, 1.10, 0.0), (width - 0.22, 6.0, height)), ((0.22, 0.29, height - 0.15), (width - 0.22, 1.10, height)), ((0.0, 0.01, -0.2), (width, 0.35, 0.26))):
+            p.box(lo, hi, "brick", bevel=0.0).data.transform(turn)
     return p.join()
 
 
@@ -237,6 +226,8 @@ def build(blend, listing, cache, again=()):
     if os.path.exists(cache):
         with bpy.data.libraries.load(cache, link=False) as (src, dst):
             dst.meshes = [m for m in src.meshes if m not in {pwkit.asset_name(N + a) for a in again}]
+        for m in dst.meshes:
+            m.use_fake_user = True                            # loading drops the mark, and the next save would drop the mesh
         for m in list(bpy.data.materials):                    # slots arrive once per cached mesh: merge by name
             first = bpy.data.materials.get(m.name.split(".")[0])
             if first and first is not m:
@@ -260,13 +251,14 @@ def build(blend, listing, cache, again=()):
     skins = {}
     for r in ROWS:
         me = meshes[r["piece"]]
-        if "skin" in r:                                       # neighbours painted another colour
-            key = (r["piece"], r["skin"])
+        if "skin" in r or "trim" in r:                        # neighbours painted another colour
+            swap = {"wall_cream": r.get("skin"), "northfacade_stucco": r.get("trim")}
+            key = (r["piece"], r.get("skin"), r.get("trim"))
             if key not in skins:
                 skins[key] = me.copy()
                 for i, m in enumerate(skins[key].materials):
-                    if m.name == "wall_cream":
-                        skins[key].materials[i] = pwkit.slot(r["skin"])
+                    if swap.get(m.name):
+                        skins[key].materials[i] = pwkit.slot(swap[m.name])
             me = skins[key]
         ob = bpy.data.objects.new(r["piece"], me)
         base.objects.link(ob)
@@ -283,13 +275,76 @@ def build(blend, listing, cache, again=()):
 
 VIEWS = {                                                     # camera, target, lens
     "eye": ((3.05, -5.75, 1.60), (-1.75, 0.0, 5.35), 17.0),
+    "hero": ((5.5, -9.6, 1.60), (-2.9, 0.4, 7.3), 24.0),
     "arcade": ((-2.6, -5.4, 1.60), (-4.6, 0.6, 2.35), 24.0),
     "close": ((1.0, -2.9, 1.60), (-1.55, 0.0, 1.95), 26.0),
     "side": ((4.9, -0.6, 1.60), (0.0, 2.7, 3.6), 18.0),
     "far": ((21.0, -31.0, 1.60), (-2.6, 1.0, 7.0), 42.0),
     "roof": ((7.5, -10.5, 20.0), (-2.9, 2.0, 13.4), 34.0),
     "up": ((-0.2, -3.6, 1.60), (-3.3, 0.0, 7.6), 24.0),
+    # The nine places an art review complained about, from 2 m or from eye height.
+    "2m_broken": ((-5.3, -2.2, 12.35), (-5.6, 0.0, 12.0), 26.0),
+    "2m_ac": ((-2.0, -2.2, 11.3), (-2.4, 0.0, 10.7), 22.0),
+    "2m_dish": ((-5.0, -2.2, 15.6), (-5.9, 0.0, 14.65), 24.0),
+    "2m_bay": ((3.0, 2.0, 6.4), (-0.5, 1.5, 6.0), 20.0),
+    "2m_quoin": ((0.9, -1.9, 1.6), (-0.1, 0.2, 1.0), 24.0),
+    "2m_gate": ((1.10, 3.61, 1.6), (-0.78, 2.90, 1.35), 20.0),
+    "2m_tank": ((-5.9, 0.35, 15.75), (-3.6, 2.1, 14.95), 22.0),
+    "veranda": ((-8.6, -2.6, 1.60), (-6.6, 0.0, 4.2), 24.0),
+    "row": ((-7.0, -7.0, 1.60), (-15.5, 0.0, 4.6), 22.0),
 }
+
+
+def weather(rows):
+    """Two things the shared preview leaves out: tints divided by the texture's own mean colour, as M_PW_Surface does, and the weather colour."""
+    table = {r["id"]: r for r in rows}
+    for mat in bpy.data.materials:
+        row, nt = table.get(mat.name, {}), mat.node_tree
+        mix = next((n for n in nt.nodes if n.type == "MIX"), None)
+        if not mix or "set" not in row:
+            continue
+        info = os.path.join(TEXTURES[0], f"T_{row['set']}.json")
+        if "tint" in row and os.path.exists(info):
+            with open(info, encoding="utf-8") as f:
+                mean = json.load(f)["mean_linear"]
+            mix.inputs["B"].default_value = (*[min(3.0, (((c / 255 + 0.055) / 1.055) ** 2.4) / max(0.02, q)) for c, q in zip(row["tint"], mean)], 1)
+            mix.clamp_result = False
+        if not mat.name.startswith(("northfacade", "wall_", "concrete", "trim_")):
+            continue
+        bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        new, link = nt.nodes.new, nt.links.new
+        attr, split, geo, stretch, fine = new("ShaderNodeAttribute"), new("ShaderNodeSeparateColor"), new("ShaderNodeNewGeometry"), new("ShaderNodeMapping"), new("ShaderNodeTexNoise")
+        attr.attribute_name = "weather"
+        link(attr.outputs["Color"], split.inputs[0])
+        stretch.inputs["Scale"].default_value = (22, 22, 2.6)
+        fine.inputs["Detail"].default_value, fine.inputs["Scale"].default_value = 5.0, 1.0
+        link(geo.outputs["Position"], stretch.inputs[0])
+        link(stretch.outputs[0], fine.inputs["Vector"])
+
+        def math_node(op, a, b, clamp=True):
+            n = new("ShaderNodeMath")
+            n.operation, n.use_clamp = op, clamp
+            for i, q in enumerate((a, b)):
+                if isinstance(q, (int, float)):
+                    n.inputs[i].default_value = q
+                else:
+                    link(q, n.inputs[i])
+            return n.outputs[0]
+        colour = mix.outputs["Result"]
+        grain = math_node("ADD", math_node("MULTIPLY", math_node("SUBTRACT", fine.outputs[0], 0.5, False), 3.6, False), 0.85, False)
+        for k, (tone, most) in enumerate((((0.030, 0.031, 0.026), 0.88), ((0.085, 0.072, 0.052), 0.62), ((0.52, 0.47, 0.38), 0.30))):
+            amount = math_node("MULTIPLY", math_node("SUBTRACT", 1.0, split.outputs[k]), attr.outputs["Alpha"])
+            amount = math_node("MULTIPLY", math_node("MULTIPLY", amount, grain), most)
+            layer = new("ShaderNodeMix")
+            layer.data_type = "RGBA"
+            layer.inputs["B"].default_value = (*tone, 1)
+            link(amount, layer.inputs["Factor"])
+            link(colour, layer.inputs["A"])
+            colour = layer.outputs["Result"]
+        link(colour, bsdf.inputs["Base Color"])
+
+
+TEXTURES = [""]
 
 
 def render(blend, textures, prefix, views, samples):
@@ -308,6 +363,8 @@ def render(blend, textures, prefix, views, samples):
         if m.name not in known:
             print("PROBLEM slot without a surface row:", m.name, flush=True)
     ns["paint_preview_materials"](textures, rows)
+    TEXTURES[0] = textures
+    weather(rows)
     sc = bpy.context.scene
     for path in {i.filepath for i in bpy.data.images if i.size[0] > 1024}:   # keep the shared card free
         for im in [i for i in bpy.data.images if i.filepath == path]:
@@ -345,14 +402,14 @@ def render(blend, textures, prefix, views, samples):
                 break
         except Exception:
             continue
-    sc.view_settings.view_transform, sc.view_settings.exposure = "AgX", 0.75
+    sc.view_settings.view_transform, sc.view_settings.exposure = "AgX", 0.35
     for name in views:
         at, to, lens = VIEWS[name]
         cam.location = at
         d = Vector(to) - Vector(at)
         cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
         cam.data.lens = lens
-        portrait = name in ("eye", "up", "side")
+        portrait = name in ("eye", "up", "side", "hero")
         sc.render.resolution_x, sc.render.resolution_y = (1200, 1500) if portrait else (1700, 1100)
         sc.render.filepath = f"{prefix}{name}.png"
         bpy.ops.render.render(write_still=True)

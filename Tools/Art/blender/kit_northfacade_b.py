@@ -2,13 +2,16 @@
 whose docstring lists sources and estimates.
 
 Balcony pivot: centre of the door at floor level on the wall face; 176 wide, 100 deep, rail top at 100, as kit.balcony.iron.
-Veranda modules are 200 long and 110 deep: put left, any number of mids, right. Arcade bays are 240 between column centres."""
+Veranda modules are 110 deep and 200 or 240 long: put left, any number of mids, right. The 240 set belongs on the arcade: its columns and
+brackets stand on the arcade's own column lines (bracket_x_cm in the listing), over arcade_arch_240_plain, whose spandrels are bare."""
 import math
 
 from mathutils import Matrix, noise
 
 import kit_northfacade_lib as nf
+import kit_northfacade_wear as wear
 from kit_northfacade_lib import IRON, MOSSY, RUST, STUCCO, arc
+from kit_northfacade_wear import knock, moss_top
 from pwkit import piece
 
 W, D = 0.88, 1.00
@@ -18,7 +21,8 @@ def deck(p, path, thick, mat, nose=0.0, wear=0.002, z=0.0):
     """A balcony slab with a moulded edge following a three-sided plan line; the middle is filled by a plain block."""
     xs, ys = [q[0] for q in path], [q[1] for q in path]
     prof = [(-0.06, -thick), (0.0, -thick), (0.004, -thick * 0.72), (nose * 0.45, -thick * 0.66), (nose * 0.75, -thick * 0.5), (nose, -thick * 0.42), (nose, -0.012), (nose - 0.012, 0.0), (-0.06, 0.0)]
-    nf.sweep(p, path, prof, mat, at=z, wear=wear, fade=False, smooth=32)
+    ob = nf.sweep(p, path, prof, mat, at=z, wear=wear, fade=False, smooth=32)
+    knock(p, ob, 3, (0.012, 0.032), where=lambda v: v.y < min(ys) + 0.1)
     p.box((min(xs) + 0.05, min(ys) + 0.05, z - thick + 0.003), (max(xs) - 0.05, 0.05, z - 0.003), mat, bevel=0.0, grain="x")
 
 
@@ -119,6 +123,7 @@ def _(p):
     inner = three(W - 0.13, D - 0.13)
     nf.sweep(p, inner, [(-0.075, 0.0), (0.075, 0.0), (0.075, 0.055), (0.060, 0.075), (-0.060, 0.075), (-0.075, 0.055)], STUCCO, wear=0.002, fade=False)
     nf.sweep(p, inner, [(-0.075, 0.875), (0.075, 0.875), (0.078, 0.890), (0.100, 0.905), (0.100, 0.950), (0.088, 0.965), (0.040, 0.995), (-0.040, 1.000), (-0.088, 0.970), (-0.095, 0.950), (-0.095, 0.905), (-0.078, 0.890)], STUCCO, wear=0.003, fade=False)
+    moss_top(knock(p, p.objects[-1], 4, (0.015, 0.035), front=False, where=lambda v: v.z > 0.90))
     for x, y in inner[1:3]:
         pedestal(p, x, y, 0.88)
     pedestal(p, inner[0][0], -0.045, 0.88, 0.15)
@@ -137,22 +142,28 @@ def iron_column(p, x, y, h):
     p.box((x - 0.085, y - 0.085, h - 0.022), (x + 0.085, y + 0.085, h), IRON, bevel=0.004)
 
 
-def veranda(p, left, right):
-    depth, h, y = 1.10, 2.62, -1.045
-    path = [(-1, 0), (1, 0)]
-    x0, x1 = (-1.0 + 0.055 if left else -1.0), (1.0 - 0.055 if right else 1.0)
+def bracket_lines(left, right, width):
+    """Local x of the brackets: one under each column of the module."""
+    a = width / 2
+    return ([-a + 0.055] if left else [-a]) + ([a - 0.055] if right else [])
+
+
+def veranda(p, left, right, width=2.0, brackets=None):
+    """brackets: local x of each wall bracket. The default puts one under each column; pass others where masonry is somewhere else."""
+    depth, h, y, a = 1.10, 2.62, -1.045, width / 2
+    x0, x1 = (-a + 0.055 if left else -a), (a - 0.055 if right else a)
     # Timber floor on joists that come through the wall; a fascia board hides their ends.
     for i in range(12):
         y0 = -depth + 0.020 + i * 0.091
-        p.box((-1.0 + (0.0 if not left else -0.02), y0, -0.034), (1.0 + (0.02 if right else 0.0), y0 + 0.087, 0.0 - 0.001 * (i % 3)), "wood_grey", bevel=0.003, grain="x")
+        p.box((-a + (0.0 if not left else -0.02), y0, -0.034), (a + (0.02 if right else 0.0), y0 + 0.087, 0.0 - 0.001 * (i % 3)), "wood_grey", bevel=0.003, grain="x")
     for i in range(4):
-        x = -0.75 + i * 0.5
+        x = a * (-0.75 + i * 0.5)
         p.box((x - 0.035, -depth + 0.045, -0.165), (x + 0.035, 0.05, -0.035), "wood_dark", bevel=0.004, grain="y")
-    nf.sweep(p, [(-1, -depth + 0.045), (1, -depth + 0.045)], [(-0.02, -0.19), (0.010, -0.19), (0.022, -0.175), (0.022, -0.065), (0.040, -0.050), (0.040, -0.036), (-0.02, -0.036)], "paint_shutter", smooth=30)
+    nf.sweep(p, [(-a, -depth + 0.045), (a, -depth + 0.045)], [(-0.02, -0.19), (0.010, -0.19), (0.022, -0.175), (0.022, -0.065), (0.040, -0.050), (0.040, -0.036), (-0.02, -0.036)], "paint_shutter", smooth=30)
     iron_column(p, x0, y, h)
     if right:
         iron_column(p, x1, y, h)
-    for x in ([x0] + ([x1] if right else [])):              # brackets under the floor, one below each column
+    for x in brackets or bracket_lines(left, right, width):     # brackets under the floor
         first = len(p.objects)
         iron_bracket(p, x, 0.95, 0.70)
         nf.turn(p, p.objects[first:], Matrix.Translation((0, 0, -0.166)))
@@ -170,8 +181,8 @@ def veranda(p, left, right):
         flat_rail(p, rail, z, IRON)
     hand_rail(p, rail, 1.000, "teak")
     # Head beam, a fretted valance of louvres, and the lean-to roof of old corrugated iron.
-    p.box((-1.0, y - 0.045, h), (1.0, y + 0.045, h + 0.115), "paint_shutter", bevel=0.005, grain="x")
-    p.box((-1.0, y - 0.018, h - 0.40), (1.0, y + 0.018, h - 0.355), "paint_shutter", bevel=0.004, grain="x")
+    p.box((-a, y - 0.045, h), (a, y + 0.045, h + 0.115), "paint_shutter", bevel=0.005, grain="x")
+    p.box((-a, y - 0.018, h - 0.40), (a, y + 0.018, h - 0.355), "paint_shutter", bevel=0.004, grain="x")
     first = len(p.objects)
     p.box((x0 + 0.045, y - 0.024, -0.004), (x1 - 0.045, y + 0.024, 0.004), "paint_shutter", bevel=0.002, segments=1, grain="x", rot=(40, 0, 0))
     nf.place(p, first, [(0, 0, 0)], z=0)
@@ -179,19 +190,19 @@ def veranda(p, left, right):
     nf.turn(p, slat, Matrix.Translation((0, y, h - 0.33)) @ Matrix.Translation((0, -y, 0)))
     for i in range(1, 9):
         nf.clone(p, slat, (0, 0, i * 0.038))
-    for s in (-0.33, 0.33):
+    for s in (-0.33 * a, 0.33 * a):
         p.box((s - 0.022, y - 0.020, h - 0.356), (s + 0.022, y + 0.020, h), "paint_shutter", bevel=0.003, grain="z")
-    scallop = [(-1.0, h - 0.40)]
-    n = 20
+    scallop = [(-a, h - 0.40)]
+    n = round(10 * width)
     for i in range(n):
-        a = -1.0 + 2.0 * i / n
-        scallop += [(a + 0.1 * t, h - 0.415 - 0.055 * math.sin(math.pi * t)) for t in (0.08, 0.25, 0.5, 0.75, 0.92)]
-    scallop.append((1.0, h - 0.40))
+        q = -a + width * i / n
+        scallop += [(q + 0.1 * t, h - 0.415 - 0.055 * math.sin(math.pi * t)) for t in (0.08, 0.25, 0.5, 0.75, 0.92)]
+    scallop.append((a, h - 0.40))
     p.extrude(scallop, 0.014, "paint_shutter", at=y - 0.007, bevel=0.002)
     for i in range(5):
-        x = -0.8 + i * 0.4
+        x = a * (-0.8 + i * 0.4)
         nf.bar(p, (x, y - 0.03, h + 0.120), (x, 0.02, h + 0.400), 0.06, 0.07, "wood_dark")
-    tin(p, -1.0, 1.0, y - 0.22, 0.01, h + 0.150, h + 0.480, "facade_galvanised")
+    tin(p, -a, a, y - 0.22, 0.01, h + 0.150, h + 0.480, "facade_galvanised")
 
 
 def tin(p, x0, x1, y0, y1, z0, z1, mat, pitch=0.076, wave=0.009, curl=0.02):
@@ -206,19 +217,11 @@ def tin(p, x0, x1, y0, y1, z0, z1, mat, pitch=0.076, wave=0.009, curl=0.02):
     return p.sheet(f, n * 8, 10, mat, (x1 - x0, math.hypot(y1 - y0, z1 - z0)), thickness=0.0016, smooth=70)
 
 
-@piece("kit.northfacade.veranda_left_200", replaces="none: shared veranda, left end", tile_x=200)
-def _(p):
-    veranda(p, True, False)
-
-
-@piece("kit.northfacade.veranda_mid_200", replaces="none: shared veranda", tile_x=200)
-def _(p):
-    veranda(p, False, False)
-
-
-@piece("kit.northfacade.veranda_right_200", replaces="none: shared veranda, right end", tile_x=200)
-def _(p):
-    veranda(p, False, True)
+for _width in (2.0, 2.4):
+    for _name, _l, _r in (("left", True, False), ("mid", False, False), ("right", False, True)):
+        @piece(f"kit.northfacade.veranda_{_name}_{_width * 100:.0f}", replaces="none: shared veranda", tile_x=round(_width * 100), bracket_x_cm=[round(100 * x, 1) for x in bracket_lines(_l, _r, _width)])
+        def _(p, left=_l, right=_r, width=_width):
+            veranda(p, left, right, width)
 
 
 # ------------------------------------------------------------ 4: enclosed louvred bay
@@ -254,7 +257,10 @@ def _(p):
         yaw, at = (-90, (-a, -0.035, 0)) if s < 0 else (90, (a, -d, 0))
         nf.turn(p, p.objects[first:], Matrix.Translation(at) @ Matrix.Rotation(math.radians(yaw), 4, "Z"))
     p.box((-a, -d, h + 0.002), (a, 0.02, h + 0.05), "wood_grey", bevel=0.0)
-    tin(p, -0.895, 0.895, -D - 0.12, 0.005, h + 0.135, h + 0.40, "northfacade_iron_rust")
+    tin(p, -0.915, 0.915, -D - 0.12, 0.012, h + 0.135, h + 0.40, "northfacade_iron_rust")
+    for s in (-1, 1):                                         # boarded cheeks between the top rail and the sloping sheet
+        p.extrude([(0.0, h + 0.055), (-d - 0.02, h + 0.055), (-d - 0.02, h + 0.150), (0.0, h + 0.385)], 0.018, "wood_grey", plane="yz", at=s * (a - 0.012) - 0.009, bevel=0.003)
+    nf.sweep(p, [(-0.93, 0), (0.93, 0)], [(-0.02, h + 0.350), (0.050, h + 0.372), (0.066, h + 0.384), (0.060, h + 0.398), (0.030, h + 0.440), (0.008, h + 0.474), (-0.02, h + 0.480)], "northfacade_mortar", wear=0.009, fade=False, step=0.05, smooth=60)
     n = 13                                                    # sawn fringe board
     fringe = [(-a - 0.05, h + 0.10)] + [q for i in range(n) for q in ((-a - 0.05 + (2 * a + 0.1) * (i + 0.04) / n, h + 0.02), (-a - 0.05 + (2 * a + 0.1) * (i + 0.5) / n, h - 0.045), (-a - 0.05 + (2 * a + 0.1) * (i + 0.96) / n, h + 0.02))] + [(a + 0.05, h + 0.10)]
     p.extrude(fringe, 0.016, mat, at=-d - 0.068, bevel=0.002)
@@ -263,7 +269,7 @@ def _(p):
 # ------------------------------------------------------------ 5 and 6: plain and rusted
 @piece("kit.northfacade.balcony_plain_slab", replaces="AddBalcony on 1960-90 houses")
 def _(p):
-    """Cast slab with an upstand, square-bar railing, a drip and a spout. A folded cloth and two pots."""
+    """Cast slab with an upstand, square-bar railing, a drip and a spout. Washing and pots are separate pieces (part E)."""
     path = three(W, D)
     nf.sweep(p, path, [(-0.09, 0.0), (-0.09, 0.075), (0.0, 0.080), (0.0, -0.10), (-0.018, -0.10), (-0.022, -0.090), (-0.034, -0.090), (-0.038, -0.10), (-0.09, -0.10)], "concrete_stained", wear=0.003, fade=False)
     p.box((-W + 0.08, -D + 0.08, -0.099), (W - 0.08, 0.05, 0.004), "concrete_stained", bevel=0.0)
@@ -276,11 +282,6 @@ def _(p):
     for x, y in inner[1:3] + [(0.0, inner[1][1])]:
         p.box((x - 0.0127, y - 0.0127, 0.07), (x + 0.0127, y + 0.0127, 0.975), "steel_worn_green", bevel=0.002)
     p.cylinder((-0.55, -D + 0.10, 0.018), (-0.55, -D - 0.13, 0.008), 0.021, "plastic_white", sides=16)
-    y = inner[1][1]                                           # a folded sheet over the rail, dropped lower outside
-    p.sheet(lambda u, v: (0.18 + 0.44 * u + 0.010 * math.sin(v * 7), y + (0.022 if v < 0.4 else -0.022 if v > 0.5 else 0.022 - 0.44 * (v - 0.4)) + 0.007 * math.sin(u * 17 + v * 3) * abs(v - 0.45), (0.62 + 0.385 * v / 0.4) if v < 0.4 else (1.012 if v <= 0.5 else 1.005 - 0.64 * (v - 0.5) / 0.5) + 0.012 * math.sin(u * 4)), 30, 30, "home_cotton_madder", (0.44, 1.0), thickness=0.004)
-    for x, r in ((-0.35, 1.0), (-0.70, 0.8)):
-        p.lathe([(0.0, 0.0), (0.062 * r, 0.0), (0.090 * r, 0.15 * r), (0.102 * r, 0.15 * r), (0.102 * r, 0.18 * r), (0.088 * r, 0.18 * r), (0.080 * r, 0.155 * r), (0.0, 0.150 * r)], "terracotta", sides=28, origin=(x, -D + 0.23, 0.004))
-        bush(p, x, -D + 0.23, 0.15 * r, 0.20 * r)
 
 
 def bush(p, x, y, z, r):
@@ -354,7 +355,7 @@ SPRING, BAY, THICK = 2.35, 2.40, 0.46
 @piece("kit.northfacade.arcade_column", replaces="none: pavement arcade", bay_cm=240)
 def _(p):
     """Free-standing: floor, centred. 235 high to the springing of arcade_arch_240."""
-    p.box((-0.29, -0.23, 0.0), (0.29, 0.23, 0.34), STUCCO, bevel=0.012, segments=3)
+    knock(p, p.box((-0.29, -0.23, 0.0), (0.29, 0.23, 0.34), STUCCO, bevel=0.012, segments=3), 5, (0.02, 0.055), front=False)
     prof = [(0.0, 0.335), (0.228, 0.335), (0.228, 0.375), (0.215, 0.392), (0.232, 0.412), (0.232, 0.432), (0.205, 0.455), (0.196, 0.470)]
     prof += [(0.196 - 0.026 * t ** 1.8, 0.47 + 1.52 * t) for t in [i / 12 for i in range(1, 13)]]
     prof += [(0.186, 1.995), (0.186, 2.015), (0.170, 2.030), (0.172, 2.085), (0.196, 2.125), (0.222, 2.150), (0.222, 2.165), (0.0, 2.165)]
@@ -374,27 +375,39 @@ def _(p):
     p.box((-0.31, -0.262, 0.0), (0.31, 0.262, 0.32), "northfacade_dado", bevel=0.012, segments=3)
     z = 0.335
     for i in range(6):
-        p.box((-0.295 + 0.002 * (i % 2), -0.246, z), (0.295, 0.246, z + 0.285), STUCCO, bevel=0.016, segments=2, jitter=0.002)
+        ob = p.box((-0.295 + 0.002 * (i % 2), -0.246, z), (0.295, 0.246, z + 0.285), "northfacade_stucco_grey" if i == 3 else STUCCO, bevel=0.016, segments=2, jitter=0.002)
+        knock(p, ob, (4, 2, 0, 1, 2, 0)[i], (0.018, 0.050), front=False)
         z += 0.300
     p.box((-0.31, -0.262, 2.140), (0.31, 0.262, 2.205), STUCCO, bevel=0.008)
-    p.box((-0.33, -0.280, 2.205), (0.33, 0.280, SPRING), STUCCO, bevel=0.016, segments=3)
+    knock(p, p.box((-0.33, -0.280, 2.205), (0.33, 0.280, SPRING), STUCCO, bevel=0.016, segments=3), 3, (0.015, 0.04), front=False)
 
 
-@piece("kit.northfacade.arcade_arch_240", replaces="none: pavement arcade", tile_x=240)
-def _(p):
-    """Spans two columns. Pivot: middle of the span at the springing, on the wall face; 46 thick, 135 high."""
+def arch(p, bosses):
     a, h, r = BAY / 2, 1.35, BAY / 2 - 0.245
     out = [(-a, 0.0), (-r, 0.0), *arc(0, 0, r, 180, 0, 36)[1:-1], (r, 0.0), (a, 0.0), (a, h), (-a, h)]
     p.extrude(out, THICK, STUCCO, bevel=0.0)
     ring = arc(0, 0, r, 180, 0, 36)
     for at, plane_side in ((0.0, 1), (THICK, -1)):
         prof = [(0.0, -0.02), (-0.006, 0.012), (0.004, 0.036), (0.060, 0.036), (0.072, 0.050), (0.140, 0.056), (0.165, 0.034), (0.165, -0.02)]
-        nf.sweep(p, ring, [(o, d * plane_side) for o, d in prof], STUCCO, plane="xz", side=-1, at=at, wear=0.002, fade=False)
-    p.extrude([(-0.075, r - 0.03), (0.075, r - 0.03), (0.115, r + 0.235), (-0.115, r + 0.235)], THICK + 0.18, STUCCO, at=-0.09, bevel=0.010)
-    for s in (-1, 1):                                         # round bosses in the spandrels
+        ob = nf.sweep(p, ring, [(o, d * plane_side) for o, d in prof], STUCCO, plane="xz", side=-1, at=at, wear=0.002, fade=False)
+        knock(p, ob, 5, (0.014, 0.040), front=False, where=lambda v, at=at: abs(v.y - at) > 0.03)
+    knock(p, p.extrude([(-0.075, r - 0.03), (0.075, r - 0.03), (0.115, r + 0.235), (-0.115, r + 0.235)], THICK + 0.18, STUCCO, at=-0.09, bevel=0.010), 1, (0.02, 0.035))
+    for s in (-1, 1) if bosses else ():                      # round bosses in the spandrels
         p.lathe([(0.0, -0.02), (0.135, -0.02), (0.140, 0.010), (0.122, 0.028), (0.104, 0.014), (0.085, 0.014), (0.060, 0.030), (0.0, 0.040)], STUCCO, sides=36)
         p.objects[-1].data.transform(Matrix.Translation((s * (a - 0.215), 0.0, 1.02)) @ Matrix.Rotation(math.radians(90), 4, "X"))
-    nf.sweep(p, [(-a, 0), (a, 0)], [(-0.02, 0.0), (0.020, 0.0), (0.030, 0.012), (0.030, 0.045), (0.046, 0.060), (0.046, 0.085), (-0.02, 0.098)], STUCCO, at=h - 0.10, wear=0.002)
+    moss_top(nf.sweep(p, [(-a, 0), (a, 0)], [(-0.02, 0.0), (0.020, 0.0), (0.030, 0.012), (0.030, 0.045), (0.046, 0.060), (0.046, 0.085), (-0.02, 0.098)], STUCCO, at=h - 0.10, wear=0.002))
+
+
+@piece("kit.northfacade.arcade_arch_240", replaces="none: pavement arcade", tile_x=240)
+def _(p):
+    """Spans two columns. Pivot: middle of the span at the springing, on the wall face; 46 thick, 135 high."""
+    arch(p, True)
+
+
+@piece("kit.northfacade.arcade_arch_240_plain", replaces="none: pavement arcade under a veranda", tile_x=240)
+def _(p):
+    """The same without bosses, so that veranda brackets have a flat spandrel to stand on."""
+    arch(p, False)
 
 
 # ------------------------------------------------------------ rowak
@@ -456,6 +469,7 @@ def lattice_gate(p, half, h, groups, mat):
         p.box((s * half - 0.006, 0.006, 0.0), (s * half + 0.006, 0.075, h), mat, bevel=0.002)
     lo, hi = 0.030, h - 0.040
     levels = [(0.22, 0.86), (0.86, 1.50), (1.50, h - 0.22)]
+    rivet, flats = None, {}                                   # modelled once, then copied
     for x0, sp, n, latch in groups:
         xs = [x0 + sp * i for i in range(n)]
         first = len(p.objects)
@@ -474,10 +488,17 @@ def lattice_gate(p, half, h, groups, mat):
                     zc = (za + zb) / 2
                     z_end = (zc if span == 1 else zb) if k == 0 else (zc if span == 1 else za)
                     y = 0.0335 + 0.0045 * k
-                    nf.bar(p, (q[0], y, q[1]), (r[0], y, z_end), 0.019, 0.0035, mat)
+                    key = (span, k, za)
+                    if key in flats:
+                        nf.clone(p, flats[key][0], (q[0] - flats[key][1], 0, 0))
+                    else:
+                        flats[key] = nf.bar(p, (q[0], y, q[1]), (r[0], y, z_end), 0.019, 0.0035, mat), q[0]
             for i, x in enumerate(xs):
                 for z in ((za, zb, (za + zb) / 2)):
-                    p.cylinder((x, 0.0185, z), (x, 0.053, z), 0.0055, "steel_bare", sides=8, bevel=0.0)
+                    if rivet:
+                        nf.clone(p, rivet[0], (x - rivet[1], 0, z - rivet[2]))
+                    else:
+                        rivet = p.cylinder((x, 0.0185, z), (x, 0.053, z), 0.0055, "steel_bare", sides=8, bevel=0.0), x, z
         x = xs[-1] if latch > 0 else xs[0]
         p.box((x - 0.013, 0.010, 0.95), (x + 0.013, 0.018, 1.20), mat, bevel=0.002)
         p.tube([(x, 0.014, 0.99), (x, -0.025, 0.99), (x, -0.025, 1.13), (x, 0.014, 1.13)], 0.006, mat, sides=10)
@@ -498,20 +519,44 @@ def _(p):
 
 
 # ------------------------------------------------------------ quoins
-def quoin(p, angle):
-    """Pivot: the corner itself at the foot. First wall runs to -X and faces -Y; the second turns back by the inside angle."""
+def quoin(p, angle, kind="a"):
+    """Pivot: the corner itself at the foot. First wall runs to -X and faces -Y; the second turns back by the inside angle.
+    a: knocked edges. b: one block recast in grey cement, the other with a lost corner. c: half a block gone, brick behind."""
     d = math.radians(180 - angle)
+    way = lambda a, b: [(-a, 0.0), (0.0, 0.0), (b * math.cos(d), b * math.sin(d))]
     for i, (a, b) in enumerate(((0.46, 0.27), (0.27, 0.46))):
-        path = [(-a, 0.0), (0.0, 0.0), (b * math.cos(d), b * math.sin(d))]
         z = 0.300 * i
-        nf.sweep(p, path, [(-0.03, z + 0.004), (0.018, z + 0.004), (0.036, z + 0.022), (0.036, z + 0.278), (0.018, z + 0.296), (-0.03, z + 0.296)], STUCCO, wear=0.0045, fade=False, smooth=25, bevel=0.004, step=0.05)
+        grey = kind == "b" and i == 0
+        ob = nf.sweep(p, way(a, b), [(-0.03, z + 0.004), (0.018, z + 0.004), (0.036, z + 0.022), (0.036, z + 0.278), (0.018, z + 0.296), (-0.03, z + 0.296)],
+                      "northfacade_stucco_grey" if grey else STUCCO, wear=0.0030 if grey else 0.0045, fade=False, smooth=25, bevel=0.004, step=0.05)
+        edge = [q * 0.034 / math.cos(d / 2) for q in (math.cos(d / 2 - math.pi / 2), math.sin(d / 2 - math.pi / 2))]      # on the arris
+        lumps = []
+        if kind == "a":
+            lumps = [(edge[0], edge[1], z + p.rng.uniform(0.03, 0.27), 0.024), (-a, -0.036, z + p.rng.choice((0.02, 0.28)), 0.030), (-p.rng.uniform(0.05, a - 0.05), -0.036, z + 0.288, 0.020)]
+        elif kind == "b" and i == 1:
+            lumps = [(edge[0], edge[1], z + 0.275, 0.085), (edge[0], edge[1], z + 0.17, 0.045), (-a * 0.5, -0.036, z + 0.01, 0.022)]
+        elif kind == "c" and i == 0:                          # a run of lumps along a slanting break
+            lumps = [(-a + 0.02 + 0.075 * k, -0.02, z + 0.31 - 0.030 * k + p.rng.uniform(-0.02, 0.02), 0.115 - 0.006 * k) for k in range(5)] + [(edge[0], edge[1], z + 0.10, 0.028)]
+        elif kind == "c":
+            lumps = [(edge[0], edge[1], z + 0.02, 0.055), (-a, -0.036, z + 0.02, 0.05)]
+        if lumps:
+            wear.cut(p, ob, [wear.lump(p.rng, q[:3], q[3]) for q in lumps], least=0.35)
+        if kind == "c" and i == 0:                            # three courses of the brick corner that the block was cast on
+            nf.sweep(p, way(a - 0.012, b - 0.012), [(-0.03, z + 0.006), (0.001, z + 0.006), (0.001, z + 0.294), (-0.03, z + 0.294)], "northfacade_mortar", smooth=30)
+            for j in range(4):
+                z0, z1 = z + 0.010 + j * 0.072, z + 0.010 + j * 0.072 + 0.062
+                band = [(-0.02, z0), (0.010, z0), (0.010, z1), (-0.02, z1)]
+                u, v = (0.23, 0.115) if j % 2 else (0.115, 0.23)
+                nf.sweep(p, way(u, v), band, "northfacade_brick_unit", wear=0.002, fade=False, bevel=0.004, smooth=30, step=0.06)
+                at = u + 0.010
+                while at < a - 0.05:
+                    e = min(a - 0.014, at + 0.225)
+                    nf.sweep(p, [(-e, 0.0), (-at, 0.0)], band, "northfacade_brick_unit_dark" if p.rng.random() < 0.3 else "northfacade_brick_unit", wear=0.002, fade=False, bevel=0.004, smooth=30, step=0.06)
+                    at = e + 0.010
 
 
-@piece("kit.northfacade.quoin_90_060", replaces="none: corner blocks, stack every 60", tile_z=60, corner_deg=90)
-def _(p):
-    quoin(p, 90)
-
-
-@piece("kit.northfacade.quoin_75_060", replaces="none: corner blocks, stack every 60", tile_z=60, corner_deg=75)
-def _(p):
-    quoin(p, 75)
+for _angle in (90, 75):
+    for _kind in "abc":
+        @piece(f"kit.northfacade.quoin_{_angle}_060" + ("" if _kind == "a" else "_" + _kind), replaces="none: corner blocks, stack every 60, mix a, b and c", tile_z=60, corner_deg=_angle)
+        def _(p, angle=_angle, kind=_kind):
+            quoin(p, angle, kind)

@@ -202,7 +202,7 @@ def plaza(t, half_x, front, back, gate=True, posts=((-1, -1), (1, 1)), z=-0.12, 
             if j * 4 + 2 == drain:
                 t.add("plaza_drain", (i * 4 + 2, j * 4 + 2, z), (0, 0, 180 if t.rng.random() < 0.5 else 0))
                 continue
-            t.add("plaza_tile_band" if band else "plaza_tile", (i * 4 + 2, j * 4 + 2, z), (0, 0, 0 if band else 90 * t.rng.randrange(4)))
+            t.add("plaza_tile_band" if band else "plaza_tile_b" if t.rng.random() < 0.18 else "plaza_tile", (i * 4 + 2, j * 4 + 2, z), (0, 0, 0 if band else 90 * t.rng.randrange(4)))
     skip = {-1, 0} if gate else set()
     turn = 2
     wall = [(i * 4 + 2, back, 180) for i in range(-nx, nx)] + [(i * 4 + 2, front, 0) for i in range(-nx, nx) if i not in skip and i != turn]
@@ -242,10 +242,13 @@ def services(t, tiers, kr, ks, dark=False):
     for n, first, lifts, dz in tiers:
         for i in range(lifts):
             z = (first + i) * LIFT + dz
-            deck = any(abs(z - d) < 0.05 for d in t.decks)
+            under = [z - d for d in t.decks if -0.05 < z - d < 0.45]     # a tier starts 0.4 above the deck it stands on
+            deck = bool(under)
             low = deck or first + i == 0
             lane += deck
-            t.facet("riser_" + "ab"[lane % 2] + ("_landing" if low else ""), n, kr[n], z)
+            t.facet("riser_" + "ab"[lane % 2] + ("_landing" if low else ""), n, kr[n], z - (under[0] if deck else 0.0))
+            if deck and under[0] > 0.05:
+                t.items[-1]["scale"] = [1, 1, round((LIFT + under[0]) / LIFT, 4)]
             if ks:
                 t.facet("stair_bay", n, ks[n], z, 1.42)
 
@@ -272,10 +275,10 @@ def rank_f():
     t.facet("davit", 8, 1, 16.0, 0.8)
     plaza(t, 20, -32, 12, posts=((-1, -1),), drain=-10)
     t.add("hall", (11.0, -21.0, 0))
-    t.add("rank_plate", (-5.8, -13.0, 0), (0, 0, 14))
+    t.add("rank_plate", (-10.6, -11.6, 0), (0, 0, 20))
     for j in range(3):
         t.add("walkway", (0, -8.4 - 4 * j, 0))
-    yard(t, [("generator", -16.8, -15.4, 90), ("cable_drum", -14.2, -12.2, 24), ("toolbox_pile", 10.0, -3.4, -70), ("water_point", 17.9, -12.8, -90), ("planter", 3.9, -28.6, 90), ("planter", -3.4, -21.5, 90),
+    yard(t, [("generator", -16.8, -15.4, 90), ("cable_drum", -14.2, -12.2, 24), ("toolbox_pile", 10.0, -3.4, -70), ("water_point", 17.9, -12.8, -90), ("planter", 3.9, -28.6, 90), ("planter", -3.6, -15.6, 90),
              ("cable_ramp", -9.3, -16.2, 0), ("plaza_gully", -7.3, -24.6, 12), ("sandbag_row", 12.8, -8.9, 4), ("bollard", -2.4, -6.9, 0), ("bollard", 2.4, -6.9, 0)])
     t.stay((-3.9, 3.9, 15.4), (-13.0, 9.6, 0), 45 + 0)
     return t, 36.0

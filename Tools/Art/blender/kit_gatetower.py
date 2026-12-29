@@ -4,7 +4,8 @@ riveted steel collars, the way a broken bone is splinted. Original design; it co
 Modular rule: every shaft is a regular polygon of 4.00 m facets, 4.00 m high. The same flat pieces make an 8-, 12-, 16- or 24-sided shell
 (4.83, 7.46, 10.05 and 15.19 m from axis to facet), so the tower steps in as it rises. Ribs and jambs hide the joint at any angle.
 Facet pieces: pivot bottom centre on the outer wall plane, front to -Y. Rib, jamb and collar corners: pivot on the polygon's corner.
-Collars: deck surface at Z 0, body below. Assembly lists come from kit_gatetower_layout.py.
+Collars: deck surface at Z 0, body below. Assembly lists come from kit_gatetower_layout.py. This module pulls in the whole family (_b crown and
+stays, _c cordon and plaza, _d hall, _e props and broken panels, _f services and scaffold, _g plaza life, _rift): build "kit_gatetower" alone.
 
 SOURCED
   climbing formwork advances in repeated lifts, up to 5 m in one lift as a system's target (4.00 m used here):
@@ -66,7 +67,7 @@ def film(p, mat, runs, y=0.0085):
     prisms(p, mat, items, 0)
 
 
-def curtain(p, x0, x1, top, longest, n, w=0.022):
+def curtain(p, x0, x1, top, longest, n, w=0.015):
     """A row of runs of very uneven length, close together in places."""
     c = [p.rng.uniform(x0, x1) for _ in range(max(2, n // 5))]
     return [(max(x0, min(x1, p.rng.choice(c) + p.rng.gauss(0, 0.22))), top, longest * p.rng.uniform(0.12, 1.0) ** 1.6 + 0.08, w * p.rng.uniform(0.25, 1.2)) for _ in range(n)]

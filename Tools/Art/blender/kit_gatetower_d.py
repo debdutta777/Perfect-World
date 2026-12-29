@@ -8,6 +8,7 @@ from kit_gatetower_lib import (CON, CON_N, FORGED, GALV, GREY, OXIDE, beams, cas
 from mathutils import Matrix
 from pwkit import piece
 
+CON = "gatetower_precast"      # small castings and flatwork: no pour lines, unlike the shaft
 W, F, B, G, T = 8.0, -2.6, 4.0, 0.45, 4.05     # half width, front wall, back wall, floor, top of wall
 
 
@@ -38,7 +39,7 @@ CLEAR = "gatetower_glass_clear"
 def speak(p, x, y, z0):
     """A perforated speak plate in the glass, and a dished cash tray under it."""
     c = z0 + 0.46
-    ob = p.lathe([(0.0, 0.0), (0.082, 0.0), (0.088, 0.003), (0.088, 0.008), (0.0, 0.010)], "steel_bare", sides=36)
+    ob = p.lathe([(0.0, 0.0), (0.082, 0.0), (0.088, 0.003), (0.088, 0.008), (0.0, 0.010)], GALV, sides=36)
     ob.data.transform(Matrix.Translation((x, y + 0.099, c)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
     holes = [(0.0, 0.0)] + [(r * math.cos(math.tau * i / n + r * 9), r * math.sin(math.tau * i / n + r * 9)) for r, n in ((0.020, 6), (0.040, 12), (0.060, 18)) for i in range(n)]
     discs(p, "plastic_black", [((x + a, y + 0.0895, c + b), (0, -1, 0)) for a, b in holes], 0.0048, 0.0015, 10, 1.0)

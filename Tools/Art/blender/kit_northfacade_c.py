@@ -6,11 +6,13 @@ the second turning back by the inside angle), _end_left, _end_right (50 long, pi
 a 200 length was cut or stretched). Cornices: z = 0 is the underside, front to -Y. Parapets stand on the roof slab, 20 thick, into +Y."""
 import math
 
+import bpy
 from mathutils import Matrix, Vector, noise
 
 import kit_northfacade_lib as nf
 from kit_northfacade_b import stucco_baluster, tin
 from kit_northfacade_lib import MOSSY, RUST, STUCCO, arc
+from kit_northfacade_wear import cut, knock, lump, moss_top
 from pwkit import piece
 
 ARM = 0.50
@@ -22,18 +24,28 @@ BRACKET = [(-0.05, 0.0), (0.030, 0.0), (0.030, 0.026), (0.016, 0.036), (0.016, 0
            (0.552, 0.448), (0.542, 0.456), (-0.05, 0.500)]
 
 
-def dentil(p, path, wear=0.0025):
-    nf.sweep(p, path, DENTIL, STUCCO, wear=wear, smooth=32)
+def old(p, ob, worn):
+    """Mossy tops for every moulding; `worn` lists (x, r) where the lip broke down to the brick core."""
+    if worn:
+        lo, hi = min(v.co.y for v in ob.data.vertices), max(v.co.z for v in ob.data.vertices)
+        cut(p, ob, [lump(p.rng, (x + dx, lo + 0.01 + abs(dx) * 0.3, hi - 0.07), r * k) for x, r in worn for dx, k in ((-r * 0.8, 0.8), (0.0, 1.0), (r * 0.9, 0.7))])
+        knock(p, ob, 6, (0.012, 0.030), where=lambda v: abs(v.x) < 0.9)
+    return moss_top(ob)
+
+
+def dentil(p, path, wear=0.0025, worn=()):
+    old(p, nf.sweep(p, path, DENTIL, STUCCO, wear=wear, smooth=32), worn)
     first = len(p.objects)
     p.box((-0.036, -0.122, 0.112), (0.036, -0.06, 0.196), STUCCO, bevel=0.004, segments=2)
-    nf.place(p, first, nf.along(path, 0.125))
+    lost = (4, 5, 11) if worn else ()
+    nf.place(p, first, [q for i, q in enumerate(nf.along(path, 0.125)) if i not in lost])
 
 
-def bracketed(p, path, wear=0.0025):
-    nf.sweep(p, path, BRACKET, STUCCO, wear=wear, smooth=32)
+def bracketed(p, path, wear=0.0025, worn=()):
+    old(p, nf.sweep(p, path, BRACKET, STUCCO, wear=wear, smooth=32), worn)
     first = len(p.objects)
     nf.console(p, 0.0, 0.319, reach=0.40, drop=0.27, width=0.13)
-    nf.place(p, first, nf.along(path, 0.50))
+    nf.place(p, first, [q for i, q in enumerate(nf.along(path, 0.50)) if not worn or i != 2])
     first = len(p.objects)                                    # raised lozenge between the brackets
     p.extrude([(-0.105, 0.17), (0.0, 0.105), (0.105, 0.17), (0.0, 0.235)], 0.040, STUCCO, at=-0.032, bevel=0.006)
     spots = [(x, y, a) for x, y, a in nf.along(path, 0.50, phase=0.0)]
@@ -45,8 +57,11 @@ def bracketed(p, path, wear=0.0025):
             ob.data.transform(Matrix.Translation((path[0][0] * 0.5, 0.02, 0)) @ Matrix.Scale(0.5, 4))
 
 
-def chajja(p, path, wear=0.004):
-    nf.sweep(p, path, CHAJJA, "concrete_stained", wear=wear, smooth=30)
+def chajja(p, path, wear=0.004, worn=()):
+    old(p, nf.sweep(p, path, CHAJJA, "concrete_stained", wear=wear, smooth=30), worn)
+    for x, r in worn:                                         # bare rusted bars where the lip fell off
+        for y in (-0.555, -0.500):
+            p.tube([(x - r * 1.9, y + 0.02, 0.095), (x - r, y - 0.004, 0.090), (x + r, y - 0.008, 0.088), (x + r * 1.9, y + 0.02, 0.096)], 0.005, RUST, sides=8)
 
 
 BASE = [(-0.20, 0.0), (0.012, 0.0), (0.020, 0.010), (0.020, 0.095), (0.0, 0.115), (-0.20, 0.115)]
@@ -54,9 +69,11 @@ COPING = [(-0.20, 0.800), (0.0, 0.800), (0.004, 0.812), (0.035, 0.826), (0.035, 
 WALL = [(-0.20, 0.10), (0.0, 0.10), (0.0, 0.805), (-0.20, 0.805)]
 
 
-def balustrade(p, path, wear=0.003, corner=False):
+def balustrade(p, path, wear=0.003, corner=False, worn=()):
     nf.sweep(p, path, BASE, STUCCO, wear=wear, fade=True)
-    nf.sweep(p, path, COPING, MOSSY, wear=wear * 1.3, fade=True)
+    top = nf.sweep(p, path, COPING, MOSSY, wear=wear * 1.3, fade=True)
+    if worn:
+        old(p, top, worn)
     if corner:
         nf.sweep(p, path, WALL, STUCCO, wear=0.002, fade=True)
         return
@@ -68,7 +85,14 @@ def balustrade(p, path, wear=0.003, corner=False):
     xs = [x for x, _, _ in nf.along(path, 1 / 6)]
     first = len(p.objects)
     stucco_baluster(p, 0.692, r=1.08)
-    nf.place(p, first, [(x, 0.10, 0) for x in xs if abs(x) > 0.20], z=0.113)
+    spots = [(x, 0.10, 0) for x in xs if abs(x) > 0.20]
+    nf.place(p, first, spots[:1] + spots[3:] if worn else spots, z=0.113)
+    if worn:                                                  # two balusters fell: one gap closed with bricks, one stump left standing
+        nf.brick_pier(p, spots[1][0] - 0.115, spots[1][0] + 0.115, 0.045, 0.155, 0.690, z=0.113)
+        stub = p.lathe([(0.0, 0.0), (0.062, 0.0), (0.062, 0.043), (0.043, 0.054), (0.049, 0.071), (0.043, 0.086), (0.033, 0.103), (0.046, 0.140), (0.0, 0.150)], STUCCO, sides=22, origin=(spots[2][0] + 0.03, 0.10, 0.113))
+        for v in stub.data.vertices:
+            if v.co.z > 0.24:
+                v.co.z += 0.05 * noise.noise(v.co * 30)
 
 
 def jali_tile(p, s=0.30, t=0.075):
@@ -87,7 +111,7 @@ def jali_tile(p, s=0.30, t=0.075):
     p.extrude([(-b, 0.0015), (b, 0.0015), (b, s - 0.0015), (-b, s - 0.0015)], t, STUCCO, at=0.062, bevel=0.0035, holes=holes)
 
 
-def pierced(p, path, wear=0.003, corner=False):
+def pierced(p, path, wear=0.003, corner=False, worn=()):
     nf.sweep(p, path, BASE, STUCCO, wear=wear)
     nf.sweep(p, path, COPING, MOSSY, wear=wear * 1.3)
     if corner:
@@ -128,6 +152,11 @@ def register(name, run, parapet, prof=None):
     @piece(base + "_200", replaces="kit.facade.cornice_200, kit.facade.coping_200", tile_x=200)
     def _(p):
         run(p, [(-1.0, 0.0), (1.0, 0.0)])
+
+    if name != "parapet_pierced":                             # that one already has a bricked-up tile
+        @piece(base + "_200_worn", replaces="one in three or four of the plain lengths", tile_x=200)
+        def _(p):
+            run(p, [(-1.0, 0.0), (1.0, 0.0)], worn=((-0.34, 0.075), (0.42, 0.045)))
 
     for angle in (90, 75):
         @piece(f"{base}_corner_{angle}", corner_deg=angle, arm_cm=50)
@@ -229,9 +258,9 @@ def _(p):
 
 
 # ------------------------------------------------------------ water tanks
-def stand(p, x, y, h, mat="brick"):
+def stand(p, x, y, h):
     for sx in (-1, 1):
-        p.box((sx * x - 0.13, -y, 0.0), (sx * x + 0.13, y, h), mat, bevel=0.006, grain="y")
+        nf.brick_pier(p, sx * x - 0.12, sx * x + 0.12, -y, y, h)
 
 
 @piece("kit.northfacade.tank_poly_1000", replaces="AddRoof tank")
@@ -268,7 +297,7 @@ def _(p):
     """Cast in place, 180 x 130 x 110 on brick piers: board marks, a wet foot, step irons and a steel hatch. Overall 170 high."""
     for sx in (-1, 1):
         for sy in (-1, 1):
-            p.box((sx * 0.70 - 0.13, sy * 0.45 - 0.13, 0.0), (sx * 0.70 + 0.13, sy * 0.45 + 0.13, 0.46), "northfacade_brick_wall", bevel=0.006, grain="z")
+            nf.brick_pier(p, sx * 0.70 - 0.12, sx * 0.70 + 0.12, sy * 0.45 - 0.12, sy * 0.45 + 0.12, 0.46)
     p.box((-0.94, -0.69, 0.46), (0.94, 0.69, 0.58), "concrete_stained", bevel=0.012, segments=3, grain="x")
     z = 0.58
     for i in range(6):                                        # board-marked lifts, each a few millimetres off
@@ -290,45 +319,75 @@ def _(p):
     p.box((0.50, -0.868, 0.455), (0.60, -0.856, 0.467), RUST, bevel=0.003)
     p.cylinder((0.55, -0.83, 0.461), (0.55, -0.858, 0.461), 0.007, "brass", sides=10)
     p.tube([(0.75, -0.64, 1.52), (0.75, -0.74, 1.52), (0.75, -0.76, 1.47)], 0.0165, "steel_worn_grey", sides=12)
-    p.sheet(lambda u, v: (0.75 + 0.05 * (u - 0.5) * (1 + 0.9 * v), -0.6555 - 0.0015 * math.sin(math.pi * u), 1.46 - 0.86 * v), 6, 12, MOSSY, (0.08, 0.86), thickness=0.002)
 
 
 @piece("kit.northfacade.tank_riveted_steel", replaces="AddRoof tank on old commercial houses")
 def _(p):
-    """Pressed steel plates, 122 cube, flanged and bolted, on rolled joists. Grey paint gone to rust at the seams."""
+    """Pressed steel plates, 122 cube, flanged and bolted, on rolled joists. Two plates dented, three replaced by other sheets."""
     mat, s, z0 = "steel_worn_grey", 0.61, 0.42
-    stand(p, 0.42, 0.62, 0.22, "northfacade_brick_wall")
+    stand(p, 0.42, 0.62, 0.22)
     for y in (-0.45, 0.0, 0.45):
         nf.sweep(p, [(-0.72, y), (0.72, y)], [(-0.045, 0.22), (0.045, 0.22), (0.045, 0.230), (0.004, 0.234), (0.004, 0.406), (0.045, 0.410), (0.045, 0.42), (-0.045, 0.42), (-0.045, 0.410), (-0.004, 0.406), (-0.004, 0.234), (-0.045, 0.230)], RUST, smooth=30)
 
-    def plate(p):
-        """A 61 cm plate with a pressed diagonal cross, its flanges and bolts, facing -Y."""
-        a, k, h = 0.30, 0.225, 0.034
+    def plate(p, skin, dent=0.0):
+        """A 61 cm plate facing -Y: a dished field, two pressed ridges from corner to corner, flanges and hexagon bolts."""
+        a, k, h = 0.30, 0.225, 0.019
+        rings = [(a, 0.0), (k + 0.034, 0.0), (k + 0.022, -h * 0.30), (k + 0.008, -h * 0.85), (k - 0.006, -h), (0.10, -h), (0.0, -h)]
 
-        def f(u, v):
-            x, z = -a + 2 * a * u, -a + 2 * a * v
-            d = min(1.0, max(0.0, (k + 0.035 - max(abs(x), abs(z))) / 0.035))
-            ridge = max(0.0, 1 - min(abs(x - z), abs(x + z)) / 0.045) * d
-            return x, -h * d * 0.55 - 0.018 * ridge, z
-        p.sheet(f, 30, 30, mat, (0.6, 0.6), thickness=0.004, smooth=35)
+        def pan(u, v):
+            r, y = rings[min(len(rings) - 1, round(v * (len(rings) - 1)))]
+            t = (u * 4) % 4
+            side, f = int(t) % 4, 2 * (t - int(t)) - 1
+            x, z = ((f, -1), (1, f), (-f, 1), (-1, -f))[side]
+            if 0.05 < r < a - 0.01:                           # the pressed field has round corners
+                q = max(abs(x), abs(z)) / (abs(x) ** 14 + abs(z) ** 14) ** (1 / 14)
+                x, z = x * q, z * q
+            y += dent * math.exp(-((x * r - 0.07) ** 2 + (z * r + 0.04) ** 2) / 0.012)
+            return x * r, y, z * r
+        p.sheet(pan, 32, len(rings) - 1, skin, (2.4, 0.3), smooth=30)
+        ob = p.objects[-1]
+        uv = ob.data.uv_layers[0].data                        # flat mapping with its own offset, so no two plates wear alike
+        du, dv = p.rng.random() * 3, p.rng.random() * 3
+        for loop in ob.data.loops:
+            c = ob.data.vertices[loop.vertex_index].co
+            uv[loop.index].uv = (c.x + du, c.z + dv)
+        for s in (-1, 1):
+            r = k - 0.010
+
+            def ridge(u, v, s=s):
+                t, q = 2 * u - 1, (2 * v - 1) * s             # along, across; the sign keeps both faces turned outwards
+                end = min(1.0, (1 - abs(t)) / 0.10) ** 0.6
+                x, z = r * t, r * t * s
+                o = 0.030 * q * (0.45 + 0.55 * end)
+                y = -h + 0.0015 - (0.0165 * end) * math.cos(q * math.pi / 2) ** 1.3 + dent * math.exp(-((x - 0.07) ** 2 + (z + 0.04) ** 2) / 0.012)
+                return x - o * s * 0.707, y, z + o * 0.707
+            p.sheet(ridge, 16, 8, skin, (0.62, 0.07), smooth=60)
+        for q in p.objects[-3:]:
+            if sum(f.normal.y * f.area for f in q.data.polygons) > 0:
+                q.data.flip_normals()
+        if edges:
+            nf.clone(p, edges)
+            return
+        first = len(p.objects)
         for e in (-1, 1):
-            p.box((-0.305, -0.022, e * 0.302 - 0.0035), (0.305, 0.004, e * 0.302 + 0.0035), RUST if e < 0 else mat, bevel=0.001, segments=1)
-            p.box((e * 0.302 - 0.0035, -0.0215, -0.2985), (e * 0.302 + 0.0035, 0.004, 0.2985), mat, bevel=0.001, segments=1)
-            for i in range(5):
-                t = -0.24 + i * 0.12
-                p.lathe([(0.0, -0.010), (0.006, -0.009), (0.009, -0.004), (0.009, 0.0), (0.0, 0.0005)], RUST, sides=10, origin=(t, -0.012, e * 0.302 - (0.0035 if e > 0 else -0.0035) * 1.0 + (0.0 if e > 0 else 0.007)))
-    first = len(p.objects)
-    plate(p)
-    spots = []
+            p.box((-0.305, -0.022, e * 0.302 - 0.0035), (0.305, 0.004, e * 0.302 + 0.0035), RUST if e < 0 else mat, bevel=0.0)
+            p.box((e * 0.302 - 0.0035, -0.0215, -0.2985), (e * 0.302 + 0.0035, 0.004, 0.2985), mat, bevel=0.0)
+        for i in range(5):
+            p.cylinder((-0.24 + i * 0.12, -0.013, -0.2985), (-0.24 + i * 0.12, -0.013, -0.2905), 0.0095, RUST, sides=6, bevel=0.0)
+        kept = len(p.objects)
+        nf.clone(p, p.objects[first:kept])
+        edges.extend(p.objects[first:kept])                   # the first set stays at the origin until the end
+        del p.objects[first:kept]
+    edges = []
     for k in range(4):
-        r = Matrix.Rotation(k * math.pi / 2, 4, "Z")
         for i in (-1, 1):
             for j in (0, 1):
-                spots.append(r @ Matrix.Translation((i * 0.305, -s, z0 + 0.305 + j * 0.61)))
-    made = p.objects[first:]
-    for m in spots[1:]:
-        nf.clone(p, made, matrix=m)
-    nf.turn(p, made, spots[0])
+                first = len(p.objects)
+                n = k * 4 + (i + 1) + j
+                plate(p, {1: "facade_galvanised", 6: "sheet_rusted", 12: "facade_galvanised"}.get(n, mat), dent={2: 0.022, 9: 0.014}.get(n, 0.0))
+                nf.turn(p, p.objects[first:], Matrix.Rotation(k * math.pi / 2, 4, "Z") @ Matrix.Translation((i * 0.305, -s, z0 + 0.305 + j * 0.61)))
+    for ob in edges:
+        bpy.data.objects.remove(ob)
     p.box((-0.60, -0.60, z0 + 0.002), (0.60, 0.60, z0 + 0.010), RUST, bevel=0.0)
     top = z0 + 1.222
     for i in range(3):                                        # loose cover sheets, one skewed
@@ -458,17 +517,27 @@ def _(p):
         p.cylinder((w + 0.028, -0.26, z), (w + 0.055, -0.26, z), 0.0085, "brass", sides=8)
         p.tube([(w + 0.050, -0.26, z), (w + 0.085, -0.255, z), (w + 0.105 - i * 0.012, -0.20, z + 0.03), (w + 0.105 - i * 0.012, -0.055 - i * 0.02, z + 0.16), (w + 0.100 - i * 0.012, -0.040 - i * 0.02, 0.55), (w + 0.09 - i * 0.012, -0.030, 0.86), (w + 0.08, 0.03, 0.90)], r1, "northfacade_foam", sides=14)
         p.cylinder((w + 0.034, -0.26, z), (w + 0.056, -0.26, z), 0.0045, "northfacade_copper", sides=10)
-    p.tube([(-0.05, -0.24, 0.036), (-0.05, -0.24, -0.02), (-0.03, -0.10, -0.12), (0.02, -0.018, -0.30), (0.03, -0.014, -1.05), (0.05, -0.05, -1.12)], 0.0085, "plastic_white", sides=10)
+    # Drain hose: clipped down the wall and turned out at the end, where it drips. Put a run-off stain under (4, -118) on the wall.
+    p.tube([(-0.05, -0.24, 0.036), (-0.05, -0.24, -0.02), (-0.045, -0.17, -0.075), (-0.01, -0.05, -0.13), (0.015, -0.014, -0.20), (0.020, -0.013, -0.45), (0.030, -0.016, -0.62), (0.024, -0.013, -0.80), (0.034, -0.013, -1.06), (0.036, -0.022, -1.12), (0.038, -0.055, -1.160), (0.039, -0.070, -1.185)], 0.0085, "northfacade_hose", sides=10)
+    for z, x in ((-0.24, 0.0165), (-0.62, 0.030), (-1.02, 0.0325)):
+        p.tube([(x - 0.017, -0.001, z), (x - 0.0115, -0.013, z), (x - 0.006, -0.0235, z), (x + 0.006, -0.0235, z), (x + 0.0115, -0.013, z), (x + 0.017, -0.001, z)], 0.0022, "steel_worn_grey", sides=6)
+        nf.bolt(p, (x + 0.021, 0.0, z), 0.005, 0.004, "steel_bare")
+        p.box((x + 0.012, -0.0022, z - 0.006), (x + 0.030, 0.001, z + 0.006), "steel_worn_grey", bevel=0.0005)
 
 
-@piece("kit.northfacade.dish_aerial", replaces="none: roof and wall clutter")
-def _(p):
-    """60 x 65 offset dish on a bent wall arm, feed and cable. Pivot: wall plate centre on the wall face; points up and left."""
+def dish(p, post):
+    """60 x 65 offset dish on a bent arm, with feed and cable. post: radius of the tube it is clamped to, or 0 for a wall plate."""
     grey = "steel_grey"
     p.box((-0.045, -0.006, -0.10), (0.045, 0.0, 0.10), "steel_worn_grey", bevel=0.002)
     for z in (-0.07, 0.07):
-        for x in (-0.026, 0.026):
-            nf.bolt(p, (x, -0.006, z), 0.008, 0.006, "steel_bare")
+        if post:                                              # U-bolts round the post, with a saddle plate behind
+            c, r = post + 0.004, post + 0.006
+            p.tube([(-r, -0.012, z), (-r, c, z), *[(-r * math.cos(t), c + r * math.sin(t), z) for t in [i * math.pi / 10 for i in range(1, 10)]], (r, c, z), (r, -0.012, z)], 0.004, "steel_bare", sides=8)
+            for x in (-r, r):
+                p.cylinder((x, -0.0125, z), (x, -0.006, z), 0.0085, "steel_bare", sides=6, bevel=0.0005)
+        else:
+            for x in (-0.026, 0.026):
+                nf.bolt(p, (x, -0.006, z), 0.008, 0.006, "steel_bare")
     p.tube([(0, -0.004, 0.0), (0, -0.20, 0.0), (0, -0.235, 0.012), (0, -0.25, 0.045), (0, -0.25, 0.34)], 0.019, "steel_worn_grey", sides=18)
     first = len(p.objects)
     a, b, f = 0.30, 0.325, 0.36                               # half axes and focal length of the parent curve
@@ -493,4 +562,28 @@ def _(p):
     nf.turn(p, p.objects[first:], Matrix.Translation((0, -0.32, 0.26)) @ Matrix.Rotation(math.radians(-32), 4, "Z") @ Matrix.Rotation(math.radians(-28), 4, "X"))
     for z in (0.215, 0.295):
         p.tube([(-0.045, -0.295, z), (-0.026, -0.240, z), (0.0, -0.226, z), (0.026, -0.240, z), (0.045, -0.295, z)], 0.0045, "steel_bare", sides=8)
-    p.tube([(-0.17, -0.63, 0.20), (-0.11, -0.50, 0.02), (0.0, -0.30, -0.01), (0.014, -0.18, -0.028), (0.03, -0.03, -0.06), (0.03, -0.009, -0.30), (0.05, -0.008, -0.70), (0.05, 0.02, -0.78)], 0.0034, "wire_black", sides=8)
+    feed = [(-0.17, -0.63, 0.20), (-0.11, -0.50, 0.02), (0.0, -0.30, -0.01), (0.014, -0.18, -0.028)]
+    if post:                                                  # cable taped to the arm, then wound down the post
+        c, r = post + 0.004, post + 0.004
+        turns = [(math.sin(t) * r, c - math.cos(t) * r, -0.12 - 0.030 * t) for t in [i * 0.45 for i in range(22)]]
+        p.tube([*feed, (0.012, -0.05, -0.075), *turns], 0.0034, "wire_black", sides=8)
+        for z in (-0.15, -0.38):
+            p.tube([(math.cos(t) * (r + 0.001), c + math.sin(t) * (r + 0.001), z) for t in [i * math.pi / 8 for i in range(16)]], 0.0024, "plastic_black", sides=6, closed=True)
+    else:                                                     # clipped to the wall, a drip loop, then through a sealed hole
+        p.tube([*feed, (0.030, -0.03, -0.06), (0.030, -0.006, -0.12), (0.028, -0.006, -0.24), (0.034, -0.012, -0.300), (0.050, -0.026, -0.318), (0.064, -0.020, -0.296), (0.066, 0.02, -0.285)], 0.0034, "wire_black", sides=8)
+        for z, x in ((-0.135, 0.030), (-0.215, 0.0285)):
+            p.box((x - 0.009, -0.0105, z - 0.004), (x + 0.013, 0.001, z + 0.004), "plastic_white", bevel=0.002)
+        p.lathe([(0.0, 0.0), (0.017, 0.0), (0.015, 0.005), (0.007, 0.008), (0.0, 0.008)], "plastic_black", sides=16)
+        nf.turn(p, p.objects[-1], Matrix.Translation((0.066, 0.0, -0.285)) @ Matrix.Rotation(math.radians(90), 4, "X"))
+
+
+@piece("kit.northfacade.dish_aerial", replaces="none: roof and wall clutter")
+def _(p):
+    """Pivot: wall plate centre on the wall face; points up and left. Needs 10 x 20 cm of solid wall and 32 cm below for the cable."""
+    dish(p, 0.0)
+
+
+@piece("kit.northfacade.dish_aerial_clamp", replaces="none: for a railing post or a mast", post_cm=4.4)
+def _(p):
+    """Pivot: front of a 44 mm post at the middle of the clamp; the post stands behind it, centred 2.6 cm into +Y."""
+    dish(p, 0.022)

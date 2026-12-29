@@ -269,7 +269,7 @@ def branch(rng, at, d, L, r, depth, fine=0.07):
 
 
 def trunk(p, H, centre, reach, big, forks):
-    """Three strands that twist round each other, part and join again, with forks thrown off sideways."""
+    """One heavy strand that wanders, two thin ones that join it for a while, fade and come back elsewhere, and forks thrown off sideways."""
     rng, sd, main, off = p.rng, p.rng.random() * 50, [], []
     k = int(H * 9)
     for s in range(3):
@@ -277,11 +277,12 @@ def trunk(p, H, centre, reach, big, forks):
         for i in range(k + 1):
             t = i / k
             z = t * H
-            a = z * (1.15 + 0.35 * n1(z * 0.13, sd)) + TAU * s / 3 + 0.9 * n1(z * 0.45, s * 9, sd)
+            a = TAU * s / 3 + 7.0 * n1(z * 0.075, s * 9, sd) + 1.6 * n1(z * 0.31, s * 5, sd)
             r = reach(t) * (0.35 + 0.75 * abs(n1(z * 0.21, s * 3, sd))) * min(1, t / 0.05, (1 - t) / 0.05)
             jag = Vector((n1(z * 2.3, s, sd), n1(z * 2.3, s + 20, sd), 0)) * 0.10 * big
             pts.append(centre(t) + Vector((r * math.cos(a), r * 0.6 * math.sin(a), 0)) + jag)
-            radii.append(big * (0.010 + 0.050 * abs(n1(z * 0.9, s * 7, sd)) ** 1.3 * (1.4 if s == 0 else 0.8)) * min(1, t / 0.03, (1 - t) / 0.03))
+            there = 1.0 if s == 0 else min(1.0, max(0.0, 0.30 + 2.6 * n1(z * 0.16, s * 13, sd + 7)))
+            radii.append(there * big * (0.010 + 0.050 * abs(n1(z * 0.9, s * 7, sd)) ** 1.3 * (1.7 if s == 0 else 0.7)) * min(1, t / 0.03, (1 - t) / 0.03))
         main.append(strand(pts, radii, 6))
         for _ in range(forks):
             i = rng.randrange(int(k * 0.04), int(k * 0.95))
@@ -344,8 +345,9 @@ def membrane(p, H, centre, half, big):
                 x = side * w * (g + (1 - g) * u ** 0.85)
                 fx, fy, crest = fold(x, z, layer, (0.30 + 0.10 * layer) * big ** 0.6)
                 curl = 0.30 * big ** 0.5 * math.exp(-u / 0.10) * (0.5 + n1(z * 0.7, side, sd + layer))
-                near = math.exp(-u * w / 0.34)
-                glow = 0.92 * near * (0.65 + 0.5 * n1(z * 1.1, side, sd)) + 0.22 * crest ** 3 + 0.05
+                near = math.exp(-u * w * (1 - g) / max(0.12, 0.42 * big - 0.29))
+                vein = max(0.0, 1 - 7 * abs(n1(x * 2.1 / big ** 0.6, z * 0.55, sd + layer)))      # thin lit threads that run up the cloth
+                glow = 0.92 * near * (0.65 + 0.5 * n1(z * 1.1, side, sd)) + 0.42 * vein * (0.4 + 0.6 * math.exp(-u * 2)) + 0.10 * crest ** 3 + 0.03
                 return (c.x + x + fx * min(1, u * 5), c.y + dy + fy * (0.35 + 0.65 * min(1, u * 4)) - curl, z), (glow, 0.55 - 0.45 * (layer - 1), 0.5 + 0.5 * n1(z * 0.3, side, sd))
             cloth(p, mat, curtain, nu, nv, (1.5, H), 0.012)
             pts = [Vector(curtain(0.0, i / (nv * 2))[0]) + Vector((0, -0.012, 0)) for i in range(nv * 2 + 1)]
@@ -435,14 +437,18 @@ def seam(z, kind):
 
 def leak(p, kind):
     """Glass, membrane and filament forcing a way out through one torn seam. It sits behind and through panel_seal_burst of the same kind."""
-    def lip(u, v):
-        z = LEAK_H * v
-        x, g, e = seam(z, kind)
-        s = 2 * u - 1
-        a = s * 3.4 + 0.8 * n1(z * 0.8, s, kind)
-        y = 0.12 - 0.42 * e * (1 - s * s) + 0.07 * math.sin(a * 2)
-        return (x + s * (g * 0.95 + 0.012) + 0.03 * math.sin(a * 4) * e, y, z), (0.75 * (1 - s * s) * (0.5 + 0.6 * abs(n1(z * 1.3, s * 2, kind))), 0.4, 0.5)
-    cloth(p, MEM, lip, 18, 110, (1.0, LEAK_H), 0.010)
+    for dy, s0, s1, mat in ((0.16, -1.0, 1.0, DEEP), (0.02, -1.0, -0.18, MEM), (-0.03, 1.0, 0.10, MEM)):   # a dark skin behind, two torn ones in front
+        def lip(u, v, dy=dy, s0=s0, s1=s1):
+            z = LEAK_H * v
+            x, g, e = seam(z, kind)
+            free = 0.0 if s1 == 1.0 else u        # 1 at the torn edge
+            s = s0 + (s1 + 0.55 * n1(z * 0.55, s0 * 5, kind) + 0.25 * n1(z * 2.1, s0, kind) - s0) * u if s1 != 1.0 else 2 * u - 1
+            a = s * 5.2 + 2.0 * n1(z * 0.6, s0 * 3, kind) + 0.7 * n1(z * 1.7, s, kind)
+            y = dy - 0.50 * e * (1 - min(1.0, s * s)) + (0.05 + 0.13 * e) * math.sin(a * 2) - 0.16 * e * free ** 3
+            vein = max(0.0, 1 - 7 * abs(n1(s * 1.9, z * 0.6, s0 * 4 + kind)))
+            glow = 0.10 if s1 == 1.0 else 0.03 + 0.85 * free ** 6 * (0.5 + 0.7 * abs(n1(z * 1.3, s0 * 2, kind))) + 0.45 * vein * (1 - min(1.0, s * s))
+            return (x + s * (g * 0.95 + 0.012) + 0.05 * math.sin(a * 4) * e, y, z), (glow, 0.4, 0.5)
+        cloth(p, mat, lip, 18, 130, (1.0, LEAK_H), 0.010)
     lines, rng = [], p.rng
     for _ in range(9):
         z = rng.uniform(2.2, 9.6)

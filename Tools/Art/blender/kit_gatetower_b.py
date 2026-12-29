@@ -1,4 +1,4 @@
-"""Gate containment towers, part 2: the crown, the stays and chains, and the services bolted on over the years.
+"""Gate containment towers, part 2: the crown, the stays and chains, and the escape stair. Services are in _f.
 
 The crown is a raking steel headframe, like the winding gear over the old Bengal coal shafts: it lowers instruments and crews beside the
 rift on ropes over two spoked sheaves. Its lean and its wheels are what you recognise from far away.

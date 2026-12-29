@@ -16,6 +16,7 @@ from pwkit import piece
 FRONT, UP = (0, -1, 0), (0, 0, 1)
 SIDE = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 PAVE = "gatetower_paving"
+CON = "gatetower_precast"      # small castings and flatwork: no pour lines, unlike the shaft
 
 
 @piece("kit.gatetower.plaza_drain")
@@ -27,7 +28,7 @@ def _(p):
         for y0, y1 in ((-2.0, -2 + a), (-2 + a, -2 + 2 * a), (-2 + 2 * a, -0.31), (0.31, 2 - 2 * a), (2 - 2 * a, 2 - a), (2 - a, 2.0)):
             flags.append(((-2 + a * i + 0.005, y0 + 0.005, 0.02), (-2 + a * (i + 1) - 0.005, y1 - 0.005, 0.12 + p.rng.uniform(-0.004, 0.003))))
     cubes(p, PAVE, flags, 0.006, 2)
-    cubes(p, "packed_earth", [((-2, s * 1.155 - 0.845, 0), (2, s * 1.155 + 0.845, 0.098)) for s in (-1, 1)], 0)
+    cubes(p, "gatetower_soil", [((-2, s * 1.155 - 0.845, 0), (2, s * 1.155 + 0.845, 0.098)) for s in (-1, 1)], 0)
     cubes(p, CON, [((-2, s * 0.275 - 0.03, -0.35), (2, s * 0.275 + 0.03, 0.112)) for s in (-1, 1)], 0.006)
     cubes(p, "drain", [((-2, -0.246, -0.36), (2, 0.246, -0.30))], 0)
     for i in range(8):
@@ -101,7 +102,7 @@ def _(p):
                 continue
             slabs.append(((-2 + 0.5 * i + 0.006, -1.02 + 0.5 * k + 0.006, -0.02), (-2 + 0.5 * (i + 1) - 0.006, -1.02 + 0.5 * (k + 1) - 0.006, 0.105 + p.rng.uniform(-0.012, 0.010))))
     cubes(p, PAVE, slabs, 0.007, 2)
-    cubes(p, "packed_earth", [((-2, -1.03, -0.05), (2, 0.0, 0.075))], 0)
+    cubes(p, "gatetower_soil", [((-2, -1.03, -0.05), (2, 0.0, 0.075))], 0)
 
 
 @piece("kit.gatetower.bollard")
@@ -286,7 +287,7 @@ def _(p):
     for a, b in (((-w, -d, 0), (w, -d + 0.09, h)), ((-w, d - 0.09, 0), (w, d, h)), ((-w, -d + 0.09, 0), (-w + 0.09, d - 0.09, h)), ((w - 0.09, -d + 0.09, 0), (w, d - 0.09, h))):
         cubes(p, CON, [(a, b)], 0.018, 3)
     cubes(p, "wall_cream", [((-w - 0.006, -d - 0.006, h - 0.13), (w + 0.006, -d + 0.03, h + 0.004)), ((-w - 0.006, d - 0.03, h - 0.13), (w + 0.006, d + 0.006, h + 0.004)), ((-w - 0.006, -d + 0.03, h - 0.13), (-w + 0.03, d - 0.03, h + 0.004)), ((w - 0.03, -d + 0.03, h - 0.13), (w + 0.006, d - 0.03, h + 0.004))], 0.010, 2)
-    p.sheet(lambda u, v: (-0.93 + 1.86 * u, -0.33 + 0.66 * v, h - 0.075 + 0.03 * noise.noise(Vector((u * 9, v * 4, 2)))), 30, 10, "packed_earth", (1.86, 0.66))
+    p.sheet(lambda u, v: (-0.93 + 1.86 * u, -0.33 + 0.66 * v, h - 0.075 + 0.03 * noise.noise(Vector((u * 9, v * 4, 2)))), 30, 10, "gatetower_soil", (1.86, 0.66))
     stems, leaves = [], {"leaf_dark": [], "leaf_light": []}
     rng = p.rng
     for i in range(17):
@@ -300,17 +301,17 @@ def _(p):
             for k in range(1, 5):
                 q.append(Vector((x + dx * k / 4 + rng.uniform(-0.015, 0.015), y + dy * k / 4 + rng.uniform(-0.015, 0.015), h - 0.08 + H * k / 4)))
             stems.append(q)
-            for _k in range(26):
+            for _k in range(34):
                 j = rng.randrange(1, 4)
                 at = q[j].lerp(q[j + 1], rng.random())
-                leaves["leaf_light" if rng.random() < 0.25 else "leaf_dark"].append((at, Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.3, 0.9))).normalized(), rng.uniform(0.028, 0.055)))
+                leaves["leaf_light" if rng.random() < 0.45 else "leaf_dark"].append((at, Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.3, 0.9))).normalized(), rng.uniform(0.045, 0.085)))
     for q in stems:
         p.tube([tuple(v) for v in q], 0.0045, "bark", sides=8)
     for mat, items in leaves.items():
         bm = bmesh.new()
         layer = bm.loops.layers.uv.new("UVMap")
         for at, d, L in items:
-            s = d.cross(Vector((0.2, 0.1, 1))).normalized() * L * 0.28
+            s = d.cross(Vector((0.2, 0.1, 1))).normalized() * L * 0.36
             n = s.cross(d).normalized() * L * 0.10
             v = [bm.verts.new(at + o) for o in (Vector(), d * L * 0.5 + s + n, d * L, d * L * 0.5 - s + n, d * L * 0.5 - n * 0.4)]
             for f in ((0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 3), (2, 1, 3)):
@@ -325,12 +326,11 @@ def _(p):
     """A half used cable drum on chocks, 1.25 across, 0.85 wide."""
     first = len(p.objects)
     for s in (-1, 1):
-        for i in range(8):
+        for i in range(8):  # boards sawn to the circle
             z = -0.625 + 0.157 * i
-            zz = z + 0.076
-            half = math.sqrt(max(0.0, 0.625 ** 2 - max(abs(z), abs(z + 0.152)) ** 2))
-            p.box((-half, s * 0.40 - 0.02, z), (half, s * 0.40 + 0.02, z + 0.152), "wood_grey", bevel=0.004, grain="x", jitter=0.002)
-            del zz
+            zs = [max(-0.6245, z) + (min(0.6245, z + 0.153) - max(-0.6245, z)) * k / 5 for k in range(6)]
+            e = [math.sqrt(0.625 ** 2 - v * v) for v in zs]
+            p.extrude([(a, v) for a, v in zip(e, zs)] + [(-a, v) for a, v in zip(e[::-1], zs[::-1])], 0.040, "wood_grey" if (i + s) % 3 else "wood_dark", at=s * 0.40 - 0.02, bevel=0.003)
         p.tube(ringpts((0, s * 0.425, 0), 0.60, 44), 0.012, FORGED, sides=8, closed=True)
     rods(p, "wood_grey", [((0, -0.40, 0), (0, 0.40, 0))], 0.24, 32)
     turns = [((0.27 + 0.045 * L) * math.cos(t), -0.35 + 0.045 * (t / math.tau) % 0.70 if L % 2 == 0 else 0.35 - 0.045 * (t / math.tau) % 0.70, (0.27 + 0.045 * L) * math.sin(t)) for L in (3,) for t in [math.tau * i / 24 for i in range(24 * 15)]]

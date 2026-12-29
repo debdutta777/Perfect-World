@@ -12,6 +12,7 @@ from kit_gatetower_lib import (AMBER, CON, CON_D, CON_N, FORGED, GALV, GREY, HAZ
 from pwkit import piece
 
 FRONT, UP = (0, -1, 0), (0, 0, 1)
+CON = "gatetower_precast"      # small castings and flatwork: no pour lines, unlike the shaft
 SIDE = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
 
@@ -47,8 +48,8 @@ def _(p):
 
 
 # ------------------------------------------------------------ plaza
-def flags(p, band):
-    """4 x 4 m of cast flags on sand, laid by hand: small lips, two or three newer mends; 'band' adds a red row along the front edge."""
+def flags(p, band, mends=False):
+    """4 x 4 m of cast flags on sand, laid by hand: small lips; mends: a few newer flags and one broken across; 'band' adds a red row along the front edge."""
     n = 6
     a = 4.0 / n
     lots = {"gatetower_paving": [], "gatetower_paving_red": [], CON_N: []}
@@ -56,17 +57,26 @@ def flags(p, band):
         for k in range(n):
             x, y = -2 + a * i, -2 + a * k
             h = 0.12 + p.rng.uniform(-0.004, 0.003)
-            m = "gatetower_paving_red" if band and k == 0 else CON_N if p.rng.random() < 0.06 else "gatetower_paving"
+            m = "gatetower_paving_red" if band and k == 0 else CON_N if mends and p.rng.random() < 0.07 else "gatetower_paving"
+            if mends and (i, k) == (3, 2):  # broken in three, the pieces have settled
+                for q, dz in (([(0.005, 0.005), (a - 0.005, 0.005), (a - 0.005, 0.22), (0.30, 0.31), (0.005, 0.18)], 0.0), ([(0.005, 0.19), (0.295, 0.32), (0.36, a - 0.005), (0.005, a - 0.005)], -0.012), ([(a - 0.005, 0.23), (a - 0.005, a - 0.005), (0.37, a - 0.005), (0.305, 0.325)], -0.006)):
+                    prisms(p, m, [(Matrix.Translation((x, y, 0.02)), q, h - 0.02 + dz)], 0.004)
+                continue
             lots[m].append(((x + 0.005, y + 0.005, 0.02), (x + a - 0.005, y + a - 0.005, h)))
     for m, v in lots.items():
         if v:
             cubes(p, m, v, 0.006, 2)
-    cubes(p, "packed_earth", [((-2, -2, 0), (2, 2, 0.098))], 0)
+    cubes(p, "gatetower_soil", [((-2, -2, 0), (2, 2, 0.098))], 0)
 
 
 @piece("kit.gatetower.plaza_tile")
 def _(p):
     flags(p, False)
+
+
+@piece("kit.gatetower.plaza_tile_b")
+def _(p):
+    flags(p, False, True)
 
 
 @piece("kit.gatetower.plaza_tile_band")
