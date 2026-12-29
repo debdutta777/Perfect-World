@@ -22,7 +22,7 @@ All fourteen are required (planar reflection was named twice). "Written" means t
 | Procedural instancing | Partly written: art pieces are drawn as instances, but the city generator is still the old block grid | Every repeated part of the city: windows, balconies, kerbs, poles, trees, stalls. Placed by seeded rules from real map data | The same seed gives the same city; no two neighbouring houses match; draw calls stay inside the budget |
 | PBR materials | Written: base colour, normal, roughness, metallic, occlusion and height per surface | Everything. No flat-coloured surface in a finished area | A picture check in noon sun, shade and rain shows believable stone, metal, paint, cloth and wood |
 | Emissive lighting | Written for simple lamps and glowing panels | Windows, shop signs, tube lights, lamps, vehicle lights, screens, gate-tower rift and warning lamps | Lights nearby surfaces through Lumen at night; important lamps also get a real light, because small emissive shapes alone are noisy |
-| Motion blur | Missing | Light, per-object blur on vehicles, wheels, fast swings and quick camera turns | Off by a switch in options; low by default in first person; never smears text or the reading view |
+| Motion blur | Deliberately set to 0 in `PerfectWorldSky.cpp:155`; no option yet | Light, per-object blur on vehicles, wheels, fast swings and quick camera turns | Off by a switch in options; low by default in first person; never smears text or the reading view |
 
 ## Two rules
 
