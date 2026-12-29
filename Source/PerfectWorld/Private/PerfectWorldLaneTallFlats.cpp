@@ -1,5 +1,8 @@
 #include "PerfectWorldLaneTallFlats.h"
 
+#include "PerfectWorldLaneFurniturePieces.h"
+#include "PerfectWorldLaneObjects.h"
+
 namespace PWLane
 {
 namespace
@@ -20,7 +23,10 @@ void T6Interior(FLaneScene& S, const FLaneBuilding& B, const LI::InteriorLayout&
         T6Box(S, B, W.WallId.find("partition") != std::string::npos ? ELaneColour::PlasterPale : B.Wall,
               W.Plan, Floor + W.W0, Floor + W.W1);
     for (const auto& P : L.Pieces)
+    {
+        const FLanePieceScope Art(S.Blocks, FurniturePieces(B, L, P));
         T6Box(S, B, KitColour(P.Palette), P.Footprint, Floor + P.H0, Floor + P.H1, P.Solid);
+    }
     for (const auto& O : L.Openings)
     {
         const bool AlongU = O.Plan.Width() > O.Plan.Depth();
@@ -46,6 +52,7 @@ void T6Interior(FLaneScene& S, const FLaneBuilding& B, const LI::InteriorLayout&
         // the shaft receives a light at the upper ceiling instead. Ground unit fittings stay intact.
         if (Ground && Light.U >= 485 && Light.U <= 615) continue;
         const double Z = Floor + L.ClearHeightCm;
+        const FLanePieceScope Art(S.Blocks, CeilingLightPiece(B.Frame, Light.U, Light.V, Z));
         T6Box(S, B, ELaneColour::TrimLight, {Light.U - 11, Light.U + 11, Light.V - 11, Light.V + 11}, Z - 4, Z, false);
         T6Box(S, B, ELaneColour::GlassLit, {Light.U - 8, Light.U + 8, Light.V - 8, Light.V + 8}, Z - 8, Z - 4, false);
         FLaneRoomLight Spec;

@@ -183,6 +183,8 @@ void ScLineRoom(FScBuilt& B, const FString& Id, double X0, double Y0, double X1,
 void ScFan(FScBuilt& B, const FString& Id, double X, double Y)
 {
     const double Cz = ScFloorZ(1) - ScSlab;
+    // The blades are tilted boxes without a part record, so the fan is scoped here and not in ScDressCampus.
+    const PWLane::FLanePieceScope Art(B.Blocks, PWArt::PlacePieceAt(TEXT("kit.school.ceiling_fan_school"), FVector(X, Y, Cz), FVector(0.0, -1.0, 0.0)));
     ScColumn(B, *(Id + TEXT(".rod")), ELaneColour::TrimDark, X, Y, 6.0, 6.0, Cz - 38.0, Cz);
     ScColumn(B, *(Id + TEXT(".hub")), ELaneColour::TrimDark, X, Y, 18.0, 18.0, Cz - 46.0, Cz - 38.0);
     for (int32 I = 0; I < 3; ++I)

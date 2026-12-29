@@ -93,6 +93,7 @@ struct FScPart
     FName Id;
     PWLane::ELaneColour Colour = PWLane::ELaneColour::WallCream;
     FBox Box;
+    int32 Index = INDEX_NONE; // its place among the boxes of this colour in FScBuilt::Blocks
 };
 
 /** True when the lane's collision table blocks the walking player for this colour (walls, ground, paving, prop and barrier). */
@@ -159,14 +160,21 @@ struct FScBuilt
 /** Builds the whole campus into Out. False (and Out empty) when the plan's school is not valid. */
 bool ScBuildCampus(FScBuilt& Out, const FScCampus& Campus);
 
+/**
+ * Names the kit meshes that may stand in for the built parts, found by part id (PerfectWorldSchoolCampusArt.cpp). The parts and the
+ * collision do not change; where a mesh is not installed its boxes are drawn as before. Call once, between the build and the commit.
+ */
+void ScDressCampus(FScBuilt& Built);
+
 // ---- Spawn ----
 
 /** What SpawnSchoolCampus made. */
 struct FScSpawnResult
 {
     bool bBuilt = false;
-    int32 Instances = 0;
+    int32 Instances = 0; // boxes built, whether drawn or replaced by a mesh piece
     int32 Components = 0;
+    PWLane::FLaneArtStats Art; // what the mesh pieces replaced; all zero without the art
     AActor* BlocksActor = nullptr;
     APWSchoolGateActor* Gate = nullptr;
     APWSchoolBoardActor* Board = nullptr;

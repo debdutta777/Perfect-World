@@ -1,15 +1,8 @@
 #include "PerfectWorldBlockTestGameMode.h"
 
-#include "Components/DirectionalLightComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
-#include "Components/ExponentialHeightFogComponent.h"
-#include "Components/SkyAtmosphereComponent.h"
-#include "Components/SkyLightComponent.h"
-#include "Engine/DirectionalLight.h"
-#include "Engine/ExponentialHeightFog.h"
-#include "Engine/SkyLight.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
@@ -26,20 +19,12 @@
 #include "PerfectWorldLaneInteriors.h"
 #include "PerfectWorldPlayerCharacter.h"
 #include "PerfectWorldPlayerController.h"
+#include "PerfectWorldSky.h"
 #include "PerfectWorldLaneLifePersistence.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
 {
-// Early morning: the sun sits low and rakes along the lane (+X) from behind the start camera, a little toward +Y,
-// so the right-hand facades catch it warmly while the left-hand row and the ground floors stay in shade.
-constexpr float EnMorningSunPitch = -15.0f;
-constexpr float EnMorningSunYaw = 30.0f;
-
-// Light haze for depth, not murk. Tune these two first if the distance looks too clear or too milky.
-constexpr float EnMorningFogDensity = 0.012f;
-constexpr float EnMorningFogHeightFalloff = 0.25f;
-
 // A short floor probe keeps an airborne save from being teleported to a different storey.
 bool Pb2StandingCentre(APerfectWorldPlayerCharacter& Pawn, const FVector& Desired, FVector& Centre)
 {
@@ -216,48 +201,12 @@ void APerfectWorldBlockTestGameMode::BuildLane()
 
 void APerfectWorldBlockTestGameMode::BuildSkyAndSun()
 {
-    UWorld* World = GetWorld();
-    if (World == nullptr)
+    // Sun, sky, haze and exposure live in one place and follow the life's clock.
+    if (UWorld* World = GetWorld())
     {
-        return;
-    }
-
-    // The engine Entry map is empty and unlit: add an atmosphere, a sun that
-    // drives it, and a sky light that captures it in real time.
-    World->SpawnActor<ASkyAtmosphere>();
-
-    ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(FVector::ZeroVector, FRotator(EnMorningSunPitch, EnMorningSunYaw, 0.0f));
-    if (Sun != nullptr)
-    {
-        if (UDirectionalLightComponent* SunLight = Cast<UDirectionalLightComponent>(Sun->GetLightComponent()))
+        if (UPWSkySubsystem* Sky = World->GetSubsystem<UPWSkySubsystem>())
         {
-            SunLight->SetMobility(EComponentMobility::Movable);
-            SunLight->SetAtmosphereSunLight(true);
-        }
-    }
-
-    ASkyLight* Sky = World->SpawnActor<ASkyLight>();
-    if (Sky != nullptr)
-    {
-        if (USkyLightComponent* SkyLight = Sky->GetLightComponent())
-        {
-            SkyLight->SetMobility(EComponentMobility::Movable);
-            SkyLight->bRealTimeCapture = true;
-            SkyLight->MarkRenderStateDirty();
-            SkyLight->RecaptureSky();
-        }
-    }
-
-    // A thin, low-lying haze so the far blocks fall back into the morning air.
-    AExponentialHeightFog* Fog = World->SpawnActor<AExponentialHeightFog>(FVector(0.0, 0.0, PWLane::GroundZ), FRotator::ZeroRotator);
-    if (Fog != nullptr)
-    {
-        if (UExponentialHeightFogComponent* FogComponent = Fog->GetComponent())
-        {
-            FogComponent->SetFogDensity(EnMorningFogDensity);
-            FogComponent->SetFogHeightFalloff(EnMorningFogHeightFalloff);
-            FogComponent->SetStartDistance(1000.0f);
-            FogComponent->SetFogMaxOpacity(0.75f);
+            Sky->Build();
         }
     }
 }

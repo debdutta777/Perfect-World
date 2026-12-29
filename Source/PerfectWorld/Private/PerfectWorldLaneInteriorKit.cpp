@@ -1,6 +1,8 @@
 #include "PerfectWorldLaneInteriorKit.h"
 
 #include "Doors.h"
+#include "PerfectWorldLaneFurniturePieces.h"
+#include "PerfectWorldLaneObjects.h"
 
 #include <algorithm>
 
@@ -133,6 +135,7 @@ void IkDressOpening(FLaneBlocks& K, const FLaneFrame& F, const LI::InteriorLayou
 void IkAddLight(FLaneScene& S, const FLaneFrame& F, const LI::InteriorLayout& L, const LI::LightSpec& Spec)
 {
     const double Ceiling = IkW(L, L.ClearHeightCm);
+    const FLanePieceScope Art(S.Blocks, CeilingLightPiece(F, Spec.U, Spec.V, Ceiling));
     S.Blocks.Box(ELaneColour::TrimLight, F.Pt(Spec.U - 11.0, Spec.V - 11.0, Ceiling - 4.0), F.Pt(Spec.U + 11.0, Spec.V + 11.0, Ceiling));
     S.Blocks.Box(ELaneColour::GlassLit, F.Pt(Spec.U - 8.0, Spec.V - 8.0, Ceiling - 8.0), F.Pt(Spec.U + 8.0, Spec.V + 8.0, Ceiling - 4.0));
     FLaneRoomLight Light;
@@ -280,6 +283,7 @@ void BuildInteriorKit(FLaneScene& S, const FLaneBuilding& B, const LI::InteriorL
     {
         const double W0 = FloorW + Piece.H0;
         const double W1 = FloorW + Piece.H1;
+        const FLanePieceScope Art(K, FurniturePieces(B, L, Piece));
         IkBox(K, F, KitColour(Piece.Palette, ELaneColour::WoodLight), Piece.Footprint, W0, W1);
         if (Piece.Solid)
         {

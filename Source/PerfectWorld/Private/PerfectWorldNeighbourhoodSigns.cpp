@@ -59,7 +59,14 @@ int32 NsSignboard(FNsSink& K, const FLaneFrame& F, double U0, double U1, double 
         return 0;
     }
     // The board stands 6 cm proud of the face on a thin trim frame; lettering stands another 2 cm proud.
-    K.Add(F, ELaneColour::TrimDark, U0 - 3.0, U1 + 3.0, -4.0, -1.0, W0 - 3.0, W1 + 3.0);
+    {
+        // The mesh is the steel tray, its cleats and lamps, sunk so that its blank panel (6.8 out from its back) lies behind the coloured
+        // board, which stays with its letters: the sign must read the same with or without the art. A long board is several trays in a row.
+        constexpr double TrayBack = 1.3;
+        const FLanePieceScope Art(K.GetBlocks(), PWArt::TilePiece(TEXT("kit.facade.sign_board_300"),
+                                                                  F.Env(U0 - 3.0, U1 + 3.0, TrayBack, TrayBack, W0 - 3.0, W1 + 3.0), F.Front()));
+        K.Add(F, ELaneColour::TrimDark, U0 - 3.0, U1 + 3.0, -4.0, -1.0, W0 - 3.0, W1 + 3.0);
+    }
     K.Add(F, Board, U0, U1, -6.0, -4.0, W0, W1);
     constexpr double Margin = 6.0;
     for (double Px = 6.0; Px >= 2.0; Px -= 1.0)
