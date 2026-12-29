@@ -6,7 +6,7 @@ public class PerfectWorldEditorTarget : TargetRules
     public PerfectWorldEditorTarget(TargetInfo Target) : base(Target)
     {
         Type = TargetType.Editor;
-        DefaultBuildSettings = BuildSettingsVersion.V7;
+        DefaultBuildSettings = BuildSettingsVersion.V8;
         IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
         ExtraModuleNames.AddRange(new[] { "PerfectWorldCore", "PerfectWorld" });
     }
