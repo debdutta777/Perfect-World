@@ -1,0 +1,142 @@
+"""The HLSL of the Perfect World materials, as text only, so that check_shaders.py can compile and run it without Unreal.
+
+Every block is the body of one Custom node. Two rules keep them safe on Unreal 5.9: vector conditions use select(), because Lumen's
+card capture and some Nanite shaders are compiled as HLSL 2021, where "vector ? a : b" is an error; and FRAME uses no swizzles,
+so the same text also compiles as C++ in the test.
+"""
+
+# The texture frame of a face with world normal N. T is the direction of U, B the direction of V (image down).
+#   wall or slope: T = cross(up, H) with H the horizontal heading of N, so T is unit length and lies in the wall at any angle;
+#                  B points down the slope and is exactly (0, 0, -1) on an upright wall. UV = (dot(P, T), dot(P, B)) = (.., -P.z).
+#   flat (N within about 11.5 degrees of up or down): there is no heading, so T and B are world X and Y.
+# Heading and tilt are rounded to 1/64 and 1/32 of a turn. P is thousands of centimetres long, so a normal that varies over a bevel
+# or a round column would otherwise slide the texture by metres. Rounding costs a stretch of 0.12 % (heading) and 0.5 % (tilt).
+# Limit: on a round wall the texture jumps sideways at every step, 5.625 degrees apart. check_kit.py --seams lists where. Bent sheets use
+# the mesh UV for that reason (BENT in pw_plan.py); any other round piece that shows it needs UseMeshUV in its surface row.
+FRAME = """
+float Level = sqrt(N.x * N.x + N.y * N.y);
+float3 T = float3(1.0, 0.0, 0.0);
+float3 B = float3(0.0, 1.0, 0.0);
+if (Level >= 0.2)
+{
+    float HeadStep = 0.0981747704;
+    float TiltStep = 0.1963495408;
+    float Turn = round(atan2(N.y, N.x) / HeadStep);
+    float Yaw = (Turn < -31.5 ? 32.0 : Turn) * HeadStep;
+    float Tilt = round(atan2(N.z, Level) / TiltStep) * TiltStep;
+    T = float3(-sin(Yaw), cos(Yaw), 0.0);
+    B = float3(cos(Yaw) * sin(Tilt), sin(Yaw) * sin(Tilt), -cos(Tilt));
+}
+"""
+
+PROJECT = FRAME + """
+float2 UV = float2(dot(P, T), dot(P, B)) * 0.01;
+return lerp(UV, MeshUV, UseMesh) / max(Tile, 0.01);
+"""
+
+
+def noise_uv(metres_u, metres_v):
+    return FRAME + f"\nreturn float2(dot(P, T) / {metres_u * 100.0:.1f}, dot(P, B) / {metres_v * 100.0:.1f});\n"
+
+
+BEND = "return float3(S.xy * Strength, S.z);"
+
+# Turns the sampled normal S (already scaled by NormalStrength) into world space. World-mapped faces use the frame above, squared up
+# against the real normal, so that bevels keep their shading. Mesh-mapped faces use the mesh's own tangents (MeshN).
+TO_WORLD = FRAME + """
+float3 TT = normalize(T - N * dot(N, T));
+float3 BB = B - N * dot(N, B);
+BB = normalize(BB - TT * dot(TT, BB));
+float3 W = TT * S.x + BB * S.y + N * S.z;
+return normalize(lerp(W, MeshN, UseMesh));
+"""
+
+# Rain streaks fall from the top of a wall, dirt splashes up from the ground, and everything varies slowly over metres.
+WEATHER = """
+float Wall = 1.0 - saturate((abs(N.z) - 0.35) * 4.0);
+float Slow = Noise0.r * 0.6 + Noise1.r * 0.4;
+float Streak = saturate((StreakTex.g - 0.42) * 3.2) * Wall * Streaks;
+float Up = saturate(1.0 - (P.z - GroundZ) / 75.0);
+float Splash = Wall * Splashes * saturate(Up * 1.5 - 0.5 + (Slow - 0.5) * 1.4);
+float Macro = 1.0 + (Slow - 0.5) * 2.0 * MacroAmount;
+return float4(Macro, Streak, Splash, Wall);
+"""
+
+COLOUR = """
+float3 C = lerp(BC.rgb, BC.rgb * Tint * TintNorm, BC.a * TintAmount);
+C *= W.x;
+C = lerp(C, C * float3(0.42, 0.40, 0.36), W.y * 0.75);
+C = lerp(C, C * float3(0.50, 0.46, 0.38), W.z * 0.80);
+float Porous = saturate(Rough * 1.25 - 0.2);
+return C * lerp(1.0, lerp(0.92, 0.58, Porous), Wet);
+"""
+
+ROUGH = """
+float R = saturate(ORMH.g + Bias + W.y * 0.06 + W.z * 0.05);
+float Flat = 1.0 - W.w;
+float Puddle = Flat * saturate((Wet - 0.45) * 2.2) * saturate((0.52 - ORMH.a) * 6.0);
+return lerp(lerp(R, R * 0.55, Wet), 0.06, Puddle);
+"""
+
+PICK_TINT = "return dot(I, float3(1.0, 1.0, 1.0)) > 0.001 ? I : T;"
+
+# Looks through the pane into an imagined room: intersects the view ray with a box behind the glass, then shades its
+# walls, floor and ceiling. Costs a few instructions, needs no geometry, and gives every window depth and parallax.
+ROOM = """
+float3 V = normalize(P - Cam);
+float2 Head = N.xy / max(length(N.xy), 0.001);
+float3 U = float3(-Head.y, Head.x, 0.0);
+float2 Q = float2(dot(P, U), P.z) / float2(320.0, 300.0);
+float2 Cell = floor(Q), F = frac(Q);
+float3 D = float3(dot(V, U) / 320.0, V.z / 300.0, max(-dot(V, N), 0.02) / 380.0);
+float2 Edge = select(D.xy > 0.0, float2(1.0, 1.0), float2(0.0, 0.0));
+float2 Slope = select(abs(D.xy) < 1e-5, float2(1e-5, 1e-5), D.xy);
+float3 Far = float3((Edge - F) / Slope, 1.0 / D.z);
+float T = min(min(Far.x, Far.y), Far.z);
+float3 Hit = float3(F + D.xy * T, D.z * T);
+float R = frac(sin(dot(Cell + floor(dot(P, abs(N)) / 900.0), float2(12.9898, 78.233))) * 43758.5453);
+float3 Wall = lerp(float3(0.42, 0.36, 0.26), float3(0.24, 0.33, 0.31), R);
+float3 Ends = D.y > 0.0 ? float3(0.62, 0.62, 0.62) : float3(0.20, 0.08, 0.06);
+float3 C = Far.z <= min(Far.x, Far.y) ? Wall : (Far.x < Far.y ? Wall * 0.8 : Ends);
+float Cupboard = step(0.52 + 0.2 * R, Hit.x) * step(Hit.x, 0.80 + 0.12 * R) * step(Hit.y, 0.62) * step(0.93, Hit.z);
+C = lerp(C, float3(0.09, 0.05, 0.03), Cupboard);
+float Curtain = smoothstep(0.30 + 0.14 * R, 0.24 + 0.14 * R, abs(F.x - (R > 0.5 ? 0.10 : 0.90)));
+float Fold = 0.72 + 0.28 * sin(Q.x * 190.0 + sin(Q.y * 5.0) * 1.4);
+float3 Cloth = lerp(float3(0.42, 0.13, 0.09), float3(0.50, 0.42, 0.22), frac(R * 7.0)) * Fold;
+float Fall = saturate(1.15 - 0.75 * Hit.z);
+return lerp(C * Fall, Cloth, Curtain * step(0.35, frac(R * 3.0)));
+"""
+
+GLOW = "return Room * Pane * (Lamp * Lit + Day);"
+
+# A prop's texture set is unwrapped for that prop, so it is read straight through UV0 with no tiling, no world projection and
+# no streaks or splash. It still gets wet with everything else. BC alpha is opacity here, not a tint mask.
+PROP_COLOUR = """
+float3 C = BC.rgb * Tint;
+float Porous = saturate(Rough * 1.25 - 0.2) * (1.0 - Metal);
+return C * lerp(1.0, lerp(0.95, 0.62, Porous), Wet);
+"""
+
+PROP_ROUGH = "float R = saturate(Rough + Bias); return lerp(R, max(R * 0.55, 0.08), Wet);"
+
+# Leaves lose a little brightness to the light they pass on; the glow keeps the leaf's own colour, shifted towards yellow.
+LEAF_GLOW = "return saturate(BC.rgb * float3(1.25, 1.35, 0.55) * Amount);"
+
+# Every node as (title, body, result size, {input: size}): what the masters wire up, and what the test compiles.
+NODES = {
+    "Project": (PROJECT, 2, dict(P=3, N=3, MeshUV=2, UseMesh=1, Tile=1)),
+    "Noise11": (noise_uv(11.0, 11.0), 2, dict(P=3, N=3)),
+    "Noise4": (noise_uv(3.7, 3.7), 2, dict(P=3, N=3)),
+    "NoiseStreak": (noise_uv(1.6, 17.0), 2, dict(P=3, N=3)),
+    "Bend": (BEND, 3, dict(S=3, Strength=1)),
+    "WorldNormal": (TO_WORLD, 3, dict(S=3, N=3, MeshN=3, UseMesh=1)),
+    "Weather": (WEATHER, 4, dict(P=3, N=3, Noise0=3, Noise1=3, StreakTex=3, Streaks=1, Splashes=1, MacroAmount=1, GroundZ=1)),
+    "Colour": (COLOUR, 3, dict(BC=4, Tint=3, TintNorm=3, TintAmount=1, W=4, Wet=1, Rough=1)),
+    "Roughness": (ROUGH, 1, dict(ORMH=4, W=4, Wet=1, Bias=1)),
+    "InstanceTint": (PICK_TINT, 3, dict(I=3, T=3)),
+    "Room": (ROOM, 3, dict(P=3, N=3, Cam=3)),
+    "Glow": (GLOW, 3, dict(Room=3, Pane=3, Lamp=3, Lit=1, Day=1)),
+    "PropColour": (PROP_COLOUR, 3, dict(BC=4, Tint=3, Rough=1, Metal=1, Wet=1)),
+    "PropRoughness": (PROP_ROUGH, 1, dict(Rough=1, Bias=1, Wet=1)),
+    "LeafGlow": (LEAF_GLOW, 3, dict(BC=4, Amount=1)),
+}

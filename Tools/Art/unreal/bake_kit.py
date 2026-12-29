@@ -1,15 +1,15 @@
-"""Bakes surfaces and mesh families into /Game/PW, then reopens every mesh and checks it against its Blender manifest.
+"""Bakes surfaces and mesh families into /Game/PW, then reopens every mesh and checks it against its Blender listing.
 
-Runs in a commandlet. Settings come from the environment, so that a long bake can be split and resumed:
-  PW_ART    Tools/Art folder            PW_TEX  packed textures          PW_FBX  folder with one subfolder per family
-  PW_STAGE  comma list of: surfaces, meshes, verify   (default: all)
-  PW_FAMILY comma list of subfolders of PW_FBX        (default: all; "." is the top folder)
-  PW_REPORT where to write the JSON report
-A problem is logged as "PWART ..." at error level and listed in the report; the last line is BAKE_OK or BAKE_BAD.
+Started by Scripts/pipeline/import_art.ps1 in a commandlet. Safe to stop and to run again: each finished asset is written to a
+state file with the hash of its sources, and only what is missing, changed or damaged is made again. Settings are in the environment:
+  PW_ART     Tools/Art folder            PW_TEX  packed textures          PW_FBX  folder with one subfolder for each family
+  PW_STAGE   comma list of: surfaces, meshes, verify    (default: all). "surfaces" compiles shaders and needs -AllowCommandletRendering
+  PW_FAMILY  comma list of subfolders of PW_FBX         (default: all)
+  PW_SURFACES "all" for every row of every table; the default is what the chosen families and the test scene use, and
+             always every surface of the game's own boxes
+  PW_FORCE   1 makes everything again                   PW_REPORT  where to write the JSON report
+A problem is logged as "PWART ..." at error level and listed in the report; the last line is BAKE_OK, BAKE_BAD or BAKE_FAIL.
 """
-import hashlib
-import importlib
-import json
 import os
 import sys
 import time
@@ -17,18 +17,20 @@ import traceback
 
 import unreal
 
-ART = os.environ["PW_ART"]
+ART, TEX, FBX = os.environ["PW_ART"], os.environ["PW_TEX"], os.environ["PW_FBX"]
+sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(ART, "unreal"))
 import pw_materials as pm  # noqa: E402
 import pw_meshes as pk  # noqa: E402
+import pw_plan as plan  # noqa: E402
+import pw_scene  # noqa: E402
 
-importlib.reload(pm)
-importlib.reload(pk)
-
-TEX, FBX = os.environ["PW_TEX"], os.environ["PW_FBX"]
-EAL = unreal.EditorAssetLibrary
-KIT = f"{pm.ROOT}/Kit"
-TOLERANCE_CM = 0.6
+SAVED = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir())
+CONTENT = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir())
+STATE = plan.State(os.path.join(SAVED, "PWArt", "bake_state.json"), CONTENT)
+FORCE = os.environ.get("PW_FORCE") == "1"
+DEFAULT_SET, NOISE_SET = "limewash_aged", "cement_render"
+MASTER_SOURCES = [os.path.join(ART, "unreal", n) for n in ("pw_materials.py", "pw_shaders.py")]
 
 
 def chosen(name, everything):
@@ -39,148 +41,150 @@ def chosen(name, everything):
     return asked or everything
 
 
-def families():
-    found = ["."] if any(f.lower().endswith(".fbx") for f in os.listdir(FBX)) else []
-    return found + sorted(d for d in os.listdir(FBX) if os.path.isdir(os.path.join(FBX, d)))
+def fresh(asset, mark):
+    return not FORCE and STATE.current(asset, mark)
 
 
-def fbx_files(family):
-    folder = os.path.join(FBX, family)
-    return [os.path.join(folder, f) for f in sorted(os.listdir(folder)) if f.lower().endswith(".fbx")]
+class Tidy:
+    """Gives memory back after every few assets: a commandlet never collects by itself."""
+
+    def __init__(self, every):
+        self.every, self.count = every, 0
+
+    def step(self):
+        self.count += 1
+        if self.count % self.every == 0:
+            unreal.SystemLibrary.collect_garbage()
 
 
-def manifest(family):
-    """asset -> row. Several listings may name one asset; the newest listing wins."""
-    folder, rows = os.path.join(FBX, family), {}
-    listings = [os.path.join(folder, f) for f in os.listdir(folder) if f.endswith(".json")]
-    for path in sorted(listings, key=os.path.getmtime):
-        with open(path, encoding="utf-8") as handle:
-            for row in json.load(handle):
-                rows[row["asset"]] = row
-    return rows
+def wanted_surfaces(rows, folders):
+    if os.environ.get("PW_SURFACES") == "all":
+        return sorted(rows), []
+    ids = {"concrete"} | plan.box_surfaces(ART)  # concrete is also the ground of the test level
+    for family in folders:
+        for row in plan.manifest(FBX, family).values():
+            ids |= set(row["slots"])
+    if "northfacade" in folders:
+        ids |= {p["skin"] for p in pw_scene.placements(FBX) if p["skin"]}
+    return sorted(ids & set(rows)), [f"surface {i} is in no table" for i in sorted(ids - set(rows))]
 
 
-def use_fbx_importer():
-    """UE 5.8 may route FBX through Interchange, which ignores FbxImportUI. Choose the importer whose options we set."""
-    unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
+def bake_surfaces(folders):
+    rows, tidy = plan.surface_rows(ART), Tidy(9)
+    ids, problems = wanted_surfaces(rows, folders)
+    plans = {i: plan.surface_plan(rows[i], TEX)[0] for i in ids}
+
+    def maps(name):
+        out = {}
+        for path, suffix in zip(plan.texture_files(TEX, name), plan.MAPS):
+            stem = os.path.splitext(os.path.basename(path))[0]
+            asset = f"{plan.ROOT}/Textures/{stem}"
+            mark = plan.stamp("texture", plan.file_hash(path), plan.MAX_TEXTURE)
+            if not fresh(asset, mark):
+                pm.import_texture(path, f"{plan.ROOT}/Textures")
+                STATE.finish(asset, mark)
+                tidy.step()
+            out[suffix] = asset
+        return out
+
+    def load(paths):
+        return {suffix: unreal.EditorAssetLibrary.load_asset(path) for suffix, path in paths.items()}
+
+    # The masters come first: a wrong name or a shader error then shows in minutes, not after all textures.
+    master_mark = plan.stamp("master", [plan.file_hash(p) for p in MASTER_SOURCES])
+    start, noise = maps(DEFAULT_SET), maps(NOISE_SET)
+    masters = {}
+    for name in sorted({p["master"] for p in plans.values()} | set(plan.SCALARS)):
+        asset = f"{plan.ROOT}/Materials/{name}"
+        if not fresh(asset, master_mark):
+            pm.build_master(name, load(start), load(noise)["ORMH"])
+            STATE.finish(asset, master_mark)
+        masters[name] = asset
+    pm.log("MASTERS ready", len(masters))
+    made = 0
+    sets = {name: maps(name) for name in sorted({p["set"] for p in plans.values() if p["set"]})}
+    pm.log("TEXTURES ready", len(sets), "sets")
+    for ident in ids:
+        asset, mark = f"{plan.ROOT}/Surfaces/MI_{ident}", plan.stamp("surface", plans[ident])
+        if fresh(asset, mark):
+            continue
+        pm.build_instance(ident, plans[ident], unreal.EditorAssetLibrary.load_asset(masters[plans[ident]["master"]]),
+                          load(sets[plans[ident]["set"]]) if plans[ident]["set"] else {})
+        STATE.finish(asset, mark)
+        made += 1
+        tidy.step()
+    boxes = plan.box_surfaces(ART)
+    gone = sorted(i for i in boxes if not unreal.EditorAssetLibrary.does_asset_exist(f"{plan.ROOT}/Surfaces/MI_{i}"))
+    problems += [f"box surface {i} was not made: the game would mix textured and painted boxes" for i in gone]
+    pm.log("SURFACES", len(ids), "wanted,", made, "made; of the game's box surfaces", len(boxes) - len(gone), "of", len(boxes), "are there")
+    return problems
 
 
-def bake_surfaces():
-    rows = pm.load_rows(os.path.join(ART, "surfaces.json"))
-    textures = pm.import_textures(TEX)
-    wanted = {r["set"] for r in rows if r.get("set")}
-    absent = sorted(wanted - set(textures))
-    if absent:
-        raise RuntimeError(f"texture sets not packed: {absent}")
-    master = pm.build_surface_master(textures["limewash_aged"], textures["cement_render"]["ORMH"])
-    pm.build_instances(rows, textures, master, TEX)
-    pm.build_simple_instances(rows)
-    pm.build_prop_instances(rows, textures)
-    return [f"surface {r['id']} was not made" for r in rows if not EAL.does_asset_exist(f"{pm.ROOT}/Surfaces/MI_{r['id']}")]
-
-
-def bounds_problem(box, row):
-    """Blender's +Y becomes Unreal's -Y, so the expected Y range is mirrored. A mesh that matches only unmirrored is named as such."""
-    got = [(getattr(box.min, a), getattr(box.max, a)) for a in "xyz"]
-    low, high = row["min_cm"], row["max_cm"]
-    plain = list(zip(low, high))
-    turned = [plain[0], (-high[1], -low[1]), plain[2]]
-
-    def off(want):
-        return max(max(abs(g[0] - w[0]), abs(g[1] - w[1])) for g, w in zip(got, want))
-
-    if off(turned) <= TOLERANCE_CM:
-        return None
-    if off(plain) <= TOLERANCE_CM:
-        return "Y is not mirrored as expected: its front faces the wrong way"
-    return f"bounds {[[round(v, 1) for v in g] for g in got]} differ from {[[round(v, 1) for v in w] for w in turned]}"
+def bake_meshes(family, timing):
+    listed, problems = plan.manifest(FBX, family), []
+    made, tidy = 0, Tidy(8)
+    for stem, path in plan.fbx_files(FBX, family).items():
+        row = listed.get(stem)
+        if row is None:
+            problems.append(f"{stem}: no row in the kit_*.json listings, so it is not imported")
+            continue
+        asset, mark = f"{pk.KIT}/{stem}", plan.stamp("mesh", plan.file_hash(path), plan.mesh_plan(row), row["slots"], row["min_cm"], row["max_cm"])
+        if fresh(asset, mark):
+            continue
+        began = time.time()
+        found = pk.import_mesh(path, row)
+        problems += found
+        if not found:
+            STATE.finish(asset, mark)
+        timing[stem] = round(time.time() - began, 1)
+        made += 1
+        tidy.step()
+    pm.log("FAMILY", family, len(listed), "listed,", made, "imported,", len(problems), "problems")
+    return problems
 
 
 def verify(family):
-    problems, rows, listed = [], [], manifest(family)
-    for path in fbx_files(family):
-        stem = os.path.splitext(os.path.basename(path))[0]
-        mesh = EAL.load_asset(f"{KIT}/{stem}")
+    listed, problems = plan.manifest(FBX, family), []
+    rows, tidy = [], Tidy(20)
+    for stem, path in plan.fbx_files(FBX, family).items():
+        asset = f"{pk.KIT}/{stem}"
+        mesh = unreal.EditorAssetLibrary.load_asset(asset) if unreal.EditorAssetLibrary.does_asset_exist(asset) else None
         if not isinstance(mesh, unreal.StaticMesh):
             problems.append(f"{stem}: not in the project")
-            continue
-        source = mesh.get_editor_property("asset_import_data")
-        if not isinstance(source, unreal.FbxStaticMeshImportData):
-            problems.append(f"{stem}: imported by {type(source).__name__}, not by the FBX importer")
-        slots, translucent = [], False
-        for entry in mesh.get_editor_property("static_materials"):
-            slot = str(entry.get_editor_property("material_slot_name"))
-            material = entry.get_editor_property("material_interface")
-            slots.append(slot)
-            if material is None or material.get_name() != f"MI_{slot}":
-                problems.append(f"{stem}: slot {slot} shows {material.get_name() if material else 'nothing'}")
-            else:
-                translucent |= material.get_base_material().get_editor_property("blend_mode") == unreal.BlendMode.BLEND_TRANSLUCENT
-        nanite = bool(mesh.get_editor_property("nanite_settings").get_editor_property("enabled"))
-        if nanite == translucent:
-            problems.append(f"{stem}: Nanite is {nanite} although translucent is {translucent}")
-        row = listed.get(stem)
-        if row is None:
-            problems.append(f"{stem}: no manifest row, so its size is unchecked")
-        else:
-            wrong = bounds_problem(mesh.get_bounding_box(), row)
-            if wrong:
-                problems.append(f"{stem}: {wrong}")
-            if set(slots) != set(row["slots"]):
-                problems.append(f"{stem}: slots {slots} differ from {row['slots']}")
-        rows.append(dict(asset=stem, family=family, slots=slots, nanite=nanite, triangles=mesh.get_num_triangles(0)))
+        elif stem in listed:
+            facts, found = pk.check_mesh(mesh, path, listed[stem])
+            rows.append(dict(facts, family=family, bytes=os.path.getsize(STATE.file(asset))))
+            problems += found
+        tidy.step()
     return rows, problems
 
 
-def source_stamp(folders):
-    """One hash over every script, table and FBX used, so that a package can tell which sources its art came from."""
-    total = hashlib.sha256()
-    paths = [p for f in folders for p in fbx_files(f)]
-    for root, _, names in os.walk(ART):
-        paths += [os.path.join(root, n) for n in names if n.endswith((".py", ".json"))]
-    for path in sorted(paths):
-        with open(path, "rb") as handle:
-            total.update(os.path.basename(path).encode() + hashlib.sha256(handle.read()).digest())
-    return total.hexdigest()
-
-
 def main():
-    started = time.time()
+    started, timing, meshes, problems = time.time(), {}, [], []
     stages = chosen("PW_STAGE", ["surfaces", "meshes", "verify"])
-    folders = chosen("PW_FAMILY", families())
-    stems = [os.path.basename(p).lower() for f in folders for p in fbx_files(f)]
-    twice = sorted({s for s in stems if stems.count(s) > 1})
-    problems = [f"{s}: exported by two families" for s in twice]
-    meshes = []
+    folders = chosen("PW_FAMILY", plan.families(FBX))
     if "surfaces" in stages:
-        problems += bake_surfaces()
-        pm.log("SURFACES", round(time.time() - started), "s")
-    if "meshes" in stages:
-        use_fbx_importer()
-        for family in folders:
-            _, found = pk.import_kit(os.path.join(FBX, family), KIT)
-            problems += found
-            unreal.SystemLibrary.collect_garbage()
-            pm.log("FAMILY", family, "at", round(time.time() - started), "s")
-    if "verify" in stages:
-        for family in folders:
-            rows, found = verify(family)
-            meshes += rows
-            problems += found
+        problems += bake_surfaces(folders)
+    for family in folders if "meshes" in stages else ():
+        problems += bake_meshes(family, timing)
+        unreal.SystemLibrary.collect_garbage()
+    for family in folders if "verify" in stages else ():
+        rows, found = verify(family)
+        meshes += rows
+        problems += found
     problems = list(dict.fromkeys(problems))
-    report = dict(stages=stages, families=folders, seconds=round(time.time() - started), stamp=source_stamp(folders),
-                  meshes=meshes, problems=problems)
-    path = os.environ.get("PW_REPORT")
-    if path:
-        with open(path, "w", encoding="utf-8") as handle:
-            json.dump(report, handle, indent=1)
+    report = dict(stages=stages, families=folders, seconds=round(time.time() - started), meshes=meshes, import_seconds=timing, problems=problems,
+                  notes=sorted({f"{i}: {n}" for i, r in plan.surface_rows(ART).items() for n in plan.surface_plan(r, TEX)[1]}) if "surfaces" in stages else [])
+    if os.environ.get("PW_REPORT"):
+        plan.write_json(os.environ["PW_REPORT"], report)
     for line in problems:
         unreal.log_error("PWART " + line)
-    pm.log("BAKE_BAD" if problems else "BAKE_OK", len(meshes), "meshes,", len(problems), "problems,", report["seconds"], "s")
+    pm.log("BAKE_BAD" if problems else "BAKE_OK", len(meshes), "meshes checked,", len(problems), "problems,", report["seconds"], "s")
 
 
 try:
     main()
 except Exception:
-    unreal.log_error("PWART BAKE_FAIL " + traceback.format_exc().replace("\n", " | ")[:1800])
+    plan.write_failure(os.environ.get("PW_REPORT"), traceback.format_exc())  # tells a script error from a crash, which leaves no report
+    unreal.log_error("PWART BAKE_FAIL " + traceback.format_exc().replace("\n", " | ")[-1800:])
     raise

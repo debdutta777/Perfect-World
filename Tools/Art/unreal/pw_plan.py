@@ -1,0 +1,235 @@
+"""Every decision of the import, without Unreal: which file becomes which asset, with which master, parameters and mesh settings.
+
+check_kit.py prints and checks these decisions; bake_kit.py carries out exactly the same ones. Plain Python 3, no packages.
+"""
+import hashlib
+import json
+import os
+import re
+
+ROOT = "/Game/PW"
+MAPS = ("BC", "N", "ORMH")
+RECIPE = "1"            # raise it when a setting here or in pw_meshes/pw_materials changes, so that finished assets are made again
+TOLERANCE_CM = 0.6
+SMALL_CM = 100.0        # a piece smaller than this in every direction gets no distance field
+MAX_TEXTURE = 2048      # 13 scans are 4096: at 2 to 3 m a tile, 2048 is already about 1 to 1.5 mm a texel
+
+SURFACE_SCALARS = {"UseMeshUV", "TileMetres", "TintAmount", "NormalStrength", "RoughnessBias", "WetResponse", "Streaks", "GroundSplash",
+                   "MacroVariation"}
+SCALARS = {
+    "M_PW_Surface": SURFACE_SCALARS, "M_PW_SurfaceCoat": SURFACE_SCALARS | {"ClearCoat", "ClearCoatRoughness"},
+    "M_PW_Plain": {"Roughness", "Metallic"}, "M_PW_PlainCoat": {"Roughness", "Metallic", "ClearCoat", "ClearCoatRoughness"},
+    "M_PW_Emissive": {"Strength", "Roughness"}, "M_PW_Glass": {"Lit", "DayFill", "Roughness", "Specular"},
+    "M_PW_Prop": {"WetResponse", "RoughnessBias"}, "M_PW_PropMasked": {"WetResponse", "RoughnessBias"},
+    "M_PW_Foliage": {"WetResponse", "RoughnessBias", "Translucency"}}
+MOVING = ("surfaces_transit.json", "surfaces_vehicle.json")  # a world-mapped texture would swim over anything that drives
+BENT = ("corrugated_iron", "sheet_rusted")  # the wall frame turns in steps, so its texture jumps at every rib; these sheets carry a continuous UV
+COAT = (1.0, 0.12)  # strength and roughness for rows that only say "clearcoat"
+KNOWN_KEYS = {"id", "set", "tile_m", "kind", "tint", "scalars", "roughness", "metallic", "strength", "masked", "foliage", "two_sided",
+              "treat", "clear_coat", "clear_coat_roughness", "see_through", "displace"}
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def write_json(path, data):
+    """Whole or not at all: this machine is switched off without warning."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".new", "w", encoding="utf-8") as handle:
+        json.dump(data, handle, indent=1)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(path + ".new", path)
+
+
+def write_failure(path, trace, **facts):
+    """The report of a script that raised. A crash of the editor leaves no report at all."""
+    if path:
+        write_json(path, dict(facts, ok=False, failed=True, seconds=0, error=trace, problems=["the script stopped: " + trace.strip().splitlines()[-1]]))
+
+
+def srgb_to_linear(value):
+    c = value / 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def file_hash(path):
+    total = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            total.update(block)
+    return total.hexdigest()
+
+
+def stamp(*parts):
+    return hashlib.sha256(json.dumps([RECIPE, *parts], sort_keys=True).encode()).hexdigest()[:24]
+
+
+# ------------------------------------------------------------------ surfaces
+def surface_rows(art):
+    """id -> row from surfaces.json and every surfaces_<family>.json. A repeated id is an error, never a silent win."""
+    rows, coated = {}, set()
+    for name in sorted(os.listdir(art)):
+        if not (name.startswith("surfaces") and name.endswith(".json")):
+            continue
+        table = read_json(os.path.join(art, name))
+        coated |= set(table.get("treatments", {}).get("clear_coat", []))
+        for row in table["surfaces"]:
+            if row["id"] in rows:
+                raise RuntimeError(f"surface id defined twice: {row['id']}")
+            rows[row["id"]] = dict(row, file=name)
+    for ident in coated:
+        rows[ident].setdefault("treat", "clearcoat")
+    return rows
+
+
+def box_surfaces(art):
+    """The surfaces that the game puts on its own coloured boxes. They are always baked, all of them: PWArt::Surface leaves the flat paint
+    on a box whose surface is missing, so a part of them would show textured and painted boxes side by side. check_kit.py compares this
+    file with the table in PerfectWorldArt.cpp."""
+    return {i for i in read_json(os.path.join(art, "colour_surfaces.json")).values() if i}
+
+
+def texture_files(tex, name):
+    return [os.path.join(tex, f"T_{name}_{suffix}.png") for suffix in MAPS]
+
+
+def surface_plan(row, tex):
+    """(instance, notes). instance = master, set, scalars, vectors (linear). A note is a wish in the table that is not carried out."""
+    kind, notes = row.get("kind", "surface"), []
+    scalars, vectors = {}, {}
+    tint = [srgb_to_linear(c) for c in row["tint"]] if "tint" in row else None
+    coat = "clear_coat" in row or row.get("treat") == "clearcoat"
+    unknown = sorted(set(row) - KNOWN_KEYS - {"file"})
+    if unknown:
+        notes.append(f"unknown keys {unknown}")
+    if row.get("displace") or row.get("treat") == "displacement":
+        notes.append("displacement is not built: the surface stays flat with its normal map")
+    if kind == "surface":
+        master = "M_PW_SurfaceCoat" if coat else "M_PW_Surface"
+        scalars["TileMetres"] = float(row["tile_m"])
+        if row["file"] in MOVING or row["id"] in BENT:
+            scalars["UseMeshUV"] = 1.0
+        if tint:  # the texture's own mean colour is divided out, so a tinted surface averages exactly the colour asked for
+            mean = read_json(os.path.join(tex, f"T_{row['set']}.json"))["mean_linear"]
+            vectors["TintNorm"] = [1.0 / max(c, 0.02) for c in mean]
+            scalars["TintAmount"] = 1.0
+    elif kind == "plain":
+        master = "M_PW_PlainCoat" if coat else "M_PW_Plain"
+        scalars.update(Roughness=float(row["roughness"]), Metallic=float(row["metallic"]))
+    elif kind == "emissive":  # glass_lit is a lamp in the table but a window in the world
+        master = "M_PW_Glass" if row["id"] == "glass_lit" else "M_PW_Emissive"
+        scalars.update({"Lit": 5.0} if master == "M_PW_Glass" else {"Strength": float(row.get("strength", 4))})
+    elif kind == "glass":
+        if row.get("see_through"):
+            master, tint = "M_PW_Plain", [0.010, 0.012, 0.012]
+            scalars.update(Roughness=0.06, Metallic=0.0)
+            notes.append("see-through glass is opaque dark glass, so that the mesh can use Nanite")
+        else:
+            master = "M_PW_Glass"
+            vectors["Pane"], tint = [c / max(tint) for c in tint], None
+    elif kind == "prop":
+        master = "M_PW_Foliage" if row.get("foliage") else "M_PW_PropMasked" if row.get("masked") else "M_PW_Prop"
+        if row.get("two_sided") and master == "M_PW_Prop":
+            notes.append("two_sided is asked for but the solid prop master is one-sided")
+    else:
+        raise RuntimeError(f"{row['id']}: unknown kind {kind}")
+    if tint:
+        vectors["Tint"] = tint
+    if coat and master.endswith("Coat"):
+        scalars.update(ClearCoat=float(row.get("clear_coat", COAT[0])), ClearCoatRoughness=float(row.get("clear_coat_roughness", COAT[1])))
+    elif coat:
+        notes.append(f"clear coat is not built for {master}")
+    for name, value in row.get("scalars", {}).items():
+        if name in SCALARS[master]:
+            scalars[name] = float(value)
+        else:
+            notes.append(f"scalar {name} does not exist in {master}")
+    return dict(master=master, set=row.get("set"), scalars=scalars, vectors=vectors), notes
+
+
+# ------------------------------------------------------------------ meshes
+def families(fbx):
+    return sorted(d for d in os.listdir(fbx) if os.path.isdir(os.path.join(fbx, d)) and fbx_files(fbx, d))
+
+
+def fbx_files(fbx, family):
+    """stem -> path. Folders below the family (review material) are not read."""
+    folder = os.path.join(fbx, family)
+    return {f[:-4]: os.path.join(folder, f) for f in sorted(os.listdir(folder)) if f.lower().endswith(".fbx")}
+
+
+def manifest(fbx, family):
+    """asset -> row. Only kit_*.json files are listings; placements beside them are not. If two listings name one asset, the newer file
+    wins; check_kit compares the winner with the FBX file itself, so a wrong winner cannot pass."""
+    folder, rows = os.path.join(fbx, family), {}
+    names = [n for n in os.listdir(folder) if n.startswith("kit_") and n.endswith(".json")]
+    for name in sorted(names, key=lambda n: (os.path.getmtime(os.path.join(folder, n)), n)):
+        for row in read_json(os.path.join(folder, name)):
+            rows[row["asset"]] = row
+    return rows
+
+
+def asset_name(ident):
+    """kit.<family>.<piece> -> SM_<family>_<piece>, as PWArt::PieceAssetPath in C++."""
+    parts = ident.split(".")
+    if len(parts) != 3 or parts[0] != "kit" or not all(re.fullmatch(r"[a-z0-9_]+", p) for p in parts):
+        raise ValueError(f"bad piece id {ident}")
+    return f"SM_{parts[1]}_{parts[2]}"
+
+
+def mesh_plan(row):
+    """Settings of one mesh. All masters are opaque or masked, so every piece can be Nanite; then no LODs are needed."""
+    size = [b - a for a, b in zip(row["min_cm"], row["max_cm"])]
+    return dict(nanite=True, distance_field=0.0 if max(size) < SMALL_CM else 1.0, collision="none", lightmap=4,
+                slots=[f"{ROOT}/Surfaces/MI_{s}" for s in row["slots"]])
+
+
+def expected_bounds(row):
+    """Blender's +Y is Unreal's -Y."""
+    low, high = row["min_cm"], row["max_cm"]
+    return [(low[0], high[0]), (-high[1], -low[1]), (low[2], high[2])]
+
+
+def bounds_problem(got, row):
+    want = expected_bounds(row)
+
+    def off(other):
+        return max(max(abs(g[0] - w[0]), abs(g[1] - w[1])) for g, w in zip(got, other))
+
+    if off(want) <= TOLERANCE_CM:
+        return None
+    if off(list(zip(row["min_cm"], row["max_cm"]))) <= TOLERANCE_CM:
+        return "Y is not mirrored as expected: its front faces the wrong way"
+    big = max(b - a for a, b in got) / max(max(b - a for a, b in want), 1e-6)
+    size = f" (size is {big:.4g} times the listing: a unit error)" if not 0.8 < big < 1.25 else ""
+    return f"bounds {[[round(v, 1) for v in g] for g in got]} differ from {[[round(v, 1) for v in w] for w in want]}{size}"
+
+
+# ------------------------------------------------------------------ what a run has finished
+class State:
+    """asset path -> stamp and file size, written after each saved asset, so that a killed run goes on where it stopped."""
+
+    def __init__(self, path, content):
+        self.path, self.content = path, content
+        try:
+            self.done = read_json(path)
+        except (OSError, ValueError):
+            self.done = {}
+
+    def file(self, asset):
+        return os.path.join(self.content, *asset.split("/")[2:]) + ".uasset"
+
+    def current(self, asset, mark):
+        """True only when this exact source was baked and the saved file is still whole."""
+        entry = self.done.get(asset)
+        try:
+            return bool(entry) and entry["stamp"] == mark and entry["bytes"] == os.path.getsize(self.file(asset)) > 0
+        except OSError:
+            return False
+
+    def finish(self, asset, mark):
+        self.done[asset] = dict(stamp=mark, bytes=os.path.getsize(self.file(asset)))
+        write_json(self.path, self.done)
