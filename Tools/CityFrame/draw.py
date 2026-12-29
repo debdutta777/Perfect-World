@@ -38,7 +38,7 @@ for l,k,x,y,L,B in V:
     p=P(x+dx*h[0],y+dy*h[1]); arrow(p,(p[0]+dx*34,p[1]+dy*34),col)
 for l,x,y,L,W2 in Docked:
     a,b=P(x-W2/2-60,y-L/2),P(x+W2/2+60,y+L/2); d.rectangle((a,b),outline='#1c6fb8',width=3)
-def name(t,x,y,z=19): 
+def name(t,x,y,z=19):
     p=P(x,y); d.text(p,t,font=f(z),fill='#222',anchor='mm')
 name('school',8500,8200); name('Nabapara lane (0, 0)',1400,-1900); name('para road',1500,5250,17); name('Main Road',13300,-2500,17); name('open end, Y = 14,000 (south)',12700,13600,17)
 x,y=P(0,0); d.ellipse((x-5,y-5,x+5,y+5),fill='black')

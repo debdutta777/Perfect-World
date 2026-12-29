@@ -1,5 +1,4 @@
 # Independent transverse Mercator: Gauss-Krueger as analytic continuation of the meridian arc (complex Newton + Gauss-Legendre).
-from decimal import Decimal
 import cmath, math
 a=6378137.0; f=1/298.257223563; e2=f*(2-f); e=math.sqrt(e2)
 def gl(n):

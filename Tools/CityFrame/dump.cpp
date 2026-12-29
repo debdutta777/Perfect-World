@@ -26,6 +26,6 @@ int main(int argc,char** argv){
   const auto evening=PWSky::LightDirection(PWSky::SunOverKolkata(153,1020)); need(evening.X>0.5,"June evening light travels east");}
  struct S{const char*n;int d;double m;}; for(S s:{S{"21 December, solar noon",355,695},S{"21 December, 08:00",355,480},S{"21 December, 16:00",355,960},S{"2 June, 07:30",153,450},S{"21 June, solar noon",172,698}}){
   const auto q=PWSky::SunOverKolkata(s.d,s.m); const auto l=PWSky::LightDirection(q); printf("S|%s|%.3f|%.3f|%.5f|%.5f|%.5f\n",s.n,q.Elevation,q.Azimuth,l.X,l.Y,l.Z);}
- struct G{const char*n;double a,o;}; for(G g:{G{"New Town Gate",22.5786,88.4718},G{"Maidan Gate",22.5565,88.3480},G{"Howrah Yard Gate",22.5896,88.3335},G{"Canal Works Gate",22.6082,88.3692}}){auto c=CityFrame::GeoToCity({g.a,g.o}); printf("G|%s|%.1f|%.1f\n",g.n,c.XCm,c.YCm);} 
+ struct G{const char*n;double a,o;}; for(G g:{G{"New Town Gate",22.5786,88.4718},G{"Maidan Gate",22.5565,88.3480},G{"Howrah Yard Gate",22.5896,88.3335},G{"Canal Works Gate",22.6082,88.3692}}){auto c=CityFrame::GeoToCity({g.a,g.o}); printf("G|%s|%.1f|%.1f\n",g.n,c.XCm,c.YCm);}
  return good?0:1;
 }
