@@ -157,7 +157,7 @@ def register(name, run, parapet, prof=None):
                 p.box((a - 0.02, -0.020, 0.0), (b + 0.02, 0.225, 0.955), STUCCO, bevel=0.010, segments=3, grain="z")
                 p.box((a - 0.05, -0.065, 0.950), (b + 0.05, 0.265, 1.025), STUCCO, bevel=0.016, segments=3, grain="x")
             else:
-                back = 0.03
+                back = 0.07                                   # deeper than the profile's back edge, or the return folds over itself
                 run(p, [(0.0, back), (0.0, 0.0), (ARM, 0.0)] if s > 0 else [(-ARM, 0.0), (0.0, 0.0), (0.0, back)])
 
     @piece(base + "_joint", covers="seams between lengths")

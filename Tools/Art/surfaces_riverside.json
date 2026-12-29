@@ -308,12 +308,12 @@
   },
   {
    "id": "riverside_raw_jute",
-   "set": "scan_plywood",
-   "tile_m": 0.6,
+   "set": "scan_hessian_230",
+   "tile_m": 0.4,
    "tint": [
-    176,
-    142,
-    88
+    180,
+    146,
+    96
    ],
    "scalars": {
     "UseMeshUV": 1.0,
@@ -324,12 +324,12 @@
   },
   {
    "id": "riverside_raw_jute_dark",
-   "set": "scan_plywood",
-   "tile_m": 0.6,
+   "set": "scan_hessian_230",
+   "tile_m": 0.4,
    "tint": [
-    142,
-    110,
-    64
+    148,
+    115,
+    70
    ],
    "scalars": {
     "UseMeshUV": 1.0,
@@ -343,9 +343,9 @@
    "set": "cotton_weave",
    "tile_m": 0.12,
    "tint": [
-    136,
-    106,
-    68
+    122,
+    92,
+    56
    ],
    "scalars": {
     "UseMeshUV": 1.0,
@@ -942,12 +942,12 @@
   },
   {
    "id": "riverside_raw_jute_pale",
-   "set": "scan_plywood",
-   "tile_m": 0.6,
+   "set": "scan_hessian_230",
+   "tile_m": 0.4,
    "tint": [
-    196,
-    168,
-    116
+    204,
+    175,
+    126
    ],
    "scalars": {
     "UseMeshUV": 1.0,
@@ -1027,6 +1027,17 @@
    ],
    "roughness": 0.42,
    "metallic": 0.0
+  },
+  {
+   "id": "riverside_brick_wall_wet",
+   "kind": "prop",
+   "set": "scan_brick_wall_006",
+   "tile_m": 1.0,
+   "tint": [
+    96,
+    106,
+    96
+   ]
   }
  ]
 }

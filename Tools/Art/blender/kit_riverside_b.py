@@ -38,7 +38,7 @@ def boat_skin(t, s, out=0.0):
     return t * BL / 2, y, z
 
 
-@piece("kit.riverside.country_boat", size=(10.2, 1.93, 2.82), pivot="waterline, centre; bow +X", draught=0.24)
+@piece("kit.riverside.country_boat", size=(10.2, 1.85, 2.82), pivot="waterline, centre; bow +X", draught=0.24)
 def _(p):
     strakes = 7
     for side in (-1, 1):
@@ -170,9 +170,9 @@ def _(p):
             c = hood(x, a, .021)
             for d in (-.01, .012):
                 b["riverside_rope"].tube([c + Vector((d, .017 * math.cos(k * math.pi / 3), .017 * math.sin(k * math.pi / 3))) for k in range(7)], .004, sides=5)
-    for x in (X0 + .015, X1 - .015):  # the mouths are bound with a split cane on each face
-        for lift in (.012, -.001, -.014):
-            cane([hood(x, math.pi * k / 30, lift) for k in range(31)], .010, 6, "riverside_bamboo_pale")
+    for x in (X0 - .006, X1 + .006):  # the mouths are bound with split canes that cover the cut ends
+        for lift in (.014, .000, -.014):
+            cane([hood(x, math.pi * k / 30, lift) for k in range(31)], .012, 7, "riverside_bamboo_pale")
     # steering oar at the high stern, two rowing oars, a pole, rope, a clay pot and a plastic can
     def oar(a, c, blade, width):
         a, c = Vector(a), Vector(c)
@@ -245,7 +245,7 @@ def _(p):
         z = lerp(keel, dz, s ** 1.12)
         return (x - rake * (1 if u > .8 else 0), side * max(y, .02), z)
     for side in (-1, 1):
-        ob = p.sheet(lambda u, v, s=side: hull(u, v, s), 110, 50, "riverside_gloss_ferry_cream", (FL, 2.4), thickness=.010)
+        ob = p.sheet(lambda u, v, s=side: hull(u, v, s), 84, 50, "riverside_gloss_ferry_cream", (FL, 2.4), thickness=.010)
         paint_faces(ob, ["riverside_gloss_ferry_cream", "riverside_ferry_bottom", "riverside_gloss_ferry_teal"], lambda c: 1 if c.z < .16 else 2 if c.z > ferry_deck(c.x + (.5 * clamp((c.x - 6) / 4) ** 2 * .3)) - .28 else 0)
     p.sheet(lambda u, v: (-FL / 2 + .02, lerp(-1, 1, u) * abs(hull(0, v, 1)[1]), hull(0, v, 1)[2]), 10, 24, "riverside_gloss_ferry_cream", (4, 1.6), thickness=.012)
     # deck plate
@@ -315,7 +315,7 @@ def _(p):
             for a in range(5):
                 for c in range(3):
                     b["riverside_solar_glass"].block((x0 + .03 + a * .330, q.y - .475 + c * .318, q.z + .088), (x0 + .03 + a * .330 + .320, q.y - .475 + c * .318 + .310, q.z + .0955),
-                                                     b=.002, rot=(tilt, 0, 0), pivot=(x0 + .85, q.y, q.z + .0735))
+                                                     b=.002, rot=(tilt, 0, 0), pivot=(x0 + .85, q.y, q.z + .0735), skip=("-z", "-x", "+x", "-y", "+y"))
     # benches: two back-to-back rows down the middle and one each side
     def bench(x0, x1, y, facing, back=True):
         for x in [lerp(x0 + .12, x1 - .12, k / 3) for k in range(4)]:
@@ -375,7 +375,7 @@ def _(p):
 
 
 def wheelhouse(p, b, under_roof):
-    """A room a man can stand in: thin painted walls on a coaming, a planked floor at deck level, a sliding door left half open in the
+    """A room a man can stand in: thin painted walls on a coaming, a planked floor at deck level, a sliding door left open in the
     rear bulkhead, glazing between sill and head rail, and panels above the rail that run up to the canopy."""
     X0, X1, Y0, Y1, F = 3.0, 4.95, -.35, 1.85, 1.04
     sill, head, t, rake = F + .96, F + 2.02, .045, .10
@@ -431,8 +431,8 @@ def wheelhouse(p, b, under_roof):
     xf = fx + rake
     for a, c in (((X0 + t / 2, Y0 + t / 2), (xf, Y0 + t / 2)), ((X0 + t / 2, Y1 - t / 2), (xf, Y1 - t / 2)), ((xf, Y0 + t / 2), (xf, Y1 - t / 2)), ((X0 + t / 2, Y0 + t / 2), (X0 + t / 2, Y1 - t / 2))):
         fascia(a, c)
-    # the sliding door: panel, window, rail with two hangers, pull. It stands about half open behind the bulkhead
-    x, y0, y1 = X0 - .035, dy0 + .40, dy1 + .42
+    # the sliding door: panel, window, rail with two hangers, pull. It stands nearly open behind the bulkhead
+    x, y0, y1 = X0 - .035, dy0 + .64, dy1 + .66
     teal.block((x - .015, y0, F + .02), (x + .015, y1, sill - .02), b=.006)
     for a, c in (((y0 + .03, sill - .03), (y0 + .03, head - .06)), ((y1 - .03, sill - .03), (y1 - .03, head - .06)), ((y0, head - .08), (y1, head - .08))):
         bar(teal, (x, a[0], a[1]), (x, c[0], c[1]), .03, .06, .005)

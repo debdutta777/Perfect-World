@@ -322,14 +322,18 @@ def hull(pts):
     return half[0] + half[1]
 
 
-def gusset(k, at, arms, y=0.4885, thick=0.020, reach=1.0, fine=False, mat=PAINT):
-    """Twin node plates in the truss plane. arms: [((dx, dz) unit, member depth)]; plates are the hull of the member ends."""
+def gusset_shape(arms, reach=1.0):
     big = max(d for _, d in arms)
     pts, r = [], reach * (0.55 + 0.75 * big)
     for (dx, dz), d in arms:
         far = r + 0.25 * d
         pts += [(dx * far - dz * e * d / 2, dz * far + dx * e * d / 2) for e in (-1.04, 1.04)] + [(-dx * d * 0.56, -dz * d * 0.56)]
-    shape = hull(pts)
+    return hull(pts), big, r
+
+
+def gusset(k, at, arms, y=0.4885, thick=0.020, reach=1.0, fine=False, mat=PAINT):
+    """Twin node plates in the truss plane. arms: [((dx, dz) unit, member depth)]; plates are the hull of the member ends."""
+    shape, big, r = gusset_shape(arms, reach)
     gap = 0.17 if fine else 0.21
     for q in (-1, 1):
         mat = k.coat(PAINT, 0.40)

@@ -230,138 +230,45 @@ def _(p):
     rods(p, GALV, [((1.3, 1.82, 0.25), (1.3, 1.82, 1.1)), ((1.3, 1.82, 1.1), (0.8, 0.8, 2.13))], 0.012, 8)
 
 
-@piece("kit.gatetower.chain")
-def _(p):
-    """Four metres of stud-link chain, the size used to moor ships. Links 0.66 long."""
-    n = 9
-    pitch = 4.0 / n
-    r, wdt = 0.062, 0.135
+def links(p, n):
+    """n stud links, 0.40 apart, each turned a quarter from the last. The first one lies across a wall, the way a shackle needs it."""
+    pitch, r, wdt = 0.40, 0.062, 0.135
     for k in range(n):
         c = (k + 0.5) * pitch
         h = pitch / 2 + r - wdt
         q = [(wdt * math.cos(t), h + wdt * math.sin(t)) for t in [math.pi * i / 9 for i in range(10)]] + [(wdt * math.cos(t), -h + wdt * math.sin(t)) for t in [math.pi + math.pi * i / 9 for i in range(10)]]
-        tw = p.rng.uniform(-0.12, 0.12)
-        f = Matrix.Rotation((math.pi / 2 if k % 2 else 0) + tw, 4, "Z")
+        f = Matrix.Rotation((0 if k % 2 else math.pi / 2) + p.rng.uniform(-0.10, 0.10), 4, "Z")
         p.tube([tuple(f @ Vector((u, 0, c + v))) for u, v in q], r, FORGED, sides=12, closed=True)
         rods(p, FORGED, [(f @ Vector((-wdt, 0, c)), f @ Vector((wdt, 0, c)))], r * 0.62, 10)
 
 
+@piece("kit.gatetower.chain")
+def _(p):
+    """Four metres of stud-link chain, the size used to moor ships: ten links of 0.65. Units follow each other link through link."""
+    links(p, 10)
+
+
+@piece("kit.gatetower.chain_end")
+def _(p):
+    """The last 3.6 m of a chain: nine links, so that both its ends lie the way a shackle takes them."""
+    links(p, 9)
+
+
 @piece("kit.gatetower.chain_lug")
 def _(p):
-    """The plate a chain ends on. Pivot: centre of the lug on the wall plane; it stands 0.55 out."""
+    """The padeye a chain ends on, with its shackle. Pivot: centre of the lug on the wall; the pin stands 0.40 out, the bow reaches 0.45 up +Z.
+    A list turns it about its own axis so that the bow points along the chain."""
     cubes(p, SEAL, [((-0.52, -0.06, -0.52), (0.52, 0.0, 0.52))], 0.012, 2)
-    prisms(p, SEAL, [(Matrix.Translation((x - 0.035, 0, 0)) @ SIDE, [(-0.05, -0.36), (-0.30, -0.24), (-0.55, -0.12), (-0.55, 0.12), (-0.30, 0.24), (-0.05, 0.36)], 0.07) for x in (-0.13, 0.13)], 0.012)
-    rods(p, FORGED, [((-0.26, -0.40, 0), (0.26, -0.40, 0))], 0.075, 20)
-    hexes(p, FORGED, [((a, -0.06, b), FRONT) for a in (-0.40, 0.40) for b in (-0.40, -0.13, 0.13, 0.40)] + [((0.26, -0.40, 0), (1, 0, 0)), ((-0.26, -0.40, 0), (-1, 0, 0))], 0.042, 0.035)
-
-
-@piece("kit.gatetower.raker")
-def _(p):
-    """Twelve metres of raking prop along +Z: a 1.8 m square laced mast with flanged, bolted ends. Units butt end to end."""
-    a, H = 0.9, 12.0
-    q = [(-a, -a), (a, -a), (a, a), (-a, a)]
-    beams(p, SEAL, [((x, y, 0), (x, y, H), angle(0.26, 0.026, -1 if x > 0 else 1, -1 if y > 0 else 1), (0, 1, 0)) for x, y in q], 0.004)
-    lace, rv = [], []
-    for k in range(4):
-        (x0, y0), (x1, y1) = q[k], q[(k + 1) % 4]
-        n = Vector((y1 - y0, x0 - x1, 0)).normalized()
-        for i in range(6):
-            z0, z1 = 2.0 * i + 0.12, 2.0 * i + 1.88
-            s, e = ((x0, y0), (x1, y1)) if i % 2 else ((x1, y1), (x0, y0))
-            lace.append((Vector((*s, z0)) + n * 0.03, Vector((*e, z1)) + n * 0.03, angle(0.12, 0.013), n))
-            lace.append((Vector((x0, y0, 2.0 * i + 0.06)) + n * 0.03, Vector((x1, y1, 2.0 * i + 0.06)) + n * 0.03, angle(0.11, 0.012), n))
-            for u in (0.10, 0.90):
-                c = Vector((x0, y0, 2.0 * i + 0.10)).lerp(Vector((x1, y1, 2.0 * i + 0.10)), u) + n * 0.05
-                rv += [(c + Vector((0, 0, h)), n) for h in (-0.03, 0.10, 0.22)]
-    beams(p, SEAL, lace, 0.002)
-    rivets(p, SEAL, rv, 0.024)
-    for z in (0.0, H - 0.04):
-        cubes(p, SEAL, [((x - 0.26, y - 0.26, z), (x + 0.26, y + 0.26, z + 0.04)) for x, y in q], 0.004)
-        hexes(p, FORGED, [((x + i * 0.19, y + j * 0.19, z + 0.04 if z < 1 else z), UP if z < 1 else (0, 0, -1)) for x, y in q for i in (-1, 1) for j in (-1, 1)], 0.03, 0.026)
-
-
-@piece("kit.gatetower.raker_foot")
-def _(p):
-    """The thrust block under a prop, 5.4 x 5.4 x 2.6, sloping towards the tower at -X, with its bearing pad and holding bolts."""
-    prisms(p, CON_D, [(Matrix.Translation((0, 2.4, 0)) @ Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))), [(-2.4, 0), (2.4, 0), (2.4, 1.6), (1.5, 2.6), (-1.6, 1.55), (-2.4, 0.8)], 4.8)], 0.05, jitter=0.015)
-    cubes(p, CON_D, [((-2.7, -2.7, 0), (2.7, 2.7, 0.35))], 0.04, 2)
-    n = Vector((-1.05, 0, 3.1)).normalized()
-    c = Vector((-0.05, 0, 2.075))
-    beams(p, GREY, [(c + Vector((0, -1.35, 0)) + n * 0.05, c + Vector((0, 1.35, 0)) + n * 0.05, rect(2.7, 0.12), n)], 0.01)
-    t = Vector((0, 1, 0)).cross(n)
-    hexes(p, FORGED, [(c + n * 0.11 + t * (i * 1.24) + Vector((0, j * 0.62, 0)), n) for i in (-1, 1) for j in (-2, -1, 1, 2)], 0.05, 0.05)
-    chevrons(p, -2.3, 2.3, 0.40, 0.72, -2.405)
+    prisms(p, SEAL, [(Matrix.Translation((x - 0.035, 0, 0)) @ SIDE, [(-0.05, -0.36), (-0.30, -0.24), (-0.52, -0.12), (-0.52, 0.10), (-0.30, 0.20), (-0.05, 0.30)], 0.07) for x in (-0.085, 0.085)], 0.012)
+    prisms(p, SEAL, [(Matrix.Translation((x - 0.012, 0, 0)) @ SIDE, [(-0.05, -0.12), (-0.24, -0.12), (-0.05, -0.40)], 0.024) for x in (-0.34, 0.34)], 0.004)
+    rods(p, FORGED, [((-0.33, -0.40, 0), (0.33, -0.40, 0), 0.062), ((-0.36, -0.40, 0), (-0.29, -0.40, 0), 0.105), ((0.29, -0.40, 0), (0.33, -0.40, 0), 0.10)], 0.06, 20)
+    bow = [(-0.215, -0.40, -0.02), (-0.215, -0.40, 0.10)] + [(-0.215 * math.cos(math.pi * i / 14), -0.40, 0.17 + 0.215 * math.sin(math.pi * i / 14)) for i in range(15)] + [(0.215, -0.40, 0.10), (0.215, -0.40, -0.02)]
+    p.tube(bow, 0.055, FORGED, sides=14)
+    rods(p, FORGED, [((s * 0.165, -0.40, 0), (s * 0.265, -0.40, 0)) for s in (-1, 1)], 0.115, 20)
+    hexes(p, FORGED, [((a, -0.06, b), FRONT) for a in (-0.42, 0.42) for b in (-0.40, -0.13, 0.13, 0.40)] + [((0.33, -0.40, 0), (1, 0, 0))], 0.042, 0.035)
 
 
 # ------------------------------------------------------------ services
-@piece("kit.gatetower.riser")
-def _(p):
-    """One lift of the service riser: caged ladder, two coolant mains, a cable tray and a junction box. 2.9 x 0.85 x 4.00."""
-    ladder(p, -0.95, -0.20, 0.0, 4.0, start=0.3)
-    beams(p, GALV, [((-0.95 + s * 0.21, 0, z), (-0.95 + s * 0.21, -0.20, z), rect(0.05, 0.008)) for s in (-1, 1) for z in (0.5, 2.0, 3.5)], 0.001)
-    for x, r, m in ((0.05, 0.11, GREY), (0.42, 0.085, "steel_blue")):
-        rods(p, m, [((x, -0.22, 0.0), (x, -0.22, 4.0))], r, 22)
-        rods(p, m, [((x, -0.22, z), (x, -0.22, z + 0.035)) for z in (0.02, 0.058)], r * 1.55, 24)
-        hexes(p, FORGED, [((x + r * 1.3 * math.cos(t), -0.22 + r * 1.3 * math.sin(t), 0.093), UP) for t in [math.tau * i / 8 for i in range(8)]], 0.013)
-        cubes(p, OXIDE, [((x - r - 0.05, -0.23, z), (x + r + 0.05, 0.0, z + 0.06)) for z in (1.2, 3.1)], 0.004)
-    cubes(p, GALV, [((0.78, -0.16, 0.0), (0.785, -0.06, 4.0)), ((1.20, -0.16, 0.0), (1.205, -0.06, 4.0))] + [((0.78, -0.075, 0.1 + 0.25 * i), (1.205, -0.06, 0.14 + 0.25 * i)) for i in range(16)], 0.001)
-    rods(p, "wire_black", [((0.84 + 0.055 * i, -0.10 - 0.012 * (i % 2), 0.0), (0.84 + 0.055 * i, -0.10 - 0.012 * (i % 2), 4.0), 0.022 + 0.004 * (i % 3)) for i in range(6)], 0.02, 8)
-    cubes(p, GREY, [((1.02, -0.34, 1.35), (1.42, -0.165, 1.95)), ((1.04, -0.352, 1.37), (1.40, -0.338, 1.93))], 0.008, 2)
-    p.tube([(1.2, -0.25, 1.35), (1.2, -0.25, 1.15), (1.1, -0.18, 1.0), (1.06, -0.12, 0.85)], 0.018, "wire_black", sides=8)
-
-
-@piece("kit.gatetower.cooling_rack")
-def _(p):
-    """Four fans on a finned coil, carried on wall brackets. 3.5 x 1.25 x 2.75."""
-    w, y0, y1, h = 1.72, -1.10, -0.35, 2.55
-    cubes(p, GALV, [((-w, y0, 0.12), (-w + 0.05, y1, h)), ((w - 0.05, y0, 0.12), (w, y1, h)), ((-w, y0, h), (w, y1, h + 0.05)), ((-w, y0, 0.07), (w, y1, 0.12)), ((-0.03, y0, 0.12), (0.03, y1, h)), ((-w, y0, 1.31), (w, y1, 1.36))], 0.004)
-    cubes(p, "steel_bare", [((-w + 0.05 + i * 0.030, y1 - 0.16, 0.13), (-w + 0.054 + i * 0.030, y1 - 0.01, h - 0.01)) for i in range(111)], 0)
-    beams(p, OXIDE, [((x, 0.0, 0.0), (x, y0 - 0.05, 0.0), ibeam(0.14, 0.12, 0.008, 0.012)) for x in (-1.4, 0, 1.4)] + [((x, 0.0, h), (x, y1, h), rect(0.08, 0.08)) for x in (-1.4, 1.4)], 0.003)
-    prisms(p, OXIDE, [(Matrix.Translation((x - 0.008, 0, 0)) @ SIDE, [(-0.02, -0.07), (-0.95, -0.07), (-0.02, -0.72)], 0.016) for x in (-1.4, 0, 1.4)], 0.002)
-    for cx in (-0.87, 0.87):
-        for cz in (0.715, 1.955):
-            q = (cx, y0, cz)
-            ob = p.lathe([(0.55, 0.02), (0.55, -0.02), (0.50, -0.12), (0.485, -0.12), (0.485, 0.02)], GREY, sides=40)
-            ob.data.transform(Matrix.Translation(q) @ Matrix.Rotation(-math.pi / 2, 4, "X"))
-            front = Matrix(((1, 0, 0, cx), (0, 0, -1, y0), (0, 1, 0, cz), (0, 0, 0, 1)))
-            cubes(p, GALV, [((cx - 0.82, y0 + 0.004, cz - 0.59), (cx + 0.82, y0 + 0.012, cz - 0.545)), ((cx - 0.82, y0 + 0.004, cz + 0.545), (cx + 0.82, y0 + 0.012, cz + 0.59)),
-                            ((cx - 0.82, y0 + 0.004, cz - 0.545), (cx - 0.53, y0 + 0.012, cz + 0.545)), ((cx + 0.53, y0 + 0.004, cz - 0.545), (cx + 0.82, y0 + 0.012, cz + 0.545))], 0)
-            t0 = p.rng.uniform(0, 1)
-            for b in range(7):
-                a = t0 + math.tau * b / 7
-
-                def blade(u, v, a=a):
-                    rr, tt = 0.11 + 0.35 * u, a + (v - 0.5) * 0.62
-                    return tuple(front @ Vector((rr * math.cos(tt), rr * math.sin(tt), 0.02 + (v - 0.5) * 0.13)))
-                p.sheet(blade, 4, 4, "plastic_black", (0.3, 0.2), thickness=0.008)
-            rods(p, GREY, [((cx, y0 - 0.05, cz), (cx, y0 + 0.2, cz))], 0.115, 20)
-            for r in (0.12, 0.21, 0.30, 0.39, 0.48):
-                p.tube(ringpts((cx, y0 - 0.125, cz), r, 28), 0.004, GALV, sides=8, closed=True)
-            rods(p, GALV, [((cx, y0 - 0.128, cz), (cx + 0.5 * math.cos(t), y0 - 0.12, cz + 0.5 * math.sin(t))) for t in [math.tau * i / 6 for i in range(6)]], 0.006, 6)
-    p.tube([(-1.5, -0.42, h + 0.05), (-1.5, -0.42, h + 0.17), (1.5, -0.42, h + 0.17), (1.5, -0.12, h + 0.17), (1.5, -0.12, -0.6)], 0.045, GREY, sides=14)
-    cubes(p, GREY, [((1.30, y0 - 0.16, 0.2), (1.62, y0 - 0.012, 0.42))], 0.01, 2)
-
-
-@piece("kit.gatetower.sensor_rack")
-def _(p):
-    """Instruments that watch the rift: a drum dome, two flat arrays, a horn and a lens box on a pipe frame. 2.7 x 1.4 x 2.8."""
-    rods(p, GALV, [((x, -0.55, 0.0), (x, -0.55, 2.7)) for x in (-1.1, 1.1)] + [((-1.3, -0.55, z), (1.3, -0.55, z)) for z in (0.35, 1.45, 2.45)] + [((x, 0, z), (x, -0.55, z)) for x in (-1.1, 1.1) for z in (0.35, 2.45)] + [((x, 0, 2.45), (x, -0.55, 1.45)) for x in (-1.1, 1.1)], 0.034, 12)
-    cubes(p, OXIDE, [((x - 0.13, -0.025, z - 0.13), (x + 0.13, 0.0, z + 0.13)) for x in (-1.1, 1.1) for z in (0.35, 2.45)], 0.004)
-    p.lathe([(0, 1.52), (0.30, 1.52), (0.33, 1.56), (0.33, 1.95), (0.29, 2.13), (0.18, 2.25), (0, 2.29)], "plastic_white", sides=36, origin=(-0.62, -0.72, 0), bevel=0.004)
-    p.lathe([(0, 1.46), (0.20, 1.46), (0.20, 1.53), (0, 1.53)], GREY, sides=24, origin=(-0.62, -0.72, 0))
-    for x, z, tilt in ((0.28, 1.95, -14), (0.86, 1.95, 10)):
-        p.box((x - 0.23, -0.78, z - 0.42), (x + 0.23, -0.70, z + 0.42), "plastic_white", bevel=0.02, segments=3, rot=(8, 0, tilt))
-        p.box((x - 0.05, -0.72, z - 0.10), (x + 0.05, -0.56, z + 0.10), GREY, bevel=0.006)
-    p.box((-0.98, -1.05, 0.62), (-0.46, -0.58, 1.02), "steel_cream", bevel=0.012, segments=2, rot=(-14, 0, 0))
-    rods(p, "glass_dark", [((-0.72, -1.06, 0.72), (-0.72, -1.13, 0.70))], 0.12, 24)
-    rods(p, GREY, [((-0.72, -1.05, 0.72), (-0.72, -1.18, 0.688))], 0.15, 24)
-    p.lathe([(0.055, 0.0), (0.06, 0.18), (0.24, 0.55), (0.25, 0.57), (0.23, 0.56), (0.05, 0.19)], "steel_bare", sides=28, origin=(0, 0, 0)).data.transform(Matrix.Translation((0.35, -0.62, 0.85)) @ Matrix.Rotation(math.radians(98), 4, "X"))
-    cubes(p, GREY, [((0.78, -0.76, 0.50), (1.22, -0.585, 1.18))], 0.010, 2)
-    for i in range(4):
-        p.tube([(0.85 + 0.08 * i, -0.66, 0.50), (0.85 + 0.07 * i, -0.60, 0.25 - 0.03 * i), (0.5 + 0.1 * i, -0.4, 0.05), (0.3, -0.05, -0.10)], 0.010, "wire_black", sides=8)
-    rods(p, GALV, [((1.1, -0.55, 2.7), (1.1, -0.55, 4.1), 0.013), ((-1.1, -0.55, 2.7), (-1.1, -0.55, 3.5), 0.013)], 0.013, 8)
-
-
 @piece("kit.gatetower.warning_lamp")
 def _(p):
     """Red obstacle light on an outrigger, 1.2 m off the wall, with its own guard and conduit."""
@@ -372,40 +279,10 @@ def _(p):
     hexes(p, FORGED, [((i * 0.11, -0.02, z), FRONT) for i in (-1, 1) for z in (-0.24, 0.05)], 0.018)
 
 
-# ------------------------------------------------------------ the repair crew's bamboo
-@piece("kit.gatetower.scaffold")
-def _(p):
-    """One bay of bamboo scaffold, 4.0 wide, 1.25 deep, 4.0 high: two rows of standards, tied with jute, planked at 2 m, part netted.
-    Bays stack and stand side by side; the pole ends overlap on purpose."""
-    ys, xs = (-0.22, -1.12), (-1.95, -0.65, 0.65, 1.95)
-    poles, ties = [], []
-    for x in xs:
-        for y in ys:
-            e = p.rng.uniform(-0.04, 0.04)
-            poles.append(((x + e, y, -0.10), (x - e, y + p.rng.uniform(-0.02, 0.02), 4.0 + p.rng.uniform(0.08, 0.35)), 0.047))
-    for z in (0.12, 1.95, 3.78):
-        for y in ys:
-            s = -0.07 if y < -0.6 else 0.07
-            poles.append(((-2.15, y + s, z + p.rng.uniform(-0.03, 0.03)), (2.15, y + s, z + p.rng.uniform(-0.03, 0.03)), 0.036))
-            ties += [(x, y + s * 0.5, z) for x in xs]
-        for x in xs:
-            poles.append(((x + 0.09, -1.32, z + 0.07), (x + 0.09, -0.02, z + 0.07), 0.034))
-    poles += [((-1.95, -1.24, 2.95), (1.95, -1.24, 2.98), 0.032), ((-1.9, -1.27, 0.15), (1.9, -1.27, 3.75), 0.036)]
-    bamboo(p, poles)
-    lashings(p, ties)
-    for i in range(4):
-        y = -1.02 + i * 0.225
-        p.box((-2.05 + p.rng.uniform(-0.08, 0.05), y, 2.055), (2.0 + p.rng.uniform(-0.05, 0.1), y + 0.205, 2.090), "wood_grey", bevel=0.004, grain="x", rot=(0, p.rng.uniform(-0.2, 0.2), p.rng.uniform(-0.6, 0.6)), jitter=0.004, cuts=2)
-
-    def net(u, v):
-        x = -1.95 + 2.7 * u
-        return x, -1.40 - 0.035 * math.sin(u * 9 + v * 2) * (0.4 + v * (1 - v) * 2) - 0.012 * math.sin(u * 31), 0.35 + 3.35 * v - 0.16 * math.sin(math.pi * u * 2.08) ** 2 * (1 if v > 0.5 else -0.4)
-    p.sheet(net, 44, 20, "gatetower_net", (2.7, 3.35), thickness=0.002)
-
-
 @piece("kit.gatetower.stair_bay")
 def _(p):
-    """One lift of the escape stair: two flights of ten risers of 0.20 in a steel frame, 3.2 x 2.5 x 4.0. Pivot: wall plane, bottom centre."""
+    """One lift of the escape stair: two flights of ten risers of 0.20 in a steel frame, 3.2 x 2.5 x 4.0. Pivot: 1.42 m out from the wall
+    plane, bottom centre, so that it clears the collar walks; its ties reach back to the wall at +Y."""
     X, Y = 1.55, 2.45
     beams(p, GREY, [((sx * X, y, 0), (sx * X, y, 4.0), ibeam(0.16, 0.16, 0.009, 0.012), (0, 1, 0)) for sx in (-1, 1) for y in (-0.12, -Y)], 0.003)
     for z in (1.93, 3.93):
@@ -423,6 +300,8 @@ def _(p):
     for y in (-Y,):
         rods(p, GALV, [((sx * X, y, z + h), (sx * (X - 0.62), y, z + h)) for sx, z in ((1, 2.0), (-1, 4.0)) for h in (0.52, 1.08) if z + h < 5.2] + [((X, -0.12, 2.0 + h), (X, -Y, 2.0 + h)) for h in (0.52, 1.08)] + [((-X, -0.12, h), (-X, -Y, h)) for h in (0.52, 1.08)] + [((-x, -Y, 4.0), (-x, -Y, 5.08)) for x in (X, X - 0.62)] + [((X - 0.62, -Y, 2.0), (X - 0.62, -Y, 3.08))], 0.019, 10)
     hexes(p, FORGED, [((sx * X + e, y - 0.09, z), FRONT) for sx in (-1, 1) for y in (-Y,) for z in (1.80, 1.92, 3.80, 3.92) for e in (-0.05, 0.05)], 0.014)
-    beams(p, OXIDE, [((sx * X, -0.12, 3.6), (sx * X, 0.0, 3.6), rect(0.12, 0.12)) for sx in (-1, 1)], 0.003)
+    beams(p, OXIDE, [((sx * X, -0.12, 3.30), (sx * X, 1.44, 3.30), rect(0.12, 0.12)) for sx in (-1, 1)] + [((sx * X, -0.12, 2.55), (sx * X, 1.40, 3.26), rect(0.07, 0.07)) for sx in (-1, 1)], 0.003)
+    cubes(p, OXIDE, [((sx * X - 0.17, 1.40, 3.08), (sx * X + 0.17, 1.43, 3.52)) for sx in (-1, 1)], 0.004)
+    hexes(p, FORGED, [((sx * X + i * 0.12, 1.40, 3.30 + j * 0.16), FRONT) for sx in (-1, 1) for i in (-1, 1) for j in (-1, 1)], 0.02)
     rods(p, "lamp_cool", [((-0.5, -1.29, 1.72), (0.5, -1.29, 1.72))], 0.018, 10)
     cubes(p, GREY, [((-0.55, -1.32, 1.74), (0.55, -1.26, 1.78))], 0.004)

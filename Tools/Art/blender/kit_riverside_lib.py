@@ -92,7 +92,7 @@ class Batch:
                         f = self.bm.faces.new([x[0] for x in ring])
                         rim = sum(abs(abs(x[1][axis]) - h[axis]) > b * .3 for x in ring) > 0
                         foot = axis != 2 and sum(x[1].z for x in ring) / 4 < -h.z + .035
-                        f[self.stain] = self.tone + (.75 if rim else 0) + (.55 if foot else 0)
+                        f[self.stain] = self.tone + (1.15 if rim else 0) + (.55 if foot else 0)
                         for loop, x in zip(f.loops, ring):
                             loop[self.uv].uv = (x[1][u_axis] + du, x[1][v_axis] + dv)
 
@@ -323,7 +323,8 @@ def grade(ob, mats, value, dither=.30):
     own = bm.faces.layers.float.get("stain")
 
     def at(c, n):
-        return value(c, n) + dither * (1.6 * nz(c.x * 9, c.y * 9, c.z * 9) + nz(c.x * 23, c.y * 23, c.z * 23))
+        fine = nz(c.x * 23, c.y * 23, c.z * 23) if brick else 0  # finer than the stone's mesh: it would cut angular chips
+        return value(c, n) + dither * (1.6 * nz(c.x * (9 if brick else 4.5), c.y * (9 if brick else 4.5), c.z * (9 if brick else 4.5)) + fine)
     if brick:
         for f in bm.faces:
             f.material_index = int(clamp(round(at(f.calc_center_median(), f.normal)), 0, len(mats) - 1))
@@ -347,9 +348,11 @@ def grade(ob, mats, value, dither=.30):
         bm.faces.layers.float.remove(own)
     bm.to_mesh(me)
     bm.free()
-    me.materials.clear()
+    chosen = [f.material_index for f in me.polygons]
+    me.materials.clear()  # this also resets every face to slot 0
     for m in mats:
         me.materials.append(slot(m))
+    me.polygons.foreach_set("material_index", chosen)
     if brick:
         scan_uv(ob, shift=len(me.polygons) % 97 * .031)  # another stretch of the scan for every shell; courses stay level
     else:

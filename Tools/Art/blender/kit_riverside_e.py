@@ -36,8 +36,25 @@ def downpipe(b, x, top, y=-.09):
         b["riverside_iron_rust"].block((x - .07, y + .04, z + .02), (x + .07, y + .10, z + .06), b=.004)
 
 
-@piece("kit.riverside.warehouse_rear_bay", size=(5.0, 0.8, 5.0), pivot=BAY, use="either storey, turned to face away from the river")
+REAR = dict(size=(5.0, 0.8, 5.0), pivot=BAY, use="either storey, turned to face away from the river")
+
+
+@piece("kit.riverside.warehouse_rear_bay", **REAR)
 def _(p):
+    rear_bay(p, 33.0, .30, {(0, 1), (2, 3), (2, 4)})
+
+
+@piece("kit.riverside.warehouse_rear_bay_b", **REAR)
+def _(p):
+    rear_bay(p, 71.0, .52, {(1, 0)}, shut=True)
+
+
+@piece("kit.riverside.warehouse_rear_bay_c", **REAR)
+def _(p):
+    rear_bay(p, 118.0, .12, {(1, 2), (0, 4)}, vented=False)
+
+
+def rear_bay(p, seed, bare, gone, shut=False, vented=True):
     """Plain back wall: one high barred window, a vent, a pipe from the valley gutter and what is left of the limewash."""
     out, spec = opening(-.9, .50, 2.25, 3.50, .18)
     soot(p, p.extrude([(-2.5, 0), (2.5, 0), (2.5, 5), (-2.5, 5)], T, "riverside_brick_ware", bevel=.007, holes=[out]), (0, .125), (2, .152),
@@ -47,13 +64,17 @@ def _(p):
     arch_bricks(b, spec, 2)
     b["riverside_stone"].block((-1.52, -.09, 2.14), (-.28, .30, 2.255), b=.016, step=.1, rough=.005)
     cx, cz, R, _a = spec
-    window(b, cx, .50, 2.255, lambda x: min(4.0, cz + math.sqrt(max(0, (R - .02) ** 2 - (x - cx) ** 2)) - .008), lost={(0, 1), (2, 3), (2, 4)})
+    window(b, cx, .50, 2.255, lambda x: min(4.0, cz + math.sqrt(max(0, (R - .02) ** 2 - (x - cx) ** 2)) - .008), lost=gone)
     p.box((-1.41, .47, 2.24), (-.39, .53, 3.72), "shop_soot", bevel=0)
-    p.box((.72, -.004, 2.78), (1.58, .02, 3.62), "shop_soot", bevel=0)
-    vent(b, 1.15, 3.20, .36, -.01)
+    if shut:
+        iron_leaf(p, b, -1.39, -.904, 2.27, 3, .10, "riverside_iron_green", top=lambda x: cz + math.sqrt(max(0, (R - .02) ** 2 - (x - cx) ** 2)) - .008)
+        iron_leaf(p, b, -.896, -.41, 2.27, 3, -.01, "riverside_iron_green", hinge="right", top=lambda x: cz + math.sqrt(max(0, (R - .02) ** 2 - (x - cx) ** 2)) - .008, yaw=158)
+    if vented:
+        p.box((.72, -.004, 2.78), (1.58, .02, 3.62), "shop_soot", bevel=0)
+        vent(b, 1.15, 3.20, .36, -.01)
     downpipe(b, 2.2, 5.0)
     string_course(b, 4.62)
-    old_wash(p, -2.49, 2.1, .74, 4.58, 33.0, .22, ((-.9, 2.9, .75, 1.15), (1.15, 3.2, .52, .55)))
+    old_wash(p, -2.49, 2.1, .74, 4.58, seed, bare, ((-.9, 2.9, .75, 1.15),) + (((1.15, 3.2, .52, .55),) if vented else ()))
     b.done()
 
 
@@ -68,7 +89,7 @@ def coping(b, r, a, c, y0=-.09, y1=.64, h=.10):
         s.block((x - d / n / 2 + .003, y0, z - .01), (x + d / n / 2 - .003, y1, z + h), b=.018, step=.13, rough=.007, freq=4, rot=(r.uniform(-.4, .4), tilt, r.uniform(-.3, .3)), pivot=(x, .3, z))
 
 
-@piece("kit.riverside.warehouse_gable", size=(6.3, 0.8, 7.31), pivot="bottom centre, outer wall plane; covers the end of a one-storey range with the pitched roof")
+@piece("kit.riverside.warehouse_gable", size=(6.5, 1.0, 7.28), pivot="bottom centre, outer wall plane; covers the end of a one-storey range with the pitched roof")
 def _(p):
     out, spec = opening(0, .85, 0, 2.15, .42)
     eye = [(.38 * math.cos(k * math.pi / 14), 5.55 + .38 * math.sin(k * math.pi / 14)) for k in range(28)]
@@ -108,13 +129,13 @@ def _(p):
     b.done()
 
 
-@piece("kit.riverside.warehouse_side_saw", size=(6.0, 0.8, 12.9), pivot="bottom centre, outer wall plane; the end of one saw-tooth of a two-storey range",
+@piece("kit.riverside.warehouse_side_saw", size=(6.12, 0.75, 12.72), pivot="bottom centre, outer wall plane; the end of one saw-tooth of a two-storey range",
        note="front of the building to the left (-X) when turned +90; warehouse_side_saw_l is its mirror")
 def _(p):
     side_saw(p, 1)
 
 
-@piece("kit.riverside.warehouse_side_saw_l", size=(6.0, 0.8, 12.9), pivot="bottom centre, outer wall plane; the end of one saw-tooth of a two-storey range",
+@piece("kit.riverside.warehouse_side_saw_l", size=(6.12, 0.75, 12.72), pivot="bottom centre, outer wall plane; the end of one saw-tooth of a two-storey range",
        note="for a wall turned -90, looking to -X")
 def _(p):
     side_saw(p, -1)

@@ -138,8 +138,8 @@ def no_wear(p):
 
 
 def worn_line(k, road, x0, x1, y, width, wear, gaps=()):
-    """Road paint as it survives: flat flakes in four rows, thinner where tyres cross it."""
-    g, rows, cell = k.rng, 6, 0.030
+    """Road paint as it survives: thin flakes in ten rows with slanted, uneven ends, thinner where tyres cross it."""
+    g, rows, cell = k.rng, 10, 0.022
     n = max(3, int((x1 - x0) / cell))
     xs = np.linspace(x0, x1, n + 1)
     f1, f2, f3, f4 = g.uniform(0, 6.28, 4)
@@ -147,7 +147,7 @@ def worn_line(k, road, x0, x1, y, width, wear, gaps=()):
     for r in range(rows):
         q = r / rows * 3.0
         field = 0.5 + 0.17 * np.sin(xs[:-1] * 1.7 + f1) + 0.13 * np.sin(xs[:-1] * 5.1 + q + f2) + 0.12 * np.sin(xs[:-1] * 17 + 1.7 * q + f3) + 0.10 * np.sin(xs[:-1] * 41 - 2.3 * q + f4)
-        lose = 0.85 * field + 0.15 * g.random(n) < wear + (0.07 if r in (0, rows - 1) else 0.0)
+        lose = 0.85 * field + 0.15 * g.random(n) < wear + (0.09 if r in (0, rows - 1) else 0.0)
         for a, b in gaps:
             lose |= (xs[1:] > a) & (xs[:-1] < b)
         y0, y1 = y + width * (r / rows - 0.5), y + width * ((r + 1) / rows - 0.5)
@@ -158,7 +158,7 @@ def worn_line(k, road, x0, x1, y, width, wear, gaps=()):
             j = i
             while j < n and not lose[j]:
                 j += 1
-            e = g.uniform(-0.013, 0.013, 4)
+            e = g.uniform(-0.016, 0.016, 4)
             a, b = (xs[i], xs[j])
             c = [(a + e[0], y0), (b + e[1], y0), (b + e[2], y1), (a + e[3], y1)]
             quads.append([(min(max(u, 0.004), road.len - 0.004), v, crown(v) + 0.0022) for u, v in c])
@@ -208,7 +208,7 @@ def deck_piece(p, length, variant=1, tower=False):
     hole = HOLE if tower else None
     gullies = [(length * f - 0.26, length * f + 0.26, s) for s, f in ((-1, 0.62 + 0.05 * variant), (1, 0.40 + 0.09 * variant))]
     road = Road(p, x1, gullies, tower)
-    p.extrude([(-KERB + 0.06, -0.053), (0, CROWN - 0.062), (KERB - 0.06, -0.053), (KERB - 0.06, -0.21), (-KERB + 0.06, -0.21)], x1, "concrete", plane="yz", bevel=0.0)
+    p.extrude([(-KERB + 0.06, -0.053), (0, CROWN - 0.062), (KERB - 0.06, -0.053), (KERB - 0.06, -0.21), (-KERB + 0.06, -0.21)], x1, "bridge_concrete", plane="yz", bevel=0.0)
     n = round(length / 0.80)  # troughing
     s = x1 / n
     zig = []
@@ -256,15 +256,15 @@ def deck_piece(p, length, variant=1, tower=False):
             sunk = i == low
             put(less(w * i, w * (i + 1), KERB, KERB + 0.20, hole), FOOT_TOP / 2 - 0.045 - (0.018 if sunk else 0) + g.uniform(-0.004, 0.003), FOOT_TOP / 2 + 0.05,
                 STONE if g.random() < 0.8 else "bridge_stone_pale", g.uniform(0.012, 0.034), 0.003, 0.012 if sunk else 0.002)
-        put(less(0, x1, KERB + 0.205, KERB + 1.315, hole), 0.075, 0.118, "concrete", 0.006)
+        put(less(0, x1, KERB + 0.205, KERB + 1.315, hole), 0.075, 0.118, "bridge_concrete", 0.006)
         m = round(length / 1.35); w = x1 / m
         inner, outer = KERB + 1.32, FOOT_OUT - 0.10
         for r in range(2):
             a, b = inner + (outer - inner) * r / 2, inner + (outer - inner) * (r + 1) / 2
             for i in range(m):
                 new = g.random() < 0.06
-                put(less(w * i, w * (i + 1), a, b, hole), FOOT_TOP - 0.055 + g.uniform(-0.006, 0.002), 0.05, "concrete" if new else "footpath", 0.007, 0.004, 0.0035)
-        put(less(0, x1, KERB + 1.33, KERB + 4.57, hole), 0.03, 0.06, "concrete", 0.004)
+                put(less(w * i, w * (i + 1), a, b, hole), FOOT_TOP - 0.055 + g.uniform(-0.006, 0.002), 0.05, "bridge_concrete" if new else "footpath", 0.007, 0.004, 0.0035)
+        put(less(0, x1, KERB + 1.33, KERB + 4.57, hole), 0.03, 0.06, "bridge_concrete", 0.004)
         for y in (KERB + 1.9, KERB + 3.3):
             i_beam(k, 0.02, x1 - 0.02, s * y, -0.033, 0.36, 0.18)
         if tower:   # the opening round the post: an upright skirt, a lapped angle on the paving, and what is left of the sealant
@@ -359,6 +359,7 @@ def guard_piece(p, length, variant=1, tower=False):
         for z in (0.38, 0.65, 0.92):   # a collar where each pipe goes through
             xx = x + lean * z / 1.02
             p.cylinder((xx - 0.068, 0, z0 + z), (xx + 0.068, 0, z0 + z), 0.030, mat, sides=14, bevel=0.003)
+    a += 0.145 if tower else 0.0   # by a tower the pipes end in a short cap just past their own last post
     for i, z in enumerate((0.38, 0.65, 0.92)):
         dip = -0.03 if variant == 2 and i == 2 else g.uniform(-0.006, 0.004)
         m = a + (b - a) * (0.30 if variant == 2 else 0.6)
@@ -381,23 +382,69 @@ for _b in "ca":
 
 
 # ------------------------------------------------------------------ hanger casings
+def scuff(k, at, u, v, reach):
+    """A rubbed place: a loose bundle of hair-thin broken scratches that share a direction, from a barrow, a crate or a tyre."""
+    g, at, u, v = k.rng, np.asarray(at, float), np.asarray(u, float), np.asarray(v, float)
+    lean = g.normal(0, 0.16)
+    for _ in range(int(g.integers(5, 13))):
+        long, a = reach * g.uniform(0.12, 1.0), lean + g.normal(0, 0.05)
+        d, n = math.cos(a) * u + math.sin(a) * v, -math.sin(a) * u + math.cos(a) * v
+        o = at + u * g.normal(0, reach * 0.35) + v * g.normal(0, 0.018)
+        t = np.linspace(-0.5, 0.5, 9)
+        w = g.uniform(0.0004, 0.0022) * (1 - (2 * t) ** 2) ** 0.6 * g.uniform(0.35, 1.3, 9)
+        c = o + (t * long)[:, None] * d + (np.cumsum(g.normal(0, 0.0007, 9)))[:, None] * n
+        lo, hi = c - w[:, None] * n, c + w[:, None] * n
+        quad = np.stack([lo[:-1], lo[1:], hi[1:], hi[:-1]], 1)[g.random(8) > 0.16]
+        if np.cross(u, v) @ (at * (0, 1, 0)) < 0:
+            quad = quad[:, ::-1]
+        if len(quad):
+            k._push(quad, [[0, 1, 2, 3]], np.stack([quad @ u, quad @ v], -1), "bridge_casing_scrape")
+
+
+def silt(k, hx, hy, r):
+    """What brooms leave: a low uneven bank of dust where a casing or post stands on the paving."""
+    g, pts = k.rng, []
+    for cx, cy, a0 in ((hx - r, hy - r, 0.0), (r - hx, hy - r, 0.5), (r - hx, r - hy, 1.0), (hx - r, r - hy, 1.5)):
+        for t in np.linspace(a0, a0 + 0.5, 5) * math.pi:
+            pts.append((cx + r * math.cos(t), cy + r * math.sin(t), math.cos(t), math.sin(t)))
+        x, y, nx, ny = pts[-1]
+        far = (2 * (hx - r)) if abs(ny) > 0.5 else (2 * (hy - r))
+        m = 9
+        pts += [(x - ny * far * i / m, y + nx * far * i / m, nx, ny) for i in range(1, m)]
+    q = np.array(pts); n = len(q)
+    f, w = np.arange(n) * 2 * math.pi / n, g.uniform(0, 6.28, 4)
+    wave = 0.5 + 0.22 * np.sin(2 * f + w[0]) + 0.18 * np.sin(5 * f + w[1]) + 0.12 * np.sin(11 * f + w[2]) + g.uniform(-0.12, 0.12, n)
+    wave = np.clip(wave, 0.05, 1.0)
+    ring = lambda out, z: np.concatenate([q[:, :2] + q[:, 2:] * np.reshape(out, (-1, 1)), np.broadcast_to(np.reshape(z, (-1, 1)), (n, 1))], 1)
+    rows = [ring(-0.004, 0.012 + 0.034 * wave), ring(0.010 + 0.012 * wave, 0.012 + 0.014 * wave), ring(0.018 + 0.060 * wave, 0.0)]
+    for a, b in zip(rows, rows[1:]):
+        quad = np.stack([b, np.roll(b, -1, 0), np.roll(a, -1, 0), a], 1)
+        k._push(quad, [[0, 1, 2, 3]], quad[:, :, :2] + quad[:, :, 2:], DUST)
+
+
 def foot_piece(p, variant):
     """Washable fibreglass hood round a hanger's foot: grey to head height, a flared maroon shoe. 1 sound, 2 scraped and patched, 3 old and split."""
     k, g = Bulk(p), p.rng
     upper = "bridge_casing" if variant != 3 else "bridge_casing_old"
-    for q in (-1, 1):   # two half shells meet at a flanged seam on the narrow faces
-        def side(u, v, q=q):
-            x = -0.385 + 0.77 * u
-            soft = 0.020 * max(0.0, 1 - min(u, 1 - u) * 16) ** 2
-            bulge = 0.006 * math.sin(math.pi * u) * math.sin(math.pi * v)
-            dent = -0.022 * math.exp(-((u - 0.63) / 0.16) ** 2 - ((v - 0.28) / 0.07) ** 2) if variant == 2 and q < 0 else 0
-            return x, q * (0.435 - soft + bulge + dent), 0.40 + 1.72 * v
+    r, hx, hy = 0.050, 0.385, 0.435   # one half shell seen from above: half an end, a round corner, a side, a round corner, half an end
+    path = [(hx, y) for y in np.linspace(0, hy - r, 5)[:-1]] + [(hx - r + r * math.cos(t), hy - r + r * math.sin(t)) for t in np.linspace(0, math.pi / 2, 7)]
+    path += [(x, hy) for x in np.linspace(hx - r, 0, 10)[1:]]
+    path = np.array(path + [(-x, y) for x, y in path[-2::-1]])
+    nu = len(path) - 1
+    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
 
-        def end(u, v, q=q):
-            y = -0.425 + 0.85 * u
-            soft = 0.020 * max(0.0, 1 - min(u, 1 - u) * 16) ** 2
-            return q * (0.385 - soft + 0.004 * math.sin(math.pi * v)), y, 0.40 + 1.72 * v
-        p.sheet(side, 28, 30, upper, (0.77, 1.72), 0.008); p.sheet(end, 26, 8, upper, (0.85, 1.72), 0.008)
+    def swell(x, z, q):   # how far the hand-laid laminate stands off its mould line
+        v, flat = (z - 0.40) / 1.72, max(0.0, 1 - (x / (hx - r)) ** 2)
+        dent = 0.022 * math.exp(-((x - 0.10) / 0.12) ** 2 - ((v - 0.28) / 0.07) ** 2) if variant == 2 and q < 0 else 0.0
+        return 0.006 * flat * math.sin(math.pi * v) - dent
+    for q in (-1, 1):   # two half shells meet at a flanged seam on the narrow faces
+        def half(u, v, q=q):
+            x, y = path[round(u * nu)]
+            z = 0.40 + 1.72 * v
+            return x, q * (y + (swell(x, z, q) if y > hy - 1e-6 else 0.0)), z
+        ob = p.sheet(half, nu, 30, upper, (1.0, 1.72), 0.008, smooth=60)
+        for loop in ob.data.uv_layers["UVMap"].data:   # the columns are not evenly spaced, so put the true distance back into the UVs
+            loop.uv.x = run[min(nu, max(0, round(loop.uv.x * nu)))] + 2 * (q + 1)
         k.boxes((q * 0.402, 0, 1.27), (0.016, 0.006, 0.84), upper, chamfer=0.003)
         for z in np.linspace(0.62, 1.95, 6):
             if variant == 3 and q > 0 and z > 1.7:
@@ -412,23 +459,34 @@ def foot_piece(p, variant):
         for i in range(4):
             bm.faces.new((lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]))
     bm.faces.new(vs[-1]); bm.faces.new(vs[0][::-1])
-    p._add(bm, "bridge_casing_maroon" if variant != 3 else "bridge_casing_maroon_old", 0.022, 4, 40, "box", "z", None, 0.0)
+    p._add(bm, "bridge_casing_maroon" if variant != 3 else "bridge_casing_maroon_old", 0.040, 5, 40, "box", "z", None, 0.0)
     k = Bulk(p)
     for s in (-1, 1):   # what walkers and tyres leave: scrapes to the bare laminate, betel spit
         slope = lambda z: 0.55 - (z - 0.12) * 0.075 / 0.22
         tilt = np.array((0, -s * 0.323, 0.946))
-        for _ in range((3, 14, 22)[variant - 1]):
-            z = g.uniform(0.15, 0.31)
-            splat(k, (g.uniform(-0.36, 0.36), s * (slope(z) + 0.0012), z), (1, 0, 0), tilt, g.uniform(0.0025, 0.0065), "bridge_casing_scrape", wide=g.uniform(6.0, 26.0))
+        for _ in range((2, 5, 8)[variant - 1]):
+            z = g.uniform(0.16, 0.30)
+            scuff(k, (g.uniform(-0.30, 0.30), s * (slope(z) + 0.0010), z), (1, 0, 0), tilt, 0.13)
         for _ in range((3, 6, 9)[variant - 1]):
             z = 0.45 + abs(g.gauss(0, 0.22))
-            splat(k, (g.uniform(-0.28, 0.28), s * (0.4395 if z > 0.47 else 0.444), z + 0.03), (1, 0, 0), (0, 0, 1), g.uniform(0.010, 0.032), "bridge_betel", g.randrange(0, 3))
+            x, z = g.uniform(-0.28, 0.28), max(z, 0.47) + 0.03
+            splat(k, (x, s * (hy + 0.0048 + swell(x, z, s)), z), (1, 0, 0), (0, 0, 1), g.uniform(0.008, 0.026), "bridge_betel", g.randrange(0, 3))
+    silt(k, 0.50, 0.55, 0.040)
     if variant == 2:   # a bolted-on repair sheet
         k.boxes((-0.08, 0.447, 1.05), (0.20, 0.004, 0.26), "bridge_casing_old", chamfer=0.003)
         k.rivets([(-0.08 + a, 0.451, 1.05 + b) for a in (-0.17, 0, 0.17) for b in (-0.23, 0, 0.23) if a or b], (0, 1, 0), 0.010, "steel_bare", fine=True)
-    if variant == 3:   # a split corner, taped over
-        for z, r in ((0.98, 4), (1.13, -3)):
-            k.bar((-0.26, -0.4435, z), (0.30, -0.4435, z + 0.01 * r), 0.003, 0.055, "rubber", up=(0, 0, 1), chamfer=0.001)
+    if variant == 3:   # a split in the laminate, held by two bolted steel straps
+        zs = np.linspace(0.86, 1.52, 15)
+        xs = 0.04 + np.cumsum([g.uniform(-0.013, 0.013) for _ in zs])
+        w = 0.0028 * np.sin(np.linspace(0.08, math.pi - 0.08, 15))
+        face = [-(hy + 0.0050 + swell(x, z, -1)) for x, z in zip(xs, zs)]
+        lo, hi = np.stack([xs - w, face, zs], 1), np.stack([xs + w, face, zs], 1)
+        quad = np.stack([lo[:-1], hi[:-1], hi[1:], lo[1:]], 1)
+        k._push(quad, [[0, 1, 2, 3]], quad[:, :, [0, 2]], "rubber")
+        for z, tilt in ((1.02, 0.008), (1.33, -0.012)):
+            x = float(np.interp(z, zs, xs)); y = -(hy + 0.0075 + swell(x, z, -1))
+            k.bar((x - 0.085, y, z - tilt), (x + 0.085, y, z + tilt), 0.004, 0.034, AGED, chamfer=0.001)
+            k.rivets([(x + d, y - 0.002, z + tilt * d / 0.085) for d in (-0.065, -0.035, 0.035, 0.065)], (0, -1, 0), 0.007, "steel_bare", fine=True)
     k.flush()
 
 

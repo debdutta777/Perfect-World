@@ -18,7 +18,7 @@ ghat_flight and _c; second (-1.8) _b and _d; third (-3.6) _tidal and _broken; fo
 tide heights above: dry stone to about -1.1, dark and damp to -2.4, algae to -4, a film of silt below."""
 import math
 
-from mathutils import Vector
+from mathutils import Vector, noise
 
 from kit_riverside_lib import HEART, Batch, Bins, cells, clamp, grade, lerp, nz, paint_faces, scan_uv, spalled, upright
 from pwkit import piece
@@ -94,7 +94,7 @@ def core(p, x0, x1, inset=0.035, mat="riverside_mortar", steps=STEPS, rise=RISE,
 def flight(p, wear=0.022, gone=None, tilt=None, inset=0.035, coremat="riverside_mortar"):
     bins = Bins(p)
     for i in range(1, STEPS + 1):
-        course(p, bins, -WIDE / 2, WIDE / 2, -GO * (i - 1), -GO * i, -RISE * i, wear, gone, tilt)
+        course(p, bins, -WIDE / 2, WIDE / 2, -GO * (i - 1), -GO * i, -RISE * i, wear if i < STEPS else 0, gone, tilt)  # the last tread lies flush with a landing
     core(p, -WIDE / 2, WIDE / 2, inset, coremat)
     return bins
 
@@ -153,12 +153,12 @@ def _(p):
     plain_flight(p, 0, .032, (1, 2, 2, 4, 6, 7), .12)
 
 
-@piece("kit.riverside.ghat_flight_b", size=(4.0, 4.26, 2.2), use="second flight, top at z=-1.8", **FLIGHT)
+@piece("kit.riverside.ghat_flight_b", size=(4.0, 4.26, 2.25), use="second flight, top at z=-1.8", **FLIGHT)
 def _(p):
     plain_flight(p, -1.8, .034, (1, 2))
 
 
-@piece("kit.riverside.ghat_flight_d", size=(4.0, 4.26, 2.2), use="second flight, top at z=-1.8", **FLIGHT)
+@piece("kit.riverside.ghat_flight_d", size=(4.0, 4.26, 2.26), use="second flight, top at z=-1.8", **FLIGHT)
 def _(p):
     plain_flight(p, -1.8, .028, (1,))
 
@@ -168,7 +168,7 @@ def _(p):
     plain_flight(p, -3.6, .034, ())
 
 
-@piece("kit.riverside.ghat_flight_broken", size=(4.02, 4.29, 2.21), use="third flight, top at z=-3.6", **FLIGHT)
+@piece("kit.riverside.ghat_flight_broken", size=(4.02, 4.25, 2.21), use="third flight, top at z=-3.6", **FLIGHT)
 def _(p):
     """Undermined by the tide: a hollow where stones have slid, the brick core showing."""
     def hole(x, y):
@@ -237,7 +237,7 @@ def drift(p, spots):
 
 
 # ------------------------------------------------------------ landings, corners, side walls
-def slabs(p, bins, x0, x1, y0, y1, top, thick=0.12, size=(0.62, 0.70)):
+def slabs(p, bins, x0, x1, y0, y1, top, thick=0.12, size=(0.62, 0.70), step=.12):
     y = y1
     r = p.rng
     n = max(1, round((y1 - y0) / size[1]))
@@ -250,7 +250,7 @@ def slabs(p, bins, x0, x1, y0, y1, top, thick=0.12, size=(0.62, 0.70)):
             if x1 - (x + w) < 0.32:
                 w = x1 - x
             bins["riverside_stone"].tone = r.gauss(0, .34)
-            bins["riverside_stone"].block((x + .004, y - d + .004, top - thick), (x + w - .004, y - .004, top - r.uniform(0, .006)), b=0.010, step=0.12, rough=0.005,
+            bins["riverside_stone"].block((x + .004, y - d + .004, top - thick), (x + w - .004, y - .004, top - r.uniform(0, .006)), b=0.010, step=step, rough=0.005,
                                        freq=4, rot=(r.uniform(-.4, .4), r.uniform(-.4, .4), 0), skip=("-z",))
             x += w
         y -= d
@@ -273,7 +273,7 @@ def landing(p, top, iron=False):
     else:
         slabs(p, b, -2, 2, -1.4, 0, 0)
     b["riverside_mortar"].block((-1.99, -1.37, -0.55), (1.99, -0.01, -0.10), b=0.004)
-    b["riverside_mortar"].block((-1.99, -.035, -.16), (1.99, .035, -.006), b=.004, step=.3, rough=.004)  # pointing against the last tread
+    b["riverside_mortar"].block((-1.99, -.035, -.16), (1.99, .035, -.013), b=.004, step=.3, rough=.004)  # pointing against the last tread
     finish(p, b, top)
 
 
@@ -444,22 +444,23 @@ def river_wall(p, weeps, repair, spots):
         for x, z in weeps:
             d = z - c.z
             if d > -.06:
-                w = .06 + .11 * clamp(d / 1.2) + .05 * nz(c.x * 3, c.z * 4, x)
-                k = max(k, clamp((w - abs(c.x - x - .06 * nz(c.z * 1.4, x))) / .06) * (1.9 - .85 * clamp(d / 1.9)))
+                w = .10 + .15 * clamp(d / 1.2) + .06 * nz(c.x * 3, c.z * 4, x)
+                k = max(k, clamp((w - abs(c.x - x - .15 * nz(c.z * 1.1, x))) / .07) * (2.7 - 1.5 * clamp(d / 2.2)))
         return k
 
     def value(c, n):
         x0, z0, hw, hh = repair
         edge = max(abs(c.x - x0) / hw, abs(c.z - z0) / hh) + .22 * nz(c.x * 3.1, c.z * 3.1, 5)
-        return tide(c.z, c.x + s0, 0, 0) * .70 - .2 + leak(c) + .5 * nz(c.x * .9, c.z * .5, s0) + (.9 if .95 < edge < 1.1 else 0)
-    grade(ob, BRICK, value)
+        v, k = tide(c.z, c.x + s0, 0, 0) * .70 - .2 + .5 * nz(c.x * .9, c.z * .5, s0) + (.9 if .95 < edge < 1.1 else 0), leak(c)
+        return 5.0 if k > 1.3 + .5 * nz(c.x * 14, c.z * 5, s0) else 3.0 if k > .25 else min(v, 3.9)  # 4 is dried silt, 5 the running wet
+    grade(ob, BRICK + ["riverside_brick_wall_wet"], value)
     x0, z0, hw, hh = repair
 
     def bed(u, v):
         x, z = lerp(-1.96, 1.96, u), lerp(-4.6, -.42, v)
         return (x, bat * z - .010, z)
-    spalled(p, bed, 78, 84, (3.92, 4.2), "riverside_plaster_damp",
-            lambda u, v: max(abs(lerp(-1.96, 1.96, u) - x0) / hw, abs(lerp(-4.6, -.42, v) - z0) / hh) - 1 + .55 * nz(u * 6 + s0, v * 6) + .3 * nz(u * 15, v * 15, s0), thickness=.018, cracks=3, stain=render_tide(-.2))
+    spalled(p, bed, 118, 126, (3.92, 4.2), "riverside_plaster_damp",
+            lambda u, v: max(abs(lerp(-1.96, 1.96, u) - x0) / hw, abs(lerp(-4.6, -.42, v) - z0) / hh) - 1 + .25 * nz(u * 6 + s0, v * 6) + .17 * noise.cell(Vector((u * 17 + s0, v * 56, 0))) + .16 * nz(u * 30, v * 40, s0), thickness=.011, scratch=None, cracks=6, stain=render_tide(-.2))
     p.extrude([(.03, -.31), (.55, -.31), (.55, -H), (-.55 + .03, -H)], 3.98, "riverside_mortar", plane="yz", at=-1.99, bevel=0)
     b = Bins(p)
     x1 = r.uniform(-.9, -.5)
@@ -548,7 +549,7 @@ def _(p):
     b.done()
 
 
-@piece("kit.riverside.mud_bank", size=(8.14, 6.0, 2.0), pivot="middle of the back edge, at the wall foot; z = 0 is the mud against the wall")
+@piece("kit.riverside.mud_bank", size=(8.07, 6.0, 2.0), pivot="middle of the back edge, at the wall foot; z = 0 is the mud against the wall")
 def _(p):
     """Foreshore for low tide: slopes 1 in 4, rill channels, a tide wrack line and half-buried bricks."""
     def h(x, y):

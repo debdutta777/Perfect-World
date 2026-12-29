@@ -319,9 +319,9 @@ def _(p):
         dz = 0 if a[1] > 0.55 else -0.006
         p.sheet(lambda u, v, a=a, b=b, dz=dz: (a[0] + (b[0] - a[0]) * u, y - (0.027 if dz else 0.0012) - 0.0006 * math.sin(9 * u), a[1] + (b[1] - a[1]) * u + 0.024 * (v - 0.5)), 6, 1, "plastic_white" if dz else "home_newsprint", (0.2, 0.024), thickness=0.0006)
     # A strip of corrugated tin nailed over the head of the frame, one corner lifted; the galvanised wire that holds the leaf.
-    p.sheet(lambda u, v: (-0.57 + 1.10 * u, y0 - 0.050 - 0.007 * math.sin(u * 1.10 / 0.076 * 2 * math.pi) - 0.05 * max(0, u - 0.7) * max(0, 0.6 - v) * 4, h - 0.30 + 0.265 * v - 0.03 * u), 110, 6, "northfacade_iron_rust", (1.1, 0.27), thickness=0.0012)
+    p.sheet(lambda u, v: (-0.57 + 1.10 * u, y0 - 0.082 - 0.007 * math.sin(u * 1.10 / 0.076 * 2 * math.pi) - 0.05 * max(0, u - 0.7) * max(0, 0.6 - v) * 4, h - 0.30 + 0.265 * v - 0.03 * u), 110, 6, "northfacade_iron_rust", (1.1, 0.27), thickness=0.0012)
     for x in (-0.50, -0.12, 0.28, 0.48):
-        nf.bolt(p, (x, y0 - 0.052, h - 0.085 - 0.02 * (x > 0)), 0.009, 0.004)
+        nf.bolt(p, (x, y0 - 0.084, h - 0.085 - 0.02 * (x > 0)), 0.009, 0.004)
     p.tube([(-0.08, y0 - 0.030, 0.60), (-0.03, y0 - 0.048, 0.63), (0.02, y0 - 0.02, 0.615), (0.03, y0 + 0.004, 0.60), (0.00, y0 - 0.032, 0.585), (-0.06, y0 - 0.034, 0.590), (-0.07, y0 - 0.055, 0.55)], 0.0016, "steel_bare", sides=6)
     nf.room(p, w, h, curtain=("home_cotton_indigo", -0.52, 0.52, h - 0.14, 0.42))
 

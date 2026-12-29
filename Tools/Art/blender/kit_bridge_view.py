@@ -152,11 +152,15 @@ SHOTS = {  # name: (camera, target, lens in mm, use the far mesh)
     "tower_foot": ((205.0, -(FOOT_OUT - 1.8), None), (231.0, -9.0, 20.0), 20, False),
     "tower_2m": ((224.9, -(FOOT_OUT - 0.9), None), (228.4, -12.2, 6.5), 26, False),
     "foot_2m": ((44.0, -(FOOT_OUT - 1.4), None), (42.6, -11.6, 11.3), 26, False),
+    "shoe": ((34.0, -(FOOT_OUT - 1.0), None), (32.3, -11.6, 11.0), 26, False),
     "ferry": ((150.0, -130.0, 3.2), (165.0, 0.0, 34.0), 20, False),
     "hero": ((128.0, -112.0, 2.6), (196.0, 0.0, 33.0), 21, False),
     "best": ((236.0, -118.0, 4.0), (150.0, 0.0, 38.0), 17, False),
+    "best_b": ((262.0, -150.0, 3.2), (166.0, 0.0, 37.0), 18, False),
+    "best_c": ((120.0, 2.2, None), (20.0, -0.6, 18.5), 19, False),
+    "best_d": ((214.0, -(FOOT_OUT - 1.6), None), (120.0, -8.0, 19.0), 18, False),
     "tower_near": ((178.0, -68.0, 2.6), (232.0, 0.0, 33.0), 18, False),
-    "eye_end": ((334.0, -4.6, None), (250.0, -0.5, 14.0), 22, False),
+    "eye_end": ((324.0, -4.6, None), (240.0, -0.5, 14.0), 22, False),
     "bank": ((395.0, -95.0, 5.2), (235.0, 0.0, 38.0), 24, False),
     "mend": ((73.0, -4.0, None), (58.0, -4.9, 9.7), 26, False),
     "road_2m": ((66.0, -5.4, None), (60.5, -8.6, 9.8), 26, False),
@@ -170,6 +174,7 @@ SHOTS = {  # name: (camera, target, lens in mm, use the far mesh)
     "tower_top": ((190.0, -60.0, 78.0), (228.0, 0.0, 74.0), 30, False),
 }
 LOW_WATER = {"pier": -1.7}   # the river is tidal: show the banded stone
+BRIGHTER = {"pins": 1.5, "under": 1.2}   # stops added where the picture is taken in deep shade
 
 
 def weathered(surf):
@@ -308,13 +313,14 @@ def main():
                 d.use = d.type == kind
             sc.cycles.device = "GPU"
             break
-    sc.view_settings.view_transform, sc.view_settings.exposure = "AgX", 0.35
+    sc.view_settings.view_transform, sc.view_settings.look = "AgX", "AgX - Medium High Contrast"
     for name in a.shots.split(","):
         at, to, lens, use_far = SHOTS[name]
         z = at[2] if at[2] is not None else road_z(at[0]) + 1.6 + (deck.FOOT_TOP if abs(at[1]) > deck.KERB else deck.crown(at[1]))
         cam.location = (at[0], at[1], z); cam.data.lens = lens
         cam.rotation_euler = (Vector(to) - cam.location).to_track_quat("-Z", "Y").to_euler()
         bpy.data.objects["water"].location.z = LOW_WATER.get(name, 0.0)
+        sc.view_settings.exposure = 0.35 + BRIGHTER.get(name, 0.0)
         near.hide_render, far.hide_render = use_far, not use_far
         sc.render.filepath = os.path.join(a.sheets, f"{a.prefix}{name}.png")
         bpy.ops.render.render(write_still=True)

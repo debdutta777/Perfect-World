@@ -29,6 +29,7 @@ VIEWS = {  # camera, target, lens; add ":x,y,z>x,y,z:lens" on the command line f
     "gate": ((-9.5, 1.6, 1.6), (0.5, 13, 3.3), 24),
     "quay": ((-12.6, 3.2, 1.6), (-24, 8.5, 2.2), 24),
     "rear": ((44, 34, 1.6), (14, 16, 3.6), 26),
+    "crane": ((-13.5, 1.6, 1.6), (-21.0, 4.0, 4.0), 20),
     "end": ((-41, 9, 1.6), (-28, 19, 4.6), 22),
     "step2m": ((-4.6, -4.2, -1.8 + 1.6), (-3.4, -1.2, -1.0), 30),
     "tide": ((-6.5, -7.4, -1.9), (-1.0, -10.4, -4.0), 26),
@@ -37,9 +38,10 @@ VIEWS = {  # camera, target, lens; add ":x,y,z>x,y,z:lens" on the command line f
     "banyan": ((25.6, 2.6, 1.6), (27.0, 6.5, 2.4), 22),
     "banyan_all": ((22.4, -1.4, 1.6), (27.0, 6.5, 2.9), 26),
     "wheel": ((19.2, -31.4, WATER + .92 + 1.6), (16.0, -28.0, WATER + 2.2), 24),
-    "wheel_in": ((14.0, -28.6, WATER + .92 + 1.62), (16.6, -27.9, WATER + 1.9), 20),
+    "wheel_in": ((14.25, -28.95, WATER + 1.0 + 1.6), (16.3, -28.1, WATER + 1.95), 18),
     "hood": ((-7.9, -18.9, WATER + 1.7), (-5.2, -16.8, WATER + 1.0), 26),
     "hood_in": ((-3.2, -16.4, WATER + 1.15), (-6.2, -17.0, WATER + .75), 22),
+    "jute_loose": ((-12.6, 5.4, 1.6), (-11.8, 8.0, .35), 32),
     "jute": ((-13.6, 6.6, 1.6), (-15.6, 9.0, .9), 30),
     "jute2m": ((6.0, 8.5, 1.25), (6.9, 9.8, .3), 35),
     "plate": ((-10.4, 8.9, 1.6), (-9.6, 13, 3.6), 30),
@@ -104,8 +106,8 @@ def placement():
         bay(bays[k], x, Y)
         bay(("upper", "upper_b", "upper_c", "upper", "upper_b")[k], x, Y, 5)
         put("warehouse_cornice", x, Y, 10)
-        bay("rear", x, Y + 12.9, 0, 180)
-        bay("rear", x, Y + 12.9, 5, 180)
+        bay(("rear", "rear_c", "rear_b", "rear", "rear_c")[k], x, Y + 12.9, 0, 180)
+        bay(("rear_b", "rear", "rear_c", "rear_c", "rear_b")[k], x, Y + 12.9, 5, 180)
         put("warehouse_cornice", x, Y + 12.9, 10, 180)
         if k:
             put("warehouse_buttress", x - 2.5, Y)
@@ -120,7 +122,7 @@ def placement():
     put("warehouse_gate", -1.42, Y)
     for k, x in enumerate((4.6, 9.6, 14.6, 19.6, 24.6, 29.6)):
         bay(["window_b", "door", "blind_b", "window", "door_b", "blind"][k], x, Y)
-        bay("rear", x, Y + 6.2, 0, 180)
+        bay(("rear_c", "rear_b", "rear", "rear_c", "rear", "rear_b")[k], x, Y + 6.2, 0, 180)
         put("warehouse_roof_pitched", x, Y + .1, 5)
         if k:
             put("warehouse_buttress_low", x - 2.5, Y)
@@ -169,7 +171,7 @@ def materials(textures, size=1024):
         kind, inp = row.get("kind", "surface"), bsdf.inputs
         if kind not in ("surface", "prop"):
             inp["Base Color"].default_value = (*lin, 1)
-            inp["Roughness"].default_value = row.get("roughness", .06 if kind == "glass" else .5)
+            inp["Roughness"].default_value = row.get("roughness", .0 if kind == "glass" else .5)
             inp["Metallic"].default_value = row.get("metallic", 0.0)
             if kind == "glass":
                 inp["Transmission Weight"].default_value = .8

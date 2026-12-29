@@ -17,6 +17,7 @@ import bmesh
 import bpy
 from mathutils import Vector, noise
 
+from kit_transit_lib import flip_y
 from kit_vehicle_lib import loft, raw
 from pwkit import piece, slot
 
@@ -116,7 +117,7 @@ def skirts(p, line, mat):
 
 
 def sett_mesh(p, polys):
-    """Dressed stones from flat outlines [(points, slot, tilt)], each with a worn crown and its own grain offset."""
+    """Dressed stones from flat outlines [(points, slot, z, tilt)], each with a worn crown and its own grain offset."""
     by = {}
     for pts, mat, z, tilt in polys:
         by.setdefault(mat, []).append((pts, z, tilt))
@@ -127,30 +128,28 @@ def sett_mesh(p, polys):
             n = len(pts)
             mid = Vector((sum(q[0] for q in pts) / n, sum(q[1] for q in pts) / n))
             off = (p.rng.random() * 5, p.rng.random() * 5)
-            rings = []
-            for k, (grow, h) in enumerate(((0.0, -0.075), (0.0, -0.016), (0.004, -0.0065), (0.012, -0.0015), (0.034, 0.0))):
+            worn = p.rng.uniform(0.7, 1.45)  # some crowns are rounder than others
+            rings, made = [], []
+            for k, (grow, h) in enumerate(((0.0, -0.034), (0.0005, -0.0125), (0.007 * worn, -0.0036), (0.026 * worn, 0.0))):
                 ring = []
                 for a, b in pts:
                     v = Vector((a, b)) - mid
                     ln = v.length
-                    v *= max(0.1, (ln - grow * 1.3) / ln)
+                    v *= max(0.15, (ln - grow * 1.3) / ln)
                     q = mid + v
-                    rough = noise.noise(Vector((q.x * 19, q.y * 19, k * 3.1))) * (0.0016 if k > 1 else 0.003)
-                    ring.append(bm.verts.new((q.x + (rough if k < 3 else 0), q.y + (rough if k < 3 else 0), z + h + (v.x * tilt[0] + v.y * tilt[1]) + (rough if k > 2 else 0))))
+                    rough = noise.noise(Vector((q.x * 19, q.y * 19, k * 3.1))) * (0.0018 if k > 1 else 0.0035)
+                    ring.append(bm.verts.new((q.x + (rough if k < 3 else 0), q.y + (rough if k < 3 else 0), z + h * worn ** 0.5 + (v.x * tilt[0] + v.y * tilt[1]) + (rough if k > 1 else 0))))
                 rings.append(ring)
             for A, B in zip(rings, rings[1:]):
-                for j in range(n):
-                    bm.faces.new((A[j], A[(j + 1) % n], B[(j + 1) % n], B[j]))
-            c = bm.verts.new((mid.x, mid.y, z + 0.0012 + p.rng.uniform(-0.0015, 0.0008)))
-            for j in range(n):
-                bm.faces.new((rings[-1][j], rings[-1][(j + 1) % n], c))
-            bm.faces.ensure_lookup_table()
-            for f in bm.faces[-(n * 5):]:
+                made += [bm.faces.new((A[j], A[(j + 1) % n], B[(j + 1) % n], B[j])) for j in range(n)]
+            c = bm.verts.new((mid.x, mid.y, z + 0.0012 + p.rng.uniform(-0.0020, 0.0008)))
+            made += [bm.faces.new((rings[-1][j], rings[-1][(j + 1) % n], c)) for j in range(n)]
+            for f in made:
+                f.normal_update()
                 for loop in f.loops:
                     co = loop.vert.co
                     loop[layer].uv = (co.x + off[0] + (co.z if abs(f.normal.z) < 0.5 else 0), co.y + off[1] + co.z)
         me = bpy.data.meshes.new(p.name)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         bm.to_mesh(me)
         bm.free()
         ob = bpy.data.objects.new(p.name, me)
@@ -174,7 +173,9 @@ def clip(pts, normal, c):
 
 
 def tidy(pts):
-    """Merges near points and adds edge midpoints and blunt corners, so that a stone is never a perfect quad."""
+    """Merges near points and blunts the corners, so that a stone is never a perfect quad."""
+    if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1])) < 0:
+        pts = pts[::-1]
     q = [a for i, a in enumerate(pts) if math.dist(a, pts[i - 1]) > 0.008]
     if len(q) < 3:
         return []
@@ -182,8 +183,8 @@ def tidy(pts):
     for i, b in enumerate(q):
         a, c = Vector(q[i - 1]), Vector(q[(i + 1) % len(q)])
         b = Vector(b)
-        cut = min(0.013, 0.3 * (a - b).length, 0.3 * (c - b).length)
-        out += [tuple(b + (a - b).normalized() * cut), tuple(b + (c - b).normalized() * cut), tuple((b + c) / 2)]
+        cut = min(0.016, 0.3 * (a - b).length, 0.3 * (c - b).length)
+        out += [tuple(b + (a - b).normalized() * cut), tuple(b + (c - b).normalized() * cut)]
     return out
 
 
@@ -191,50 +192,62 @@ def area(pts):
     return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))) / 2
 
 
-def cobbles(p, line, strips, others=(), x_range=None, limit=None):
-    """Courses across the track. strips are (y0, y1) lanes; others are further tracks whose rails cut the stones."""
-    x0, x1 = x_range or (0.0, line.length)
-    courses = 2 * max(1, round((x1 - x0) / 0.222))
-    dx = (x1 - x0) / courses
+KERB = 0.114            # the border course: setts laid end to end along each outer edge
+
+
+def shares(p, total, count, spread):
+    """Cuts a length into count uneven parts; returns the marks from 0 to total."""
+    w = [p.rng.uniform(1 - spread, 1 + spread) for _k in range(count)]
+    out, k = [0.0], total / sum(w)
+    for q in w:
+        out.append(out[-1] + q * k)
+    return out
+
+
+def stone(p, q, polys, least=0.0030):
+    """Beds one stone: most sit level, one in twenty has sunk, a few stand a little proud."""
+    q = tidy(q) if len(q) > 2 else []
+    if q and area(q) > least:
+        sunk = p.rng.random()
+        z = -0.0030 - p.rng.random() ** 2 * 0.007 - (0.007 if sunk < 0.05 else 0.0)
+        lean = 0.034 if sunk < 0.05 else 0.020
+        polys.append((q, p.rng.choices(SETTS, (4, 4, 2))[0], z, (max(-0.045, min(0.045, p.rng.gauss(0, lean))), max(-0.045, min(0.045, p.rng.gauss(0, lean))))))
+
+
+def cobbles(p, line, strips, borders, trim=None, length=None):
+    """Courses across the track. strips are (y0, y1) lanes and borders are (path, y0, y1); trim(outline, centre) may cut a stone."""
+    length = length or line.length
+    courses = 2 * max(1, round(length / 0.226))
     polys = []
-    for lane, (y0, y1) in enumerate(strips):
-        n = max(1, round((y1 - y0) / 0.185))
+    for y0, y1 in strips:
+        n = max(1, round((y1 - y0) / 0.172))
+        xs = shares(p, length, courses, 0.17)
         for i in range(courses):
-            s0, s1 = x0 + i * dx, x0 + (i + 1) * dx
-            cutsy = [y0] + [y0 + (k + (0.5 if i % 2 else 0.0)) * (y1 - y0) / n for k in range(0 if i % 2 else 1, n)] + [y1]
-            cutsy = [c + (p.rng.uniform(-0.014, 0.014) if 0 < k < len(cutsy) - 1 else 0) for k, c in enumerate(cutsy)]
-            for a, b in zip(cutsy, cutsy[1:]):
-                g = [p.rng.uniform(0.004, 0.0085) for _k in range(4)]
-                quad = [(s0 + g[0], a + g[1]), (s1 - g[2], a + g[1]), (s1 - g[2], b - g[3]), (s0 + g[0], b - g[3])]
+            s0, s1 = xs[i], xs[i + 1]
+            parts = shares(p, y1 - y0, n if i % 2 else n + 1, 0.20)
+            if not i % 2:  # every other course starts and ends on a half stone
+                parts = [0.0] + [parts[k] - (0.5 - k / (n + 1)) * (y1 - y0) / (n + 1) * 0.9 for k in range(1, n + 1)] + [y1 - y0]
+            for a, b in zip(parts, parts[1:]):
+                if b - a < 0.03:
+                    continue
+                a, b = y0 + a, y0 + b
+                g = [p.rng.uniform(0.0035, 0.0085) for _k in range(8)]
+                quad = [(s0 + g[0], a + g[1]), (s1 - g[2], a + g[3]), (s1 - g[4], b - g[5]), (s0 + g[6], b - g[7])]
                 q = [tuple(line.at(*c)[:2]) for c in quad]
-                for other, lo_s, hi_s in others:
-                    mid = (sum(c[0] for c in q) / len(q), sum(c[1] for c in q) / len(q)) if q else None
-                    if not mid:
-                        break
-                    s, y = other.local(*mid)
-                    if s < lo_s - 0.2 or s > hi_s + 0.2:
-                        continue
-                    t = other.yaw(s)
-                    nrm = (-math.sin(t), math.cos(t))
-                    base = other.at(s, 0)
-                    c0 = base.x * nrm[0] + base.y * nrm[1]
-                    for r0, r1 in ((-OUT, -INN), (INN, OUT)):
-                        if y > (r0 + r1) / 2:
-                            q = clip(q, nrm, c0 + r1 + 0.005)
-                        else:
-                            q = clip(q, (-nrm[0], -nrm[1]), -(c0 + r0 - 0.005))
-                        if len(q) < 3:
-                            break
-                if limit:
-                    for nrm, c0 in limit:
-                        q = clip(q, nrm, c0) if len(q) > 2 else q
-                q = tidy(q) if len(q) > 2 else []
-                if q and area(q) > 0.0035:
-                    polys.append((q, p.rng.choice(SETTS), -0.0035 - p.rng.random() ** 2 * 0.009, (p.rng.gauss(0, 0.018), p.rng.gauss(0, 0.018))))
+                if trim:
+                    q = trim(q, line.at((s0 + s1) / 2, (a + b) / 2))
+                stone(p, q, polys, 0.0014 if trim else 0.0030)
+    for path, y0, y1 in borders:
+        xs = shares(p, path.length, max(2, round(path.length / 0.205)), 0.16)
+        for s0, s1 in zip(xs, xs[1:]):
+            g = [p.rng.uniform(0.0035, 0.008) for _k in range(4)]
+            m = (s0 + s1) / 2
+            stone(p, [tuple(path.at(*c)[:2]) for c in ((s0 + g[0], y0 + g[1]), (m, y0 + g[1]), (s1 - g[2], y0 + g[1]), (s1 - g[2], y1 - g[3]), (m, y1 - g[3]), (s0 + g[0], y1 - g[3]))], polys)
     sett_mesh(p, polys)
 
 
 LANES = [(-HALF, -OUT - 0.002), (-INN + 0.002, INN - 0.002), (OUT + 0.002, HALF)]
+STONES = [(-HALF + KERB, -OUT - 0.002), (-INN + 0.002, INN - 0.002), (OUT + 0.002, HALF - KERB)]
 
 
 def joint_bed(p, line):
@@ -251,7 +264,7 @@ def joint_bed(p, line):
 def track(p, line, kind, seed=0.0):
     rails(p, line)
     if kind == "cobble":
-        cobbles(p, line, LANES)
+        cobbles(p, line, STONES, [(line, HALF - KERB, HALF), (line, -HALF, -HALF + KERB)])
         joint_bed(p, line)
         skirts(p, line, "transit_track_concrete")
     else:
@@ -279,7 +292,7 @@ register("cobble")
 register("asphalt")
 
 
-# ------------------------------------------------------------ a left-hand turnout, radius 25 m
+# ------------------------------------------------------------ turnouts of 25 m radius: built left-handed, mirrored for the right hand
 SW_MAIN, SW_TURN = Line(10.0), Line(25 * math.radians(23.0), 25.0)
 
 
@@ -367,81 +380,105 @@ def switch(p, kind):
         for x in (0.40, 1.2, 2.0, 2.8):
             for dy in (-0.058, 0.082):
                 p.cylinder((x, s * G + dy, -0.02), (x, s * G + dy, 0.0010), 0.011, "iron_dark", sides=6, bevel=0.001)
-    # Paving over the union of both strips.
-    top = max(SW_TURN.at(SW_TURN.length, HALF).y, SW_MAIN.at(0, HALF).y)
-    tracks = [(SW_MAIN, 0, 10.6), (SW_TURN, 0, SW_TURN.length + 0.6)]
-
-    def inside(x, y):
-        s, d = SW_TURN.local(x, y)
-        return (abs(y) <= HALF and -1e-6 <= x <= SW_MAIN.length + 1e-6) or (abs(d) <= HALF and -1e-6 <= s <= SW_TURN.length + 1e-6)
-
-    def rail_gap(x, y):
-        out = 9.0
-        for ln, lo, hi in tracks:
-            s, d = ln.local(x, y)
-            if lo - 0.1 < s < hi:
-                out = min(out, max(INN - abs(d), abs(d) - OUT))
-        if 0.28 < x < 3.02:
-            out = min(out, *(abs(y - s * (G + 0.02)) - 0.085 for s in (-1, 1)))
-        return out
     if kind == "cobble":
-        # Stones that fall off the union of the two strips are dropped; a concrete edge beam closes the outline.
-        first = len(p.objects)
-        cobbles(p, SW_MAIN, [(-HALF, -OUT - 0.002), (-INN + 0.002, INN - 0.002), (OUT + 0.002, top)], [(SW_MAIN, 0, 10.6), (SW_TURN, 0, SW_TURN.length + 0.6)], (0.0, 10.66))
-        for ob in p.objects[first:]:
-            bm = bmesh.new()
-            bm.from_mesh(ob.data)
-            seen, drop = set(), []
-            for v in bm.verts:
-                if v in seen:
-                    continue
-                isle, stack = [], [v]
-                seen.add(v)
-                while stack:
-                    q = stack.pop()
-                    isle.append(q)
-                    for e in q.link_edges:
-                        o = e.other_vert(q)
-                        if o not in seen:
-                            seen.add(o)
-                            stack.append(o)
-                if any(not inside(q.co.x, q.co.y) or rail_gap(q.co.x, q.co.y) < 0.0005 for q in isle):
-                    drop += isle
-            bmesh.ops.delete(bm, geom=drop, context="VERTS")
-            bm.to_mesh(ob.data)
-            bm.free()
-    grid(p, inside, rail_gap, top, kind)
+        far = SW_TURN.at(SW_TURN.length, 0)
+        ahead = (math.cos(SW_TURN.yaw(SW_TURN.length)), math.sin(SW_TURN.yaw(SW_TURN.length)))
+
+        def trim(q, mid):
+            """Dresses a stone to whatever it meets: a rail, a point box, the border course or an end of the piece."""
+            for ln in (SW_MAIN, SW_TURN):
+                s, y = ln.local(mid.x, mid.y)
+                if -0.3 < s < 10.8:
+                    t = ln.yaw(s)
+                    nrm, base = (-math.sin(t), math.cos(t)), ln.at(s, 0)
+                    c0 = base.x * nrm[0] + base.y * nrm[1]
+                    for r0, r1 in ((-OUT, -INN), (INN, OUT)):
+                        q = clip(q, nrm, c0 + r1 + 0.005) if y > (r0 + r1) / 2 else clip(q, (-nrm[0], -nrm[1]), -(c0 + r0 - 0.005))
+                        if len(q) < 3:
+                            return []
+            for c in (G + 0.02, -G - 0.02):
+                if 0.25 < mid.x < 3.05:
+                    q = clip(q, (0, 1), c + 0.090) if mid.y > c else clip(q, (0, -1), -(c - 0.090))
+                elif abs(mid.y - c) < 0.16 and abs(mid.x - 1.65) < 1.6:
+                    q = clip(q, (-1, 0), -0.245) if mid.x < 1 else clip(q, (1, 0), 3.055)
+                if len(q) < 3:
+                    return []
+            s, d = SW_TURN.local(mid.x, mid.y)
+            t = SW_TURN.yaw(s)
+            nrm, base = (-math.sin(t), math.cos(t)), SW_TURN.at(s, 0)
+            c0 = base.x * nrm[0] + base.y * nrm[1]
+            q = clip(q, (-nrm[0], -nrm[1]), -(c0 + HALF - KERB))
+            if mid.x > 9.0 and len(q) > 2:
+                if d < -HALF and mid.y < HALF:
+                    q = clip(q, (-1, 0), -SW_MAIN.length)
+                else:
+                    q = clip(q, (-ahead[0], -ahead[1]), -(far.x * ahead[0] + far.y * ahead[1]))
+                    q = clip(q, nrm, c0 - HALF) if mid.x > SW_MAIN.length and len(q) > 2 else q
+            return q
+        top = SW_TURN.at(SW_TURN.length, HALF).y
+        cobbles(p, SW_MAIN, [(-HALF + KERB, -OUT - 0.002), (-INN + 0.002, INN - 0.002), (OUT + 0.002, top)], [(SW_MAIN, -HALF, -HALF + KERB), (SW_TURN, HALF - KERB, HALF)], trim, 10.66)
+    grid(p, kind)
+    side = "transit_track_concrete" if kind == "cobble" else "transit_track_asphalt"
+    ribbon3(p, SW_MAIN, [(-HALF, -0.012), (-HALF, BED)], side)
+    ribbon3(p, SW_TURN, [(HALF, BED), (HALF, -0.012)], side)
 
 
-def grid(p, inside, rail_gap, top, kind):
-    """A paving sheet over both strips, open where the casting lies; under setts it is the mortar bed that shows at cut edges."""
-    cell = 0.022 if kind != "cobble" else 0.03
-    x1 = 10.70
-    nx, ny = round(x1 / cell), round((top + HALF) / cell)
-    low = -0.0145 if kind == "cobble" else -0.004
-    V, index, F = [], {}, []
+def room(x, y):
+    """Distance from (x, y) to the nearest edge of the switch's paving; negative on a rail, in a point box or outside."""
+    s, d = SW_TURN.local(x, y)
+    out = max(min(HALF - abs(y), x, SW_MAIN.length - x), min(HALF - abs(d), s, SW_TURN.length - s))
+    if s < 10.7:
+        out = min(out, max(INN - abs(d), abs(d) - OUT))
+    out = min(out, max(INN - abs(y), abs(y) - OUT))
+    for c in (G + 0.02, -G - 0.02):
+        out = min(out, max(abs(y - c) - 0.085, 0.25 - x, x - 3.05))
+    return out
+
+
+def grid(p, kind):
+    """The paving sheet over both strips. Its border points slide onto the casting and the outer curve, so no edge is stepped."""
+    stones = kind == "cobble"
+    cell, low = (0.050, -0.0165) if stones else (0.034, -0.004)
+    top = SW_TURN.at(SW_TURN.length, HALF).y
+    nx, ny = round(10.72 / cell), round((top + HALF) / cell)
+    V, index, F, gap = [], {}, [], {}
+    at = lambda i, j: (i * cell, -HALF + (top + HALF) * j / ny)
+
+    def free(i, j):
+        if (i, j) not in gap:
+            gap[i, j] = room(*at(i, j))
+        return gap[i, j]
 
     def vert(i, j):
         k = (i, j)
         if k not in index:
-            x, y = i * cell, -HALF + (top + HALF) * j / ny
-            near = max(0.0, rail_gap(x, y))
+            x, y = at(i, j)
+            for _n in range(3):
+                r, e = room(x, y), 1e-4
+                if r >= -1e-6:
+                    break
+                g = Vector((room(x + e, y) - r, room(x, y + e) - r)) / e
+                x, y = x - r * g.x / max(0.5, g.length_squared), y - r * g.y / max(0.5, g.length_squared)
+            near = max(0.0, room(x, y))
             fade = min(1.0, x / 0.4, max(0.0, (10.0 - x) / 0.4) if y < HALF and x < 10 else 1.0)
             chew = max(0.0, noise.noise(Vector((x * 5.1, y * 5.1, 7.7))) + 0.10)
-            z = low + fade * surface_height(x, y, 0.0042) - math.exp(-(near / 0.03) ** 2) * (0.003 + 0.026 * chew * fade)
+            z = low + fade * surface_height(x, y, 0.0042) - (0 if stones else math.exp(-(near / 0.03) ** 2) * (0.003 + 0.026 * chew * fade))
             index[k] = len(V)
-            V.append((x, y, min(z, -0.0005 if kind != "cobble" else -0.012)))
+            V.append((x, y, min(z, -0.013 if stones else -0.0005)))
         return index[k]
     for i in range(nx):
         for j in range(ny):
             pts = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
-            xy = [(a * cell, -HALF + (top + HALF) * b / ny) for a, b in pts]
-            if all(inside(*q) for q in xy) and max(rail_gap(*q) for q in xy) > -0.006:
+            if max(free(*q) for q in pts) > 0.002 and min(free(*q) for q in pts) > -0.054:
                 F.append(tuple(vert(*q) for q in pts))
-    raw(p, V, F, "transit_track_concrete" if kind == "cobble" else "transit_track_asphalt", smooth=50)
+    raw(p, V, F, "transit_sett_joint" if stones else "transit_track_asphalt", smooth=50)
 
 
 for _kind in ("cobble", "asphalt"):
-    def _make(p, kind=_kind):
-        switch(p, kind)
-    piece(f"kit.transit.track_{_kind}_switch_left_r25", pivot="centre line at the toe end, road level", cut_cm=270, gauge_cm=143.5, main_end_cm=end_pose(SW_MAIN), branch_end_cm=end_pose(SW_TURN))(_make)
+    for _hand in ("left", "right"):
+        def _make(p, kind=_kind, hand=_hand):
+            switch(p, kind)
+            if hand == "right":
+                flip_y(p)
+        _turn = end_pose(SW_TURN) if _hand == "left" else [end_pose(SW_TURN)[0], -end_pose(SW_TURN)[1], -end_pose(SW_TURN)[2]]
+        piece(f"kit.transit.track_{_kind}_switch_{_hand}_r25", pivot="centre line at the toe end, road level", cut_cm=270, gauge_cm=143.5, main_end_cm=end_pose(SW_MAIN), branch_end_cm=_turn)(_make)

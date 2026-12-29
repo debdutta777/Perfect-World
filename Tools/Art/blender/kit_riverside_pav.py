@@ -97,7 +97,7 @@ def _(p):
 def _(p):
     b = Bins(p)
     b["riverside_mortar"].block((-6.15, -3.35, 0), (6.15, 3.35, .36), b=.01)
-    slabs(p, b, -6.2, 6.2, -3.4, 3.4, PLINTH, thick=.10, size=(.8, .85))
+    slabs(p, b, -6.2, 6.2, -3.4, 3.4, PLINTH, thick=.10, size=(.8, .85), step=.21)
     r = p.rng
     for (a, c, nrm, o) in (((-6.17, 3.352), (6.17, 3.352), 1, (0, 1, 0)), ((-6.152, -3.37), (-6.152, 3.37), 2, (-1, 0, 0)), ((6.152, -3.37), (6.152, 3.37), 3, (1, 0, 0)), ((-6.17, -3.352), (6.17, -3.352), 4, (0, -1, 0))):
         ln = math.dist(a, c)
@@ -116,7 +116,7 @@ def _(p):
     finish(p, b, 0, 0)
 
 
-@piece("kit.riverside.pavilion_roof", size=(12.2, 6.64, 1.52), pivot="ground, centre of the pavilion")
+@piece("kit.riverside.pavilion_roof", size=(12.2, 6.64, 1.91), pivot="ground, centre of the pavilion")
 def _(p):
     """Entablature, five shallow brick vaults on iron joists, a flat lime-terraced roof with parapet and spouts."""
     z0 = PLINTH + COL
@@ -181,7 +181,7 @@ def _(p):
         def vault(u, v, a=a, c=c):
             s = 2 * u - 1
             return (lerp(a, c, u), lerp(-2.32, 2.32, v), z0 + .262 + rise * (1 - s * s) + .004 * nz(u * 4 + k, v * 9))
-        ob = p.sheet(vault, 26, 90, "riverside_plaster_worn", (c - a, 4.64), thickness=.02)
+        ob = p.sheet(vault, *((26, 60) if k in (1, 4) else (14, 30)), "riverside_plaster_worn", (c - a, 4.64), thickness=.02)
         if k in (1, 4):  # plaster has dropped off part of two vaults
             paint_faces(ob, ["riverside_plaster_worn", "riverside_brick_core"], lambda c, k=k: 1 if nz(c.x * 1.3, c.y * .9, k) + .4 * nz(c.x * 5, c.y * 5) > .40 else 0)
     # roof terrace and parapet
@@ -216,7 +216,7 @@ def root_path(rng, start, length, surface, wander=.16, step=.075, pull=-1.0):
     return pts
 
 
-@piece("kit.riverside.banyan_wall", size=(3.89, 3.23, 5.79), pivot="floor, centre of the wall's front face")
+@piece("kit.riverside.banyan_wall", size=(3.73, 3.08, 5.52), pivot="floor, centre of the wall's front face")
 def _(p):
     """A young banyan has split an old boundary wall: laid bricks, a leaning crack, roots over both faces, trunk and crown."""
     r = p.rng

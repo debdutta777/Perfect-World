@@ -117,9 +117,13 @@ def holes_of(rows, z0=-1.0, z1=99.0):
 def _(p):
     """Front wall with its holes; an L on the elevation because the shop arcade takes the left of the ground floor."""
     m = -1 / math.tan(math.radians(ANGLE / 2))
-    out = [(-2.50, 0.0), (0.0, 0.0), (0.0, ROOF), (-FRONT, ROOF), (-FRONT, F1), (-2.50, F1)]
+    out = [(-2.50, 0.0), (0.0, 0.0), (0.0, ROOF), (-FRONT, ROOF), (-FRONT, F1)]
+    doors = [r for r in FRONT_OPENINGS if r[2] == F1 and r[1] < -2.50]
+    for _n, x, _z, (w, h) in doors:                           # veranda doors reach the wall's lower edge: notches, not holes
+        out += [(x - w / 2 - 0.02, F1), (x - w / 2 - 0.02, F1 + h + 0.02), (x + w / 2 + 0.02, F1 + h + 0.02), (x + w / 2 + 0.02, F1)]
+    out.append((-2.50, F1))
     lost = [(-0.42, 3.30, 0.17, 0.26), (-2.50, 6.20, 0.16, 0.42), (-7.02, 9.20, 0.15, 0.50), (-2.42, 12.9, 0.26, 0.52), (-5.0, 11.25, 0.24, 0.26), (-4.93, 13.40, 0.42, 0.17), (-0.46, 10.35, 0.10, 0.22)]
-    wall(p, out, holes_of(FRONT_OPENINGS), [blob(p, *s) for s in lost], PAINT, mitre=m)
+    wall(p, out, holes_of([r for r in FRONT_OPENINGS if r not in doors]), [blob(p, *s) for s in lost], PAINT, mitre=m)
     dado(p, -2.22, -0.30, 1.02)
 
 

@@ -19,17 +19,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pwkit  # noqa: E402
 
-ROWS = []
+ROWS, BLOCKS = [], []
 N = "kit.northfacade."
 
 
-def put(pid, x, y, z, yaw=0.0, scale=(1, 1, 1), side=False, context=False):
+def put(pid, x, y, z, yaw=0.0, scale=(1, 1, 1), side=False, context=False, skin=None):
     """side=True: x runs along the side street wall from the corner, y is the distance behind its face."""
     from kit_northfacade_d import TURN
     if side:
         v = Matrix.Rotation(math.radians(TURN), 4, "Z") @ Vector((x, y, z))
         x, y, z, yaw = v.x, v.y, v.z, yaw + TURN
-    ROWS.append(dict(piece=pid if pid.startswith("kit.") else N + pid, at=[round(x, 4), round(y, 4), round(z, 4)], yaw=round(yaw, 3), scale=list(scale), context=context))
+    ROWS.append(dict(piece=pid if pid.startswith("kit.") else N + pid, at=[round(x, 4), round(y, 4), round(z, 4)], yaw=round(yaw, 3), scale=list(scale), context=context, **(dict(skin=skin) if skin else {})))
 
 
 def run(pid, x0, x1, z, side=False, unit=2.0, y=0.0):
@@ -84,8 +84,8 @@ def house():
     run("parapet_pierced_200", 0.5, SIDE - 0.28, ROOF, side=True)
     put("parapet_pierced_end_right", SIDE, 0, ROOF, side=True)
     # Services
-    put("ac_split_outdoor", -2.62, 0, F3 + 0.05)
-    put("ac_split_outdoor", 4.38, 0, F1 + 0.02, side=True)
+    put("ac_split_outdoor", -2.47, 0, F3 - 0.13)             # between balcony and box grille; its pipes enter below the sill
+    put("ac_split_outdoor", 4.73, 0, F1 + 0.02, side=True)
     put("dish_aerial", -5.02, 0, ROOF + 0.50)
     for z in (0.75, 3.75, 6.75, 9.75):
         put("kit.facade.drain_pipe_300", 5.50, 0, z, side=True)
@@ -99,7 +99,46 @@ def house():
     put("kit.facade.roof_aerial", -6.7, 1.2, ROOF)
 
 
+FITS = dict(fan=("window_half_louvre_fan", 0.55), window=("window_broken_mended", 0.75), tall=("window_louvred_tall", 0.0), paired=("window_paired_arched", 0.50),
+            stair=("window_stair_small", 0.90), slide=("window_modern_sliding", 0.75), brick=("window_bricked_up", 0.75))
+
+
+def terrace(x0, y0, yaw, z0, rows, skin, ground, top="cornice_chajja_200", parapet=None):
+    """A stand-in house for the pictures: bays run along +X of its own frame from the left end; rows go from the first floor up."""
+    turn = Matrix.Translation((x0, y0, 0)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    n = len(rows[0])
+
+    def at(pid, x, y, z, **more):
+        v = turn @ Vector((x, y, z))
+        put(pid, v.x, v.y, v.z, yaw=yaw, context=True, **more)
+    for i in range(n):
+        x = 1.2 + 2.4 * i
+        at("wall_bay_240_blank", x, 0, z0 - 3.35, skin=skin)
+        at("kit.facade." + ground[i % len(ground)], x, 0, 0.05)
+        if ground[i % len(ground)].startswith("shutter"):
+            at("kit.facade.sign_board_144" if i % 2 else "kit.facade.awning_canvas_220", x, 0, 2.55 if i % 2 else 0.0)
+        for j, row in enumerate(rows):
+            name, z = row[i], z0 + 3.35 * j
+            at("wall_bay_240_" + (name if name not in ("slide", "brick") else "window"), x, 0, z, skin=skin)
+            at(FITS[name][0], x, 0, z + FITS[name][1])
+            if name == "tall":
+                at(("balcony_plain_slab", "balcony_cast_iron", "balcony_masonry")[(i + j) % 3], x, 0, z)
+        head = z0 + 3.35 * len(rows)
+        at(top, x, 0, head, scale=(1.2, 1, 1))
+        if parapet:
+            at(parapet, x, 0, head + (0.45 if "dentil" in top else 0.5 if "bracket" in top else 0.2), scale=(1.2, 1, 1))
+    BLOCKS.append((turn, 2.4 * n, z0 + 3.35 * len(rows)))
+
+
 def neighbours():
+    terrace(-23.35, 0.0, 0, 3.5, [["slide", "tall", "fan"], ["fan", "tall", "stair"], ["window", "slide", "slide"]], "wall_dusty_blue", ["shutter_closed_a", "shutter_half_open", "house_door_double"], "cornice_dentil_200", "parapet_balustrade_200")
+    terrace(-33.1, 0.15, 0, 3.4, [["fan", "slide", "tall", "window"], ["brick", "slide", "tall", "fan"]], "wall_pink", ["shutter_closed_b", "house_door_single"], "cornice_bracketed_200")
+    terrace(-9.6, 19.5, 0, 3.5, [["tall", "fan", "slide", "tall"], ["tall", "paired", "slide", "stair"], ["slide", "tall", "window", "fan"]], "wall_sage", ["shutter_closed_a", "house_door_double"], "cornice_dentil_200", "parapet_pierced_200")
+    terrace(5.45, 15.6, -90, 3.6, [["fan", "tall", "slide"], ["slide", "tall", "stair"]], "wall_butter", ["shutter_closed_b", "house_door_double"], "cornice_bracketed_200", "parapet_balustrade_200")
+    terrace(13.6, 0.2, 0, 3.5, [["slide", "tall", "fan", "tall"], ["fan", "tall", "slide", "brick"], ["fan", "stair", "slide", "tall"]], "wall_pink", ["shutter_closed_a", "house_door_single"], "cornice_dentil_200")
+    put("kit.street.lamp_post", -15.4, -1.05, 0, context=True)
+    put("kit.street.vendor_cart", -11.6, -1.75, 0, yaw=4, context=True)
+    put("kit.street.pole_power", 5.05, 12.6, 0, yaw=90, context=True)
     c = dict(context=True)
     z0 = 3.6
     left = ["fan", "window", "tall"], ["window", "paired", "fan"], ["window", "stair", "window"]
@@ -175,6 +214,8 @@ def ground_and_wires():
         A, B = Vector(ends[a]), Vector(ends[b])
         off = p.rng.uniform(-0.25, 0.15)
         p.tube([tuple(A.lerp(B, t) + Vector((0, 0, off * (1 - t) - sag * 4 * t * (1 - t)))) for t in [i / 30 for i in range(31)]], r, "wire_black", sides=6)
+    for turn, width, height in BLOCKS:                        # bodies behind the stand-in fronts
+        p.box((0.02, 0.29, 0.0), (width - 0.02, 6.0, height), "brick", bevel=0.0).data.transform(turn)
     return p.join()
 
 
@@ -216,8 +257,18 @@ def build(blend, listing, cache, again=()):
             bpy.data.objects.remove(ob)
         meshes[pid], tris[pid] = me, sum(len(q.vertices) - 2 for q in me.polygons)
     keep(cache)
+    skins = {}
     for r in ROWS:
-        ob = bpy.data.objects.new(r["piece"], meshes[r["piece"]])
+        me = meshes[r["piece"]]
+        if "skin" in r:                                       # neighbours painted another colour
+            key = (r["piece"], r["skin"])
+            if key not in skins:
+                skins[key] = me.copy()
+                for i, m in enumerate(skins[key].materials):
+                    if m.name == "wall_cream":
+                        skins[key].materials[i] = pwkit.slot(r["skin"])
+            me = skins[key]
+        ob = bpy.data.objects.new(r["piece"], me)
         base.objects.link(ob)
         ob.location, ob.rotation_euler, ob.scale = r["at"], (0, 0, math.radians(r["yaw"])), r["scale"]
     ground_and_wires()

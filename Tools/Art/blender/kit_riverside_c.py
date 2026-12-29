@@ -221,7 +221,7 @@ def _(p):
     window_bay(p, ((-163, 154, {(1, 3), (2, 0)}), None))
 
 
-@piece("kit.riverside.warehouse_window_bay_b", size=(5.0, 0.8, 5.0), pivot=BAY)
+@piece("kit.riverside.warehouse_window_bay_b", size=(5.0, 1.04, 5.0), pivot=BAY)
 def _(p):
     window_bay(p, ((-118, 166, {(0, 4), (0, 3), (1, 1)}), (-168, 131, {(2, 2)})))
 
@@ -318,20 +318,20 @@ def upper_bay(p, states):
     b.done()
 
 
-UPPER = dict(size=(5.0, 0.87, 5.0), pivot="bottom centre, outer wall plane; stands at z=5")
+UPPER = dict(pivot="bottom centre, outer wall plane; stands at z=5")
 
 
-@piece("kit.riverside.warehouse_upper_bay", **UPPER)
+@piece("kit.riverside.warehouse_upper_bay", size=(5.0, 0.87, 5.0), **UPPER)
 def _(p):
     upper_bay(p, ((-158, 149, {(1, 3), (2, 0)}), (None, 6, {(0, 2)})))
 
 
-@piece("kit.riverside.warehouse_upper_bay_b", **UPPER)
+@piece("kit.riverside.warehouse_upper_bay_b", size=(5.0, 1.06, 5.0), **UPPER)
 def _(p):
     upper_bay(p, ((-2, 4, set()), (-166, 122, {(0, 0), (1, 0), (2, 3)})))
 
 
-@piece("kit.riverside.warehouse_upper_bay_c", **UPPER)
+@piece("kit.riverside.warehouse_upper_bay_c", size=(5.0, 1.01, 5.0), **UPPER)
 def _(p):
     upper_bay(p, ((-131, None, {(1, 4), (1, 2), (0, 1)}), (-155, 163, {(2, 1)})))
 

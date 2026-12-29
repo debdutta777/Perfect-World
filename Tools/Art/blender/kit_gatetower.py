@@ -22,14 +22,15 @@ SOURCED
 ESTIMATED: every other number (wall 0.60 thick, collar 1.40 wide, rail 1.10, rivets, stays, plaza, hall, cordon). No structural design was done."""
 import math
 
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, noise
 
 from kit_gatetower_lib import (AMBER, CON, CON_D, CON_N, FORGED, GALV, GREY, HAZ, OXIDE, SEAL, TREAD, angle, beams, cast_slab, chevrons, cubes,
                                discs, grating, handrail, hexes, ibeam, lamp_bulkhead, prisms, rect, rivets, rods, row)
+from kit_gatetower_e import stones
 from pwkit import piece
 
 FRONT = (0, -1, 0)
-JX, JZ = (-0.667, 0.667), (1.333, 2.667)
+JX, JZ = (-0.667, 0.667), ()        # the scan already carries the pour lines
 
 
 def plane(x, y, z):
@@ -47,35 +48,89 @@ def patch(p, x, z, w, h):
     prisms(p, CON_N, [(plane(x, 0.006, z), [(0, 0), (w * 0.8, -0.03), (w, h * 0.4), (w * 0.9, h), (w * 0.2, h * 0.95), (-0.04, h * 0.5)], 0.012)], 0.004)
 
 
-def plain(p, mat):
-    cast_slab(p, -1.995, 1.995, 0.008, 3.992, 0.0, 0.60, mat, JX, JZ)
-    ties(p, mat=CON_N if mat == CON else CON_D)
-    if mat == CON:
-        patch(p, p.rng.uniform(-1.4, 0.6), 0.3, 0.7, 0.45)
-    # A lifting socket and a weep pipe with a cut end.
-    rods(p, GALV, [((1.35, 0.05, 2.45), (1.35, -0.055, 2.44))], 0.021, 14)
-    discs(p, FORGED, [((-1.35, 0.0, 3.62), FRONT)], 0.05, 0.012, 16)
+def film(p, mat, runs, y=0.0085):
+    """Marks left by water: ragged fingers that start wide, thin out and break. runs: (x, top, length, width). They share the wall's own scan,
+    only darker or redder, so they read as a tint of the wall and not as something stuck on it."""
+    items = []
+    for x, top, L, w in runs:
+        k, sd = max(4, int(L / 0.09)), p.rng.random() * 60
+        left, right = [], []
+        for i in range(k + 1):
+            u = i / k
+            z = top - L * u
+            drift = 0.05 * noise.noise(Vector((z * 0.8, sd, 0)))
+            r = w * (1 - u) ** 0.7 * (0.55 + 0.9 * abs(noise.noise(Vector((z * 5, sd, 1))))) + 0.0015
+            left.append((x + drift - r, z))
+            right.append((x + drift + r * p.rng.uniform(0.7, 1.1), z))
+        items.append((plane(0, y, 0), left + right[::-1], 0.010))
+    prisms(p, mat, items, 0)
 
 
-@piece("kit.gatetower.panel_plain")
-def _(p):
-    plain(p, CON)
+def curtain(p, x0, x1, top, longest, n, w=0.022):
+    """A row of runs of very uneven length, close together in places."""
+    c = [p.rng.uniform(x0, x1) for _ in range(max(2, n // 5))]
+    return [(max(x0, min(x1, p.rng.choice(c) + p.rng.gauss(0, 0.22))), top, longest * p.rng.uniform(0.12, 1.0) ** 1.6 + 0.08, w * p.rng.uniform(0.25, 1.2)) for _ in range(n)]
 
 
-@piece("kit.gatetower.panel_plain_b")
-def _(p):
-    """The other plain lift: a patched corner, a surveyor's target and a capped sleeve."""
-    plain(p, CON)
-    patch(p, 0.7, 2.75, 0.9, 0.7)
-    cubes(p, "steel_cream", [((-1.15, -0.012, 1.95), (-0.95, 0.004, 2.15))], 0.003)
-    discs(p, HAZ, [((-1.05, -0.011, 2.05), FRONT)], 0.06, 0.004, 20)
-    discs(p, GREY, [((0.2, 0.0, 0.75), FRONT)], 0.16, 0.05, 24, 0.95, 0.005)
-    hexes(p, FORGED, [((0.2 + 0.12 * math.cos(t), -0.049, 0.75 + 0.12 * math.sin(t)), FRONT) for t in [math.tau * i / 6 for i in range(6)]], 0.014)
+def honeycomb(p, x, z, w, h):
+    """Where the pour was badly shaken down: a ragged hollow with the stones showing."""
+    out = [(x + w * math.cos(t) * p.rng.uniform(0.7, 1.05), z + h * math.sin(t) * p.rng.uniform(0.7, 1.05)) for t in [math.tau * i / 22 for i in range(22)]]
+    prisms(p, "gatetower_broken", [(plane(0, 0.007, 0), out, 0.008)], 0)
+    q = [(p.rng.uniform(-1, 1), p.rng.uniform(-1, 1)) for _ in range(150)]
+    stones(p, "gatetower_aggregate", [((x + a * w * 0.9, 0.002, z + b * h * 0.9), p.rng.uniform(0.006, 0.016)) for a, b in q if a * a + b * b < 0.95])
 
 
-@piece("kit.gatetower.panel_plain_dark")
-def _(p):
-    plain(p, CON_D)
+def plain(p, kind, dark=False):
+    """A blank lift. kind 0-3 decides which accidents of casting and repair it carries."""
+    mat, mend, damp = (CON_D, "gatetower_broken", "gatetower_stain_damp_dark") if dark else (CON, CON_N, "gatetower_stain_damp")
+    cast_slab(p, -1.995, 1.995, 0.008, 3.992, 0.0, 0.60, mat, ((-0.667, 0.667), (0.10,), (-1.20, 1.20), (-0.667, 0.667))[kind], ((), (2.35,), (), (0.95,))[kind])
+    ties(p, mat=mend if not dark else CON_D)
+    film(p, damp, curtain(p, -1.45, 1.45, 3.97, (1.5, 2.6, 0.9, 3.3)[kind], (16, 26, 12, 22)[kind]))
+    if kind in (0, 2):  # a lifting socket and a weep pipe with a cut end
+        x = 1.05 if kind == 0 else -0.62
+        rods(p, GALV, [((x, 0.05, 2.45), (x, -0.055, 2.44))], 0.021, 14)
+        film(p, "gatetower_stain_rust", [(x + p.rng.uniform(-0.02, 0.02), 2.43, p.rng.uniform(0.5, 1.5), 0.016) for _ in range(3)])
+    discs(p, FORGED, [((-1.15 + 0.7 * kind, 0.0, 3.62), FRONT)], 0.05, 0.012, 16)
+    film(p, "gatetower_stain_rust", [(-1.15 + 0.7 * kind + p.rng.uniform(-0.03, 0.03), 3.58, p.rng.uniform(0.3, 1.2), 0.012) for _ in range(4)])
+    if kind == 0:
+        honeycomb(p, -0.85, 0.42, 0.42, 0.17)
+    if kind == 1:  # capped sleeve and an old patch
+        discs(p, GREY, [((0.2, 0.0, 0.75), FRONT)], 0.16, 0.05, 24, 0.95, 0.005)
+        hexes(p, FORGED, [((0.2 + 0.12 * math.cos(t), -0.049, 0.75 + 0.12 * math.sin(t)), FRONT) for t in [math.tau * i / 6 for i in range(6)]], 0.014)
+        film(p, "gatetower_stain_rust", [(0.2 + p.rng.uniform(-0.11, 0.11), 0.62, p.rng.uniform(0.2, 0.55), 0.014) for _ in range(6)])
+        if not dark:
+            patch(p, 0.55, 2.75, 0.8, 0.6)
+            cubes(p, "steel_cream", [((-1.15, -0.012, 1.95), (-0.95, 0.004, 2.15))], 0.003)
+            discs(p, HAZ, [((-1.05, -0.011, 2.05), FRONT)], 0.06, 0.004, 20)
+    if kind == 2:  # three cuts where cores were drilled out for testing, two refilled
+        for i, (x, z) in enumerate(((0.55, 1.35), (0.82, 1.35), (0.55, 1.08))):
+            discs(p, mend if i else "plastic_black", [((x, 0.006, z), FRONT)], 0.05, 0.004, 24, 1.0)
+        honeycomb(p, 0.95, 3.10, 0.26, 0.11)
+    if kind == 3:  # a crack, stitched with short bars
+        z, x, pts = 3.4, -0.5, []
+        while z > 0.5:
+            pts.append((x, z))
+            x, z = x + p.rng.uniform(-0.10, 0.13), z - p.rng.uniform(0.08, 0.20)
+        prisms(p, "plastic_black", [(plane(0, 0.006, 0), [(a - 0.004, b) for a, b in pts] + [(a + 0.003, b) for a, b in pts[::-1]], 0.0075)], 0)
+        for i in range(2, len(pts) - 2, 3):
+            a, b = pts[i]
+            prisms(p, mend, [(plane(a, 0.006, b), [(-0.20, -0.035), (0.19, -0.03), (0.21, 0.035), (-0.18, 0.03)], 0.011)], 0.003)
+
+
+for _i, _s in enumerate(("", "_b", "_c", "_d")):
+    piece("kit.gatetower.panel_plain" + _s)(lambda p, k=_i: plain(p, k))
+for _i, _s in enumerate(("", "_b", "_c", "_d")):
+    piece("kit.gatetower.panel_plain_dark" + _s)(lambda p, k=_i: plain(p, k, True))
+
+
+def under_collar(p, damp, n):
+    """What drips off a collar: 3.2 m of rust and water runs, hung on the wall just below the girder. Pivot at the top, wall plane."""
+    film(p, damp, curtain(p, -1.45, 1.45, 0.0, 3.1, n, 0.030), 0.006)
+    film(p, "gatetower_stain_rust", curtain(p, -1.45, 1.45, 0.0, 2.2, n // 2, 0.016), 0.004)
+
+
+for _s, _d, _n in (("", "gatetower_stain_damp", 34), ("_b", "gatetower_stain_damp", 20), ("_dark", "gatetower_stain_damp_dark", 30), ("_dark_b", "gatetower_stain_damp_dark", 18)):
+    piece("kit.gatetower.drip" + _s)(lambda p, d=_d, n=_n: under_collar(p, d, n))
 
 
 @piece("kit.gatetower.panel_vent")
@@ -94,6 +149,8 @@ def _(p):
     b = [q for z in (z0 - 0.055, z1 + 0.055) for q in row((x0 - 0.04, -0.03, z), (x1 + 0.04, -0.03, z), 9, FRONT)]
     b += [q for x in (x0 - 0.055, x1 + 0.055) for q in row((x, -0.03, z0 + 0.14), (x, -0.03, z1 - 0.14), 6, FRONT)]
     hexes(p, FORGED, b, 0.016, 0.014)
+    film(p, "gatetower_stain_rust", curtain(p, x0, x1, z0 - 0.10, 0.9, 16, 0.014))
+    film(p, "gatetower_stain_damp", curtain(p, x0 - 0.1, x1 + 0.1, z0 - 0.10, 0.95, 14, 0.024))
     # A drip hood, folded from plate.
     beams(p, GREY, [((x0 - 0.18, -0.15, z1 + 0.20), (x1 + 0.18, -0.15, z1 + 0.20), rect(0.34, 0.006), (0, 0.35, 0.93))], 0.001)
 
@@ -108,45 +165,12 @@ def _(p):
     cubes(p, OXIDE, [((x0 - 0.09, -0.05, z0 - 0.09), (x0 + 0.03, 0.35, z1 + 0.09)), ((x1 - 0.03, -0.05, z0 - 0.09), (x1 + 0.09, 0.35, z1 + 0.09)),
                      ((x0 + 0.03, -0.047, z1 - 0.03), (x1 - 0.03, 0.35, z1 + 0.09)), ((x0 + 0.03, -0.047, z0 - 0.09), (x1 - 0.03, 0.35, z0 + 0.03))]
           + [((x - 0.02, 0.0, z0 + 0.03), (x + 0.02, 0.10, z1 - 0.03)) for x in (-0.72, 0.0, 0.72)], 0.004)
+    film(p, "gatetower_stain_rust", curtain(p, x0, x1, z0 - 0.09, 1.1, 18, 0.013))
     cubes(p, "glass_window", [((x0 + 0.02, 0.055, z0 + 0.02), (x1 - 0.02, 0.080, z1 - 0.02))], 0)
     cubes(p, "glass_lit", [((x0 + 0.02, 0.33, z0 + 0.02), (x1 - 0.02, 0.34, z1 - 0.02))], 0)
     beams(p, OXIDE, [((x0 - 0.2, -0.22, z1 + 0.20), (x1 + 0.2, -0.22, z1 + 0.20), rect(0.48, 0.008), (0, 0.25, 0.97))], 0.002)
     prisms(p, OXIDE, [(Matrix.Translation((x, 0, z1 + 0.09)) @ Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))), [(0.0, 0.0), (0.0, 0.16), (-0.40, 0.06)], 0.010) for x in (-1.5, -0.5, 0.5, 1.5)], 0.001)
     rivets(p, OXIDE, [q for z in (z0 - 0.045, z1 + 0.045) for q in row((x0, -0.048, z), (x1, -0.048, z), 24, FRONT)], 0.013)
-
-
-@piece("kit.gatetower.panel_sheared")
-def _(p):
-    """Where the rift has pulled at the wall: the lift has cracked into blocks that stand out along a slant and never fell. Straps hold them."""
-    n = 6
-    gx = [-1.99 + 3.98 * i / n for i in range(n + 1)]
-    pts = {}
-    for i in range(n + 1):
-        for k in range(n + 1):
-            e = 0.20
-            pts[i, k] = (gx[i] + (p.rng.uniform(-e, e) if 0 < i < n else 0), 0.01 + 3.98 * k / n + (p.rng.uniform(-e, e) if 0 < k < n else 0))
-    items, out = [], {}
-    for i in range(n):
-        for k in range(n):
-            q = [pts[i, k], pts[i + 1, k], pts[i + 1, k + 1], pts[i, k + 1]]
-            cx, cz = sum(a for a, _ in q) / 4, sum(b for _, b in q) / 4
-            d = abs((cx * 0.62) - (cz - 2.0) * 0.78 + 0.1)
-            f = 0.36 * math.exp(-(d / 0.75) ** 2) * p.rng.uniform(0.65, 1.0)
-            out[i, k] = f
-            m = plane(cx, 0.30, cz) @ Matrix.Translation((0, 0, f)) @ Matrix.Rotation(f * p.rng.uniform(-0.35, 0.35), 4, (1, 0, 0)) @ Matrix.Rotation(f * p.rng.uniform(-0.45, 0.45), 4, (0, 1, 0)) @ Matrix.Rotation(f * p.rng.uniform(-0.2, 0.2), 4, (0, 0, 1))
-            s = 0.985 - f * 0.10
-            items.append((m, [((a - cx) * s, (b - cz) * s) for a, b in q], 0.30))
-    prisms(p, CON, items, 0.014, jitter=0.010)
-    cubes(p, CON_D, [((-1.98, 0.32, 0.02), (1.98, 0.60, 3.98))], 0.004)
-    # Reinforcing bars bridging the open crack.
-    rods(p, FORGED, [((-1.8 + 0.30 * i, 0.28, 0.05), (-1.8 + 0.30 * i, 0.28, 3.95)) for i in range(13)] + [((-1.95, 0.26, 0.25 + 0.35 * i), (1.95, 0.26, 0.25 + 0.35 * i)) for i in range(11)], 0.010, 6)
-    # Flat straps on stand-offs, bolted to sound concrete each side, with a turnbuckle in the middle.
-    for z in (0.75, 2.0, 3.25):
-        y = -0.44
-        beams(p, HAZ if z == 2.0 else OXIDE, [((-1.72, y, z), (-0.28, y, z), rect(0.016, 0.16), (0, 0, 1)), ((0.28, y, z), (1.72, y, z), rect(0.016, 0.16), (0, 0, 1))], 0.003)
-        rods(p, FORGED, [((-0.42, y, z), (0.42, y, z), 0.026), ((-0.15, y, z), (0.15, y, z), 0.045)] + [((s * 1.66, y - 0.03, z), (s * 1.66, 0.12, z), 0.045) for s in (-1, 1)], 0.03, 12)
-        cubes(p, OXIDE, [((s * 1.66 - 0.17, -0.02, z - 0.17), (s * 1.66 + 0.17, 0.05, z + 0.17)) for s in (-1, 1)], 0.004)
-        hexes(p, FORGED, [((s * 1.66 + a, -0.02, z + b), FRONT) for s in (-1, 1) for a in (-0.12, 0.12) for b in (-0.12, 0.12)] + [((s * 1.66, y - 0.03, z), FRONT) for s in (-1, 1)], 0.022)
 
 
 @piece("kit.gatetower.panel_brick")
@@ -220,6 +244,7 @@ def _(p):
 def rib(p, mat):
     pr = [(-0.46, 0.30), (-0.46, -0.10), (-0.34, -0.26), (0.34, -0.26), (0.46, -0.10), (0.46, 0.30)]
     prisms(p, mat, [(Matrix.Translation((0, 0, 0.008)), pr, 3.984)], 0.016, jitter=0.006)
+    film(p, "gatetower_stain_rust", [(p.rng.uniform(-0.16, 0.16), zt - 0.22, p.rng.uniform(0.3, 1.1), 0.014) for zt in (0.85, 2.85) for _ in range(5)], -0.258)
     # Anchor head of the vertical tendon: bearing plate, wedge block, strand ends, and a grout cap on the next one.
     for z, open_ in ((0.85, True), (2.85, False)):
         cubes(p, GREY, [((-0.21, -0.29, z - 0.21), (0.21, -0.25, z + 0.21))], 0.005)
@@ -273,29 +298,77 @@ def _(p):
 REACH, DEEP = 1.40, 1.00
 
 
-@piece("kit.gatetower.collar")
-def _(p):
-    """One facet of a splint collar: a deep riveted girder against the wall, cantilever brackets, a grating walk and its rail."""
-    x = 1.99
+LANE = {"a": -1.17, "b": -0.40}      # where the riser's ladder climbs; it changes lane at every landing
+
+
+def collar(p, service=None, stair=False):
+    """One facet of a splint collar: a deep riveted girder against the wall, cantilever brackets, a grating walk and its rail.
+    service 'a' or 'b': the walk is framed round the riser's pipes, with a hatch over that ladder lane. stair: a way out to the escape stair."""
+    x, G = 1.99, GALV
     cubes(p, OXIDE, [((-x, -0.345, -DEEP), (x, -0.325, -0.06))], 0.002)
+    pipes = (-0.10, 1.26)
     for z, t in ((-DEEP, 0.024), (-0.085, 0.024)):
-        cubes(p, OXIDE, [((-x, -0.46, z), (x, -0.02, z + t))], 0.004)
+        lo = [((-x, -0.46, z), (x, -0.02, z + t))]
+        if service:  # the flanges stop round the pipes; the web carries on in front of them
+            lo = [((-x, -0.46, z), (pipes[0], -0.02, z + t)), ((pipes[1], -0.46, z), (x, -0.02, z + t)), ((pipes[0], -0.46, z), (pipes[1], -0.324, z + t))]
+        cubes(p, OXIDE, lo, 0.004)
     beams(p, OXIDE, [((-x, -0.3455, z), (x, -0.3455, z), angle(0.12, 0.014, -1, s), (0, 0, 1)) for z, s in ((-DEEP + 0.024, 1), (-0.085, -1))], 0.002)
     st = [-1.86, -1.24, -0.62, 0.0, 0.62, 1.24, 1.86]
     cubes(p, OXIDE, [((a - 0.007, -0.45, -DEEP + 0.024), (a + 0.007, -0.345, -0.085)) for a in st], 0.001)
     side = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-    prisms(p, OXIDE, [(Matrix.Translation((a - 0.008, 0, 0)) @ side, [(-0.45, -0.09), (-REACH + 0.06, -0.09), (-REACH + 0.06, -0.24), (-0.45, -0.86)], 0.016) for a in (-1.86, -0.62, 0.62, 1.86)], 0.002)
-    beams(p, OXIDE, [((a, -0.45, -0.875), (a, -REACH + 0.06, -0.25), rect(0.13, 0.014), (0, 0, 1)) for a in (-1.86, -0.62, 0.62, 1.86)], 0.002)
-    beams(p, OXIDE, [((-x, -REACH + 0.055, -0.135), (x, -REACH + 0.055, -0.135), channel_y(), (0, 0, 1)), ((-x, -0.92, -0.10), (x, -0.92, -0.10), ibeam(0.12, 0.07, 0.008, 0.010), (0, 0, 1))], 0.002)
-    grating(p, -x, x, -REACH + 0.07, -0.02, 0.0, GALV)
-    handrail(p, [(-x + 0.02, -REACH + 0.045, 0.0), (x - 0.02, -REACH + 0.045, 0.0)])
+    arms = (-1.86, -0.785, 0.62, 1.86) if service else (-1.86, -0.62, 0.62, 1.86)
+    prisms(p, OXIDE, [(Matrix.Translation((a - 0.008, 0, 0)) @ side, [(-0.45, -0.09), (-REACH + 0.06, -0.09), (-REACH + 0.06, -0.24), (-0.45, -0.86)], 0.016) for a in arms], 0.002)
+    fl = 0.07 if service else 0.13
+    beams(p, OXIDE, [((a, -0.45, -0.875), (a, -REACH + 0.06, -0.25), rect(fl if a == -0.785 else 0.13, 0.014), (0, 0, 1)) for a in arms], 0.002)
+    beams(p, OXIDE, [((-x, -REACH + 0.055, -0.135), (x, -REACH + 0.055, -0.135), channel_y(), (0, 0, 1))], 0.002)
+    hatch = (LANE[service] - 0.375, LANE[service] + 0.375, -1.315, -0.50) if service else None
+    spans = [(-x, x)] if not service else [(-x, hatch[0] - 0.02), (hatch[1] + 0.02, x)]
+    beams(p, OXIDE, [((a, -0.92, -0.10), (b, -0.92, -0.10), ibeam(0.12, 0.07, 0.008, 0.010), (0, 0, 1)) for a, b in spans if b - a > 0.05], 0.002)
+    y0, y1 = -REACH + 0.07, -0.02
+    if not service:
+        grating(p, -x, x, y0, y1, 0.0, G)
+    else:
+        for a, b, c, d in ((-x, hatch[0], y0, hatch[3]), (hatch[1], x, y0, hatch[3]), (-x, x, hatch[3], -0.375), (-x, pipes[0], -0.375, y1), (pipes[1], x, -0.375, y1)):
+            if b - a > 0.05:
+                grating(p, a, b, c, d, 0.0, G)
+        h0, h1, hy0, hy1 = hatch
+        beams(p, G, [((h0, hy0, 0), (h0, hy1, 0), rect(0.012, 0.09)), ((h1, hy0, 0), (h1, hy1, 0), rect(0.012, 0.09)), ((h0, hy1, 0), (h1, hy1, 0), rect(0.012, 0.09))], 0.002)
+        # The hatch lid is shut: tread plate, two barrel hinges, a drop handle, and grab bars on the wall for whoever comes up.
+        cubes(p, TREAD, [((h0 + 0.012, hy0 + 0.012, 0.002), (h1 - 0.012, hy1 - 0.012, 0.012))], 0.002)
+        rods(p, GREY, [((h0 + 0.004, hy0 + v, 0.016), (h0 + 0.004, hy0 + v + 0.11, 0.016)) for v in (0.12, 0.56)], 0.013, 12)
+        p.tube([(h1 - 0.10, hy0 + 0.32, 0.012), (h1 - 0.10, hy0 + 0.32, 0.030), (h1 - 0.10, hy0 + 0.46, 0.030), (h1 - 0.10, hy0 + 0.46, 0.012)], 0.007, GREY, sides=8)
+        c = LANE[service]
+        for s in (-1, 1):
+            p.tube([(c + s * 0.30, 0.03, 0.55), (c + s * 0.30, -0.13, 0.55), (c + s * 0.30, -0.13, 1.35), (c + s * 0.30, 0.03, 1.35)], 0.017, HAZ, sides=10)
+        # Pipes: a kick plate round the opening, a floor of split plates with collars, and fire mortar where the cables go through.
+        beams(p, G, [((pipes[0], y1, 0.03), (pipes[0], -0.375, 0.03), rect(0.008, 0.16)), ((pipes[0], -0.375, 0.03), (pipes[1], -0.375, 0.03), rect(0.008, 0.16)), ((pipes[1], -0.375, 0.03), (pipes[1], y1, 0.03), rect(0.008, 0.16))], 0.001)
+        cubes(p, GREY, [((pipes[0] + 0.006, -0.37, -0.012), (0.243, y1, -0.002)), ((0.247, -0.37, -0.012), (0.70, y1, -0.002))], 0.001)
+        for cx, r in ((0.05, 0.11), (0.42, 0.085)):
+            rods(p, GREY, [((cx, -0.19, -0.05), (cx, -0.19, 0.075))], r + 0.035, 28)
+            rods(p, "rubber", [((cx, -0.19, 0.06), (cx, -0.19, 0.082))], r + 0.022, 28)
+        cubes(p, CON_N, [((0.74, -0.20, -0.09), (1.24, -0.022, 0.03))], 0.012, 2)
+        cubes(p, GREY, [((0.705, -0.368, -0.012), (1.255, -0.205, -0.002))], 0.001)
+    r = -REACH + 0.045
+    if stair:  # the rail opens on to the landing, 0.6 wide, with a bridge plate
+        handrail(p, [(-0.88, r, 0.0), (x - 0.02, r, 0.0)])
+        handrail(p, [(-x + 0.02, r, 0.0), (-1.58, r, 0.0)])
+        cubes(p, TREAD, [((-1.56, -1.60, 0.004), (-0.90, -1.30, 0.012))], 0.002)
+        beams(p, OXIDE, [((a, -1.33, -0.05), (a, -1.60, -0.05), angle(0.06, 0.007)) for a in (-1.54, -0.98)], 0.001)
+    else:
+        handrail(p, [(-x + 0.02, r, 0.0), (x - 0.02, r, 0.0)])
     rv = [q for z in (-DEEP + 0.095, -0.155) for q in row((-1.92, -0.360, z), (1.92, -0.360, z), 32, FRONT)]
     rv += [((a + s * 0.05, -0.346, z), FRONT) for a in st for s in (-1, 1) for z in (-0.78, -0.64, -0.50, -0.36)]
     rivets(p, OXIDE, rv, 0.017)
-    # Conduit clipped under the walk, one fitting, and the lamp that lights it.
-    rods(p, GALV, [((-x, -1.10, -0.20), (x, -1.10, -0.20), 0.020), ((-x, -1.03, -0.20), (x, -1.03, -0.20), 0.014)], 0.02, 10)
-    cubes(p, GREY, [((0.92, -1.20, -0.31), (1.12, -0.98, -0.17))], 0.006, 2)
-    lamp_bulkhead(p, (0.0, -0.47, -0.30), "lamp_cool", 0.07)
+    # Conduit clipped along the girder behind the ladders, one fitting, and the lamp that lights the walk below.
+    rods(p, GALV, [((-x, -0.475, -0.70), (x, -0.475, -0.70), 0.020), ((-x, -0.470, -0.76), (x, -0.470, -0.76), 0.014)], 0.02, 10)
+    cubes(p, GREY, [((0.92, -0.58, -0.80), (1.12, -0.46, -0.64))], 0.006, 2)
+    lamp_bulkhead(p, (0.31, -0.47, -0.34), "lamp_cool", 0.07)
+
+
+piece("kit.gatetower.collar")(collar)
+piece("kit.gatetower.collar_service_a")(lambda p: collar(p, "a"))
+piece("kit.gatetower.collar_service_b")(lambda p: collar(p, "b"))
+piece("kit.gatetower.collar_stair")(lambda p: collar(p, stair=True))
 
 
 def channel_y():
@@ -402,3 +475,6 @@ def _(p):
     cubes(p, "glass_dark", [((1.63, -0.535, 1.34), (1.79, -0.529, 1.46))], 0)
     cubes(p, "sign_face", [((-0.70, -0.440, 3.63), (0.70, -0.02, 3.90))], 0.006)
     p.tube([(1.71, -0.47, 1.15), (1.71, -0.47, 0.5), (1.71, -0.47, 0.06)], 0.014, GALV, sides=8)
+
+# One module name builds the whole family and writes one complete manifest.
+import kit_gatetower_b, kit_gatetower_c, kit_gatetower_d, kit_gatetower_e, kit_gatetower_f, kit_gatetower_g, kit_gatetower_rift  # noqa: E401,E402,F401

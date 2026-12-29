@@ -10,7 +10,7 @@ import math
 
 from mathutils import Vector
 
-from kit_transit_lib import STEEL, boxes
+from kit_transit_lib import STEEL, boxes, merge, slim
 from kit_vehicle_lib import loft, place, rounded, sweep
 from pwkit import piece
 
@@ -34,12 +34,28 @@ def _(p):
         # Curved T-section rib and its scrolled bracket.
         rib = [Vector((x, y, under(y) - 0.030)) for y in [-0.80 + 1.60 * k / 24 for k in range(25)]]
         sweep(p, rib, Vector((0, 0, 1)), [(-0.004, -0.035), (0.004, -0.035), (0.004, 0.018), (0.024, 0.018), (0.024, 0.026), (-0.024, 0.026), (-0.024, 0.018), (-0.004, 0.018)], PAINT)
-        arc = [Vector((x, yb - 0.02 - 0.62 * math.sin(t), 1.95 + 0.62 * (1 - math.cos(t)) * 0.98)) for t in [k * math.pi / 2 / 16 for k in range(17)]]
-        sweep(p, arc, Vector((1, 0, 0)), [(-0.005, -0.016), (0.005, -0.016), (0.005, 0.016), (-0.005, 0.016)], PAINT)
-        ring = [(x, yb - 0.17 + 0.095 * math.cos(t), 2.37 + 0.095 * math.sin(t)) for t in [k * math.pi / 14 for k in range(28)]]
-        p.tube(ring, 0.009, PAINT, sides=10, closed=True)
-        curl = [(x, yb - 0.17 + (0.075 - 0.010 * t) * math.cos(t), 2.37 + (0.075 - 0.010 * t) * math.sin(t)) for t in [k * 0.28 for k in range(24)]]
-        p.tube(curl, 0.006, PAINT, sides=8)
+        # The brace springs from a collar on the post and ends in a riveted foot flat against the underside of the rib.
+        y1, y0 = yb - 0.62, yb - 0.030
+        z1 = under(y1) - 0.068
+        arc = [Vector((x, y0 + (y1 - y0) * math.sin(t), 1.95 + (z1 - 1.95) * (1 - math.cos(t)))) for t in [k * math.pi / 2 / 16 for k in range(17)]]
+        sweep(p, arc, Vector((1, 0, 0)), [(-0.016, -0.005), (0.016, -0.005), (0.016, 0.005), (-0.016, 0.005)], PAINT)
+        slope = math.degrees(math.atan2(under(y1 + 0.05) - under(y1 - 0.05), 0.10))
+        p.box((x - 0.017, y1 - 0.055, z1 - 0.004), (x + 0.017, y1 + 0.055, z1 + 0.006), PAINT, bevel=0.002, rot=(slope, 0, 0))
+        for dy in (-0.036, 0.036):
+            p.lathe([(0, -0.012), (0.006, -0.011), (0.009, -0.004), (0.009, 0.004)], PAINT, sides=10, origin=(x, y1 + dy, z1 + dy * math.tan(math.radians(slope))))
+        p.lathe([(0.030, -0.030), (0.046, -0.026), (0.046, 0.026), (0.030, 0.030)], PAINT, sides=28, origin=(x, yb, 1.95))
+        # The scroll is one ring that touches the post, the rib and the brace, with a curl that grows out of the ring.
+        post = yb - 0.038
+        touch = lambda cy, cz: min(post - cy, min(math.dist((cy, cz), (q.y, q.z)) for q in rib) - 0.030, min(math.dist((cy, cz), (q.y, q.z)) for q in arc) - 0.012)
+        cy, cz = max(((post - 0.004 * a, 2.10 + 0.004 * b) for a in range(8, 60) for b in range(100)), key=lambda q: touch(*q))
+        r = touch(cy, cz) - 0.003
+        p.tube([(x, cy + r * math.cos(t), cz + r * math.sin(t)) for t in [k * math.pi / 16 for k in range(32)]], 0.009, PAINT, sides=10, closed=True)
+        p.tube([(x, cy + r * (1 - t / 9.4) * math.cos(t + 1.2), cz + r * (1 - t / 9.4) * math.sin(t + 1.2)) for t in [k * 0.25 for k in range(31)]], 0.0065, PAINT, sides=8)
+        near = lambda path: min(path, key=lambda q: math.dist((cy, cz), (q.y, q.z)))
+        for q in (Vector((x, post, cz)), near(rib) - Vector((0, 0, 0.030)), near(arc)):  # wrought collars where it touches
+            d = (Vector((x, cy, cz)) - q).normalized()
+            c = Vector((x, cy, cz)) - d * (r + 0.002)
+            p.box(c - Vector((0.013, 0.013, 0.013)), c + Vector((0.013, 0.013, 0.013)), PAINT, bevel=0.003, rot=(math.degrees(math.atan2(d.z, d.y)), 0, 0))
         for y in (-0.76, 0.05, 0.62):
             p.cylinder((x + 0.014, y, under(y) - 0.012), (x + 0.014, y, under(y) + 0.030), 0.006, STEEL, sides=8)
     # Purlins, corrugated sheets with a worn overlap, ridge-to-gutter fall toward the back.

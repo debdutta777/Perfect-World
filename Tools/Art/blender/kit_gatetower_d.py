@@ -12,12 +12,11 @@ W, F, B, G, T = 8.0, -2.6, 4.0, 0.45, 4.05     # half width, front wall, back wa
 
 
 def window(p, x0, x1, z0, z1, y):
-    """Steel frame, bars, frosted light behind, a sun shade over it."""
+    """Steel frame, bars and a pane; the room behind is modelled."""
     cubes(p, GREY, [((x0 - 0.03, y - 0.02, z0 - 0.03), (x0 + 0.05, y + 0.14, z1 + 0.03)), ((x1 - 0.05, y - 0.02, z0 - 0.03), (x1 + 0.03, y + 0.14, z1 + 0.03)),
                     ((x0 + 0.05, y - 0.018, z1 - 0.05), (x1 - 0.05, y + 0.14, z1 + 0.03)), ((x0 + 0.05, y - 0.018, z0 - 0.03), (x1 - 0.05, y + 0.14, z0 + 0.05)),
                     (((x0 + x1) / 2 - 0.025, y + 0.02, z0 + 0.05), ((x0 + x1) / 2 + 0.025, y + 0.10, z1 - 0.05)), ((x0 + 0.05, y + 0.025, z1 - 0.48), (x1 - 0.05, y + 0.095, z1 - 0.44))], 0.004)
     cubes(p, "glass_window", [((x0 + 0.03, y + 0.075, z0 + 0.03), (x1 - 0.03, y + 0.082, z1 - 0.03))], 0)
-    cubes(p, "glass_lit", [((x0 - 0.1, y + 0.60, z0 - 0.1), (x1 + 0.1, y + 0.61, z1 + 0.1))], 0)
     n = round((x1 - x0 - 0.1) / 0.11)
     rods(p, GREY, [((x0 + 0.05 + (x1 - x0 - 0.1) * i / n, y + 0.01, z0 + 0.03), (x0 + 0.05 + (x1 - x0 - 0.1) * i / n, y + 0.01, z1 - 0.03)) for i in range(1, n)], 0.007, 8)
     beams(p, GREY, [((x0, y + 0.01, z), (x1, y + 0.01, z), rect(0.006, 0.03)) for z in (z0 + (z1 - z0) * 0.33, z0 + (z1 - z0) * 0.66)], 0.001)
@@ -31,6 +30,145 @@ def ac(p, x, y, z):
         p.tube([(x - 0.12 + r * math.cos(math.tau * i / 24), y - 0.436, z + 0.29 + r * math.sin(math.tau * i / 24)) for i in range(24)], 0.004, "steel_cream", sides=8, closed=True)
     beams(p, GREY, [((x + s * 0.3, y, z - 0.02), (x + s * 0.3, y - 0.45, z - 0.02), rect(0.04, 0.04)) for s in (-1, 1)] + [((x + s * 0.3, y, z - 0.35), (x + s * 0.3, y - 0.40, z - 0.04), rect(0.03, 0.03)) for s in (-1, 1)], 0.002)
     p.tube([(x + 0.40, y - 0.2, z + 0.15), (x + 0.52, y - 0.12, z + 0.05), (x + 0.52, y - 0.03, z - 0.8)], 0.02, "plastic_white", sides=10)
+
+
+CLEAR = "gatetower_glass_clear"
+
+
+def speak(p, x, y, z0):
+    """A perforated speak plate in the glass, and a dished cash tray under it."""
+    c = z0 + 0.46
+    ob = p.lathe([(0.0, 0.0), (0.082, 0.0), (0.088, 0.003), (0.088, 0.008), (0.0, 0.010)], "steel_bare", sides=36)
+    ob.data.transform(Matrix.Translation((x, y + 0.099, c)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
+    holes = [(0.0, 0.0)] + [(r * math.cos(math.tau * i / n + r * 9), r * math.sin(math.tau * i / n + r * 9)) for r, n in ((0.020, 6), (0.040, 12), (0.060, 18)) for i in range(n)]
+    discs(p, "plastic_black", [((x + a, y + 0.0895, c + b), (0, -1, 0)) for a, b in holes], 0.0048, 0.0015, 10, 1.0)
+    hexes(p, FORGED, [((x + 0.075 * math.cos(t), y + 0.0905, c + 0.075 * math.sin(t)), (0, -1, 0)) for t in (0.8, 2.4, 3.9, 5.5)], 0.004, 0.003)
+    p.sheet(lambda u, v: (x - 0.16 + 0.32 * u, y + 0.01 + 0.24 * v, z0 + 0.004 + 0.010 * (1 if u in (0, 1) or v in (0, 1) else 0) - 0.016 * math.sin(math.pi * u) ** 0.5 * math.sin(math.pi * v) ** 0.5 + 0.012), 16, 10, "steel_bare", (0.32, 0.24), thickness=0.0015)
+
+
+def tube_light(p, x, y, z, along="x", L=1.2):
+    d = (L / 2, 0) if along == "x" else (0, L / 2)
+    rods(p, "lamp_cool", [((x - d[0], y - d[1], z - 0.055), (x + d[0], y + d[1], z - 0.055))], 0.013, 12)
+    w = (d[0] + 0.03 or 0.03, d[1] + 0.03)
+    cubes(p, "plastic_white", [((x - max(w[0], 0.03), y - max(w[1], 0.03), z - 0.035), (x + max(w[0], 0.03), y + max(w[1], 0.03), z))], 0.004)
+    rods(p, "plastic_white", [((x + s * d[0], y + s * d[1], z - 0.075), (x + s * d[0], y + s * d[1], z - 0.03)) for s in (-1, 1)], 0.017, 12)
+
+
+def fan(p, x, y, z):
+    rods(p, "plastic_white", [((x, y, z), (x, y, z - 0.45), 0.011), ((x, y, z), (x, y, z - 0.06), 0.05)], 0.011, 14)
+    p.lathe([(0, -0.62), (0.05, -0.615), (0.11, -0.58), (0.12, -0.53), (0.09, -0.48), (0.03, -0.45), (0, -0.45)], "plastic_white", sides=28, origin=(x, y, z))
+    for k in range(3):
+        a = 0.5 + math.tau * k / 3
+
+        def blade(u, v, a=a):
+            q, w = 0.10 + 0.50 * u, (v - 0.5) * (0.10 + 0.05 * math.sin(math.pi * u))
+            return x + q * math.cos(a) - w * math.sin(a), y + q * math.sin(a) + w * math.cos(a), z - 0.555 + w * 0.22
+        p.sheet(blade, 10, 4, "plastic_white", (0.5, 0.14), thickness=0.004)
+
+
+def desk(p, x, y, w=1.3, d=0.6, papers=True):
+    """A steel office table with a laminate top, a drawer unit, and the day's work on it. The clerk sits at +Y."""
+    z = G + 0.75
+    cubes(p, "wood_pale", [((x - w / 2, y - d / 2, z - 0.025), (x + w / 2, y + d / 2, z))], 0.004)
+    beams(p, "steel_grey", [((x + s * (w / 2 - 0.05), y + t * (d / 2 - 0.05), G), (x + s * (w / 2 - 0.05), y + t * (d / 2 - 0.05), z - 0.025), rect(0.03, 0.03), (0, 1, 0)) for s in (-1, 1) for t in (-1, 1)], 0.002)
+    cubes(p, "steel_grey", [((x + w / 2 - 0.46, y - d / 2 + 0.03, z - 0.44), (x + w / 2 - 0.04, y + d / 2 - 0.02, z - 0.026)), ((x - w / 2 + 0.05, y - d / 2 + 0.03, z - 0.36), (x + w / 2 - 0.46, y - d / 2 + 0.036, z - 0.05))], 0.004)
+    cubes(p, "steel_grey", [((x + w / 2 - 0.445, y + d / 2 - 0.022, z - 0.43 + 0.135 * i), (x + w / 2 - 0.055, y + d / 2 - 0.006, z - 0.305 + 0.135 * i)) for i in range(3)], 0.004)
+    if not papers:
+        return
+    for i in range(7):  # a stack of registers, spines every way
+        a = p.rng.uniform(-6, 6)
+        p.box((x - w / 2 + 0.08, y - 0.12, z + 0.032 * i + 0.001), (x - w / 2 + 0.30, y + 0.20, z + 0.032 * i + 0.030), ("goods_red", "cloth_blue", "jute", "goods_green")[(i * 3 + int(x)) % 4], bevel=0.004, rot=(0, 0, a))
+    p.box((x - 0.12, y - 0.10, z + 0.001), (x + 0.16, y + 0.24, z + 0.016), "sign_face", bevel=0.002, rot=(0, 0, 5))
+    cubes(p, "plastic_black", [((x + 0.27, y - 0.17, z), (x + 0.49, y - 0.02, z + 0.022)), ((x + 0.36, y - 0.115, z + 0.02), (x + 0.40, y - 0.085, z + 0.14)), ((x + 0.14, y - 0.125, z + 0.12), (x + 0.62, y - 0.100, z + 0.42))], 0.004)
+    p.lathe([(0, 0.0), (0.030, 0.0), (0.037, 0.09), (0.034, 0.09), (0.028, 0.006), (0, 0.006)], "steel_bare", sides=20, origin=(x - 0.20, y + 0.22, z))
+    p.box((x + 0.26, y + 0.05, z), (x + 0.44, y + 0.22, z + 0.05), "wood_dark", bevel=0.005)
+    rods(p, FORGED, [((x + 0.35, y + 0.135, z + 0.05), (x + 0.35, y + 0.135, z + 0.13), 0.012), ((x + 0.35, y + 0.135, z + 0.10), (x + 0.35, y + 0.135, z + 0.135), 0.018)], 0.012, 12)
+
+
+def chair(p, x, y, turn):
+    first = len(p.objects)
+    p.box((-0.21, -0.20, G + 0.44), (0.21, 0.20, G + 0.475), "cloth_green", bevel=0.014, segments=3)
+    p.box((-0.19, 0.19, G + 0.62), (0.19, 0.215, G + 0.90), "cloth_green", bevel=0.012, segments=3, rot=(-6, 0, 0))
+    for s in (-1, 1):
+        p.tube([(s * 0.20, -0.20, G), (s * 0.20, -0.19, G + 0.44), (s * 0.20, 0.18, G + 0.44)], 0.011, "steel_bare", sides=10)
+        p.tube([(s * 0.20, 0.23, G), (s * 0.20, 0.19, G + 0.44), (s * 0.18, 0.23, G + 0.90)], 0.011, "steel_bare", sides=10)
+    for ob in p.objects[first:]:
+        ob.data.transform(Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(turn), 4, "Z"))
+
+
+def shelves(p, x, y, w=1.5, h=2.0):
+    """Slotted angle racking full of tied files; its face to -Y."""
+    beams(p, "steel_grey", [((x + s * w / 2, y - 0.02 - t * 0.33, G), (x + s * w / 2, y - 0.02 - t * 0.33, G + h), rect(0.035, 0.035), (0, 1, 0)) for s in (-1, 1) for t in (0, 1)], 0.002)
+    cubes(p, "steel_grey", [((x - w / 2, y - 0.37, G + 0.12 + 0.46 * i), (x + w / 2, y, G + 0.14 + 0.46 * i)) for i in range(5)], 0.002)
+    lots = {}
+    for i in range(4):
+        a = x - w / 2 + 0.04
+        while a < x + w / 2 - 0.10:
+            t = p.rng.uniform(0.035, 0.085)
+            if p.rng.random() < 0.90:
+                lots.setdefault(p.rng.choice(("jute", "cloth", "cloth_red", "cloth_blue", "sign_face", "sign_face")), []).append(((a, y - 0.32 + p.rng.uniform(-0.02, 0.03), G + 0.142 + 0.46 * i), (a + t - 0.004, y - 0.03, G + 0.142 + 0.46 * i + p.rng.uniform(0.24, 0.33))))
+            a += t
+    for m, v in lots.items():
+        cubes(p, m, v, 0.004)
+
+
+def inside(p):
+    """The rooms: a lobby behind the door, a counter room each side, and two back offices, all with floors, furniture and tube lights."""
+    f0, mid, y1 = F + 0.25, 0.10, B - 0.25
+    paint, dado = "plaster_warm", "wall_sage"
+
+    def wall(x0, x1, y0, y1_, z0=G, z1=T, cut=None):
+        """A partition with a painted dado; cut (a, b) leaves a doorway along its length."""
+        along = x1 - x0 > y1_ - y0
+        a, b = (x0, x1) if along else (y0, y1_)
+        for lo, hi, zl, zh in ([(a, b, z0, z1)] if cut is None else [(a, cut[0], z0, z1), (cut[1], b, z0, z1), (cut[0], cut[1], 2.62, z1)]):
+            q = (lambda u0, u1, e: ((u0, y0 - e), (u1, y1_ + e))) if along else (lambda u0, u1, e: ((x0 - e, u0), (x1 + e, u1)))
+            (ax, ay), (bx, by) = q(lo, hi, 0)
+            cubes(p, paint, [((ax, ay, zl), (bx, by, zh))], 0.004)
+            if zl == z0:
+                (ax, ay), (bx, by) = q(lo + 0.002, hi - 0.002, 0.004)
+                cubes(p, dado, [((ax, ay, z0), (bx, by, z0 + 1.15))], 0.002)
+    wall(-W + 0.25, W - 0.25, mid, mid + 0.12, cut=(-0.55, 0.55))
+    for s in (-1, 1):
+        a, b = sorted((s * 1.75, s * 1.87))
+        wall(a, b, f0, mid, cut=(-1.25, -0.40))
+        a, b = sorted((s * 1.24, s * 1.36))
+        wall(a, b, mid + 0.12, y1)
+    cubes(p, paint, [((-W + 0.25, f0 - 0.001, G), (-4.45, f0 + 0.012, T)), ((4.45, f0 - 0.001, G), (W - 0.25, f0 + 0.012, T))] if False else [((-W + 0.24, y1 - 0.012, G), (W - 0.24, y1 + 0.004, 1.55))], 0)
+    # Counter rooms.
+    for s in (-1, 1):
+        for i, x in enumerate((s * 3.85, s * 2.75)):
+            desk(p, x, f0 + 0.40, 1.02)
+            chair(p, x + 0.05 * s, f0 + 0.98, 172 + 14 * i)
+        shelves(p, s * 3.0, mid, 1.6)
+        shelves(p, s * 4.9, mid, 1.5, 2.0)
+        cubes(p, "steel_green", [((s * 6.6 - 0.45, mid - 0.46, G + 0.05), (s * 6.6 + 0.45, mid, G + 1.95))], 0.008, 2)
+        cubes(p, "steel_green", [((s * 6.6 + e - 0.21, mid - 0.475, G + 0.09), (s * 6.6 + e + 0.21, mid - 0.455, G + 1.91)) for e in (-0.22, 0.22)], 0.006, 2)
+        rods(p, FORGED, [((s * 6.6 + e, mid - 0.478, G + 0.95), (s * 6.6 + e, mid - 0.50, G + 0.95)) for e in (-0.05, 0.05)], 0.014, 12)
+        tube_light(p, s * 3.3, f0 + 1.0, T - 0.005)
+        tube_light(p, s * 6.1, f0 + 1.3, T - 0.005, "y")
+        fan(p, s * 4.4, f0 + 1.15, T - 0.005)
+        cubes(p, "sign_face", [((s * 3.3 - 0.30, mid - 0.012, 2.85), (s * 3.3 + 0.30, mid + 0.002, 3.25))], 0.002)
+        # Back offices.
+        desk(p, s * 3.2, 2.55, 1.4, 0.7)
+        chair(p, s * 3.2, 3.18, 176)
+        desk(p, s * 5.8, 2.55, 1.4, 0.7, papers=s > 0)
+        chair(p, s * 5.8, 3.16, 190)
+        shelves(p, s * 6.7, mid + 0.50, 1.5)
+        tube_light(p, s * 3.2, 2.2, T - 0.005)
+        tube_light(p, s * 5.8, 2.2, T - 0.005)
+        fan(p, s * 4.5, 2.3, T - 0.005)
+    # Lobby: a queue bench, a notice board with pinned sheets, a pedestal fan's plug left hanging, an inner door.
+    tube_light(p, 0.0, f0 + 1.2, T - 0.005)
+    cubes(p, "wood_dark", [((-1.755, f0 + 0.35, 1.45), (-1.735, f0 + 1.05, 2.45))], 0.004)
+    cubes(p, "sign_face", [((-1.737, f0 + 0.40 + 0.31 * i + p.rng.uniform(0, 0.03), 1.52 + 0.45 * k), (-1.733, f0 + 0.62 + 0.31 * i, 1.83 + 0.45 * k)) for i in range(2) for k in range(2)], 0)
+    p.box((1.36, f0 + 0.30, G + 0.40), (1.74, f0 + 1.05, G + 0.44), "wood_grey", bevel=0.006, grain="y")
+    beams(p, FORGED, [((x, y, G), (x, y, G + 0.40), rect(0.03, 0.03), (0, 1, 0)) for x in (1.40, 1.70) for y in (f0 + 0.36, f0 + 0.99)], 0.002)
+    cubes(p, "wood_dark", [((-0.60, mid - 0.02, G), (-0.53, mid + 0.14, 2.65)), ((0.53, mid - 0.02, G), (0.60, mid + 0.14, 2.65)), ((-0.53, mid - 0.02, 2.58), (0.53, mid + 0.14, 2.65))], 0.004)
+    cubes(p, "steel_green", [((-0.525, mid + 0.03, G + 0.01), (0.525, mid + 0.07, 2.575))], 0.004)
+    cubes(p, "steel_green", [((e - 0.21, mid + 0.018, z), (e + 0.21, mid + 0.032, z + 0.8)) for e in (-0.25, 0.25) for z in (G + 0.14, G + 1.12)], 0.006)
+    rods(p, "brass", [((0.45, mid + 0.03, G + 1.0), (0.45, mid - 0.035, G + 1.0), 0.010), ((0.45, mid - 0.035, G + 1.0), (0.34, mid - 0.035, G + 1.0), 0.010)], 0.01, 12)
+    cubes(p, "ceiling_white", [((-W + 0.24, f0 - 0.01, T - 0.004), (W - 0.24, y1 + 0.01, T + 0.004))], 0)
 
 
 @piece("kit.gatetower.hall")
@@ -69,10 +207,11 @@ def _(p):
     # Counter hatches: stone ledge, glass with a speaking hole, roller shutter box, lit room.
     for x0, x1, z0, z1 in hatch:
         cubes(p, "floor_slate", [((x0 - 0.12, F - 0.38, z0 - 0.05), (x1 + 0.12, F + 0.30, z0))], 0.008, 2)
-        cubes(p, "glass_window", [((x0, F + 0.10, z0), (x1, F + 0.108, z1))], 0)
+        cubes(p, CLEAR, [((x0, F + 0.10, z0 + 0.11), ((x0 + x1) / 2 - 0.02, F + 0.108, z1)), (((x0 + x1) / 2 + 0.02, F + 0.10, z0 + 0.11), (x1, F + 0.108, z1))], 0)
+        cubes(p, "steel_bare", [((x0, F + 0.094, z0 + 0.098), (x1, F + 0.114, z0 + 0.112))], 0.002)
         cubes(p, GREY, [((x0 - 0.06, F - 0.20, z1), (x1 + 0.06, F + 0.02, z1 + 0.22)), (((x0 + x1) / 2 - 0.02, F + 0.08, z0), ((x0 + x1) / 2 + 0.02, F + 0.13, z1))], 0.008, 2)
-        cubes(p, "glass_lit", [((x0 - 0.1, F + 0.9, z0 - 0.1), (x1 + 0.1, F + 0.91, z1 + 0.1))], 0)
-        discs(p, "steel_bare", [(((x0 * 3 + x1) / 4, F + 0.10, z0 + 0.45), (0, -1, 0)), (((x0 + x1 * 3) / 4, F + 0.10, z0 + 0.45), (0, -1, 0))], 0.09, 0.008, 20)
+        for cx in ((x0 * 3 + x1) / 4, (x0 + x1 * 3) / 4):
+            speak(p, cx, F, z0)
         cubes(p, "sign_face", [((x0 + 0.2, F - 0.03, z1 + 0.30), (x1 - 0.2, F - 0.005, z1 + 0.58))], 0.004)
         rods(p, "steel_bare", [((x0 + 0.1, F - 1.0 - 0.6 * k, z), (x1 - 0.1, F - 1.0 - 0.6 * k, z)) for k in range(2) for z in (G + 0.95, G + 0.5)] + [((x, F - 1.0 - 0.6 * k, G), (x, F - 1.0 - 0.6 * k, G + 0.95)) for k in range(2) for x in (x0 + 0.1, (x0 + x1) / 2, x1 - 0.1)], 0.022, 12)
     # The door stands open: two steel leaves folded back, light inside.
@@ -81,8 +220,7 @@ def _(p):
         a, b = sorted((s * 1.18, s * 1.22))
         cubes(p, "steel_green", [((a, F - 0.98, G + 0.02), (b, F + 0.10, 2.76))], 0.004)
         cubes(p, "steel_green", [((min(s * 1.155, s * 1.18), F - 0.90, z), (max(s * 1.155, s * 1.18), F + 0.02, z + 0.62)) for z in (G + 0.15, G + 0.88, G + 1.60)], 0.008)
-    cubes(p, "glass_lit", [((-1.6, F + 2.2, G), (1.6, F + 2.21, 3.0))], 0)
-    cubes(p, "wall_cream", [((-1.7, F + 0.25, G - 0.01), (-1.6, F + 2.25, 3.2)), ((1.6, F + 0.25, G - 0.01), (1.7, F + 2.25, 3.2)), ((-1.6, F + 0.25, 3.0), (1.6, F + 2.25, 3.1))], 0)
+    inside(p)
     # Roof slab, verandah beam and posts, parapet, chajja lip.
     cubes(p, CON, [((-W - 0.55, F - 2.75, T), (W + 0.55, B + 0.55, T + 0.16)), ((-W - 0.55, F - 2.75, T - 0.10), (W + 0.55, F - 2.63, T + 0.005))], 0.014, 2)
     cubes(p, CON, [((-W, F - 2.40, T - 0.38), (W, F - 2.14, T + 0.005))], 0.012, 2)

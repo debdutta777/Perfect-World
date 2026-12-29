@@ -6,9 +6,9 @@ import math
 
 import numpy as np
 
-from kit_bridge import FRAME_LEVELS, MEMBERS, NODES, half_x, tower_frame
+from kit_bridge import FRAME_LEVELS, MEMBERS, NODES, arms, half_x, tower_frame
 from kit_bridge_lib import (AGED, BAY, DEPTH, FOOT_OUT, FT, INNER, KERB, PAINT, PANELS, RAIL, STONE, T, WIDTH, X_ANCHOR, X_TOWER, Z_CHORD,
-                            Z_MONOLITH, Z_TOP, Bulk, bays, member, node_x, road_z, strut, sway)
+                            Z_MONOLITH, Z_TOP, Bulk, bays, gusset_shape, member, node_x, road_z, strut, sway)
 from kit_bridge_deck import FASCIA_Y, FENCE_Y, FOOT_TOP, GUARD_Y, POST_X, RAIL_Y, crown  # noqa: F401  (also registers the street-level pieces)
 from pwkit import piece
 
@@ -125,7 +125,7 @@ def _(p):
         ashlar(seats, 4.10, 3.30, -1.60, -0.55, batter=0.03, course=0.52, block=1.2, stone=pale)
         seats.boxes((0, 0, -0.50), (4.25, 3.45, 0.09), "bridge_stone_pale", chamfer=0.03)
         seats.boxes((0, 0, -0.205), (3.35, 2.25, 0.205), STONE, chamfer=0.05)
-        seats.boxes((0, 0, 0.012), (3.02, 1.92, 0.040), "concrete", chamfer=0.030)   # grout bed the shoe is set in
+        seats.boxes((0, 0, 0.012), (3.02, 1.92, 0.040), "bridge_concrete", chamfer=0.030)   # grout bed the shoe is set in
         for q in (-1, 1):   # rust washed off the shoe
             stained(seats, 0, q * 2.2525, -0.045, (1, 0, 0), (0, 0, -1), 2.7, 0.34, 26)
             stained(seats, q * 3.3525, 0, -0.045, (0, 1, 0), (0, 0, -1), 1.7, 0.34, 16)
@@ -180,7 +180,7 @@ def _(p):
         q = Bulk(p)
         ashlar(q, 2.5, 1.75, foot - 6.2, foot - 0.32, batter=0.05, course=0.65, block=1.25, stone=by_level(-Z_CHORD))
         q.boxes((0, 0, foot - 0.16), (2.65, 1.90, 0.16), STONE, chamfer=0.04)
-        q.boxes((0, 0, foot + 0.005), (1.24, 0.89, 0.030), "concrete", chamfer=0.022)
+        q.boxes((0, 0, foot + 0.005), (1.24, 0.89, 0.030), "bridge_concrete", chamfer=0.022)
         for i in range(len(q.verts)):
             q.verts[i] = q.verts[i] + np.array((0, s * T, 0))
         q.flush()
@@ -267,10 +267,10 @@ def _(p):
                     continue
                 slim = FAR_FAT
                 bar((e * NODES[a][0], s * T, Z_CHORD + NODES[a][1]), (e * NODES[b][0], s * T, Z_CHORD + NODES[b][1]), WIDTH[kind] * slim, DEPTH[kind] * slim, up=(0.001, 0, 1))
-            for n, (x, z) in NODES.items():   # node plates
+            for n, (x, z) in NODES.items():   # node plates with the outline of the near ones
                 if x > 0.1 or e > 0:
-                    big = 1.0 if n[-1] in "tbm" else 0.72
-                    box((e * x, s * T, Z_CHORD + z), (0.95 * big, 0.49, 0.80 * big))
+                    shape, _, _ = gusset_shape(arms(n), {"B": 2.35, "T": 2.0}.get(n, 1.0))
+                    k.plate([(a * 1.12, b * 1.12) for a, b in shape], (e * x, s * T, Z_CHORD + z), (e, 0, 0), (0, 0, 1), 0.997, FAR)
             for z0, z1 in zip(np.linspace(0, Z_TOP - zm, 5), np.linspace(0, Z_TOP - zm, 5)[1:]):
                 box((e * X_TOWER, s * T, zm + (z0 + z1) / 2), (half_x((z0 + z1) / 2), 0.75, (z1 - z0) / 2))
             bar((e * X_ANCHOR, s * T, Z_CHORD), (e * X_ANCHOR, s * T, zm), 0.7, 1.2)
@@ -316,6 +316,12 @@ def _(p):
             if x < X_TOWER - 1:
                 box((e * x, 0, road_z(x) - 1.3), (0.2, 13.5, 0.8))
                 for s in (-1, 1):
-                    bar((e * x, s * T, Z_CHORD), (e * x, s * T, road_z(x) - 1), 0.62, 0.55)
+                    bar((e * x, s * T, Z_CHORD), (e * x, s * T, road_z(x) - 1), 0.78, 0.70)
+                    k.plate([(-0.80, -0.55), (0.80, -0.55), (0.80, -0.80), (0.33, -2.05), (-0.33, -2.05), (-0.80, -0.80)], (e * x, s * T, Z_CHORD), (1, 0, 0), (0, 0, 1), 0.79, FAR)
                     box((e * x, s * T, road_z(x) + 0.2), (0.5, 0.55, 0.2), "bridge_casing_maroon")
+    ends = [(e * a, e * b) for e in (-1, 1) for a, b in ((0.0, BAY["s"]), (X_TOWER - 168 * FT, X_TOWER - 168 * FT - BAY["c"]))]
+    for x0, x1 in ends:   # crossed bracing between hangers
+        for s in (-1, 1):
+            for a, b in ((x0, x1), (x1, x0)):
+                bar((a, s * T, Z_CHORD - 0.75), (b, s * T, road_z(b) + 1.1), 0.40, 0.42)
     k.flush(weighted=False)
