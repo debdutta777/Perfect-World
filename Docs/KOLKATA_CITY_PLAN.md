@@ -407,6 +407,8 @@ Monsoon, dawn, dusk and night over the whole city; sound by district; performanc
 
 ## 12. Decisions for the owner
 
+**Answered 2026-12-29:** 1 yes, all files; 2 yes; 3 yes, and playable dungeons are designed now (answers the first half of 10); 4 yes, on the Maidan. 5 is taken as recommended until the owner says otherwise. The rest are open.
+
 Each has a recommendation. Stage 0 can start without any of them.
 
 | # | Question | Recommendation | Needed by |
