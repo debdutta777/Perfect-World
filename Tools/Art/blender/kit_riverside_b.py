@@ -100,60 +100,83 @@ def _(p):
         h = 1.13 - sagx + .02 * nz(x * 2, a)
         c, s = math.cos(a), math.sin(a)
         return Vector((x, (hw + .035 + lift) * abs(c) ** .72 * (1 if c > 0 else -1), sh + .02 + (h + lift) * s ** .85 if s > 0 else sh + .02))
-    p.sheet(lambda u, v: tuple(hood(lerp(X0, X1, v), math.pi * u, -.004)), 60, 30, "riverside_bamboo_old", (2.9, 2.8), thickness=.004)
-    bam = {m: Batch(p, m, 60) for m in ("riverside_bamboo", "riverside_bamboo_old")}
-    NA, NX = 56, 58
-    sx, sa = (X1 - X0) / NX, math.pi / NA
+    dark = p.sheet(lambda u, v: tuple(hood(lerp(X0 + .01, X1 - .01, v), math.pi * u, -.005)), 36, 14, "riverside_bamboo_dark", (2.9, 2.8), thickness=.003)
+    del dark
+    shades = ["riverside_bamboo", "riverside_bamboo", "riverside_bamboo_pale", "riverside_bamboo_old"]
+    bam = {m: Batch(p, m, 60) for m in shades + ["riverside_bamboo_dark"]}
+    r = p.rng
 
-    def strip(q0, q1, side):
-        """A flat split of bamboo between two hood points, given as (x, angle, lift) triples."""
-        bt = bam["riverside_bamboo" if p.rng.random() < .72 else "riverside_bamboo_old"]
-        return bt, q0, q1, side
-    for i in range(NX):  # hoops across: two over, two under
-        x = X0 + (i + .5) * sx
-        bt = bam["riverside_bamboo" if p.rng.random() < .7 else "riverside_bamboo_old"]
-        prev, run = None, 0
-        for j in range(NA + 1):
-            up = .009 if ((j + i) // 2) % 2 else .002
-            a = math.pi * j / NA
-            q0, q1 = hood(x - sx * .46, a, up), hood(x + sx * .46, a, up)
-            v = (bt.bm.verts.new(q0), bt.bm.verts.new(q1))
-            if prev:
-                f = bt.bm.faces.new((prev[0], prev[1], v[1], v[0]))
-                for loop, uv in zip(f.loops, ((0, run), (.045, run), (.045, run + .055), (0, run + .055))):
-                    loop[bt.uv].uv = (uv[0] + i * .13, uv[1] + i * .37)
-            prev = v
-            run += .055
-    for j in range(NA):
-        a = math.pi * (j + .5) / NA
-        bt = bam["riverside_bamboo" if p.rng.random() < .7 else "riverside_bamboo_old"]
-        prev, run = None, 0
-        for i in range(NX + 1):
-            up = .002 if ((j + i) // 2) % 2 else .009
-            x = X0 + i * sx
-            v = (bt.bm.verts.new(hood(x, a - sa * .46, up)), bt.bm.verts.new(hood(x, a + sa * .46, up)))
-            if prev:
-                f = bt.bm.faces.new((prev[0], prev[1], v[1], v[0]))
-                for loop, uv in zip(f.loops, ((0, run), (.045, run), (.045, run + .05), (0, run + .05))):
-                    loop[bt.uv].uv = (uv[0] + j * .17, uv[1] + j * .29)
-            prev = v
-            run += .05
+    def mat(NA, NX, lift, high, sign, shades):
+        """Split-bamboo matting, each split passing over two and under two. sign -1 turns it to face the inside of the hood."""
+        sx, sa = (X1 - X0) / NX, math.pi / NA
+        for across, n, m in ((True, NX, NA), (False, NA, NX)):
+            for i in range(n):
+                bt = bam[r.choice(shades)]
+                prev, run, w = None, r.random() * 3, .47 * r.uniform(.86, 1.0)
+                knot = r.randrange(4, 26)
+                k = -(i % 4)
+                stops = [0]
+                while stops[-1] < m:  # one corner per crossing group: half the points of a full weave
+                    k += 2
+                    if k > stops[-1]:
+                        stops.append(min(k, m))
+                for c, at in enumerate(stops):
+                    over = (((at + i) // 2) % 2 == 0) == across
+                    h = lift + sign * (high if over else .0015)
+                    ends = [hood(X0 + (i + .5 + e * w) * sx, math.pi * at / m, h) if across else hood(X0 + at * sx, (i + .5 + e * w) * sa, h) for e in (-1, 1)]
+                    v = [bt.bm.verts.new(q) for q in ends]
+                    if prev:
+                        ring = (prev[0], prev[1], v[1], v[0])
+                        f = bt.bm.faces.new(ring if (sign > 0) != across else tuple(reversed(ring)))
+                        step = (ends[0] - last).length
+                        uv = {prev[0]: (0, run), prev[1]: (.03, run), v[1]: (.03, run + step), v[0]: (0, run + step)}
+                        for loop in f.loops:
+                            u0, v0 = uv[loop.vert]
+                            loop[bt.uv].uv = (u0 + i * .13, v0)
+                        if c == knot:  # the joint in the cane: a raised dark line across the split
+                            dk2 = bam["riverside_bamboo_dark"]
+                            n0 = (prev[1].co - prev[0].co).cross(v[0].co - prev[0].co).normalized() * (.0012 if (sign > 0) != across else -.0012)
+                            q = [x.co.copy() for x in ring]
+                            band = [q[0].lerp(q[3], .42) + n0, q[1].lerp(q[2], .42) + n0, q[1].lerp(q[2], .60) + n0, q[0].lerp(q[3], .60) + n0]
+                            vs = [dk2.bm.verts.new(x) for x in band]
+                            dk2.bm.faces.new(vs if (sign > 0) != across else list(reversed(vs)))
+                            knot += r.randrange(12, 20)
+                        run += step
+                    prev, last = v, ends[0]
+    mat(104, 108, .0, .0065, 1, shades)
+    mat(60, 60, -.010, .0065, -1, ["riverside_bamboo", "riverside_bamboo_old"])
+
+    def cane(pts, R, sides=8, name="riverside_bamboo"):
+        """A round bamboo with a swollen ring at every joint."""
+        pts = [Vector(q) for q in pts]
+        out, rad, left = [pts[0]], [R], r.uniform(.12, .3)
+        for a, c in zip(pts, pts[1:]):
+            L, at = (c - a).length, 0
+            while left < L - at - .012:
+                at += left
+                for d, k in ((-.010, 1), (0, 1.17), (.010, 1)):
+                    out.append(a.lerp(c, clamp((at + d) / L)))
+                    rad.append(R * k)
+                left = r.uniform(.26, .36)
+            left = max(.03, left - (L - at))
+            out.append(c)
+            rad.append(R)
+        bam[name].tube(out, rad, sides=sides)
     for x in (X0 + .02, -1.05, -.35, .35, X1 - .02):  # inner hoops and lashed outer battens
-        bam["riverside_bamboo"].tube([hood(x, math.pi * k / 24, -.022) for k in range(25)], .015, sides=7)
+        cane([hood(x, math.pi * k / 24, -.032) for k in range(25)], .014, 7)
     for a in (.28, .62, 1.05, math.pi / 2, math.pi - 1.05, math.pi - .62, math.pi - .28):
-        bam["riverside_bamboo"].tube([hood(lerp(X0 - .05, X1 + .05, k / 10), a, .022) for k in range(11)], .013, sides=7)
+        cane([hood(lerp(X0 - .05, X1 + .05, k / 10), a, .021) for k in range(11)], .012, 7)
         for x in (X0 + .1, -.35, X1 - .1):
-            c = hood(x, a, .022)
+            c = hood(x, a, .021)
             for d in (-.01, .012):
                 b["riverside_rope"].tube([c + Vector((d, .017 * math.cos(k * math.pi / 3), .017 * math.sin(k * math.pi / 3))) for k in range(7)], .004, sides=5)
-    for bt in bam.values():
-        bt.done(closed=False)
+    for x in (X0 + .015, X1 - .015):  # the mouths are bound with a split cane on each face
+        for lift in (.012, -.001, -.014):
+            cane([hood(x, math.pi * k / 30, lift) for k in range(31)], .010, 6, "riverside_bamboo_pale")
     # steering oar at the high stern, two rowing oars, a pole, rope, a clay pot and a plastic can
-    pole = b["riverside_bamboo_old"]
-
     def oar(a, c, blade, width):
         a, c = Vector(a), Vector(c)
-        pole.tube([a, a.lerp(c, .5), c], [.021, .025, .022], sides=10)
+        cane([a, a.lerp(c, .5), c], .022, 10, "riverside_bamboo_old")
         d = (c - a).normalized()
         m = Matrix.Translation(c - d * .15) @ Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4()
 
@@ -165,13 +188,29 @@ def _(p):
     oar((-2.95, .18, 1.55), (-5.15, -.35, -.55), .95, .26)
     oar((1.35, .30, .52), (3.95, .22, 1.02), .62, .17)
     oar((1.30, -.34, .52), (3.90, -.18, 1.02), .62, .17)
-    pole.tube([(-3.3, -.42, .92), (0, -.98, .82), (3.1, -.62, .85)], [.022, .026, .017], sides=9)
+    cane([(-2.52, -.50, .497), (0, -.53, .492), (2.50, -.47, .487)], .023, 9, "riverside_bamboo_old")  # punt pole, lying on the thwarts under the hood
     for k in range(3):
         c = (-3.62, 0)
         b["riverside_rope"].rope([((.20 - .035 * k) * math.cos(a * math.pi / 9) + c[0] + .95, (.20 - .035 * k) * math.sin(a * math.pi / 9), .705 - .0 + .012 + .022 * k) for a in range(19)], .013)
     p.lathe([(0, .04), (.09, .042), (.14, .10), (.15, .17), (.11, .235), (.07, .26), (.085, .285), (.075, .285), (.06, .262), (0, .25)], "terracotta", sides=32, origin=(1.55, .33, 0))
-    b["riverside_tarp_blue"].block((1.42, -.50, .04), (1.72, -.18, .30), b=.05, step=.07, rough=.02)
+    # blue jerrycan: pinched shoulders, neck, screw cap and a moulded handle
+    x, y, z = 1.52, .02, .04
+
+    def can(v):
+        t = clamp((v.z - z - .23) / .07)
+        v.x = x + (v.x - x) * (1 - .30 * t) - .018 * t
+        v.y = y + (v.y - y) * (1 - .22 * t)
+        side = abs(v.y - y) / .075
+        if side > .8 and .05 < v.z - z < .20 and abs(v.x - x) < .085:
+            v.y -= .007 * (1 if v.y > y else -1)  # sunk side panel
+        return v
+    b["riverside_can_blue"].block((x - .125, y - .075, z), (x + .125, y + .075, z + .30), b=.022, step=.028, warp=can)
+    b["riverside_can_blue"].tube([(x + .055, y, z + .285), (x + .055, y, z + .325)], .024, sides=16)
+    b["riverside_lifebuoy"].tube([(x + .055, y, z + .322), (x + .055, y, z + .350)], .030, sides=14)
+    b["riverside_can_blue"].tube([(x + .020, y, z + .285), (x + .012, y, z + .345), (x - .03, y, z + .362), (x - .095, y, z + .340), (x - .105, y, z + .275)], [.013, .012, .011, .012, .013], sides=10)
     b.done()
+    for bt in bam.values():
+        bt.done(closed=False)
 
 
 # ------------------------------------------------------------ ferry
@@ -225,10 +264,16 @@ def _(p):
     # passenger rails, posts, canopy
     top = 3.30
     posts = [-9.1 + 1.72 * k for k in range(9)]
+
+    def under_roof(x, y):
+        """Height of the canopy's lower skin above a point of the deck."""
+        s = y / (FB / 2 + .10)
+        return top + .20 * (1 - s * s) + .10 * clamp(((x + 9.7) / 14.85 - .8) / .2) ** 2 - .025
     for side in (-1, 1):
         for i, x in enumerate(posts):
             y = side * (ferry_half(x) - .12)
-            b["riverside_gloss_ferry_cream"].tube([(x, y, .88), (x, y, 2.85), (x, y - side * .05, 3.10), (x, y - side * .30, top - .02)], .034, sides=12)
+            b["riverside_gloss_ferry_cream"].tube([(x, y, .88), (x, y, 2.85), (x, y - side * .05, 3.10), (x, y - side * .30, under_roof(x, y - side * .30) - .012)], .034, sides=12)
+            b["riverside_gloss_ferry_cream"].block((x - .08, y - side * .30 - .06, under_roof(x, y - side * .30) - .022), (x + .08, y - side * .30 + .06, under_roof(x, y - side * .30) + .006), b=.004)
             b["riverside_gloss_ferry_cream"].block((x - .07, y - .07, .885), (x + .07, y + .07, .905), b=.005)
             if i < 8 and i != 4:  # panel and rails; bay 4 is the boarding gate
                 x2 = posts[i + 1]
@@ -245,6 +290,7 @@ def _(p):
             b["riverside_tarp_blue"].tube([(lerp(x, x2, k / 8), y + .008 * nz(k * .9, i), 2.90 - .012 * math.sin(math.pi * k / 8)) for k in range(9)], .062, sides=10)
             for k in (.2, .8):
                 q = lerp(x, x2, k)
+                b["riverside_tarp_blue"].tube([(q, y + .03, 2.94), (q, y + .02, under_roof(q, y) + .004)], .008, sides=5)
                 b["riverside_rope"].tube([(q, y + .068 * math.cos(a * math.pi / 5), 2.895 + .070 * math.sin(a * math.pi / 5)) for a in range(11)], .006, sides=5)
 
     def roof(u, v, lift=0.0):
@@ -293,27 +339,7 @@ def _(p):
     p.box((-9.72, -1.0, .88), (-9.0, 1.0, 1.62), "riverside_gloss_ferry_teal", bevel=.03, segments=3)
     for k in range(9):
         b["steel_dark"].block((-8.996, -.8 + k * .18, 1.02), (-8.985, -.70 + k * .18, 1.42), b=.003)
-    X0, X1, Y0, Y1, D = 3.0, 4.95, -.35, 1.85, .90
-    p.box((X0, Y0, D), (X1, Y1, D + 1.02), "riverside_gloss_ferry_cream", bevel=.03, segments=3)
-    p.box((X0 - .004, Y0 - .004, D + .62), (X1 + .004, Y1 + .004, D + .80), "riverside_gloss_ferry_teal", bevel=.004)
-    rake = .22
-    zt = D + 2.26
-    corners = [((X0, Y0), (X0, Y0)), ((X1, Y0), (X1 + rake, Y0)), ((X1, Y1), (X1 + rake, Y1)), ((X0, Y1), (X0, Y1))]
-    for lo, hi in corners:
-        bar(b["riverside_gloss_ferry_cream"], (lo[0] + (.035 if lo[0] == X0 else -.035), lo[1] + (.035 if lo[1] == Y0 else -.035), D + 1.0),
-            (hi[0] + (.035 if lo[0] == X0 else -.035), hi[1] + (.035 if lo[1] == Y0 else -.035), zt), .075, .075, .010)
-    for y in (lerp(Y0, Y1, 1 / 3), lerp(Y0, Y1, 2 / 3)):
-        bar(b["riverside_gloss_ferry_cream"], (X1 - .03, y, D + 1.0), (X1 + rake - .03, y, zt), .05, .05, .006)
-    p.sheet(lambda u, v: (X1 - .03 + rake * v, lerp(Y0 + .04, Y1 - .04, u), lerp(D + 1.0, zt, v)), 2, 2, "glass_window", (2, 1.2), thickness=.006)
-    for y in (Y0 + .03, Y1 - .03):
-        p.sheet(lambda u, v, y=y: (lerp(X0 + .05, X1 - .05 + rake * v, u), y, lerp(D + 1.0, zt, v)), 2, 2, "glass_window", (2, 1.2), thickness=.006)
-        bar(b["riverside_gloss_ferry_cream"], (3.95, y, D + 1.0), (3.95, y, zt), .05, .05, .006)
-    # console, wheel, seat inside
-    p.box((4.35, .15, D + .9), (4.85, 1.35, D + 1.18), "steel_dark", bevel=.03, segments=3)
-    b["riverside_sal_varnish"].tube([(4.25, .75 + .24 * math.cos(k * math.pi / 12), D + 1.20 + .24 * math.sin(k * math.pi / 12)) for k in range(25)], .017, sides=8, cap=False)
-    for k in range(3):
-        a = k * math.pi / 3
-        b["riverside_brass_worn"].tube([(4.25, .75 + .23 * math.cos(a), D + 1.2 + .23 * math.sin(a)), (4.25, .75 - .23 * math.cos(a), D + 1.2 - .23 * math.sin(a))], .009, sides=6)
+    wheelhouse(p, b, under_roof)
     # name boards (blank), lifebuoys, fenders, lamps, mast, bitts, anchor line
     for side in (-1, 1):
         p.box((-1.95 + .0, side * (FB / 2 + .125) - .012, top - .02), (.45, side * (FB / 2 + .125) + .012, top + .26), "riverside_gloss_ferry_teal", bevel=.008)
@@ -331,8 +357,9 @@ def _(p):
                 b["riverside_rope"].tube([(x + d, side * (ferry_half(x) + .19), .74), (x + d * .6, side * (ferry_half(x) + .06), ferry_deck(x) + .10)], .011, sides=6)
     b["riverside_gloss_ferry_cream"].tube([(3.9, .75, top + .1), (3.9, .75, 5.05)], [.035, .022], sides=10)
     b["riverside_lamp_deck"].tube([(3.9, .75, 5.05), (3.9, .75, 5.15)], .045, sides=12)
-    for y, m in ((Y0 - .05, "riverside_lamp_nav_green"), (Y1 + .05, "riverside_lamp_nav_red")):
+    for y, m in ((-.41, "riverside_lamp_nav_green"), (1.91, "riverside_lamp_nav_red")):
         b["steel_dark"].block((4.5, y - .05, 3.02), (4.7, y + .05, 3.05), b=.004)
+        b["steel_dark"].block((4.5, y - .05 if y > 0 else y + .04, 3.03), (4.7, y - .04 if y > 0 else y + .05, 3.17), b=.002)
         b[m].tube([(4.6, y, 3.05), (4.6, y, 3.15)], .035, sides=12)
     for x in (-7.8, -4.5, -1.2, 1.6):
         b["riverside_lamp_deck"].block((x - .28, -.05, top + .075), (x + .28, .05, top + .105), b=.01)
@@ -345,6 +372,105 @@ def _(p):
         b["riverside_rope"].rope([((.26 - .04 * (k % 2)) * math.cos(a * math.pi / 9) + 7.1, (.26 - .04 * (k % 2)) * math.sin(a * math.pi / 9) - .4, ferry_deck(7.1) + .01 + .034 * k) for a in range(19)], .019)
     b.done()
     del r
+
+
+def wheelhouse(p, b, under_roof):
+    """A room a man can stand in: thin painted walls on a coaming, a planked floor at deck level, a sliding door left half open in the
+    rear bulkhead, glazing between sill and head rail, and panels above the rail that run up to the canopy."""
+    X0, X1, Y0, Y1, F = 3.0, 4.95, -.35, 1.85, 1.04
+    sill, head, t, rake = F + .96, F + 2.02, .045, .10
+    cream, teal, dark = b["riverside_gloss_ferry_cream"], b["riverside_gloss_ferry_teal"], b["steel_dark"]
+    b["riverside_iron_tar"].block((X0 - .02, Y0 - .02, .87), (X1 + .02, Y1 + .02, F - .03), b=.008)  # coaming
+    y = Y0 + t
+    while y < Y1 - t - .01:  # floor boards
+        w = min(.14, Y1 - t - y)
+        b["riverside_wood_deck"].block((X0 + .01, y + .002, F - .032), (X1 - t, y + w - .002, F), b=.003, grain="x")
+        y += w
+    # walls below the sill; the rear one stops at the door
+    dy0, dy1 = Y0 + .10, Y0 + .82
+    for lo, hi in (((X0, Y0, F - .03), (X1, Y0 + t, sill)), ((X0, Y1 - t, F - .03), (X1, Y1, sill)), ((X1 - t, Y0 + t, F - .03), (X1, Y1 - t, sill)), ((X0, dy1, F - .03), (X0 + t, Y1 - t, sill))):
+        cream.block(lo, hi, b=.008)
+    for lo, hi in (((X0 + .01, Y0 - .004, F + .52), (X1 - .01, Y0 + .001, F + .70)), ((X0 + .01, Y1 - .001, F + .52), (X1 - .01, Y1 + .004, F + .70)), ((X1 - .001, Y0 + .01, F + .52), (X1 + .004, Y1 - .01, F + .70))):
+        teal.block(lo, hi, b=.0015)
+    # sill cap and head rail all round
+    fx = X1 - t / 2
+    for z, h, dx in ((sill + .015, .035, 0), (head, .07, rake)):
+        w = .07
+        bar(cream, (X0, Y0 + t / 2, z), (fx + dx + .035, Y0 + t / 2, z), w, h, .006)
+        bar(cream, (X0, Y1 - t / 2, z), (fx + dx + .035, Y1 - t / 2, z), w, h, .006)
+        bar(cream, (fx + dx, Y0 + .07, z - .001), (fx + dx, Y1 - .07, z - .001), w, h, .006)
+        bar(cream, (X0 + t / 2, dy1 if z < head else Y0 + .07, z - .001), (X0 + t / 2, Y1 - .07, z - .001), w, h, .006)
+    # posts
+    def lean(z):
+        return fx + rake * (z - sill) / (head - sill)
+    for y in (Y0 + t / 2, lerp(Y0, Y1, .34), lerp(Y0, Y1, .67), Y1 - t / 2):
+        bar(cream, (lean(sill), y, sill), (lean(head), y, head), .055, .055, .008)
+    for y in (Y0 + t / 2, Y1 - t / 2):
+        for x in (X0 + t / 2, 3.95):
+            bar(cream, (x, y, sill), (x, y, head), .055, .055, .008)
+    for y in (dy0 - .03, dy1 + .001):
+        bar(cream, (X0 + t / 2, y, F), (X0 + t / 2, y, head), .055, .055, .008)
+    # glass in rubber beads
+    ys = [Y0 + t / 2, lerp(Y0, Y1, .34), lerp(Y0, Y1, .67), Y1 - t / 2]
+    pane = lambda q: p.sheet(lambda u, v: tuple(Vector(q[0]).lerp(Vector(q[1]), u).lerp(Vector(q[3]).lerp(Vector(q[2]), u), v)), 2, 2, "glass_window", (1, 1), thickness=.005)
+    lo, hi = sill + .03, head - .032
+    quads = [[(lean(lo), a + .026, lo), (lean(lo), c - .026, lo), (lean(hi), c - .026, hi), (lean(hi), a + .026, hi)] for a, c in zip(ys, ys[1:])]
+    for y in (ys[0], ys[-1]):
+        quads.append([(X0 + .05, y, lo), (3.924, y, lo), (3.924, y, hi), (X0 + .05, y, hi)])
+        quads.append([(3.976, y, lo), (lean(lo) - .028, y, lo), (lean(hi) - .028, y, hi), (3.976, y, hi)])
+    quads.append([(X0 + t / 2, dy1 + .03, lo), (X0 + t / 2, Y1 - .05, lo), (X0 + t / 2, Y1 - .05, hi), (X0 + t / 2, dy1 + .03, hi)])
+    for q in quads:
+        pane(q)
+        b["rubber"].tube([Vector(x) for x in q + q[:1]], .007, sides=5, cap=False)
+    # panels between head rail and canopy, their tops cut to the camber
+    def fascia(a, c):
+        a, c = Vector((*a, 0)), Vector((*c, 0))
+        n = (c - a).cross(Vector((0, 0, 1))).normalized() * .012
+        for s in (-1, 1):
+            p.sheet(lambda u, v, s=s: (*(a.lerp(c, u) + n * s)[:2], lerp(head + .03, under_roof(*(a.lerp(c, u))[:2]) + .004, v)), 12, 1, "riverside_gloss_ferry_cream", (2, .3))
+    xf = fx + rake
+    for a, c in (((X0 + t / 2, Y0 + t / 2), (xf, Y0 + t / 2)), ((X0 + t / 2, Y1 - t / 2), (xf, Y1 - t / 2)), ((xf, Y0 + t / 2), (xf, Y1 - t / 2)), ((X0 + t / 2, Y0 + t / 2), (X0 + t / 2, Y1 - t / 2))):
+        fascia(a, c)
+    # the sliding door: panel, window, rail with two hangers, pull. It stands about half open behind the bulkhead
+    x, y0, y1 = X0 - .035, dy0 + .40, dy1 + .42
+    teal.block((x - .015, y0, F + .02), (x + .015, y1, sill - .02), b=.006)
+    for a, c in (((y0 + .03, sill - .03), (y0 + .03, head - .06)), ((y1 - .03, sill - .03), (y1 - .03, head - .06)), ((y0, head - .08), (y1, head - .08))):
+        bar(teal, (x, a[0], a[1]), (x, c[0], c[1]), .03, .06, .005)
+    pane([(x, y0 + .06, sill - .02), (x, y1 - .06, sill - .02), (x, y1 - .06, head - .11), (x, y0 + .06, head - .11)])
+    dark.block((x - .012, dy0 - .05, head - .018), (x + .012, Y1 - .10, head + .022), b=.004)
+    dark.block((x - .02, dy0 - .05, F - .02), (x + .02, Y1 - .10, F + .012), b=.004)
+    for y in (y0 + .10, y1 - .10):
+        dark.block((x - .022, y - .03, head - .09), (x - .013, y + .03, head + .01), b=.003)
+    b["riverside_brass_worn"].tube([(x - .015, y0 + .07, F + 1.02), (x - .05, y0 + .07, F + 1.03), (x - .05, y0 + .07, F + 1.17), (x - .015, y0 + .07, F + 1.18)], .008, sides=8)
+    # console with a sloping instrument face, throttle, compass bowl, wheel 1.0 m above the floor
+    p.extrude([(4.50, F), (4.88, F), (4.88, F + .98), (4.78, F + .98), (4.50, F + .84)], 1.30, "steel_dark", plane="xz", at=.12, bevel=.012)
+    for k, y in enumerate((.36, .54, .96, 1.14)):
+        c = Vector((4.62, y, F + .902))
+        n = Vector((-.447, 0, .894))
+        b["riverside_brass_worn"].tube([c, c + n * .016], .058, sides=20)
+        b["sign_face"].tube([c + n * .015, c + n * .0175], .050, sides=20)
+        b["steel_dark"].tube([c + n * .019, c + n * .019 + Vector((.018, .030 * (1 if k % 2 else -1), .009))], .0025, sides=4)
+    b["riverside_brass_worn"].tube([(4.83, .75, F + .98), (4.83, .75, F + 1.03)], [.06, .045], sides=20)
+    b["glass_dark"].tube([(4.83, .75, F + 1.03), (4.83, .75, F + 1.05), (4.83, .75, F + 1.06)], [.044, .036, .012], sides=16)
+    dark.tube([(4.56, 1.30, F + .87), (4.52, 1.30, F + 1.00), (4.50, 1.30, F + 1.03)], [.010, .010, .022], sides=10)
+    hub = Vector((4.36, .75, F + 1.0))
+    dark.tube([(4.60, .75, F + .88), hub], .020, sides=10)
+    b["riverside_sal_varnish"].tube([hub + Vector((0, .25 * math.cos(k * math.pi / 14), .25 * math.sin(k * math.pi / 14))) for k in range(29)], .016, sides=8, cap=False)
+    b["riverside_brass_worn"].tube([hub + Vector((-.03, 0, 0)), hub + Vector((.03, 0, 0))], .045, sides=16)
+    for k in range(6):
+        a = k * math.pi / 3 + .3
+        e = Vector((0, math.cos(a), math.sin(a)))
+        b["riverside_sal_varnish"].tube([hub + e * .04, hub + e * .27, hub + e * .33], [.010, .010, .014], sides=7)
+    # helmsman's stool, floor-bolted, with a low back
+    q = (3.72, .75)
+    dark.tube([(*q, F), (*q, F + .02)], .17, sides=24)
+    dark.tube([(*q, F + .02), (*q, F + .66)], .032, sides=14)
+    dark.tube([(q[0] + .15 * math.cos(k * math.pi / 10), q[1] + .15 * math.sin(k * math.pi / 10), F + .28) for k in range(21)], .010, sides=6, cap=False)
+    dark.tube([(q[0] - .15, q[1], F + .28), (q[0] + .15, q[1], F + .28)], .009, sides=6)
+    p.lathe([(0, .64), (.17, .64), (.195, .665), (.195, .70), (.17, .725), (.08, .718), (0, .715)], "riverside_seat_black", sides=32, origin=(*q, F))
+    for s in (-1, 1):
+        dark.tube([(q[0] - .14, q[1] + s * .09, F + .66), (q[0] - .21, q[1] + s * .09, F + .95)], .010, sides=8)
+    p.box((q[0] - .235, q[1] - .17, F + .86), (q[0] - .195, q[1] + .17, F + 1.00), "riverside_seat_black", bevel=.016, segments=3)
 
 
 def tyre(b, at, yaw, R, w):

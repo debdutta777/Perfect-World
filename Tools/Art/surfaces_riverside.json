@@ -1,100 +1,100 @@
 {
- "about": "Hooghly bank family. Displacement-worthy: stone*, silt*, brick*, bark, raw_jute*, mortar. Clear coat: gloss_ferry_*, sal_varnish, solar_glass. Emissive: lamp_*. Water is a preview stand-in for the game's river material.",
+ "about": "Hooghly bank family. Names ending _1.._4 (brick, plaster) and _pale/_stain/_damp/_algae/_silt (stone) are steps of one stain on one texture; the kit gives them to faces by height. Brick rows are kind prop because the scan's tint mask is empty and the prop master tints brick and pointing alike; their mesh UVs are already divided by the 3 m tile. Leaves are cut to outline and use the two-sided foliage master. Displacement-worthy: stone*, silt*, brick*, bark, mortar. Clear coat: gloss_ferry_*, sal_varnish, solar_glass. Emissive: lamp_*.",
  "surfaces": [
   {
    "id": "riverside_stone",
-   "set": "cement_render",
-   "tile_m": 1.6,
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 1.5,
    "tint": [
-    136,
+    135,
     126,
-    108
+    111
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.12
+    "MacroVariation": 0.1
    }
   },
   {
    "id": "riverside_stone_pale",
-   "set": "cement_render",
-   "tile_m": 1.6,
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 1.5,
    "tint": [
-    147,
-    138,
-    120
+    144,
+    135,
+    119
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.12
+    "MacroVariation": 0.1
    }
   },
   {
    "id": "riverside_stone_warm",
-   "set": "cement_render",
-   "tile_m": 1.6,
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 1.5,
    "tint": [
-    136,
-    120,
-    103
+    132,
+    121,
+    104
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.12
+    "MacroVariation": 0.1
    }
   },
   {
    "id": "riverside_stone_damp",
-   "set": "cement_render",
-   "tile_m": 1.6,
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 1.5,
    "tint": [
-    110,
-    103,
-    88
+    112,
+    104,
+    89
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.12
+    "MacroVariation": 0.1
    }
   },
   {
    "id": "riverside_stone_algae",
-   "set": "cement_render",
-   "tile_m": 1.6,
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 1.5,
    "tint": [
-    88,
-    88,
-    66
+    87,
+    83,
+    65
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.2
+    "MacroVariation": 0.1
    }
   },
   {
    "id": "riverside_mortar",
-   "set": "cement_render",
-   "tile_m": 1.6,
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 1.5,
    "tint": [
-    96,
-    86,
-    74
+    88,
+    79,
+    67
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.06
+    "MacroVariation": 0.08
    }
   },
   {
@@ -131,8 +131,8 @@
   },
   {
    "id": "riverside_brick_core",
-   "set": "scan_red_brick_plaster_patch_02",
-   "tile_m": 1.8,
+   "set": "scan_brick_wall_006",
+   "tile_m": 3.0,
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
@@ -142,87 +142,71 @@
   },
   {
    "id": "riverside_brick_red",
-   "set": "cement_render",
-   "tile_m": 1.6,
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 0.9,
    "tint": [
-    130,
-    82,
-    60
+    134,
+    78,
+    55
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.1
+    "MacroVariation": 0.08
    }
   },
   {
    "id": "riverside_brick_dark",
-   "set": "cement_render",
-   "tile_m": 1.6,
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 0.9,
    "tint": [
-    98,
-    68,
-    54
+    92,
+    60,
+    48
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.1
+    "MacroVariation": 0.08
    }
   },
   {
    "id": "riverside_brick_wall",
-   "set": "scan_red_brick_plaster_patch_02",
-   "tile_m": 1.8,
-   "scalars": {
-    "UseMeshUV": 0.0,
-    "Streaks": 0.35,
-    "GroundSplash": 0.5,
-    "MacroVariation": 0.14
-   }
+   "kind": "prop",
+   "set": "scan_brick_wall_006",
+   "tile_m": 1.0,
+   "tint": [
+    215,
+    215,
+    214
+   ]
   },
   {
    "id": "riverside_brick_ware",
-   "set": "scan_red_brick_plaster_patch_02",
-   "tile_m": 1.8,
-   "scalars": {
-    "UseMeshUV": 0.0,
-    "Streaks": 0.35,
-    "GroundSplash": 0.5,
-    "MacroVariation": 0.16
-   }
-  },
-  {
-   "id": "riverside_brick_tidal",
-   "set": "brick_exposed",
-   "tile_m": 2.0,
+   "kind": "prop",
+   "set": "scan_brick_wall_006",
+   "tile_m": 1.0,
    "tint": [
-    84,
-    76,
-    54
-   ],
-   "scalars": {
-    "UseMeshUV": 0.0,
-    "Streaks": 0.4,
-    "GroundSplash": 0.0,
-    "MacroVariation": 0.2
-   }
+    212,
+    212,
+    212
+   ]
   },
   {
    "id": "riverside_plaster_worn",
    "set": "scan_yellow_plaster",
    "tile_m": 3.0,
    "tint": [
-    200,
-    186,
-    154
+    198,
+    184,
+    152
    ],
    "scalars": {
     "UseMeshUV": 1.0,
-    "Streaks": 0.4,
-    "GroundSplash": 0.5,
+    "Streaks": 0.2,
+    "GroundSplash": 0.3,
     "MacroVariation": 0.14
    }
   },
@@ -231,14 +215,14 @@
    "set": "scan_worn_mossy_plasterwall",
    "tile_m": 2.5,
    "tint": [
-    160,
     150,
-    126
+    140,
+    117
    ],
    "scalars": {
     "UseMeshUV": 1.0,
-    "Streaks": 0.4,
-    "GroundSplash": 0.6,
+    "Streaks": 0.2,
+    "GroundSplash": 0.0,
     "MacroVariation": 0.14
    }
   },
@@ -292,66 +276,66 @@
   },
   {
    "id": "riverside_bamboo",
-   "set": "teak_oiled",
-   "tile_m": 1.2,
+   "set": "scan_plywood",
+   "tile_m": 0.7,
    "tint": [
-    186,
-    154,
-    98
+    180,
+    146,
+    88
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.06
+    "MacroVariation": 0.04
    }
   },
   {
    "id": "riverside_bamboo_old",
-   "set": "teak_oiled",
-   "tile_m": 1.2,
+   "set": "scan_plywood",
+   "tile_m": 0.7,
    "tint": [
     142,
     120,
-    86
+    84
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.06
+    "MacroVariation": 0.04
    }
   },
   {
    "id": "riverside_raw_jute",
-   "set": "scan_hessian_230",
-   "tile_m": 0.4,
+   "set": "scan_plywood",
+   "tile_m": 0.6,
    "tint": [
-    188,
-    156,
-    102
+    176,
+    142,
+    88
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.06
+    "MacroVariation": 0.04
    }
   },
   {
    "id": "riverside_raw_jute_dark",
-   "set": "scan_hessian_230",
-   "tile_m": 0.4,
+   "set": "scan_plywood",
+   "tile_m": 0.6,
    "tint": [
-    158,
-    126,
-    80
+    142,
+    110,
+    64
    ],
    "scalars": {
     "UseMeshUV": 1.0,
     "Streaks": 0.0,
     "GroundSplash": 0.0,
-    "MacroVariation": 0.06
+    "MacroVariation": 0.04
    }
   },
   {
@@ -587,48 +571,32 @@
    "metallic": 0.0
   },
   {
-   "id": "riverside_water",
-   "kind": "plain",
-   "tint": [
-    74,
-    68,
-    50
-   ],
-   "roughness": 0.06,
-   "metallic": 0.0
-  },
-  {
    "id": "riverside_leaf",
-   "kind": "plain",
+   "kind": "prop",
+   "set": "prop_island_tree_02_leaves",
+   "tile_m": 1.0,
    "tint": [
-    62,
-    98,
-    44
+    235,
+    245,
+    225
    ],
-   "roughness": 0.5,
-   "metallic": 0.0
+   "masked": true,
+   "two_sided": true,
+   "foliage": true
   },
   {
    "id": "riverside_leaf_young",
-   "kind": "plain",
+   "kind": "prop",
+   "set": "prop_shrub_03",
+   "tile_m": 1.0,
    "tint": [
-    112,
-    142,
-    62
+    150,
+    186,
+    132
    ],
-   "roughness": 0.5,
-   "metallic": 0.0
-  },
-  {
-   "id": "riverside_dry_leaf",
-   "kind": "plain",
-   "tint": [
-    128,
-    98,
-    58
-   ],
-   "roughness": 0.8,
-   "metallic": 0.0
+   "masked": true,
+   "two_sided": true,
+   "foliage": true
   },
   {
    "id": "riverside_brass_worn",
@@ -670,6 +638,395 @@
     180
    ],
    "strength": 8
+  },
+  {
+   "id": "riverside_stone_stain",
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 1.5,
+   "tint": [
+    125,
+    116,
+    101
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.1
+   }
+  },
+  {
+   "id": "riverside_stone_wet",
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 1.5,
+   "tint": [
+    99,
+    93,
+    77
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.1
+   }
+  },
+  {
+   "id": "riverside_stone_silt",
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 1.5,
+   "tint": [
+    83,
+    75,
+    57
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.1
+   }
+  },
+  {
+   "id": "riverside_scratch_coat",
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 0.8,
+   "tint": [
+    118,
+    105,
+    86
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.08
+   }
+  },
+  {
+   "id": "riverside_brick_soot",
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 0.9,
+   "tint": [
+    114,
+    70,
+    53
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.08
+   }
+  },
+  {
+   "id": "riverside_brick_slime",
+   "set": "scan_white_plaster_rough_01",
+   "tile_m": 0.9,
+   "tint": [
+    80,
+    69,
+    50
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.08
+   }
+  },
+  {
+   "id": "riverside_brick_wall_1",
+   "kind": "prop",
+   "set": "scan_brick_wall_006",
+   "tile_m": 1.0,
+   "tint": [
+    194,
+    197,
+    199
+   ]
+  },
+  {
+   "id": "riverside_brick_wall_2",
+   "kind": "prop",
+   "set": "scan_brick_wall_006",
+   "tile_m": 1.0,
+   "tint": [
+    166,
+    172,
+    172
+   ]
+  },
+  {
+   "id": "riverside_brick_wall_3",
+   "kind": "prop",
+   "set": "scan_brick_wall_006",
+   "tile_m": 1.0,
+   "tint": [
+    137,
+    153,
+    142
+   ]
+  },
+  {
+   "id": "riverside_brick_wall_4",
+   "kind": "prop",
+   "set": "scan_brick_wall_006",
+   "tile_m": 1.0,
+   "tint": [
+    155,
+    168,
+    160
+   ]
+  },
+  {
+   "id": "riverside_brick_ware_1",
+   "kind": "prop",
+   "set": "scan_brick_wall_006",
+   "tile_m": 1.0,
+   "tint": [
+    191,
+    196,
+    199
+   ]
+  },
+  {
+   "id": "riverside_brick_ware_2",
+   "kind": "prop",
+   "set": "scan_brick_wall_006",
+   "tile_m": 1.0,
+   "tint": [
+    166,
+    175,
+    181
+   ]
+  },
+  {
+   "id": "riverside_brick_ware_3",
+   "kind": "prop",
+   "set": "scan_brick_wall_006",
+   "tile_m": 1.0,
+   "tint": [
+    132,
+    147,
+    158
+   ]
+  },
+  {
+   "id": "riverside_plaster_damp_1",
+   "set": "scan_worn_mossy_plasterwall",
+   "tile_m": 2.5,
+   "tint": [
+    134,
+    125,
+    103
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.2,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "riverside_plaster_damp_2",
+   "set": "scan_worn_mossy_plasterwall",
+   "tile_m": 2.5,
+   "tint": [
+    116,
+    109,
+    88
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.2,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "riverside_plaster_damp_3",
+   "set": "scan_worn_mossy_plasterwall",
+   "tile_m": 2.5,
+   "tint": [
+    98,
+    92,
+    72
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.2,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "riverside_plaster_worn_1",
+   "set": "scan_yellow_plaster",
+   "tile_m": 3.0,
+   "tint": [
+    186,
+    172,
+    141
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.2,
+    "GroundSplash": 0.3,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "riverside_plaster_worn_2",
+   "set": "scan_yellow_plaster",
+   "tile_m": 3.0,
+   "tint": [
+    171,
+    158,
+    128
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.2,
+    "GroundSplash": 0.3,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "riverside_plaster_worn_3",
+   "set": "scan_yellow_plaster",
+   "tile_m": 3.0,
+   "tint": [
+    152,
+    140,
+    113
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.2,
+    "GroundSplash": 0.3,
+    "MacroVariation": 0.14
+   }
+  },
+  {
+   "id": "riverside_bamboo_pale",
+   "set": "scan_plywood",
+   "tile_m": 0.7,
+   "tint": [
+    202,
+    176,
+    122
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "riverside_bamboo_dark",
+   "set": "scan_plywood",
+   "tile_m": 0.7,
+   "tint": [
+    70,
+    54,
+    36
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "riverside_raw_jute_pale",
+   "set": "scan_plywood",
+   "tile_m": 0.6,
+   "tint": [
+    196,
+    168,
+    116
+   ],
+   "scalars": {
+    "UseMeshUV": 1.0,
+    "Streaks": 0.0,
+    "GroundSplash": 0.0,
+    "MacroVariation": 0.04
+   }
+  },
+  {
+   "id": "riverside_leaf_new",
+   "kind": "prop",
+   "set": "prop_island_tree_02_leaves",
+   "tile_m": 1.0,
+   "tint": [
+    255,
+    240,
+    190
+   ],
+   "masked": true,
+   "two_sided": true,
+   "foliage": true
+  },
+  {
+   "id": "riverside_leaf_dry",
+   "kind": "prop",
+   "set": "prop_island_tree_02_leaves",
+   "tile_m": 1.0,
+   "tint": [
+    214,
+    140,
+    96
+   ],
+   "masked": true,
+   "two_sided": true,
+   "foliage": true
+  },
+  {
+   "id": "riverside_stalk",
+   "kind": "plain",
+   "tint": [
+    96,
+    86,
+    52
+   ],
+   "roughness": 0.6,
+   "metallic": 0.0
+  },
+  {
+   "id": "riverside_crack",
+   "kind": "plain",
+   "tint": [
+    66,
+    58,
+    48
+   ],
+   "roughness": 1.0,
+   "metallic": 0.0
+  },
+  {
+   "id": "riverside_can_blue",
+   "kind": "plain",
+   "tint": [
+    34,
+    84,
+    150
+   ],
+   "roughness": 0.38,
+   "metallic": 0.0
+  },
+  {
+   "id": "riverside_seat_black",
+   "kind": "plain",
+   "tint": [
+    24,
+    24,
+    26
+   ],
+   "roughness": 0.42,
+   "metallic": 0.0
   }
  ]
 }

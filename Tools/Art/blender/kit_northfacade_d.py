@@ -40,6 +40,10 @@ def blob(p, x, z, rx, rz, n=26):
 
 def wall(p, outline, holes, patches, skin, mitre=0.0, depth=0.30):
     """Brick core with the holes, plaster skin with the holes and the lost patches. `mitre` cuts the end at x = 0 along the corner's bisector."""
+    span = lambda q: (min(v[0] for v in q), max(v[0] for v in q), min(v[1] for v in q), max(v[1] for v in q))
+    for a in map(span, patches):
+        for b in map(span, holes):                            # overlapping holes break the face into black slivers
+            assert a[1] < b[0] or a[0] > b[1] or a[3] < b[2] or a[2] > b[3], f"lost plaster {a} runs into opening {b}"
     core = p.extrude(outline, depth - SKIN, BRICK, at=SKIN, bevel=0.0, holes=holes)
     face = p.extrude(outline, SKIN + 0.001, skin, bevel=0.0, holes=[*holes, *patches])
     if mitre:
@@ -123,7 +127,7 @@ def _(p):
 def _(p):
     m = 1 / math.tan(math.radians(ANGLE / 2))
     out = [(0.0, 0.0), (DOOR - 0.56, 0.0), (DOOR - 0.56, 2.86), (DOOR + 0.56, 2.86), (DOOR + 0.56, 0.0), (GATE - 0.91, 0.0), (GATE - 0.91, 2.53), (GATE + 0.91, 2.53), (GATE + 0.91, 0.0), (SIDE, 0.0), (SIDE, ROOF), (0.0, ROOF)]
-    lost = [(2.62, 3.05, 0.34, 0.22), (0.42, 7.2, 0.13, 0.34), (5.36, 6.4, 0.16, 0.52), (2.95, 7.0, 0.20, 0.34), (5.34, 10.2, 0.14, 0.4), (3.02, 13.3, 0.42, 0.24), (5.36, 0.72, 0.15, 0.36), (0.36, 11.8, 0.10, 0.3)]
+    lost = [(2.62, 3.05, 0.34, 0.22), (0.42, 7.2, 0.13, 0.34), (5.36, 6.4, 0.16, 0.52), (2.95, 7.0, 0.20, 0.34), (5.34, 10.2, 0.14, 0.4), (3.02, 13.64, 0.42, 0.19), (5.36, 0.72, 0.15, 0.36), (0.36, 11.8, 0.10, 0.3)]
     wall(p, out, holes_of(SIDE_OPENINGS), [blob(p, *s) for s in lost], PAINT, mitre=m)
     for a, b in ((0.30, DOOR - 0.86), (DOOR + 0.80, GATE - 0.93)):
         dado(p, a, b, 0.95)
@@ -166,7 +170,7 @@ def _(p):
     for i in range(6):                                        # steel joists of the arcade ceiling
         x = x0 + 0.5 + i * 0.78
         p.box((x - 0.045, 0.47, F1 - 0.22), (x + 0.045, back, F1 - 0.101), "paint_frame", bevel=0.005, grain="y")
-    p.box((x0 + 0.10, 0.44, 0.30), (x0 + 0.275, back + 0.01, F1 - 0.10), "plaster_warm", bevel=0.0)
+    p.box((x0 + 0.10, 0.44, 0.30), (x0 + 0.345, back + 0.01, F1 - 0.10), "plaster_warm", bevel=0.0)
     p.box((x1, 0.02, 0.0), (x1 + 0.24, back + 0.2, F1), "plaster_warm", bevel=0.0)
     out = rect(x0, x1, 0.30, F1 - 0.10)
     p.extrude(out, 0.22, "plaster_warm", at=back, bevel=0.0, holes=[rect(-4.75, -2.85, 0.32, 2.62)])

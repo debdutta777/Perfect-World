@@ -274,21 +274,22 @@ def rank_b():
             if z % 2 == 0 or n < 16:
                 t.facet("sensor_rack", n, round(0.82 * n), z * 4 + dz + 1.2, 0.05)
     # Crossed chains over the slot, one X between each pair of collars, lugs on the jambs either side.
-    # Chains stand 1.75 off the wall, in front of the collar walks; each X ends on lugs bolted to stub plates.
     for n, hw, z0, z1 in ((24, 2, 0.8, 11.0), (24, 2, 14.0, 26.8), (24, 2, 30.0, 42.6), (16, 1, 46.2, 58.8), (16, 1, 62.4, 74.8), (16, 1, 78.4, 94.8), (12, 0, 98.8, 111.2), (12, 0, 114.8, 123.2), (8, 0, 139.0, 147.6)):
         ang = math.radians(360 / n * (hw + 0.5))
         R = AP[n] / math.cos(math.pi / n)
         x, y = R * math.sin(ang), -R * math.cos(ang)
-        fy = -AP[n] - 0.42
         deg = math.degrees(ang)
         for s in (-1, 1):
             for z in (z0, z1):
                 t.add("chain_lug", (t.dx[n] + s * (x + 0.10), y - 0.36, z), (0, 0, s * deg * 0.5))
+        # Each chain bears on every corner it crosses, so it follows the curve of the shaft instead of cutting through it.
         for s, off in ((-1, 0.0), (1, 0.34)):
-            a, c = (t.dx[n] + s * x, y - 0.75, z0), (t.dx[n] - s * x, y - 0.75, z1)
-            mid = (t.dx[n], fy - 0.35 - off, (z0 + z1) / 2)
-            t.chain(a, mid)
-            t.chain(mid, c)
+            pts = []
+            for q in range(2 * hw + 2):
+                b, rr = s * ang * (1 - 2 * q / (2 * hw + 1)), R + 0.62 + off
+                pts.append((t.dx[n] + rr * math.sin(b), -rr * math.cos(b), z0 + (z1 - z0) * q / (2 * hw + 1)))
+            for u, v in zip(pts, pts[1:]):
+                t.chain(u, v)
     for n, k, z, side in ((24, 0, 15.0, 2.0), (24, 1, 31.0, -2.0), (16, 0, 47.0, -2.0), (16, 0, 80.0, 2.0), (12, 0, 100.0, 0.0), (12, 0, 126.6, 0.95), (8, 0, 139.8, 0.0)):
         t.facet("rift_leak", n, k, z, 0.10, side)
         t.items[-1]["scale"] = [1.7, 1.7, 1.45]

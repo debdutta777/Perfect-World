@@ -8,7 +8,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector, noise
 
-from pwkit import slot
+from pwkit import Part, slot
 
 
 def lerp(a, b, t):
@@ -34,9 +34,12 @@ class Batch:
         self.p, self.mat, self.angle = part, mat, smooth
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new("UVMap")
+        self.stain = self.bm.faces.layers.float.new("stain")  # how much darker a face is than its height says; read by grade()
+        self.tone = 0.0
 
     # ------------------------------------------------ a rounded box, optionally subdivided so it can be worn
-    def block(self, lo, hi, b=0.004, step=None, grain=None, rot=None, pivot=None, rough=0.0, freq=6.0, warp=None, m=None):
+    def block(self, lo, hi, b=0.004, step=None, grain=None, rot=None, pivot=None, rough=0.0, freq=6.0, warp=None, m=None, skip=()):
+        # skip names sides nobody can see, for example ("-z",)
         lo, hi = Vector(lo), Vector(hi)
         size, mid = hi - lo, (lo + hi) / 2
         h = size / 2
@@ -75,6 +78,8 @@ class Batch:
             v_axis = g if g in o else o[1]
             u_axis = o[0] if o[1] == v_axis else o[1]
             for end in (0, len(axes[axis]) - 1):
+                if ("+" if end else "-") + "xyz"[axis] in skip:
+                    continue
                 for i in range(len(axes[o[0]]) - 1):
                     for j in range(len(axes[o[1]]) - 1):
                         ring = []
@@ -85,8 +90,56 @@ class Batch:
                         if len({x[0] for x in ring}) < 4:
                             continue
                         f = self.bm.faces.new([x[0] for x in ring])
+                        rim = sum(abs(abs(x[1][axis]) - h[axis]) > b * .3 for x in ring) > 0
+                        foot = axis != 2 and sum(x[1].z for x in ring) / 4 < -h.z + .035
+                        f[self.stain] = self.tone + (.75 if rim else 0) + (.55 if foot else 0)
                         for loop, x in zip(f.loops, ring):
                             loop[self.uv].uv = (x[1][u_axis] + du, x[1][v_axis] + dv)
+
+    def brick(self, lo, hi, b=0.006, rough=0.003, rot=None, m=None, skip=()):
+        """A brick with plain chamfers: 44 triangles. skip names hidden sides, for example ("+y",)."""
+        lo, hi = Vector(lo), Vector(hi)
+        h, mid = (hi - lo) / 2, (lo + hi) / 2
+        t = Matrix.Translation(mid) @ (euler(rot) if rot else Matrix.Identity(4))
+        t = m @ t if m is not None else t
+        r = self.p.rng
+        du, dv = r.random() * 3, r.random() * 3
+        g = max(range(3), key=lambda i: h[i])
+        c = {}
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for sz in (-1, 1):
+                    s = (sx, sy, sz)
+                    j = Vector([r.uniform(-rough, rough) for _ in range(3)])
+                    for a in range(3):
+                        q = Vector([s[i] * (h[i] - (0 if i == a else b)) for i in range(3)]) + j
+                        c[s, a] = (self.bm.verts.new(t @ q), q)
+
+        def face(ring, a):
+            f = self.bm.faces.new([x[0] for x in ring])
+            f[self.stain] = self.tone
+            o = [i for i in range(3) if i != a]
+            v = g if g in o else o[1]
+            u = o[0] if o[1] == v else o[1]
+            for loop, x in zip(f.loops, ring):
+                loop[self.uv].uv = (x[1][u] + du, x[1][v] + dv)
+
+        def at(a, sa, o0, s0, o1, s1):
+            s = [0, 0, 0]
+            s[a], s[o0], s[o1] = sa, s0, s1
+            return tuple(s)
+        for a in range(3):
+            o0, o1 = [i for i in range(3) if i != a]
+            for sa in (-1, 1):
+                if ("-" if sa < 0 else "+") + "xyz"[a] in skip:
+                    continue
+                face([c[at(a, sa, o0, i, o1, j), a] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], a)
+            for i in (-1, 1):  # the four long chamfers parallel to a
+                for j in (-1, 1):
+                    p, q = at(a, -1, o0, i, o1, j), at(a, 1, o0, i, o1, j)
+                    face([c[p, o0], c[q, o0], c[q, o1], c[p, o1]], o0)
+        for s in {k[0] for k in c}:
+            face([c[s, 0], c[s, 1], c[s, 2]], 2)
 
     # ------------------------------------------------ round bars, roots and ropes with a changing radius
     def tube(self, pts, radii, sides=8, flat=None, cap=True):
@@ -157,17 +210,55 @@ class Batch:
         self.bm.faces.new(rings[1])
         self.bm.faces.new(list(reversed(rings[0])))
 
-    def leaf(self, at, along, size, width=0.62, fold=0.25):
+    def leaf(self, at, along, size, width=0.55, fold=0.25, atlas=None, up=None):
+        """One leaf cut to the outline of a scanned leaf: 8 triangles, mapped on the 0..1 sheet of its surface."""
+        r = self.p.rng
         d = Vector(along).normalized()
-        s = d.cross(Vector((self.p.rng.uniform(-.6, .6), self.p.rng.uniform(-.6, .6), 1)))
+        s = d.cross(Vector(up) if up else Vector((r.uniform(-.6, .6), r.uniform(-.6, .6), 1)))
         s = s.normalized() if s.length > 1e-6 else d.orthogonal().normalized()
-        up = s.cross(d)
+        n = s.cross(d)
         at = Vector(at)
-        mid = [at + d * size * t + up * size * 0.10 * math.sin(t * 3) for t in (0, 0.35, 0.72, 1.0)]
-        for side in (-1, 1):
-            e = [mid[i] + (s * side * width / 2 + up * fold * 0.3) * size * w for i, w in ((1, 1.0), (2, 0.72))]
-            v = [self.bm.verts.new(x) for x in (mid[0], e[0], e[1], mid[3], mid[2], mid[1])]
-            self.bm.faces.new(v if side > 0 else list(reversed(v)))
+        cx, tip, base, half, shape = r.choice(atlas or OVAL)
+        droop = r.uniform(.05, .28)
+        rows = []
+        for t, w in shape:
+            mid = at + d * size * t - n * size * droop * t * t
+            v = (440 - (base + (tip - base) * t)) / 440
+            if w == 0:
+                rows.append([(self.bm.verts.new(mid), (cx / 440, v))])
+                continue
+            e = size * width * .5 * w
+            rows.append([(self.bm.verts.new(mid + s * k * e + n * abs(k) * e * fold), ((cx + k * half * .93 * w) / 440, v)) for k in (-1, 0, 1)])
+        for a, b in zip(rows, rows[1:]):
+            if len(a) == 1 or len(b) == 1:
+                one, three = (a[0], b) if len(a) == 1 else (b[0], a)
+                quads = [(one, three[0], three[1]), (one, three[1], three[2])]
+                if len(b) == 1:
+                    quads = [tuple(reversed(q)) for q in quads]
+            else:
+                quads = [(a[0], b[0], b[1], a[1]), (a[1], b[1], b[2], a[2])]
+            for q in quads:
+                f = self.bm.faces.new([x[0] for x in q])
+                for loop, x in zip(f.loops, q):
+                    loop[self.uv].uv = x[1]
+
+    def blade(self, at, along, size, width=.005, atlas=None):
+        """A grass blade that arches over: 5 triangles, coloured from the middle of a scanned leaf."""
+        d, z = Vector(along).normalized(), Vector((0, 0, -1))
+        s = d.cross(z)
+        s = s.normalized() if s.length > 1e-6 else Vector((1, 0, 0))
+        cx, tip, base, half, _ = self.p.rng.choice(atlas or OVAL)
+        u0, prev = cx + half * self.p.rng.uniform(-.5, .2), None
+        for t, w in ((0, 1), (.4, .9), (.75, .55), (1, 0)):
+            q = Vector(at) + d * size * t + z * size * .55 * t * t
+            v = (440 - lerp(base - 20, tip + 25, t)) / 440
+            ring = [(self.bm.verts.new(q + s * k * width * w / 2), ((u0 + k * 3 * w) / 440, v)) for k in ((-1, 1) if w else (0,))]
+            if prev:
+                loopv = [prev[0], prev[1]] + list(reversed(ring))
+                f = self.bm.faces.new([x[0] for x in loopv])
+                for loop, x in zip(f.loops, loopv):
+                    loop[self.uv].uv = x[1]
+            prev = ring
 
     def done(self, closed=True):
         if closed:
@@ -183,6 +274,13 @@ class Batch:
         return ob
 
 
+# Single leaves on two scanned sheets, measured in 440ths of the sheet: midrib x, tip y, base y, half width, outline.
+_OV = ((0, .10), (.28, .80), (.60, 1.0), (.85, .55), (1, 0))
+_HT = ((0, 0), (.13, .92), (.34, 1.0), (.66, .52), (1, 0))
+OVAL = [(36, 14, 168, 26, _OV), (111, 14, 165, 37, _OV), (257, 24, 153, 27, _OV), (333, 16, 172, 25, _OV), (125, 262, 422, 28, _OV), (216, 272, 425, 28, _OV)]
+HEART = [(75, 144, 262, 57, _HT), (272, 276, 396, 52, _HT), (182, 63, 152, 38, _HT), (231, 171, 249, 25, _HT)]
+
+
 class Bins:
     """A Batch per surface, made on first use: bins["riverside_stone"].block(...)."""
 
@@ -195,8 +293,7 @@ class Bins:
         return self.made[mat]
 
     def done(self):
-        for b in self.made.values():
-            b.done()
+        return [b.done(closed=not b.mat.startswith("riverside_leaf")) for b in self.made.values() if len(b.bm.faces)]
 
 
 def paint_faces(ob, mats, choose):
@@ -208,47 +305,204 @@ def paint_faces(ob, mats, choose):
     return ob
 
 
-def spalled(p, fn, nu, nv, size_m, mat, lost, thickness=0.02):
-    """A plaster skin with pieces fallen off: lost(u, v) > 0 removes that face. fn as for Part.sheet."""
-    bm = bmesh.new()
-    layer = bm.loops.layers.uv.new("UVMap")
-    grid = {}
+def scan_uv(ob, tile=3.0, shift=0.0):
+    """The scanned brick is a "prop" surface: its material does not divide by a tile size, so the mesh UVs do. Call once per shell."""
+    for q in ob.data.uv_layers[0].data:
+        q.uv = ((q.uv[0] + shift) / tile, q.uv[1] / tile)
+    return ob
 
-    def vert(i, j):
-        if (i, j) not in grid:
-            u, v = i / nu, j / nv
-            grid[(i, j)] = bm.verts.new(fn(u, v))
-        return grid[(i, j)]
-    for j in range(nv):
-        for i in range(nu):
-            if lost((i + 0.5) / nu, (j + 0.5) / nv) > 0:
-                continue
-            q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
-            f = bm.faces.new([vert(*c) for c in q])
-            for loop, (a, b) in zip(f.loops, q):
-                loop[layer].uv = (a / nu * size_m[0], b / nv * size_m[1])
-    rim = {v for (i, j), v in grid.items() if i in (0, nu) or j in (0, nv)}
-    edge = [v for v in bm.verts if v.is_boundary and v not in rim]
-    for _ in range(3):  # round the stair-stepped broken edge, never the outline of the wall itself
-        new = {}
-        for v in edge:
-            near = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
-            if len(near) == 2:
-                new[v] = v.co.lerp((near[0].co + near[1].co) / 2, 0.6)
-        for v, c in new.items():
-            v.co = c
-    me = bpy.data.meshes.new(p.name)
+
+def grade(ob, mats, value, dither=.30):
+    """Stains a surface by position. mats run from clean to darkest on one texture, in small steps, so they read as a blend;
+    value(point, normal) is a place in that list, the face's own "stain" is added and fine noise breaks up the edges. The mesh is
+    cut along each step, so a stain has a wandering edge and never a stair of faces. Scanned brick is left uncut."""
+    me = ob.data
+    brick = mats[0] in ("riverside_brick_wall", "riverside_brick_ware")
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    own = bm.faces.layers.float.get("stain")
+
+    def at(c, n):
+        return value(c, n) + dither * (1.6 * nz(c.x * 9, c.y * 9, c.z * 9) + nz(c.x * 23, c.y * 23, c.z * 23))
+    if brick:
+        for f in bm.faces:
+            f.material_index = int(clamp(round(at(f.calc_center_median(), f.normal)), 0, len(mats) - 1))
+    else:
+        val = {v: at(v.co, v.normal) + (sum(f[own] for f in v.link_faces) / len(v.link_faces) if own and v.link_faces else 0) for v in bm.verts}
+        for k in range(len(mats) - 1):
+            step, new = k + .5, set()
+            for e in list(bm.edges):
+                a, b = e.verts
+                if (val[a] - step) * (val[b] - step) < 0:
+                    _, v = bmesh.utils.edge_split(e, a, clamp((step - val[a]) / (val[b] - val[a]), .06, .94))
+                    val[v] = step
+                    new.add(v)
+            for f in list(bm.faces):
+                on = [v for v in f.verts if v in new]
+                if len(on) in (2, 4) and not bm.edges.get(on[:2]):
+                    bmesh.utils.face_split(f, on[0], on[1])
+        for f in bm.faces:
+            f.material_index = int(clamp(round(sum(val[v] for v in f.verts) / len(f.verts)), 0, len(mats) - 1))
+    if own:
+        bm.faces.layers.float.remove(own)
     bm.to_mesh(me)
     bm.free()
-    ob = bpy.data.objects.new(p.name, me)
-    bpy.context.scene.collection.objects.link(ob)
-    me.materials.append(slot(mat))
-    mod = ob.modifiers.new("solid", "SOLIDIFY")
-    mod.thickness, mod.offset = thickness, 0
-    p._apply(ob)
-    p._shade(ob, 50)
-    p.objects.append(ob)
+    me.materials.clear()
+    for m in mats:
+        me.materials.append(slot(m))
+    if brick:
+        scan_uv(ob, shift=len(me.polygons) % 97 * .031)  # another stretch of the scan for every shell; courses stay level
+    else:
+        Part._shade(Part("shade"), ob, 40)
     return ob
+
+
+def cells(p, ob, *cuts):
+    """Slices a big flat shell on a grid so grade() has faces to work on: cuts are (axis 0..2, step)."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    for axis, step in cuts:
+        lo, hi = min(v.co[axis] for v in bm.verts), max(v.co[axis] for v in bm.verts)
+        n = max(1, round((hi - lo) / step))
+        no = Vector([1.0 if i == axis else 0.0 for i in range(3)])
+        for k in range(1, n):
+            bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=no * (lo + (hi - lo) * k / n + .0007), plane_no=no, dist=.0004)
+    bm.to_mesh(ob.data)
+    bm.free()
+    p._shade(ob, 40)
+    return ob
+
+
+def spalled(p, fn, nu, nv, size_m, mat, lost, thickness=0.02, out=(0, -1, 0), wrap=False, scratch="riverside_scratch_coat", cracks=0, stain=None):
+    """A plaster skin with pieces broken off. fn(u, v) is the wall surface it is bedded on and out its outward direction (a vector or
+    a function of the point). Lost faces leave angular edges; the skin varies in thickness, thins at the broken lip and turns down
+    into the masonry, and a rough undercoat shows a hand's width beyond it. stain is (list of slots, value) for grade()."""
+    r = p.rng
+    out = out if callable(out) else (lambda c, o=Vector(out): o)
+    seed = r.random() * 60
+
+    def swell(c):
+        return 1 + .45 * nz(c.x * 1.7 + seed, c.y * 1.7, c.z * 1.7) + .16 * nz(c.x * 8, c.y * 8 + seed, c.z * 8)
+
+    def layer(limit, thick, name, keep=None, lip=.42):
+        bm = bmesh.new()
+        lay = bm.loops.layers.uv.new("UVMap")
+        grid = {}
+
+        def vert(i, j):
+            i = i % nu if wrap else i
+            if (i, j) not in grid:
+                ju = 0 if (i in (0, nu) and not wrap) else .36 * r.uniform(-1, 1)
+                jv = 0 if j in (0, nv) else .36 * r.uniform(-1, 1)
+                u, v = (i + ju) / nu, (j + jv) / nv
+                grid[i, j] = (bm.verts.new(fn(u, v)), u, v)
+            return grid[i, j]
+        for j in range(nv):
+            for i in range(nu):
+                q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                for tri in ((0, 1, 2), (0, 2, 3)) if (i + j) % 2 else ((0, 1, 3), (1, 2, 3)):
+                    w = [vert(*q[k]) for k in tri]
+                    um = [x[1] + (1 if wrap and q[k][0] == nu else 0) for x, k in zip(w, tri)]
+                    mu, mv = sum(um) / 3 % 1.0001, sum(x[2] for x in w) / 3
+                    val = lost(mu, mv)
+                    if val > limit or keep and keep(val):
+                        continue
+                    f = bm.faces.new([x[0] for x in w])
+                    for loop, a, x in zip(f.loops, um, w):
+                        loop[lay].uv = (a * size_m[0], x[2] * size_m[1])
+        for _ in range(3):  # no lone teeth: a triangle hanging on by one side falls too
+            loose = [f for f in bm.faces if sum(e.is_boundary for e in f.edges) >= 2]
+            bmesh.ops.delete(bm, geom=loose, context="FACES_ONLY")
+        for v in [v for v in bm.verts if not v.link_faces]:
+            bm.verts.remove(v)
+        rim = {v[0] for (i, j), v in grid.items() if v[0].is_valid and (j in (0, nv) or not wrap and i in (0, nu))}
+        edges = [e for e in bm.edges if e.is_boundary]
+        broken = {v for e in edges for v in e.verts} - rim
+        ease = {}
+        for v in broken:
+            near = [e.other_vert(v).co for e in v.link_edges if e.is_boundary]
+            if len(near) == 2:
+                ease[v] = v.co.lerp((near[0] + near[1]) / 2, r.uniform(.15, .6))
+        for v, c in ease.items():
+            v.co = c
+        foot = {}
+        for v in list(bm.verts):
+            n = Vector(out(v.co)).normalized()
+            t = thick * swell(v.co)
+            foot[v] = v.co - n * .006
+            v.co += n * t * (r.uniform(lip * .6, lip * 1.5) if v in broken else 1)
+        low = {}
+        for e in edges:  # the broken edge turns down into the masonry
+            f = e.link_faces[0]
+            a, c = e.verts
+            for loop in f.loops:
+                if loop.edge == e:
+                    a, c = loop.vert, loop.link_loop_next.vert
+            for v in (a, c):
+                if v not in low:
+                    low[v] = bm.verts.new(foot[v])
+            g = bm.faces.new((c, a, low[a], low[c]))
+            for loop, src, drop in zip(g.loops, (c, a, a, c), (0, 0, .02, .02)):
+                loop[lay].uv = next(x for x in src.link_loops if x.face == f)[lay].uv + Vector((0, drop))
+        me = bpy.data.meshes.new(p.name)
+        bm.normal_update()
+        up = [f for f in bm.faces if len(f.verts) == 3]
+        if up and sum(f.normal.dot(Vector(out(f.calc_center_median()))) for f in up[:50]) < 0:
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        bm.to_mesh(me)
+        bm.free()
+        ob = bpy.data.objects.new(p.name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        me.materials.append(slot(name))
+        p._shade(ob, 38)
+        p.objects.append(ob)
+        return ob
+    ob = layer(0, thickness, mat)
+    if stain and len(ob.data.polygons):
+        grade(ob, *stain)
+    if scratch:
+        layer(.075, thickness * .22, scratch, keep=lambda v: v < -.16, lip=.3)
+    if cracks:
+        crack_lines(p, fn, out, lost, cracks, size_m, lambda c: thickness * swell(c) + .0008)
+    return ob
+
+
+def crack_lines(p, fn, out, lost, n, size_m, lift):
+    """Hairline cracks: dark ribbons one to three millimetres wide that wander over sound plaster and fork."""
+    b, r = Batch(p, "riverside_crack"), p.rng
+    todo = []
+    for _ in range(n * 30):
+        if len(todo) >= n:
+            break
+        u, v = r.random(), r.random()
+        if -.22 < lost(u, v) < -.02:
+            todo.append((u, v, r.uniform(0, 2 * math.pi), r.uniform(.0014, .0030), r.randrange(8, 24)))
+    while todo:
+        u, v, a, w, steps = todo.pop()
+        prev = None
+        for k in range(steps + 1):
+            if not (.01 < u < .99 and .01 < v < .99) or lost(u, v) > -.015:
+                break
+            c = Vector(fn(u, v))
+            o = Vector(out(c)).normalized()
+            q = Vector(fn(clamp(u + .004 * math.cos(a) / size_m[0] * 3), clamp(v + .004 * math.sin(a) / size_m[1] * 3))) - c
+            side = q.cross(o)
+            if side.length < 1e-7:
+                break
+            side = side.normalized() * w * (1 - k / (steps + 1)) / 2
+            t = lift(c)
+            ring = (b.bm.verts.new(c + o * t + side), b.bm.verts.new(c + o * t - side))
+            if prev:
+                b.bm.faces.new((prev[0], ring[0], ring[1], prev[1]))
+            prev = ring
+            a += r.uniform(-.75, .75)
+            u, v = u + .032 * math.cos(a) / size_m[0], v + .032 * math.sin(a) / size_m[1]
+            if r.random() < .06 and k > 3:
+                todo.append((u, v, a + r.choice((-1, 1)) * r.uniform(.6, 1.3), w * .7, r.randrange(4, 10)))
+    if len(b.bm.faces):
+        b.done(closed=False)
+    else:
+        b.bm.free()
 
 
 def tin_sheet(p, a, b, width_dir, width, mat, wave=0.076, depth=0.009, sag=0.0):
@@ -294,7 +548,7 @@ def upright(ob):
 def level_bricks(p):
     """Applies upright() to every flat-built shell in a brick surface. Call it last."""
     for ob in p.objects:
-        if ob.data.materials[0].name in ("riverside_brick_wall", "riverside_brick_ware", "riverside_brick_core", "riverside_brick_tidal"):
+        if ob.data.materials[0].name in ("riverside_brick_core",):
             upright(ob)
 
 

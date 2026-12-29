@@ -175,53 +175,163 @@ def gear(p, b, x, y, z, R, teeth):
 
 
 # ------------------------------------------------------------ jute
-def bale(p, b, m, seed, wisps=70, detail=.030):
-    """1.20 x 0.50 x 0.45 m of pressed fibre: bulges between six rope turns, fibre ends standing out at the cut faces."""
-    ropes = [-.50, -.30, -.10, .10, .30, .50]
+ROPES = [-.50, -.30, -.10, .10, .30, .50]
+
+
+def bale(p, b, m, seed, wisps=40, fine=1.0, boxes=(), me=None):
+    """1.20 x 0.50 x 0.45 m of hydraulically pressed fibre: square edges, long strands combed lengthwise, six ropes that have bitten in,
+    and strands folded over each other in layers on the two short faces. boxes are its neighbours: faces buried in them are left out."""
     r = p.rng
-
-    def squash(v):
-        q = m.inverted() @ v
-        pinch = max(math.exp(-((q.x - x) / .030) ** 2) for x in ropes)
-        k = 1 + .012 * math.cos(q.x * 10 * math.pi) - .024 * pinch
-        end = clamp((abs(q.x) - .54) / .06)
-        q.y *= k - .05 * end
-        q.z = .225 + (q.z - .225) * (k - .05 * end)
-        fold = .009 * nz(q.x * 1.4 + seed, q.y * 15, q.z * 15) + .006 * nz(q.x * 2 + seed, q.y * 34, q.z * 34) + .009 * nz(q.x * 5, q.y * 5 + seed, q.z * 5)
-        q += Vector((fold * 2.2 * end, fold * (1 if q.y > 0 else -1), fold))
-        return m @ q
-    mat = "riverside_raw_jute" if r.random() < .7 else "riverside_raw_jute_dark"
-    b[mat].block((-.60, -.25, .0), (.60, .25, .45), b=.035, step=detail, grain="x", m=m, warp=squash)
+    around = max(20, round(56 * fine) // 4 * 4)
+    mats = ["riverside_raw_jute", "riverside_raw_jute", "riverside_raw_jute_dark", "riverside_raw_jute_pale"]
+    ropes = [x + r.uniform(-.014, .014) for x in ROPES]
+    stops = [-.59]
     for x in ropes:
-        x += r.uniform(-.012, .012)
+        stops += [x - .032, x, x + .032]
+    stops += [.59]
+    if fine > .7:
+        stops += [(a + c) / 2 for a, c in zip(ropes, ropes[1:])]
+    stops = sorted(stops)
+    inv = [q.inverted() for q in boxes]
+
+    turn_m, inv_m = m.to_3x3(), m.inverted()
+
+    def buried(c, off=None):  # off: the outward direction in the bale's own axes; looks 5 cm beyond the face
+        if off is not None:
+            c = c + turn_m @ off * .05
+        if m.to_translation().z < .02 and c.z < .012:
+            return True
+        for k, q in enumerate(inv):
+            if k != me:
+                l = q @ c
+                if abs(l.x) < .585 and abs(l.y) < .238 and .012 < l.z < .438:
+                    return True
+        return False
+
+    def ring(x):
+        """The outline of a cross-section: a squarish loop with strand ridges."""
+        bite = max(math.exp(-((x - q) / .020) ** 2) for q in ropes)
+        belly = .006 * math.cos((x - ropes[0]) * 10 * math.pi)
+        end = clamp((abs(x) - .55) / .04)
+        out = []
+        for k in range(around):
+            t = 4 * k / around
+            side, f = int(t), (t % 1) * 2 - 1
+            y, z = ((1, f), (-f, 1), (-1, -f), (f, -1))[side]
+            strand = .0075 * nz(y * 13 + seed, z * 13, x * .9) + .006 * nz(y * 29, z * 29 + seed, x * 1.3) + .009 * nz(y * 2 + seed, z * 2, x * 2)
+            g = 1 - .030 * bite - .022 * end
+            k2 = min(1, 1.045 - .045 * (abs(f) > .97) * 1.0)
+            out.append(Vector((x, y * (.25 * g + belly + strand) * k2, .225 + z * (.225 * g + belly * .7 + strand) * k2)))
+        return out
+    loops = [ring(x) for x in stops]
+    run = [0.0]
+    for k in range(around):
+        run.append(run[-1] + (loops[3][k] - loops[3][(k + 1) % around]).length)
+    off = r.random() * 4
+    seen = {}
+
+    def put(bt, key, co):
+        if (bt.mat, key) not in seen:
+            seen[bt.mat, key] = bt.bm.verts.new(m @ co)
+        return seen[bt.mat, key]
+    base = r.choice(mats)
+    for i in range(len(loops) - 1):
+        for k in range(around):
+            k2 = (k + 1) % around
+            q = (loops[i][k], loops[i + 1][k], loops[i + 1][k2], loops[i][k2])
+            mid = (q[0] + q[2]) / 2
+            y, z = mid.y / .25, (mid.z - .225) / .225
+            face = Vector((0, 1 if y > 0 else -1, 0)) if abs(y) > abs(z) else Vector((0, 0, 1 if z > 0 else -1))
+            if boxes and buried(m @ mid, face):
+                continue
+            hank = nz(k * .21 + seed, seed)  # whole hanks differ in colour along the bale
+            bt = b[base if hank < .18 else mats[int((hank * 90 + seed) % 4)]]
+            f = bt.bm.faces.new([put(bt, (a, c), x) for (a, c), x in zip(((i, k), (i + 1, k), (i + 1, k2), (i, k2)), q)])
+            for loop, (u, v) in zip(f.loops, ((k, stops[i]), (k, stops[i + 1]), (k + 1, stops[i + 1]), (k + 1, stops[i]))):
+                loop[bt.uv].uv = (run[u] * 2.2 + off, v * .55 + off)
+    for e, i in ((-1, 0), (1, len(loops) - 1)):  # the short faces
+        if boxes and all(buried(m @ Vector((e * .595, y, z)), Vector((e, 0, 0))) for y in (-.17, .17) for z in (.08, .37)):
+            continue
+        bt = b["riverside_raw_jute_dark"]
+        back = [bt.bm.verts.new(m @ q) for q in loops[i]]
+        f = bt.bm.faces.new(back if e > 0 else list(reversed(back)))
+        for loop in f.loops:
+            loop[bt.uv].uv = (loop.vert.co.y, loop.vert.co.z)
+        z = .030
+        while z < .42:  # layers of hanks, each doubled back on itself: a row of flattened loops
+            h = r.uniform(.034, .052) / (.62 + .38 * fine)
+            y = -.232 + r.uniform(0, .02)
+            while y < .215:
+                w = min(r.uniform(.06, .13) / (.62 + .38 * fine), .238 - y)
+                bt = b[r.choice(mats)]
+                n = 5 if fine > .7 else 3
+                skew, reach = r.uniform(-.012, .012), r.uniform(.010, .030)
+                rows = []
+                for t in range(n + 1):
+                    a = math.pi * t / n - math.pi / 2
+                    rows.append([bt.bm.verts.new(m @ Vector((e * (.578 + reach * math.cos(a) + .004 * nz(y * 40, s * 3, z * 40)), y + w * s / 3 + skew * math.sin(a), clamp(z + h * .5 + h * .56 * math.sin(a), .006, .444)))) for s in range(4)])
+                u0, v0 = r.random() * 3, r.random() * 3
+                for t in range(n):
+                    for s in range(3):
+                        q = (rows[t][s], rows[t][s + 1], rows[t + 1][s + 1], rows[t + 1][s])
+                        f = bt.bm.faces.new(q if e > 0 else tuple(reversed(q)))
+                        for loop in f.loops:
+                            tt, ss = next((a, c) for a in (t, t + 1) for c in (s, s + 1) if rows[a][c] is loop.vert)
+                            loop[bt.uv].uv = (u0 + ss * w / 3 * 2.2, v0 + tt * h * .5)
+                y += w
+            z += h * .92
+    for x in ropes:  # sunk to half their thickness
+        turn = 22 if fine > .7 else 12
         loop = []
-        for k in range(29):
-            a = 2 * math.pi * k / 28
+        for k in range(turn + 1):
+            a = 2 * math.pi * k / turn + math.pi / turn
             c, s = math.cos(a), math.sin(a)
-            loop.append(m @ Vector((x + .006 * math.sin(a * 2 + seed), (.25 + .002) * (abs(c) ** .28) * (1 if c > 0 else -1), .225 + (.225 + .002) * (abs(s) ** .28) * (1 if s > 0 else -1))))
-        b["riverside_rope"].tube(loop, .0095, sides=6, cap=False)
-    f = b["riverside_raw_jute"]
+            top = max(abs(c), abs(s))
+            loop.append(m @ Vector((x + .006 * math.sin(a * 2 + seed), c / top * .2475, .225 + s / top * .222)))
+        if boxes:  # only the runs that show
+            part = []
+            for q in loop + [None]:
+                if q is not None and not buried(q, Vector((0, (inv_m @ q).y * 3, ((inv_m @ q).z - .225) * 3))):
+                    part.append(q)
+                    continue
+                if len(part) > 1:
+                    b["riverside_rope"].tube(part, .0095, sides=4, cap=False)
+                part = []
+        else:
+            b["riverside_rope"].tube(loop, .0095, sides=6, cap=False)
+    x = ropes[2]
+    if not boxes or not buried(m @ Vector((x, .1, .46))):  # the knot
+        b["riverside_rope"].tube([m @ Vector((x + d, .10 + q, .452 + h)) for d, q, h in ((-.03, .02, .0), (-.01, -.012, .010), (.012, .012, .012), (.035, -.02, .0), (.06, -.05, -.002))], .009, sides=5)
+    f = b["riverside_raw_jute_pale"]
     for _ in range(wisps):  # loose fibre
-        e = r.choice((-1, 1))
-        a = Vector((e * .585, r.uniform(-.22, .22), r.uniform(.03, .42)))
-        L = r.uniform(.03, .10)
-        c = a + Vector((e * L, r.uniform(-.04, .04), -L * r.uniform(.1, .9)))
-        f.tube([m @ a, m @ (a.lerp(c, .5) + Vector((0, 0, .012))), m @ c], [.0032, .0024, .0010], sides=4, cap=False)
+        if r.random() < .6:
+            e = r.choice((-1, 1))
+            a, d = Vector((e * .595, r.uniform(-.22, .22), r.uniform(.03, .42))), Vector((e, r.uniform(-.9, .9), r.uniform(-1.6, .4)))
+        else:
+            q = r.choice(ropes)
+            a, d = Vector((q + .012, r.uniform(-.23, .23), .446)), Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(.05, .5)))
+        if boxes and buried(m @ a, Vector((d.x, 0, 0)) if abs(a.x) > .59 else Vector((0, 0, 1))):
+            continue
+        L = r.uniform(.02, .085)
+        d = d.normalized() * L
+        bend = Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, .6))) * L * .3
+        f.tube([m @ a, m @ (a + d * .5 + bend), m @ (a + d)], [.0016, .0013, .0006], sides=3, cap=False)
 
 
-@piece("kit.riverside.jute_bale", size=(1.37, 0.53, 0.47), pivot="floor, centred")
+@piece("kit.riverside.jute_bale", size=(1.3, 0.53, 0.47), pivot="floor, centred")
 def _(p):
     b = Bins(p, 60)
-    bale(p, b, Matrix.Identity(4), 2.0, wisps=150, detail=.022)
+    bale(p, b, Matrix.Identity(4), 2.0, wisps=110, fine=1.35)
     b.done()
 
 
-def pile(p, layers, detail=.045):
+def pile(p, layers, fine=.5, lift=0.0, extra=()):
     b = Bins(p, 60)
     r = p.rng
-    for x, y, layer, yaw in layers:
-        m = Matrix.Translation((x + r.uniform(-.025, .025), y + r.uniform(-.02, .02), layer * .437)) @ Matrix.Rotation(math.radians(yaw + r.uniform(-1.8, 1.8)), 4, "Z") @ Matrix.Rotation(math.radians(r.uniform(-.6, .6)), 4, "X")
-        bale(p, b, m, r.random() * 50, wisps=26, detail=detail)
+    ms = [Matrix.Translation((x + r.uniform(-.025, .025), y + r.uniform(-.014, .014), layer * .437 + lift)) @ Matrix.Rotation(math.radians(yaw + r.uniform(-1.8, 1.8)), 4, "Z") @ Matrix.Rotation(math.radians(r.uniform(-.6, .6)), 4, "X")
+          for x, y, layer, yaw in layers] + list(extra)
+    for k, m in enumerate(ms):
+        bale(p, b, m, r.random() * 50, wisps=14, fine=fine, boxes=ms, me=k)
     return b
 
 
@@ -238,12 +348,7 @@ def _(p):
                 lay += [(x, y, k, 0) for y in (-.76, -.253, .253, .76)]
             else:
                 lay += [(x - .305, s * .51, k, 90) for s in (-1.0, 1.0)] + [(x + .305, s * .51, k, 90) for s in (-1.0, 1.0)]
-    b = pile(p, [(x, y, k, a) for x, y, k, a in lay])
-    for s in p.objects:
-        s.data.transform(Matrix.Translation((0, 0, .08)))
-    for bt in b.made.values():
-        for v in bt.bm.verts:
-            v.co.z += .08
+    b = pile(p, lay, lift=.08)
     for x in (-1.6, -.8, 0, .8, 1.6):
         b["riverside_wood_wet"].block((x - .05, -1.02, 0), (x + .05, 1.02, .08), b=.006, step=.2, rough=.005, grain="y")
     b.done()
@@ -252,7 +357,6 @@ def _(p):
 @piece("kit.riverside.jute_bales_loose", size=(3.14, 2.28, 0.93), pivot="floor, centred")
 def _(p):
     """Seven bales as porters leave them, one fallen on edge."""
-    b = pile(p, [(-.8, -.35, 0, 4), (-.75, .22, 0, -3), (.55, .1, 0, 88), (1.12, .15, 0, 96), (-.62, -.05, 1, 12), (-.62, -1.06, 0, -9)], detail=.04)
     m = Matrix.Translation((.98, -1.0, .245)) @ Matrix.Rotation(math.radians(9), 4, "Z") @ Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Translation((0, 0, -.225))
-    bale(p, b, m, 9.0, wisps=40, detail=.04)
+    b = pile(p, [(-.8, -.35, 0, 4), (-.75, .22, 0, -3), (.55, .1, 0, 88), (1.12, .15, 0, 96), (-.62, -.05, 1, 12), (-.62, -1.06, 0, -9)], fine=.95, extra=[m])
     b.done()

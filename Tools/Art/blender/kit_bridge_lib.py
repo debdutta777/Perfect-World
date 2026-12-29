@@ -9,6 +9,9 @@ SOURCED numbers
   third source: 39 hanger pairs, 71 ft deck with two 15 ft footpaths ........... https://bbjconst.com/howrah-bridge.html
 CONFLICT: some pages say 71 ft INCLUDES the footways. Trusses 76 ft apart with footways outside them (seen in the pictures on the first
   page) and that page's "30 m" width fit only 71 + 15 + 15 = 101 ft (30.8 m), which is what is built here.
+HANGER CASINGS: washable fibreglass hoods in grey and maroon at the foot of the hangers, put there against betel spit .....................
+  https://gulfnews.com/world/asia/india/west-bengals-iconic-howrah-bridge-to-get-fibre-glass-casings-1.1189640 (height and shape estimated)
+NOT CONFIRMED by any page found, so built but NOT placed by default: the tall fence outside the parapet and the wind frame at the ends.
 ESTIMATED, by eye, from the small elevation drawing and the photographs on the first page: which panels exist, truss heights at each
   node, member sizes, rivet spacing, cross-girder depth, railing, lamps, bearings. Panels were then fitted to the sourced spans:
   3 x 84 ft + 3 x 72 ft = 468, 8 x 70.5 ft = 564, 4 x 81.25 ft = 325; halving them gives 40 bays, hence exactly 39 hangers a side.
@@ -25,6 +28,7 @@ from pwkit import slot
 
 FT = 0.3048
 PAINT, AGED, RAIL, STONE = "bridge_paint", "bridge_paint_aged", "bridge_rail", "bridge_stone"
+DULL, DUST = "bridge_paint_dull", "bridge_paint_dust"   # an older coat of the same grey; dust settled on upward faces
 X_TOWER, X_ANCHOR = 750 * FT, 1075 * FT
 T = 38 * FT                 # half the distance between the trusses
 KERB, FOOT_OUT = 35.5 * FT, 50.5 * FT
@@ -84,7 +88,13 @@ class Bulk:
     def __init__(self, p):
         self.p, self.verts, self.loops, self.sizes, self.uvs, self.mats = p, [], [], [], [], []
         self.n, self.names = 0, []
+        self.light = False   # True high above the footway: four-sided rivets and unbevelled thin bars
         self.rng = np.random.default_rng(p.rng.randrange(1 << 30))
+
+    def coat(self, mat=PAINT, aged=0.10):
+        """Which coat of paint a whole part got: the bridge is repainted in patches, never all at once."""
+        q = self.rng.random()
+        return mat if mat != PAINT else AGED if q < aged else DULL if q < aged + 0.30 else PAINT
 
     def _push(self, v, faces, uv, mat):
         """v (N, k, 3); faces: index lists in one template; uv (N, total loops, 2)."""
@@ -105,7 +115,7 @@ class Bulk:
         h = np.broadcast_to(np.asarray(half, float), c.shape)
         f = np.eye(3) if frame is None else np.asarray(frame, float)
         f = np.broadcast_to(f, (len(c), 3, 3))
-        if plain:
+        if plain or (self.light and np.ndim(chamfer) == 0 and chamfer <= 0.0031):
             sg = np.array([(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)
             local, faces, axes = sg[None] * h[:, None], _PLAIN, [0, 0, 1, 1, 2, 2]
         else:
@@ -143,6 +153,13 @@ class Bulk:
         n = np.asarray(normal, float); n = n / np.linalg.norm(n)
         u = np.cross(n, (0.0, 0.0, 1.0) if abs(n[2]) < 0.9 else (1.0, 0.0, 0.0)); u /= np.linalg.norm(u)
         v = np.cross(n, u)
+        if self.light and not fine:
+            ang = np.arange(4) * math.pi / 2
+            t = np.concatenate([1.1 * r * (np.cos(ang)[:, None] * u + np.sin(ang)[:, None] * v), n[None] * r * 0.62])
+            faces = [[i, (i + 1) % 4, 4] for i in range(4)]
+            flat = np.concatenate([np.asarray(f) for f in faces])
+            uv = np.stack([t[flat] @ u, t[flat] @ v], -1)[None] + self.rng.random((len(at), 1, 2)) * 3
+            return self._push(at[:, None] + t[None], faces, uv, mat)
         rings = [(1.0, 0.0), (0.80, 0.42), (0.42, 0.62)] if fine else [(1.0, 0.0), (0.62, 0.52)]
         sides = 10 if fine else sides
         ang = np.arange(sides) * 2 * math.pi / sides
@@ -185,6 +202,13 @@ class Bulk:
         me.polygons.foreach_set("material_index", np.concatenate(self.mats).astype(np.int32))
         me.uv_layers.new(name="UVMap").data.foreach_set("uv", np.concatenate(self.uvs).astype(np.float32).ravel())
         me.update(calc_edges=True)
+        if weighted and {PAINT, DULL} & set(self.names):  # dust lies on every upward face of painted steel
+            nz, area, mi = np.empty(len(s) * 3), np.empty(len(s)), np.concatenate(self.mats).astype(np.int32)
+            me.polygons.foreach_get("normal", nz); me.polygons.foreach_get("area", area)
+            up = (nz[2::3] > 0.80) & (area > 0.012) & np.isin(mi, [self.names.index(m) for m in (PAINT, DULL) if m in self.names])
+            if up.any():
+                me.materials.append(slot(DUST)); mi[up] = len(self.names)
+                me.polygons.foreach_set("material_index", mi)
         ob = bpy.data.objects.new(self.p.name, me)
         bpy.context.scene.collection.objects.link(ob)
         if weighted:
@@ -238,6 +262,8 @@ def member(k, a, b, d, w, side=(0, 1, 0), trim=(0, 0), step=0.55, pitch=0.30, fi
     length -= trim[0] + trim[1]
     t, s, n = f[:, 0], f[:, 1], f[:, 2]
     mid = org + t * length / 2
+    bars = k.coat(mat, 0.14)
+    mat = k.coat(mat, 0.05)
     for q in (-1, 1):
         k.boxes(mid + s * q * (w / 2 - 0.012), (length / 2, 0.012, d / 2 - 0.016), mat, f)
         for r in (-1, 1):  # flange angle: one leg on the face, one leg lapped on the web outside
@@ -255,7 +281,7 @@ def member(k, a, b, d, w, side=(0, 1, 0), trim=(0, 0), step=0.55, pitch=0.30, fi
                 for y in (-1, 1):
                     xs = x + np.linspace(-0.36, 0.36, 4) * end
                     k.rivets(org + xs[:, None] * t + s * y * (w / 2 - 0.06) + n * r * (d / 2 + 0.012), n * r, 0.017, mat)
-            lace(k, org, g, end, length - end, w / 2 - 0.07, d / 2, r, step, wide, mat=mat)
+            lace(k, org, g, end, length - end, w / 2 - 0.07, d / 2, r, step, wide, mat=bars)
         else:
             k.boxes(mid + n * r * (d / 2 + 0.006), (length / 2, w / 2, 0.006), mat, f, chamfer=0.003)
 
@@ -267,6 +293,7 @@ def strut(k, a, b, h, w, up=(0, 0, 1), trim=(0, 0), step=0.65, faces=(1, 1), riv
     length -= trim[0] + trim[1]
     t, s, n = f[:, 0], f[:, 1], f[:, 2]
     mid = org + t * length / 2
+    bars, mat = k.coat(mat, 0.14), k.coat(mat, 0.06)
     c = [(mid + s * i * (w / 2 - 0.007) + n * j * (h / 2 - 0.07), 0) for i in (-1, 1) for j in (-1, 1)]
     k.boxes([q for q, _ in c], (length / 2, 0.007, 0.070), mat, f, chamfer=0.003)
     k.boxes([mid + s * i * (w / 2 - 0.084) + n * j * (h / 2 - 0.007) for i in (-1, 1) for j in (-1, 1)], (length / 2, 0.069, 0.007), mat, f, chamfer=0.003)
@@ -276,10 +303,10 @@ def strut(k, a, b, h, w, up=(0, 0, 1), trim=(0, 0), step=0.65, faces=(1, 1), riv
             g = np.stack([t, -n * r, s * r], 1)
             for x in (end / 2, length - end / 2):
                 k.boxes(org + t * x + s * r * (w / 2 + 0.006), (end / 2, h / 2 - 0.006, 0.006), mat, g, chamfer=0.003)
-            lace(k, org, g, end, length - end, h / 2 - 0.06, w / 2, r, step, 0.065, rivet, mat)
+            lace(k, org, g, end, length - end, h / 2 - 0.06, w / 2, r, step, 0.065, rivet, bars)
         if faces[1]:
             g = np.stack([t, s * r, n * r], 1)
-            lace(k, org, g, end, length - end, w / 2 - 0.06, h / 2, r, step, 0.065, False, mat)
+            lace(k, org, g, end, length - end, w / 2 - 0.06, h / 2, r, step, 0.065, False, bars)
 
 
 def hull(pts):
@@ -305,6 +332,7 @@ def gusset(k, at, arms, y=0.4885, thick=0.020, reach=1.0, fine=False, mat=PAINT)
     shape = hull(pts)
     gap = 0.17 if fine else 0.21
     for q in (-1, 1):
+        mat = k.coat(PAINT, 0.40)
         o = np.array((at[0], at[1] + q * y, at[2]))
         k.plate(shape, o, (1, 0, 0), (0, 0, 1), thick, mat, 0.005)
         dots = []
@@ -399,6 +427,20 @@ def road_z(x):
     r, x = 4000 * FT, abs(x)
     flat = r / 40
     return Z_KERB_MID - (x * x / (2 * r) if x < flat else flat * flat / (2 * r) + (x - flat) / 40)
+
+
+def splat(k, at, u, v, r, mat, drips=0, thick=0.0018, wide=1.0):
+    """A ragged stain a millimetre proud of a face; u, v span the face, v up. Drips run down from it."""
+    g = k.rng
+    t = np.linspace(0, 2 * math.pi, 26, endpoint=False)
+    rad = r * (0.72 + 0.14 * np.sin(2 * t + g.uniform(0, 6)) + 0.09 * np.sin(3 * t + g.uniform(0, 6)) + 0.05 * np.sin(5 * t + g.uniform(0, 6)))
+    k.plate(np.stack([np.cos(t) * rad * wide, np.sin(t) * rad * g.uniform(0.7, 1.2)], 1), at, u, v, thick, mat, 0.001)
+    for _ in range(3 if wide == 1.0 else 0):   # droplets
+        a, d, q = g.uniform(0, 6.28), r * g.uniform(1.1, 2.2), r * g.uniform(0.06, 0.18)
+        k.plate([(d * math.cos(a) + q * math.cos(b), d * math.sin(a) + q * math.sin(b)) for b in np.linspace(0, 6.28, 8, endpoint=False)], at, u, v, thick * 0.9, mat, 0.0004)
+    for _ in range(drips):
+        x, long, w = g.uniform(-0.5, 0.5) * r, g.uniform(1.5, 5.0) * r, g.uniform(0.05, 0.12) * r + 0.0015
+        k.plate([(x - w, 0), (x - w * 0.8, -long * 0.6), (x - w * 0.9, -long * 0.96), (x, -long), (x + w * 0.8, -long * 0.95), (x + w * 0.6, -long * 0.5), (x + w, 0)], at, u, v, thick * 0.9, mat, 0.0005)
 
 
 def sway(h, k):

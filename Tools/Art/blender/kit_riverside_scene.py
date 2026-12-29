@@ -1,7 +1,7 @@
 """Assembles 60 m of Hooghly bank from the riverside pieces and renders it. A preview tool: it registers no pieces.
 
   1. blender -b -t 2 --factory-startup --python kit_riverside_scene.py -- build <cache.blend> <module,module>   (adds pieces to the cache)
-  2. blender -b -t 2 --factory-startup --python kit_riverside_scene.py -- shot <cache.blend> <view> <out.png> [samples]
+  2. blender -b -t 2 --factory-startup --python kit_riverside_scene.py -- shot <cache.blend> <view+view> <out_%s.png> [samples]
   3. blender -b -t 2 --factory-startup --python kit_riverside_scene.py -- list <placement.json>
 
 Each piece is stored once; the bank is instances, and the same list is written out for the game (metres, Z up, river to -Y,
@@ -19,14 +19,30 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 K = "kit.riverside."
-WATER = -4.70
-VIEWS = {  # camera, target, lens
-    "water": ((-17, -47, WATER + 1.75), (1.5, 0, 1.2), 26),
+WATER = -4.40  # about mean low water; the piers' lower caps are then well under
+VIEWS = {  # camera, target, lens; add ":x,y,z>x,y,z:lens" on the command line for a one-off
+    "water": ((-19, -46, WATER + 1.75), (1.0, 0, 1.0), 26),
+    "hero": ((-25.5, -27, WATER + 1.9), (0.5, 3.0, 1.2), 25),
     "steps_up": ((-8.9, -10.5, -3.6 + 1.6), (1.5, 6, 1.3), 24),
     "steps_down": ((-8.6, -4.9, -1.8 + 1.6), (7.0, -21, -4.0), 26),
     "far": ((-70, -190, WATER + 6), (0, 0, 1.0), 85),
     "gate": ((-9.5, 1.6, 1.6), (0.5, 13, 3.3), 24),
     "quay": ((-12.6, 3.2, 1.6), (-24, 8.5, 2.2), 24),
+    "rear": ((44, 34, 1.6), (14, 16, 3.6), 26),
+    "end": ((-41, 9, 1.6), (-28, 19, 4.6), 22),
+    "step2m": ((-4.6, -4.2, -1.8 + 1.6), (-3.4, -1.2, -1.0), 30),
+    "tide": ((-6.5, -7.4, -1.9), (-1.0, -10.4, -4.0), 26),
+    "column": ((-4.6, -.6, .45 + 1.5), (-3.0, 2.6, 1.55), 30),
+    "wall": ((-19.5, -5.6, -4.6 + 1.6), (-22.5, 0, -1.8), 24),
+    "banyan": ((25.6, 2.6, 1.6), (27.0, 6.5, 2.4), 22),
+    "banyan_all": ((22.4, -1.4, 1.6), (27.0, 6.5, 2.9), 26),
+    "wheel": ((19.2, -31.4, WATER + .92 + 1.6), (16.0, -28.0, WATER + 2.2), 24),
+    "wheel_in": ((14.0, -28.6, WATER + .92 + 1.62), (16.6, -27.9, WATER + 1.9), 20),
+    "hood": ((-7.9, -18.9, WATER + 1.7), (-5.2, -16.8, WATER + 1.0), 26),
+    "hood_in": ((-3.2, -16.4, WATER + 1.15), (-6.2, -17.0, WATER + .75), 22),
+    "jute": ((-13.6, 6.6, 1.6), (-15.6, 9.0, .9), 30),
+    "jute2m": ((6.0, 8.5, 1.25), (6.9, 9.8, .3), 35),
+    "plate": ((-10.4, 8.9, 1.6), (-9.6, 13, 3.6), 30),
 }
 
 
@@ -35,25 +51,25 @@ def placement():
 
     def put(name, x, y, z=0.0, rot=0.0, pitch=0.0):
         out.append(dict(piece=K + name, at=[round(x, 3), round(y, 3), round(z, 3)], rot_z=rot, pitch_x=pitch))
-    rows = [["ghat_flight", "ghat_flight_b", "ghat_flight", "ghat_flight_b"], ["ghat_flight_b", "ghat_flight_tidal", "ghat_flight_b", "ghat_flight_broken"],
+    rows = [["ghat_flight", "ghat_flight_c"] * 2, ["ghat_flight_d", "ghat_flight_b"] * 2,
             ["ghat_flight_tidal", "ghat_flight_tidal", "ghat_flight_broken", "ghat_flight_tidal"], ["ghat_flight_silted"] * 4]
     for i, row in enumerate(rows):
         y, z = -5.6 * i, -1.8 * i
         for x, name in zip((-8, -4, 0, 4), row):
             put(name, x, y, z)
             if i < 3:
-                put("ghat_landing_ring" if (x, i) in ((-4, 1), (4, 1), (0, 0)) else "ghat_landing", x, y - 4.2, z - 1.8)
+                put("ghat_landing_tidal" if i else "ghat_landing_ring" if x in (-8, 0) else "ghat_landing_b", x, y - 4.2, z - 1.8)
         for x in (-10.36, 6.36):
-            put("ghat_cheek", x, y, z)
+            put(("ghat_cheek", "ghat_cheek_b", "ghat_cheek_tidal", "ghat_cheek_tidal")[i], x, y, z)
             if i < 3:
-                put("ghat_pier", x, y - 4.2, z - 1.8)
+                put("ghat_pier_tidal" if i else "ghat_pier_b", x, y - 4.2, z - 1.8)
     for x in (-8, -4, 0, 4):
         put("ghat_landing", x, 1.4)
     for x in (-10.36, 6.36):
         put("ghat_pier", x, 1.4)
     left, right = [-12.72 - 4 * k for k in range(5)], [8.72 + 4 * k for k in range(6)]
-    for x in left + right:
-        put("river_wall", x, 0)
+    for k, x in enumerate(left + right):
+        put(("river_wall", "river_wall_b", "river_wall_c", "river_wall_b")[k % 4], x, 0)
         if x not in (left[2], right[1]):
             put("river_railing", x, .28, .16)
     for x in [q - 2 for q in left] + [q + 2 for q in right[:-1]]:
@@ -67,7 +83,7 @@ def placement():
     put("pavilion_plinth", -2, 5.2)
     from kit_riverside_pav import COLUMNS, PLINTH
     for k, (x, y) in enumerate(COLUMNS):
-        put("pavilion_column_worn" if k in (1, 4, 9, 12) else "pavilion_column", x - 2, y + 5.2, PLINTH, rot=(k * 67) % 360 // 90 * 90)
+        put("pavilion_column" + ("", "_worn", "_b", "", "_worn_b", "_b", "_worn", "_b", "", "_worn_b", "", "_b", "_worn_b", "")[k], x - 2, y + 5.2, PLINTH, rot=(k * 67) % 360 // 90 * 90)
     put("pavilion_roof", -2, 5.2)
     drop = .16 - (WATER + .90 + .02)
     put("gangway", 12.72, -.1, .16, pitch=math.degrees(math.asin(drop / 20.0)))
@@ -79,21 +95,40 @@ def placement():
     put("country_boat", -25, -30, WATER, rot=-8)
     put("dock_crane", -20.72, 3.0, rot=-8)
     Y = 13.0
-    bays = ["door", "window", "blind", "window", "door"]
+    bays = ["door", "window", "blind", "window_b", "door_b"]
+
+    def bay(kind, x, y, z=0.0, rot=0.0):
+        a, _, v = kind.partition("_")
+        put(f"warehouse_{a}_bay" + ("_" + v if v else ""), x, y, z, rot)
     for k, x in enumerate((-27.5, -22.5, -17.5, -12.5, -7.5)):
-        put(f"warehouse_{bays[k]}_bay", x, Y)
-        put("warehouse_upper_bay", x, Y, 5)
+        bay(bays[k], x, Y)
+        bay(("upper", "upper_b", "upper_c", "upper", "upper_b")[k], x, Y, 5)
         put("warehouse_cornice", x, Y, 10)
-        put("warehouse_buttress", x - 2.5, Y)
+        bay("rear", x, Y + 12.9, 0, 180)
+        bay("rear", x, Y + 12.9, 5, 180)
+        put("warehouse_cornice", x, Y + 12.9, 10, 180)
+        if k:
+            put("warehouse_buttress", x - 2.5, Y)
         for d in range(2):
             put("warehouse_roof_sawtooth", x, Y + .35 + 6 * d, 10)
-    put("warehouse_buttress", -5.0, Y)
+    for d in range(2):
+        put("warehouse_side_saw_l", -30.03, Y + 3.35 + 6 * d, 0, -90)
+        put("warehouse_side_saw", -4.97, Y + 3.35 + 6 * d, 0, 90)
+    for x in (-29.8, -5.2):
+        for y in (Y + .25, Y + 12.65):
+            put("warehouse_corner", x, y)
     put("warehouse_gate", -1.42, Y)
     for k, x in enumerate((4.6, 9.6, 14.6, 19.6, 24.6, 29.6)):
-        put(f"warehouse_{['window', 'door', 'blind', 'window', 'door', 'blind'][k]}_bay", x, Y)
+        bay(["window_b", "door", "blind_b", "window", "door_b", "blind"][k], x, Y)
+        bay("rear", x, Y + 6.2, 0, 180)
         put("warehouse_roof_pitched", x, Y + .1, 5)
         if k:
             put("warehouse_buttress_low", x - 2.5, Y)
+    put("warehouse_gable", 32.13, Y + 3.1, 0, 90)
+    put("warehouse_gable", 2.07, Y + 3.1, 0, -90)
+    for x in (2.35, 31.85):
+        for y in (Y + .25, Y + 5.95):
+            put("warehouse_corner_low", x, y)
     put("jute_stack", -25.5, 8.8, rot=4)
     put("jute_stack", -15.6, 9.6, rot=-3)
     put("jute_bales_loose", -11.8, 8.2, rot=20)
@@ -132,7 +167,7 @@ def materials(textures, size=1024):
         nt.links.new(bsdf.outputs[0], out.inputs[0])
         lin = [((c / 255 + 0.055) / 1.055) ** 2.4 for c in row.get("tint", [255, 255, 255])]
         kind, inp = row.get("kind", "surface"), bsdf.inputs
-        if kind != "surface":
+        if kind not in ("surface", "prop"):
             inp["Base Color"].default_value = (*lin, 1)
             inp["Roughness"].default_value = row.get("roughness", .06 if kind == "glass" else .5)
             inp["Metallic"].default_value = row.get("metallic", 0.0)
@@ -159,7 +194,21 @@ def materials(textures, size=1024):
             nt.links.new(mp.outputs[0], t.inputs[0])
             tex.append(t)
         colour = tex[0].outputs["Color"]
-        if "tint" in row:
+        if kind == "prop":  # a scanned leaf sheet: plain multiply, cut-out alpha, a little light through the leaf
+            mix = nt.nodes.new("ShaderNodeMix")
+            mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+            mix.inputs[0].default_value = 1
+            sockets = [q for q in mix.inputs if q.type == "RGBA"]
+            sockets[1].default_value = (*lin, 1)
+            nt.links.new(colour, sockets[0])
+            colour = [q for q in mix.outputs if q.type == "RGBA"][0]
+            glow, add = nt.nodes.new("ShaderNodeBsdfTranslucent"), nt.nodes.new("ShaderNodeMixShader")
+            add.inputs[0].default_value = .35
+            nt.links.new(colour, glow.inputs[0])
+            nt.links.new(bsdf.outputs[0], add.inputs[1])
+            nt.links.new(glow.outputs[0], add.inputs[2])
+            nt.links.new(add.outputs[0], out.inputs[0])
+        elif "tint" in row:
             with open(base[:-1] + ".json", encoding="utf-8") as f:
                 mean = json.load(f)["mean_linear"]
             mix = nt.nodes.new("ShaderNodeMix")
@@ -225,7 +274,7 @@ def river_material():
     return m
 
 
-def shot(cache, view, path, samples):
+def shot(cache, views, path, samples):
     bpy.ops.wm.open_mainfile(filepath=cache)
     sc = bpy.context.scene
     stock = {ob.name: ob for ob in sc.objects}
@@ -234,7 +283,10 @@ def shot(cache, view, path, samples):
     total = 0
     for row in placement():
         name = "SM_" + "_".join(row["piece"].split(".")[1:])
-        src = stock[name]
+        src = stock.get(name)
+        if src is None:
+            print("absent", name)
+            continue
         ob = bpy.data.objects.new(name + "_i", src.data)
         sc.collection.objects.link(ob)
         ob.matrix_world = (Matrix.Translation(row["at"]) @ Matrix.Rotation(math.radians(row["rot_z"]), 4, "Z") @ Matrix.Rotation(math.radians(row["pitch_x"]), 4, "X"))
@@ -245,20 +297,14 @@ def shot(cache, view, path, samples):
     flat("bed", -400, 400, -500, 2, WATER - 1.6, named("riverside_silt_wet"))
     materials(r"D:\PWWork\artlab\tex")
     flat("river", -900, 900, -1200, -.5, WATER, river_material())
-    for x0, x1 in ((-400, -30.7), (32.7, 400)):  # plain bank either side of the 60 m
+    for x0, x1 in ((-400, -30.7), (30.7, 400)):  # plain bank either side of the 60 m
         me = bpy.data.meshes.new("beyond")
         me.from_pydata([(x0, -.4, WATER - 2), (x1, -.4, WATER - 2), (x1, .55, 0), (x0, .55, 0)], [], [(0, 1, 2, 3)])
         lay = me.uv_layers.new(name="UVMap")
         for li, (u, v) in enumerate(((x0, 0), (x1, 0), (x1, 6.7), (x0, 6.7))):
-            lay.data[li].uv = (u, v)
-        me.materials.append(named("riverside_brick_tidal"))
+            lay.data[li].uv = (u / 3, v / 3)
+        me.materials.append(named("riverside_brick_wall_2"))
         sc.collection.objects.link(bpy.data.objects.new("beyond", me))
-    # the warehouses are only one wall deep here: close their far side
-    for x0, x1, h in ((-30, -5, 10), (2.1, 32, 5)):
-        me = bpy.data.meshes.new("back")
-        me.from_pydata([(x0, 25.4 if h > 5 else 19.2, 0), (x1, 25.4 if h > 5 else 19.2, 0), (x1, 25.4 if h > 5 else 19.2, h), (x0, 25.4 if h > 5 else 19.2, h)], [], [(0, 1, 2, 3)])
-        me.materials.append(named("riverside_brick_dark"))
-        sc.collection.objects.link(bpy.data.objects.new("back", me))
     world = bpy.data.worlds.new("w")
     sc.world = world
     world.use_nodes = True
@@ -272,13 +318,9 @@ def shot(cache, view, path, samples):
             setattr(sky, name, val)
     nt.links.new(sky.outputs[0], nt.nodes["Background"].inputs[0])
     nt.nodes["Background"].inputs[1].default_value = .09
-    at, to, lens = VIEWS[view]
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     sc.collection.objects.link(cam)
     sc.camera = cam
-    cam.location = at
-    cam.rotation_euler = (Vector(to) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
-    cam.data.lens, cam.data.clip_end = lens, 3000
     sc.render.resolution_x, sc.render.resolution_y = 1760, 960
     sc.render.engine = "CYCLES"
     sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = samples, True, 6
@@ -290,9 +332,25 @@ def shot(cache, view, path, samples):
     sc.cycles.device = "GPU"
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
-    sc.render.filepath = path
-    bpy.ops.render.render(write_still=True)
-    print("SHEET", path)
+    sc.render.use_persistent_data = True
+    for view in views.split("+"):
+        name, _, own = view.partition(":")
+        if own:
+            ends, lens = own.split(":")
+            at, to = [tuple(float(q) for q in e.split(",")) for e in ends.split(">")]
+        else:
+            at, to, lens = VIEWS[name]
+        cam.location = at
+        cam.rotation_euler = (Vector(to) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
+        cam.data.lens, cam.data.clip_end = float(lens), 3000
+        cam.data.clip_start = .05
+        sc.render.filepath = path.replace("%s", name)
+        bpy.ops.render.render(write_still=True)
+        print("SHEET", sc.render.filepath, flush=True)
+
+
+def pwkit_info(i):
+    return i["tris"], [round(b - a, 1) for a, b in zip(i["min_cm"], i["max_cm"])]
 
 
 def main():
@@ -303,22 +361,33 @@ def main():
             bpy.ops.wm.open_mainfile(filepath=a[1])
         else:
             pwkit.reset()
+        only = a[3].split(",") if len(a) > 3 and a[3] else None
         for name in a[2].split(","):
             importlib.import_module(name)
         for pid, (fn, _info) in list(pwkit.PIECES.items()):
-            if fn.__module__ not in a[2].split(","):
+            if fn.__module__ not in a[2].split(",") or only and pid[len(K):] not in only:
                 continue
+            before = {o.name for o in bpy.data.objects} - {pwkit.asset_name(pid)}
             old = bpy.data.objects.get(pwkit.asset_name(pid))
             if old:
                 me = old.data
                 bpy.data.objects.remove(old)
                 bpy.data.meshes.remove(me)
-            print("PIECE", pid, pwkit.build(pid)[1]["tris"], flush=True)
+            try:
+                print("PIECE", pid, *pwkit_info(pwkit.build(pid)[1]), flush=True)
+            except Exception:
+                import traceback
+                traceback.print_exc()
+                print("PROBLEM", pid, flush=True)
+                for ob in [o for o in bpy.data.objects if o.name.startswith(pwkit.asset_name(pid)) and o.name not in before]:
+                    bpy.data.objects.remove(ob)
         for me in [m for m in bpy.data.meshes if not m.users]:
             bpy.data.meshes.remove(me)
         for m in bpy.data.materials:
             m.use_fake_user = True
         bpy.ops.wm.save_as_mainfile(filepath=a[1])
+        if len(a) > 6:  # and straight on to pictures: ... <only or ""> <views> <out_%s.png> <samples>
+            shot(a[1], a[4], a[5], int(a[6]))
     elif a[0] == "list":
         with open(a[1], "w", encoding="utf-8") as f:
             json.dump(dict(water_z_m=WATER, axes="metres, Z up, river to -Y", pieces=placement()), f, indent=1)

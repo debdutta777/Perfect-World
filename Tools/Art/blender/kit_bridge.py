@@ -8,8 +8,8 @@ import math
 
 import numpy as np
 
-from kit_bridge_lib import (AGED, BAY, DEPTH, FT, H_TOWER, INNER, PAINT, PANELS, STONE, T, WIDTH, X_TOWER, Z_CHORD, Z_MONOLITH, Z_TOP, Bulk,
-                            gusset, member, node_x, strut, sway, truss)
+from kit_bridge_lib import (AGED, BAY, DEPTH, DULL, FT, H_TOWER, INNER, PAINT, PANELS, STONE, T, WIDTH, X_TOWER, Z_CHORD, Z_MONOLITH, Z_TOP, Bulk,
+                            gusset, member, node_x, strut, sway, bays, road_z, splat, truss)
 from pwkit import piece
 
 NODES, MEMBERS, OWNER = truss()
@@ -52,12 +52,15 @@ def truss_piece(p, pid):
         if kind not in ("top", "low"):
             for i, n in enumerate((a, b)):
                 cut[i] = 0.66 if on_chord(n) else 0.10 if n in ("T", "B") else 0.36
-        low = kind == "low"
-        member(k, at(a), at(b), DEPTH[kind], WIDTH[kind], trim=cut, pitch=0.16 if low else 0.30, fine=low,
+        low = kind == "low"      # only the lower chord is close enough to a walker for round rivets
+        k.light = not low
+        member(k, at(a), at(b), DEPTH[kind], WIDTH[kind], trim=cut, pitch=0.16 if low else 0.30, fine=False,
                step={"sub": 0.62, "diag": 0.60}.get(kind, 0.52))
     for n, own in OWNER.items():
         if own == pid:
-            gusset(k, at(n), arms(n), fine=n.endswith(("b", "h")))
+            k.light = not n.endswith(("b", "h"))
+            gusset(k, at(n), arms(n))
+    k.light = True
     if pid == "mid":
         pass
     else:
@@ -98,6 +101,7 @@ def sway_frame(k, x, h, kz):
 
 def brace_piece(p, pid):
     k = Bulk(p)
+    k.light = True
     if pid == "mid":
         sway_frame(k, 0.0, NODES["s4t"][1], None)
         return k.flush()
@@ -157,6 +161,9 @@ for _b, _len in BAY.items():
 
 
 # ------------------------------------------------------------------ towers
+FOOT_Z = road_z(X_TOWER) + 0.20 - Z_MONOLITH   # footway level at the post, above the monolith
+
+
 def half_x(z):
     """Half the post's size along the bridge at height z above the monolith."""
     return 1.80 - 0.62 * z / (Z_TOP - Z_MONOLITH)
@@ -166,31 +173,57 @@ def half_x(z):
 def _(p):
     """One tower post, 280 ft: riveted plates with corner angles, three web lines, splices, manhole covers, a ladder and node plates."""
     k, hy, top = Bulk(p), 0.75, Z_TOP - Z_MONOLITH
-    cuts = np.linspace(0.0, top - 1.2, 10)
-    for a, b in zip(cuts, cuts[1:]):
+    near = FOOT_Z + 6.0  # round rivets up to 6 m above the footway, four-sided ones beyond
+    cuts = np.concatenate([[0.0, FOOT_Z + 2.15], np.linspace(FOOT_Z + 9.0, top - 1.2, 9)])
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
         wa, wb = half_x(a), half_x(b)
+        k.light = b > near + 3
+        skin = AGED if i == 0 else k.coat(PAINT, 0.12)
         for s in (-1, 1):
-            k.plate([(-wa, a), (wa, a), (wb, b - 0.006), (-wb, b - 0.006)], (0, s * (hy - 0.014), 0), (1, 0, 0), (0, 0, 1), 0.028)
-            k.bar((s * (wa - 0.014), 0, a), (s * (wb - 0.014), 0, b - 0.006), 2 * hy - 0.06, 0.028, up=(1, 0, 0))
-        z = b
-        w = half_x(z)
-        if b < cuts[-1]:  # splice covers with a close rivet pattern
+            k.plate([(-wa, a), (wa, a), (wb, b - 0.006), (-wb, b - 0.006)], (0, s * (hy - 0.014), 0), (1, 0, 0), (0, 0, 1), 0.028, skin)
+            k.bar((s * (wa - 0.014), 0, a), (s * (wb - 0.014), 0, b - 0.006), 2 * hy - 0.06, 0.028, skin, up=(1, 0, 0))
+        w, tall = half_x(b), 0.16 if i == 0 else 0.55
+        if b < cuts[-1]:  # splice covers with a close rivet pattern; a shallow one at hand height
+            mat = AGED if i == 0 else k.coat(PAINT, 0.45)
             for s in (-1, 1):
-                k.boxes((0, s * (hy + 0.022), z), (w - 0.24, 0.010, 0.55))
-                k.boxes((s * (w + 0.022), 0, z), (0.010, hy - 0.24, 0.55))
-                g = [(u, v) for u in np.linspace(-0.92, 0.92, 13) for v in np.arange(-0.47, 0.48, 0.134)]
-                k.rivets([(u * (w - 0.24), s * (hy + 0.032), z + v) for u, v in g], (0, s, 0), 0.019)
-                k.rivets([(s * (w + 0.032), u * (hy - 0.24), z + v) for u, v in g[::1] if abs(u) < 0.95], (s, 0, 0), 0.019)
-        m = (a + b) / 2  # manhole cover on both broad faces
-        for s in (-1, 1):
-            k.plate([(0.34 * math.cos(t), 0.46 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 20, endpoint=False)], (half_x(m) * 0.45, s * (hy + 0.008), m), (1, 0, 0), (0, 0, 1), 0.016, AGED)
+                k.boxes((0, s * (hy + 0.022), b), (w - 0.24, 0.010, tall), mat)
+                k.boxes((s * (w + 0.022), 0, b), (0.010, hy - 0.24, tall), mat)
+                g = [(u, v) for u in np.linspace(-0.92, 0.92, 13) for v in ((-0.08, 0.08) if i == 0 else np.arange(-0.47, 0.48, 0.134))]
+                k.rivets([(u * (w - 0.24), s * (hy + 0.032), b + v) for u, v in g], (0, s, 0), 0.019, mat, fine=i == 0)
+                k.rivets([(s * (w + 0.032), u * (hy - 0.24), b + v) for u, v in g if abs(u) < 0.95], (s, 0, 0), 0.019, mat, fine=i == 0)
+        for s in (-1, 1):  # manhole cover on both broad faces; the lowest one is bolted and hinged
+            m = FOOT_Z + 1.12 if i == 0 else (a + b) / 2
+            x0 = half_x(m) * 0.45
+            oval = lambda e: [((0.34 + e) * math.cos(t), (0.46 + e) * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 28 if i == 0 else 16, endpoint=False)]
+            k.plate(oval(0.045), (x0, s * (hy + 0.008), m), (1, 0, 0), (0, 0, 1), 0.020, skin)
+            k.plate(oval(0.0), (x0, s * (hy + 0.022), m), (1, 0, 0), (0, 0, 1), 0.014, DULL)
+            if i == 0:
+                for t in np.linspace(0, 2 * math.pi, 12, endpoint=False):
+                    if abs(math.cos(t) + 1) > 0.05:
+                        q = (x0 + 0.295 * math.cos(t), s * (hy + 0.028), m + 0.415 * math.sin(t))
+                        p.cylinder(q, (q[0], q[1] + s * 0.016, q[2]), 0.017, "steel_bare", sides=6, bevel=0.002)
+                for z in (-0.16, 0.16):  # strap hinges with their pins
+                    k.boxes((x0 - 0.29, s * (hy + 0.034), m + z), (0.16, 0.005, 0.028), AGED, chamfer=0.003)
+                    p.cylinder((x0 - 0.42, s * (hy + 0.036), m + z - 0.05), (x0 - 0.42, s * (hy + 0.036), m + z + 0.05), 0.017, AGED, sides=14, bevel=0.003)
+                y = s * (hy + 0.029)
+                p.tube([(x0 + 0.17, y, m - 0.09), (x0 + 0.17, y + s * 0.045, m - 0.075), (x0 + 0.17, y + s * 0.045, m + 0.075), (x0 + 0.17, y, m + 0.09)], 0.008, AGED, sides=10)
+    k.light = False
+    for _ in range(26):  # betel spit and rubbed patches in the lowest metre
+        s, z = (1 if k.rng.random() < 0.5 else -1), FOOT_Z + abs(k.rng.normal(0, 0.30)) + 0.05
+        if k.rng.random() < 0.6:
+            splat(k, (k.rng.uniform(-1.5, 1.5), s * (hy + 0.001), z), (1, 0, 0), (0, 0, 1), k.rng.uniform(0.012, 0.05), "bridge_betel", k.rng.integers(0, 3))
+        else:
+            splat(k, (s * (half_x(z) + 0.001), k.rng.uniform(-0.6, 0.6), z), (0, 1, 0), (0, 0, 1), k.rng.uniform(0.012, 0.045), "bridge_betel", k.rng.integers(0, 3))
     for sx in (-1, 1):
         for sy in (-1, 1):  # corner angles
             a, b = (sx * (half_x(0) - 0.10), sy * (hy + 0.006), 0), (sx * (half_x(top) - 0.10), sy * (hy + 0.006), top - 1.2)
-            k.bar(a, b, 0.012, 0.20, up=(1, 0, 0))
+            half_way = lambda a, b, t: tuple(np.asarray(a) + (np.asarray(b) - np.asarray(a)) * t)
+            t = (FOOT_Z + 2.15) / (top - 1.2)
+            k.bar(a, half_way(a, b, t), 0.012, 0.20, AGED, up=(1, 0, 0)); k.bar(half_way(a, b, t), b, 0.012, 0.20, up=(1, 0, 0))
             a, b = (sx * (half_x(0) + 0.006), sy * (hy - 0.10), 0), (sx * (half_x(top) + 0.006), sy * (hy - 0.10), top - 1.2)
-            k.bar(a, b, 0.20, 0.012, up=(1, 0, 0))
-    for fine, z0, z1, step in ((True, 0.9, 17.0, 0.16), (False, 17.0, top - 1.4, 0.24)):
+            k.bar(a, half_way(a, b, t), 0.20, 0.012, AGED, up=(1, 0, 0)); k.bar(half_way(a, b, t), b, 0.20, 0.012, up=(1, 0, 0))
+    for fine, z0, z1, step in ((True, 1.5, FOOT_Z + 2.8, 0.16), (None, FOOT_Z + 2.8, near, 0.16), (False, near, top - 1.4, 0.24)):
+        k.light = fine is False
         zs = np.arange(z0, z1, step)
         for s in (-1, 1):
             for off in (-0.05, -0.15):
@@ -203,7 +236,9 @@ def _(p):
                 k.rivets([(u * (half_x(z) - 0.24), s * hy, z) for u in np.linspace(-1, 1, 15)], (0, s, 0), 0.018, fine=fine)
     # node plates where the trusses meet the post
     zc = Z_CHORD - Z_MONOLITH
-    gusset(k, (0, 0, zc), arms("B"), reach=2.35, fine=True)
+    k.light = False
+    gusset(k, (0, 0, zc), arms("B"), reach=2.35)
+    k.light = True
     gusset(k, (0, 0, zc + H_TOWER), arms("T"), reach=2.0)
     # head: a cap box, a cover plate and a hand rail
     k.boxes((0, 0, top - 0.75), (1.42, hy + 0.10, 0.50)); k.boxes((0, 0, top - 0.21), (1.55, hy + 0.22, 0.045))
@@ -212,6 +247,7 @@ def _(p):
             k.boxes((x, y, top - 0.085), (0.02, 0.02, 0.085), AGED)
     k.rivets([(x, s * (hy + 0.10), top - 0.75 + v) for x in np.linspace(-1.3, 1.3, 14) for v in (-0.4, 0.4) for s in (-1,)], (0, -1, 0), 0.02)
     k.rivets([(x, hy + 0.10, top - 0.75 + v) for x in np.linspace(-1.3, 1.3, 14) for v in (-0.4, 0.4)], (0, 1, 0), 0.02)
+    k.light = False
     # shoe: base plates, upright ribs and holding-down bolts
     k.boxes((0, 0, 0.05), (2.85, 1.75, 0.05), AGED, chamfer=0.01)
     k.boxes((0, 0, 0.14), (2.55, 1.50, 0.045), AGED, chamfer=0.01)
@@ -258,6 +294,7 @@ def tower_frame():
 @piece("kit.bridge.tower_frame", replaces="new", pivot="top of the monolith, mid-road")
 def _(p):
     k = Bulk(p)
+    k.light = True
     for (ya, za), (yb, zb), h, w in tower_frame():
         strut(k, (0, ya, za), (0, yb, zb), h, w, step=0.36 if h < 0.4 else 0.75, rivet=h > 0.75)
     y = 11.58 - 0.72
@@ -286,13 +323,15 @@ def _(p):
 
 
 # ------------------------------------------------------------------ hangers
-HANGERS = (7.5, 8.5, 9.5, 10.5, 11.5, 12.5)
+HANGER_END = 1.45   # every hanger stops this far below its road station: past the pin (1.15), above the girder flange (1.68)
+STATIONS = sorted({round(x, 4) for x, length, kind, pid in bays() if kind != "a"})
+HANGERS = tuple(Z_CHORD - road_z(x) + HANGER_END for x in STATIONS)
 
 
 def hanger_piece(p, drop):
     """A riveted hanger from under the lower chord to the cross girder. The foot disappears through the deck."""
-    k, w, d = Bulk(p), 0.70, 0.60
-    member(k, (0, 0, -0.62), (0, 0, -drop - 0.55), d, w, step=0.60, pitch=0.15, fine=True, wide=0.10)
+    k, w, d = Bulk(p), 0.70, 0.60   # drop: from the chord line to the hanger's cut end
+    member(k, (0, 0, -0.62), (0, 0, -drop), d, w, step=0.60, pitch=0.15, fine=True, wide=0.10)
     k.boxes((0, 0, -0.585), (0.85, 0.52, 0.014)); k.boxes((0, 0, -0.615), (0.62, 0.47, 0.014))
     for s in (-1, 1):  # flared head brackets, both ways
         o = (0, s * (w / 2 + 0.022), 0)
@@ -307,31 +346,6 @@ def hanger_piece(p, drop):
 
 
 for _i, _d in enumerate(HANGERS):
-    @piece(f"kit.bridge.hanger_{_i + 1}", replaces="new", drop_m=_d, pivot="lower chord line")
+    @piece(f"kit.bridge.hanger_{_i + 1:02d}", replaces="new", drop_m=round(_d, 3), pivot="lower chord line")
     def _(p, drop=_d):
         hanger_piece(p, drop)
-
-
-@piece("kit.bridge.hanger_foot", replaces="new", pivot="kerb-line road level, hanger centre")
-def _(p):
-    """Washable casing round a hanger's foot: a plain sleeve to head height and a red flared shoe."""
-    k = Bulk(p)
-    for s in (-1, 1):
-        k.boxes((0, s * 0.425, 1.26), (0.385, 0.010, 0.86), AGED, chamfer=0.006)
-        k.boxes((s * 0.375, 0, 1.26), (0.010, 0.414, 0.86), AGED, chamfer=0.006)
-        for x in (-0.33, 0.33):
-            k.rivets([(x, s * 0.435, z) for z in np.arange(0.62, 2.1, 0.2)], (0, s, 0), 0.016, AGED, fine=True)
-        for y in (-0.36, 0.36):
-            k.rivets([(s * 0.385, y, z) for z in np.arange(0.62, 2.1, 0.2)], (s, 0, 0), 0.016, AGED, fine=True)
-    k.boxes((0, 0, 2.125), (0.42, 0.46, 0.022), AGED, chamfer=0.008)
-    k.flush()
-    rings = [(0.50, 0.55, 0.0), (0.50, 0.55, 0.12), (0.43, 0.475, 0.34), (0.405, 0.45, 0.42)]
-    corners = lambda a, b, z: [(x, y, z) for x, y in ((-a, -b), (a, -b), (a, b), (-a, b))]
-    import bmesh
-    bm = bmesh.new()
-    vs = [[bm.verts.new(c) for c in corners(*r)] for r in rings]
-    for lo, hi in zip(vs, vs[1:]):
-        for i in range(4):
-            bm.faces.new((lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]))
-    bm.faces.new(vs[-1]); bm.faces.new(vs[0][::-1])
-    p._add(bm, "bridge_band_red", 0.014, 3, 40, "box", "z", None, 0.0)

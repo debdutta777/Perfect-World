@@ -190,7 +190,7 @@ def veranda(p, left, right):
     p.extrude(scallop, 0.014, "paint_shutter", at=y - 0.007, bevel=0.002)
     for i in range(5):
         x = -0.8 + i * 0.4
-        nf.bar(p, (x, y - 0.03, h + 0.150), (x, 0.02, h + 0.440), 0.06, 0.07, "wood_dark")
+        nf.bar(p, (x, y - 0.03, h + 0.120), (x, 0.02, h + 0.400), 0.06, 0.07, "wood_dark")
     tin(p, -1.0, 1.0, y - 0.22, 0.01, h + 0.150, h + 0.480, "facade_galvanised")
 
 
