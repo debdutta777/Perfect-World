@@ -24,3 +24,6 @@ paths are in `Scripts/pw_paths.json`. The D: drive has been wiped four times (la
 4. Sign in to the Epic Games Launcher and install Unreal 5.9 to `D:\TOOLS\Epic Games`.
 5. `python -m venv D:\TOOLS\venvs\render`, then install `numpy opencv-python-headless pillow` in it for `Tools/Art`.
 6. Recreate `D:\UnrealDDC\LocalDDC` and `D:\UnrealDDC\Zen\DataC`. Links on C: point there.
+7. Optional, when several agents model at once: compile `restore/blender_queue/blender_queue.c`
+   (`cl /nologo /O2 /MT blender_queue.c`), rename `D:\TOOLS\blender\blender.exe` to `blender_real.exe` and copy the result there as
+   `blender.exe`. Then only one Blender runs at a time and the rest wait. To undo, delete it and rename `blender_real.exe` back.
