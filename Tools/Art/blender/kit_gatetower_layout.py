@@ -208,10 +208,10 @@ def plaza(t, half_x, front, back, gate=True, posts=((-1, -1), (1, 1)), z=-0.12, 
     wall = [(i * 4 + 2, back, 180) for i in range(-nx, nx)] + [(i * 4 + 2, front, 0) for i in range(-nx, nx) if i not in skip and i != turn]
     wall += [(s * half_x, j * 4 + 2, 90 * s) for s in (-1, 1) for j in range(round(front / 4), round(back / 4))]
     for q, (x, y, deg) in enumerate(wall):
-        t.add("cordon_wall_b" if q % 5 == 2 or (x, y) == (-6, front) else "cordon_wall", (x, y, 0), (0, 0, deg))
+        t.add("cordon_wall_b" if q % 5 == 2 else "cordon_wall", (x, y, 0), (0, 0, deg))
     if gate:
         t.add("cordon_gate", (0, front, 0))
-        t.add("road_apron", (0, front - 0.55, z))
+        t.add("road_apron", (0, front - 0.55, 0))
         for x in (-4.6, 4.6):
             t.add("bollard", (x, front - 0.75, 0), (0, 0, t.rng.uniform(0, 360)))
     t.add("cordon_turnstile", (turn * 4 + 2, front, 0))

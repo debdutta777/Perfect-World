@@ -313,7 +313,7 @@ def main():
         low = tilt[0] > 75
         if low:
             city(5, -900, 1200)
-        elif name in ("plaza", "yard", "street") and not people:
+        elif name == "plaza" and not people:
             people = True
             fy = {"f": -32, "d": -44, "b": -48, "all": 0}[a.rank]
             for x, y, c in ((-2.6, fy + 13.0, 0), (-1.9, fy + 13.4, 0), (3.2, fy + 14, 0)):

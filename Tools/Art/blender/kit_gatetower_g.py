@@ -1,7 +1,7 @@
 """Gate containment towers, part 7: what makes the plaza a place where people work: drain, kerb and road apron, bollards, cable ramps, generator,
 water point, a guard's corner, stacked barricades and planters.
 
-All sizes are estimated. Pivot: floor, centred on the footprint, front to -Y. The drain and the apron replace plaza tiles: top at Z 0.12."""
+All sizes are estimated. Pivot: floor, centred on the footprint, front to -Y. The drain replaces a plaza tile: top at Z 0.12. The apron's top is Z 0 at its back edge."""
 import math
 
 import bmesh
@@ -54,7 +54,7 @@ def _(p):
 
 @piece("kit.gatetower.road_apron")
 def _(p):
-    """The way in from the road, 8.0 wide and 6.0 deep, top falling from 0.12 at the gate (back edge, y = 0) to the road at -6: ribbed concrete,
+    """The way in from the road, 8.0 wide and 6.0 deep, top falling from Z 0 at the gate (back edge, y = 0) to Z -0.13 at the road, 6 m out: ribbed concrete,
     dropped kerbs, two steel wheel strips, tyre-black, kerb returns each side."""
     def top(y):
         return 0.0 + 0.0 * y if y > -0.2 else -0.0225 * (-y - 0.2)
