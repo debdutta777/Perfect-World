@@ -1053,3 +1053,9 @@ add_executable(PerfectWorldP406BExaminationTests Tests/P406BExaminationTests.cpp
 target_include_directories(PerfectWorldP406BExaminationTests PRIVATE Source/PerfectWorld/Private)
 target_link_libraries(PerfectWorldP406BExaminationTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldP406BExaminationTests COMMAND PerfectWorldP406BExaminationTests ${CMAKE_SOURCE_DIR}/Data/Content)
+
+# WO-3: reader of the real Kolkata map tiles (KolkataGeo/tiles, written by Tools/Geo/pack.py).
+target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/CityPack.cpp)
+add_executable(PerfectWorldCityPackTests Tests/CityPackTests.cpp)
+target_link_libraries(PerfectWorldCityPackTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldCityPackTests COMMAND PerfectWorldCityPackTests ${CMAKE_SOURCE_DIR}/KolkataGeo/tiles)

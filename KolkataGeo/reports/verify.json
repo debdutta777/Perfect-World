@@ -1,0 +1,65 @@
+{
+ "tiles": 4,
+ "streets": {
+  "metres": 14849,
+  "largestPieceMetres": 14641,
+  "piecesLeavingThePack": 4,
+  "cutOffPieces": 0,
+  "cutOffMetres": 0,
+  "notJoinedInTheWholeCityMetres": 0,
+  "coveredPassagePieces": 15,
+  "streetsThroughBuildings": 0,
+  "examples": []
+ },
+ "counts": {
+  "buildings": 1612,
+  "edges": 368,
+  "rails": 26,
+  "water": 9,
+  "trees": 632,
+  "machine outlines": 1028,
+  "split plots": 345,
+  "tall unknown": 0,
+  "street metres": 14849,
+  "passage pieces": 15,
+  "island metres": 0
+ },
+ "heightRules": {
+  "raster": 1458,
+  "default": 154
+ },
+ "density": {
+  "buildingsPerRenderTile": {
+   "median": 85,
+   "p95": 319,
+   "max": 319
+  },
+  "instancesAt140Each": {
+   "median": 11900,
+   "p95": 44660,
+   "max": 44660
+  }
+ },
+ "names": {
+  "count": 26,
+  "blocked": []
+ },
+ "agreementWithSource": {
+  "building": {
+   "asIs": 0.962,
+   "mirroredEastWest": 0.035,
+   "mirroredNorthSouth": 0.118
+  },
+  "road": {
+   "asIs": 0.881,
+   "mirroredEastWest": 0.015,
+   "mirroredNorthSouth": 0.032
+  },
+  "water": {
+   "asIs": 1.0,
+   "mirroredEastWest": 0.099,
+   "mirroredNorthSouth": 0.504
+  }
+ },
+ "problems": []
+}
