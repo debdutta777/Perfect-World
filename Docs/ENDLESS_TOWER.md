@@ -2,7 +2,9 @@
 
 **Design, 2026-12-29. Nothing here is built.** It answers the owner's words of that day: "towwwer is the way for massive gain ---infinite tier each floors having monster and bossess".
 
-How to read the marks. **[O]** the owner decided it. **[C]** computed, and the sum can be repeated from the formula beside it. **[E]** an estimate nobody has measured. **Everything without a mark is my proposal.** Open questions are in section 11. **The order of building and all owner decisions are in [STORY_POWERS_ORDERS.md](STORY_POWERS_ORDERS.md).**
+**Revised 2026-12-30** after the owner's answers (`GAME_PLAN.md` section 10): defeat now costs a ban, levels and gear (2.4), and class powers count in the entrance examination (7).
+
+How to read the marks. **[O]** the owner decided it. **[SECRET DECLINED]** marks a passage that leans on the secret of copied people, which the owner did not accept; nothing may be built or written from it until a new secret is chosen. **[C]** computed, and the sum can be repeated from the formula beside it. **[E]** an estimate nobody has measured. **Everything without a mark is my proposal.** Open questions are in section 11. **The order of building and all owner decisions are in [STORY_POWERS_ORDERS.md](STORY_POWERS_ORDERS.md).**
 
 Order of authority: owner decisions in [GAME_PLAN.md](GAME_PLAN.md) section 10, then the other documents, then this one. One rule tick is 20 ms, so 24 ticks are 0.48 s and 50 ticks are one second.
 
@@ -19,7 +21,7 @@ And for the city's fourteen Gates:
 - Every floor has monsters and a boss **[O]**. Ten floors make a **tier**. The tenth boss is the tier boss.
 - **Each tier doubles you.** Two floors are worth one class level, so a tier is five levels, and five levels make you hit twice as hard and shrug off twice as much (section 3.5).
 - Growth comes from **new floors**, not from repeating old ones. There is no kill experience and nothing to farm.
-- You are really inside. When you are beaten, a brass weight drops and pulls you out. It costs the day and part of the haul, never your life and never a level.
+- You are really inside. When you are beaten, a brass weight drops and pulls you out alive. **Every defeat costs [O]:** the Tower shuts to you for days, you lose levels, and part of your gear stays behind. The higher you fall, the more it costs. All of it can be won back, except the time (section 2.4).
 - A floor takes 10 to 13 real minutes **[E]**. You can stop after any floor and start again there.
 - **Something new keeps coming:** a technique on floor 1, a branch of your class on 10, a fourth skill on 20, a new tier boss and a new rule in every tier, new monster families on floors 31 and 61 (sections 3.1 and 3.6).
 - **Climbing is a choice [O: fighting is never forced].** Climbing costs hours that study, family and work also want. A person who never goes in loses nothing outside the Tower.
@@ -35,7 +37,7 @@ And for the city's fourteen Gates:
 | **School practice dungeon** [O: it exists before awakening] | Imitation, with ten floors of its own (`STORY_AND_AWAKENING.md` section 3) | No. The hall draws the floor; the body stays in the hall | School students, from the first day of Class XI | Learning to fight and move. **Skill, not power** | Points and pride |
 | **School awakening instance** (`TutorialDungeon`) | Neither. A supervised hall | Yes | The whole nation at 18, one day [O] | Awakening. No fight in it | Nothing |
 | **Examination tower** (exists as `Tower.*`) | Imitation with unseen floors | No | Everybody who sits, once in a life [O] | Rank and offers | Rank, as today |
-| **The Tower** | **The real one** | **Yes** | Awakened adults, 18 and over | **Massive gain** [O], fame, materials | A fall (2.4) |
+| **The Tower** | **The real one** | **Yes** | Awakened adults, 18 and over | **Massive gain** [O], fame, materials | **Pulled out, shut out for days, levels lost, gear dropped [O]** (2.4) |
 | **Pocket behind a Gate** | Real | Yes | Licensed crews | Protecting the city | Injury. There is no weight to pull you out |
 | **Deep Realm** | Real | Yes | Expeditions through an anchor Gate | Land, travel, settling, discovery | As a pocket |
 
@@ -61,28 +63,122 @@ And for the city's fourteen Gates:
 | **Opening day** | **The door opens to a new cohort on the morning after the examination** (Tuesday 21 June 2044 with the story document's proposed dates). Nobody can climb during the days between awakening and the examination, so money, distance and a brave friend buy no advantage. This protects the owner's "everyone fair chance" |
 | **Same start** | Floor 1 is made for class level 1, and everybody awakens at level 1. A modest awakening never locks a door |
 | **Declined, missed, finished** | The door opens on the same morning for them |
-| **Deferred** | The door stays shut until their one sitting has been used, declined or missed. Equal power in the examination does not cancel a year of real fights, and the owner allowed only one sitting to prevent an unfair advantage. They are told this **before** they choose to defer |
+| **Deferred** | The door stays shut until their one sitting has been used, declined or missed. A year of real fights before the one sitting would be an unfair advantage, and the owner allowed only one sitting for that reason. They are told this **before** they choose to defer |
 | **Solo** | Always allowed |
 | **Team** | Up to four. Companions are named people from the player's life, played by the game: classmates, family of age, colleagues |
 | **Team size and difficulty** | Enemy numbers at 60% alone, 75% for two, 90% for three, 100% for four. Rewards are identical. No floor needs a team |
 | **Never a requirement** | No job outside the Tower asks for a floor number, except climbing work itself |
 
-### 2.4 The plumb, and what a fall costs
+### 2.4 The plumb, and what a defeat costs
+
+**[O]** The owner's words: *"pulled out and entry bans deepending on floors higher floor entry bans time increase level drops as well and equipment also drops"*. The numbers below are my proposal to carry that out.
 
 On the first day every climber is cast a **plumb**: a small brass builder's weight on a cord. It hangs true while its owner stands. When a climber's Resolve reaches zero, the plumb drops through the floor as if the floor were not there, and its owner goes with it, and lands in the net hall. Climbers say "I dropped". They do not say "I died".
 
-| Fall | What happens |
-|---|---|
-| **First and second fall in a day** | You stand up at the last rope, a few seconds later. A boss is fought again from its first phase. You lose that floor's *clean* mark and nothing else |
-| **Third fall in a day** | You drop to the net hall. **Half the materials found on this floor are gone.** The Tower will not carry you again until you have slept two nights. Your arms are heavy until then: training counts half |
-| **Drop on purpose** | Allowed at any moment, by pulling the cord. **Between fights and in the rooms it is free.** Once a boss fight has begun, it counts as a fall |
+**Every defeat counts, and one is enough.** There is no second try in the same visit. You are pulled out, the visit is over, and the price of that floor is due at once:
 
-- **Never lost:** life, levels, class, skills, cleared floors, equipped gear.
-- **Sometimes earned:** a third fall on tier 4 or higher may leave a bruise or strain of 1 to 3 days. It uses the injury system planned for Gates and can never be lasting.
-- **A boss attempt cannot be dodged.** Touching the rope before the boss door and stepping in saves a mark, *attempt open*. Winning or falling closes it. If the game is loaded and the mark is still open, because of the cord, quitting or a crash, that attempt is closed as one fall. A crash therefore costs one fall, which is the price of having no trick here; the first two falls in a day cost almost nothing.
-- **No extra falls can be bought,** with real or game money.
-- Companions fall by the same rules. Nobody dies in the Tower.
-- **Why the danger still feels real:** the body is there, the boss is 5 m tall, the third fall costs two days of a life that has a calendar, and everybody in the net hall sees who came down.
+| Floor you fell on | Tower shut to you, game days | Whole levels lost | Pieces of gear that drop |
+|---|---:|---:|---:|
+| **1 to 5** | 1 | none, but all progress towards the next level | 1 |
+| 6 to 10 | 2 | 1 | 1 |
+| 11 to 20 | 3 | 1 | 1 |
+| 21 to 30 | 4 | 1 | 1 |
+| 31 to 40 | 5 | 2 | 1 |
+| 41 to 50 | 6 | 2 | 2 |
+| 51 to 60 | 7 | 2 | 2 |
+| 61 to 70 | 8 | 2 | 2 |
+| 71 to 80 | 9 | 3 | 2 |
+| 81 to 90 | 10 | 3 | 2 |
+| 91 to 100 | 11 | 3 | 3 |
+| 101 to 150 | 13 | 4 | 3 |
+| 151 to 200 | 16 | 5 | 3 |
+| 201 to 300 | 22 | 6 | 4 |
+| 301 to 400 | 30 | 7 | 4 |
+| above 400 | 42 | 8 | 4 |
+
+- **Days** end at 06:00. A fall on Monday on floor 15 opens the door again on Thursday at 06:00. The ban holds at all fifty doors.
+- **Levels.** You also lose the progress inside your present level. A lost level takes its dimension points and skill points with it: they sleep, in the order you placed them, and wake when the level returns. Skills, techniques, roads, great steps, cleared floors, mastery and your certified grade stay.
+- **Gear.** The pieces are drawn from what you wear: main tool, second tool, coat, boots, two fittings. The draw is fixed by the life's seed, so loading again gives the same pieces. If you wear nothing that can drop, half of your field kit goes. All materials found on this visit are gone too.
+- **The table stops growing above floor 400.** The Tower does not end, but a ban longer than six weeks would only empty a life.
+- **It is game time, never real time.** Nobody waits before a real clock. A ban can be lived, or skipped in seconds like any other days. **Nothing about it can be shortened with real money, or with game money.**
+
+**A beginner on floors 1 to 5** loses the rest of the day, the unfinished part of a level, and one piece of plain starting gear. No whole level goes, because at level 1 to 3 one level is everything a new climber owns, and these five floors are where the rules are learnt. From floor 6 the full price is due. In real time a beginner's fall costs about one floor, 10 to 13 minutes **[E]**.
+
+**One fall, worked out.** A climber of level 26 falls to the boss of floor 47. Shut out for six days. Now level 24, so the floor is even instead of slightly easy. The coat and one fitting hang in the boss's hall; without a good coat they fight about one level weaker. Winning the two levels back takes two easy floors or eight work blocks. In all, about a week and a half of a busy life.
+
+**What never drops, and nothing else:**
+
+| Kept | Why |
+|---|---|
+| **The plumb** | It is what saves you. A climber without one could die, and nobody dies |
+| **The first tool of your class,** plain, grade F, given on Awakening Day | So that everybody can always fight again. A better main tool can drop; then you go back to this one |
+| **What is not climbing gear:** everyday clothes, glasses, hearing aids, artificial limbs and wheelchairs, personal keepsakes, papers, phone | It is not equipment, and taking it would hurt a person, not a climber |
+
+**How dropped gear comes back.** It hangs in the boss's hall of the floor where you fell, on the boss itself, where you can see it.
+
+1. **Beat that floor**, on any later day. Everything hanging there is yours again, at once.
+2. **A team mate who clears that floor on the same visit** brings it down for you.
+3. **The net crew** brings it to the counter at the Landing 30 days after your ban ends. You pay a quarter of what it cost to make, in game money.
+4. **A maker** can build you a spare in about a week. This is what makers live from.
+
+Each drop scratches a piece: its finish goes down by one, except when a team mate brings it. A maker can restore it. So no piece is ever gone for good, but a careless climber wears poor gear.
+
+**Winning levels back.** While you are below the highest level you ever had:
+
+- **Each floor you clear gives back one whole lost level,** if it was made for a level no more than five below you now. Old floors count, as often as you like, and take half their usual game time because you know the way.
+- **Four blocks of assessed work** (two hours each) give back one level as well. So a ban spent at work is already a repair.
+- Normal experience counts again when your highest level is reached. The bonus for climbing above yourself is reckoned from that highest level, so nobody gains by falling.
+
+**Four brakes against a hopeless spiral:**
+
+1. **The ground holds.** A tier boss you have beaten holds you: after floor 40 you never fall below level 20, after floor 90 never below 45. In the model nobody was ever more than five levels behind the next floor **[C]**.
+2. **You know this floor now.** Each defeat on a floor counts as one level more for you there, at most five, until you clear it. It is written on the door: *"You have been here three times."*
+3. **The way back is short:** a lost level costs one easy floor, not two hard ones.
+4. **A ban comes between two falls.** Nobody can lose ten levels in one bad evening.
+
+**Quitting the program does not help, and a crash does not hurt.**
+
+- When a fight begins, room or boss, the save notes *fight open*. While it runs, a small journal keeps the state of the fight, once a second.
+- If the program ends in any way during a fight, the fight goes on when the game is loaded: same Resolve, same boss phase, after a count of three. So a player who quits at the last moment comes back to the last moment, and a player whose computer lost power loses at most one second.
+- If the journal is missing or damaged, the fight starts again at its door, once, with the Resolve you entered it with. A second time in the same visit it counts as a defeat.
+- **Going back to an earlier point does not undo a fall.** Each life has a small *fall book* beside its saves. An older point of the same life opens with the fall already paid. Copying files by hand outside the game cannot be prevented, and this design does not try.
+- **Pulling the cord** between fights is free and always allowed: you walk out with your haul, and no ban begins. Pulling it during a fight is a defeat.
+
+**A ban is time to live, and it can be spent well:**
+
+| Length | What people do with it |
+|---|---|
+| **1 to 3 days** | Supper in the net hall with those who dropped the same day. Sleep. A visit home. For the first two days your arms are heavy and training counts half |
+| **4 to 10 days** | Assessed work of your class, which wins levels back. Order a spare from a maker, or make one. Lessons, a paid shift, the promise you kept putting off |
+| **11 to 42 days** | A course, a tournament on the Open Floor, a journey, a real piece of work. Call the way for a friend's team from the Landing, by lamp and wire: you see what they see, and they climb better for it |
+| **Any day** | **The Echo Room.** A hall at the Landing that builds an imitation of any floor you have seen. Fight the boss that beat you as often as you like. It gives no experience, no gear and no marks, and costs nothing when you lose. So a ban never stops anybody from *playing* a fight |
+
+People notice. Somebody waits in the net hall when the day was planned with them. A rival sends one line. Family and friends get the evenings the Tower had taken, by the existing obligation and relationship rules. Nobody mocks a fall; everyone in the room has one.
+
+**Team mates.**
+
+- In a team, a climber at zero Resolve is **down, not out,** for 15 seconds. The plumb hums. An ally can put both hands on them for five seconds and bring them back, once a floor for each person. Healers do it faster, from farther away or more often, by their own skills. If nobody comes, the plumb drops them. Alone there are no 15 seconds.
+- **Everybody pays only for their own fall,** by the same table, reckoned from their own level. Companions too: they lose days, levels and gear like the player, and need time to come back.
+- The others may go on, walk out at the next rope, or stay to win. Enemy numbers are set again for the smaller team in the next room. If the team clears the floor, they carry down what the fallen friend dropped, unscratched. The clear itself counts only for those still standing.
+- If all are down, all drop.
+- A companion decides for themselves. They refuse a floor called *brutal*, and they remember who led them into one. Nobody can be left behind as bait, and nobody's gear can be kept by another.
+
+**Who climbs how, over 200 paper lives each [C],** `Tools/Classes/class_growth_check.py`. *Careful* wants to be one level ahead, two for a tier boss, and walks out in time in three of five bad visits. *Average* goes when even, one ahead for a tier boss, and walks out in two of five. *Reckless* always takes the next new floor, never walks out, never wins levels back first and wears what is left.
+
+| Life | Floors for each defeat | Weeks to grade S, 10% / **50%** / 90% | Median level and floor after 1 year | after 5 years | after 14 years | Time shut out |
+|---|---:|---|---|---|---|---:|
+| All in, careful | 14.8 | 94 / **127** / 179 | 44, floor 85 | 185, floor 366 | 478, floor 954 | 36% |
+| **All in, average** | 9.3 | 89 / **137** / 230 | 45, floor 88 | 161, floor 318 | 401, floor 794 | 43% |
+| All in, reckless | 2.0 | 168 / **231** / 316 | 36, floor 79 | 101, floor 205 | 196, floor 396 | 72% |
+| Mixed, careful | 23.2 | 133 / **159** / 197 | 40, floor 75 | 150, floor 292 | 370, floor 736 | 15% |
+| **Mixed, average** | 14.8 | 131 / **164** / 223 | 40, floor 76 | 145, floor 285 | 352, floor 695 | 20% |
+| Mixed, reckless | 4.1 | 142 / **229** / 300 | 34, floor 67 | 105, floor 208 | 236, floor 472 | 42% |
+
+- **Reckless play hurts:** about 40 to 70% longer to grade S, a quarter to a third fewer floors after five years, and nearly three days in four before a shut door when all in.
+- **An average climber still grows strongly:** level 45 and the ninth tier after one year. Every five levels double what you can beat (3.5).
+- Nobody got stuck: the longest time without a new floor was 34 weeks in any of the 1,200 lives. A separate run of 200 weak players, who win about one even fight in three, reached floor 28 in a year, 91 in five and 202 in fourteen; their worst wait was 60 weeks.
+- These are invented people with invented habits. They show that the rule holds together, not that it is fun.
+- **Why the danger feels real now:** the body is there, the boss is 5 m tall, your coat hangs from its neck, and everybody in the net hall sees who came down.
 
 ### 2.5 What changes in existing canon
 
@@ -92,6 +188,8 @@ On the first day every climber is cast a **plumb**: a small brass builder's weig
 | `AWAKENED_GRADES.md` sections 3 and 7: growth only from practice under daily and weekly ceilings | Practice keeps its ceilings. **First clears of real floors stand outside them.** The owner's decision already overrides the strict limits [O] |
 | `AWAKENED_GRADES.md` section 7: never a power ladder that buys the world | Kept. Class power counts only in the Tower, Gates, the Realm and awakened sport. It never improves an ordinary skill |
 | `REALISM_AND_COMBAT_PLAN.md` section 2: no kill experience | Kept. Clears give growth, kills give none |
+| `AWAKENED_GRADES.md` section 6: grades never decay | Kept for the certified letter. Levels can now be lost by a defeat in the Tower [O] |
+| `SYSTEMS.md` section 6: a mission left midway resumes at its entry; earlier points can be reopened | Kept everywhere else. In a Tower fight the journal of 2.4 resumes the fight itself, and the fall book follows a life to its earlier points |
 | `GAME_PLAN.md` section 1: "Not a power fantasy with a life-sim coat of paint" | For the owner to reword. This design gives a full power fantasy to those who climb, inside a life that is complete without it |
 
 ---
@@ -164,16 +262,17 @@ One sentence shown at the door, the same for monsters and climbers. Laws make a 
 
 - **Rope** is the checkpoint: a thick rope with a brass ring on the wall. There is one at the entrance, one before the boss door, and one in the landing above the boss. Touching it saves.
 - **A cleared floor stays cleared.** The next visit begins at any landing already reached.
-- **Leaving:** walk out from a rope, or pull the cord. Both are always possible.
-- **A fight is never saved.** Quitting inside one resumes at the last rope, as section 6 of `SYSTEMS.md` asks. In a boss fight that closes the attempt as a fall (section 2.4).
-- **Going back down is fun on purpose.** Three tiers below you, your hits count eight times. A boss that took four minutes falls in under half a minute. It gives materials and no growth.
+- **Leaving:** walk out from a rope, or pull the cord between fights. Both are free. A cord pulled during a fight is a defeat.
+- **There is no saving inside a fight.** The journal of section 2.4 only carries a fight across a quit or a crash.
+- **Going back down is fun on purpose.** Three tiers below you, your hits count eight times. A boss that took four minutes falls in under half a minute. It gives materials and no growth. **After a fall, going back down is also the way to win levels back** (section 2.4), but only on floors made for at most five levels below you.
+- **A defeat on an old floor costs what that floor costs,** not what your highest floor would.
 
 ### 3.4 Weekly, seasonal, records
 
 | Floor | How it works |
 |---|---|
-| **The Open Floor**, every week, Monday 06:00 to Sunday 22:00 | One floor from the date's seed, the same for the whole nation. **Power is set equal, so only play counts.** Three counted runs. Score from time, falls and marks |
-| **The Season Stair**, 13 weeks, four a year | Ten floors with one weather: Heat, Monsoon, Clear Sky, Fog. Results are published with the quarterly rankings |
+| **The Open Floor**, every week, Monday 06:00 to Sunday 22:00 | One floor from the date's seed, the same for the whole nation. **Power is set equal, so only play counts.** Three counted runs. Score from time, falls and marks. It is run in imitation halls at the Landing, so a fall costs points only and a ban does not close it |
+| **The Season Stair**, 13 weeks, four a year | Ten floors with one weather: Heat, Monsoon, Clear Sky, Fog. Also imitation halls: no growth, no price. Results are published with the quarterly rankings |
 | **The Archive** | Every past weekly and seasonal floor of this life stays open. Nothing is lost by living a busy month |
 
 **Boards:** highest floor (India, then world), Open Floor of the week, best team, solo, first to clear a floor. The other names are simulated climbers from the cohort system, and become lasting people when the player first hears of them (existing rule). Named classmates climb by their own calendars. A national first is announced on the phone, on the record wall and in the light of the amber band.
@@ -203,7 +302,7 @@ In the rules this is an integer table, not floating-point arithmetic. **Every fi
 | **The Tower** | 8 times | the floor's | yes, up to 2 levels |
 | **Gates, Deep Realm** | 3 times; damage taken never under a third | by rank: F 3, E 12, D 32, C 47, B 62 | yes, up to 2 levels, inside the same limit |
 | **Open Floor, sport** | 1: everybody equal | - | no |
-| **Examination** | 1: today's `Tower.*` rules, no level at all | - | no |
+| **Examination** | 1: **full class powers [O], and everybody counts as level 1** (section 7) | - | no, the hall lends the plain first tool of your class |
 | **Practice hall** | 1, also for lent power | - | no |
 
 The Gate levels are the levels at which an all-in climber passes each grade in the class script, rounded **[C, then chosen]**; F is a guess. Dimensions never multiply strength on top of this table. They shape *how* a class works: reach, rhythm, duration, number of targets.
@@ -216,10 +315,11 @@ The Gate levels are the levels at which an all-in climber passes each grade in t
 | First clear of a tier boss | Three ordinary floors | Once |
 | Mastery mark | A tenth of the floor | Once a floor |
 | Repeating a floor | A fifth of the floor, less when it is far below you | Three times a floor, then nothing |
+| Any floor cleared while below your highest level | **One lost level back** (section 2.4) | Until the highest level is reached |
 | Training, work, practice | Small and steady | The class document's |
 | Gear | Counts as up to 2 levels while worn (places: section 3.5) | Works fully only up to one tier above your best clear |
 
-**The test this curve has to pass:** somebody who clears floors in order runs **two to three levels ahead** of the Tower, and never has to go back. The class script shows this for 200 paper lives, with falls and lost nights counted [C]. Two floors pay 10 to 23% more than a level needs.
+**The test this curve has to pass:** somebody who clears floors in order runs **two to three levels ahead** of the Tower. Only a defeat sends them back, for as many easy floors as levels were lost. The class script shows this for 200 paper lives of each kind, with bans, lost levels and dropped gear counted [C]. Two floors pay 10 to 23% more than a level needs.
 
 **A level is only half of growth.** What a player feels is new power. **This is the one table of what a floor gives; the class document points here.**
 
@@ -249,8 +349,6 @@ The Gate levels are the levels at which an all-in climber passes each grade in t
 
 **Against the grind:** no kill rewards; repeated floors give full materials once a day, then half, then a tenth; no floor asks for a number of anything. **Easy floors are not a wage:** materials lose a tenth of their amount for each level the floor is below you, down to a tenth, and the Landing buys low-tier materials only up to a weekly limit. The test: a week of old, easy floors must earn less than the same hours in the lowest-paid job of the game. The rupee figures are set in ET-3 against the job data, not guessed here.
 
-**Settling.** Growth counts at once inside the Tower. It becomes lasting after a night's sleep. The only purpose is to keep one good night between a climber and the next big day.
-
 **Grades.** The grade borders of `AwakenedProgression.cpp` fall next to tier bosses. Beating that boss counts as the field part of the assessment. Climbers usually have the rating a little earlier, because training adds to it and they run ahead, so the boss decides:
 
 | Grade | E | D | C | B | A | S |
@@ -270,16 +368,16 @@ A visit has a **fixed price in game time**, shown before entry, whatever the pla
 | 1 to 30 | 2 hours |
 | 31 to 100 | 4 hours |
 | 101 and up | 6 hours |
+| Any floor you have cleared before | half of the above, at least 2 hours |
 
-[PATHS_AND_PROGRESSION.md](PATHS_AND_PROGRESSION.md) counts twelve useful two-hour blocks in a working week. With 1.4 visits for each new floor **[E]**, first clears take **[C from that estimate]**:
+[PATHS_AND_PROGRESSION.md](PATHS_AND_PROGRESSION.md) counts twelve useful two-hour blocks in a working week. The median level and floor of an average climber, with every ban, lost level and dropped coat counted **[C, class script]**:
 
-| Life | Blocks a week in the Tower | Floor 10 | Floor 60 (D) | Floor 120 (B) | Floor 190 (S) |
-|---|---:|---:|---:|---:|---:|
-| All in | 8 | 2 weeks | 16 weeks | 40 weeks | 77 weeks |
-| Mixed, with study or a job | 4 | 4 | 31 | 81 | 154 |
-| Now and then | 2 | 7 | 63 | 161 | 308 |
+| Life | Blocks a week in the Tower | 13 weeks | 26 weeks | 1 year | 2 years | 3 years | 5 years |
+|---|---:|---|---|---|---|---|---|
+| All in | 8 | L16, floor 32 | L26, floor 51 | L45, floor 88 | L76, floor 148 | L106, floor 209 | L161, floor 318 |
+| Mixed, with study or a job | 4 | L13, floor 24 | L24, floor 43 | L40, floor 76 | L69, floor 131 | L95, floor 182 | L145, floor 285 |
 
-That is about 53 real hours of climbing to floor 190 **[C from 12 minutes and 1.4 visits]**. The class script, a separate model with falls and lost nights, gives its all-in climber grade S after 67 to 94 weeks, median 78, and a mixed life 131, so the two agree roughly. Compared with the older plan, where grade S is a goal of middle life, this is fast. The owner asked for massive gain, so I recommend the fast curve; it is one table and can be slowed.
+Grade S comes after 137 weeks all in and 164 mixed, with about 46 to 53 real hours of climbing **[C from 12 minutes a visit]**. Before the owner's price for defeat the same model said 78 and 131 weeks. So a fall now has a real weight, and the climb is still fast compared with the older plan, where grade S is a goal of middle life. The loss table is one table and can be made harder or softer after people have played.
 
 **What the other hours buy, so the choice is real:**
 
@@ -500,7 +598,7 @@ All ten are authored and the same in every life. Rooms are length by width in me
 - **It shares the machinery:** the same combat rules, room builder, boss phases, attack permits and ropes. What is built for floor 1 of the Tower also runs the hall, and the other way round.
 - It builds **the player's own skill**. It gives no growth, because there is no class yet. In a Borrowed Hour the hall lends simulated class power, equal for everybody, which ends with the bell.
 - **What a student meets again in the Tower:** charges that end in a wall (floor 1), rings to jump (floor 5), a boss that floods the room (floor 3). The lesson carries over; the fight does not.
-- **The examination** keeps its three floors, nine routes, six methods, one sitting and scoring. This document changes nothing in `Tower.*`. Combat is one of its methods and never the only way. **Class, level, skills and gear do not count in it**: everybody has the hall's standard tools. The preparation of the ten days does count, as in today's code: it gives a starting reserve of 4 to 10 (`TowerConditionsFromPreparation`). Two tests are needed: the same preparation and choices give the same score for every class and for "Class open"; and every origin can reach the full reserve.
+- **The examination counts full class powers [O].** Its three floors, nine routes, six methods, one sitting and scoring shape stay. It is an imitation, so nobody is banned and nobody loses a level or a tool there: a defeat costs rank, as today. Everybody counts as level 1 and uses the plain first tool of their class, because the Tower is still shut and gear can be bought. How healers, makers, leaders and scholars score as well as fighters, the limit between the best and worst class, and the proof by bots stand in **`STORY_AND_AWAKENING.md` section 2.6a and nowhere else.**
 
 ---
 
@@ -510,7 +608,7 @@ All ten are authored and the same in every life. Rooms are length by width in me
 
 | Exists | Use |
 |---|---|
-| `Tower.*`, `TowerSession.*`, 15 `tower_scenario` files | **Examination only.** Saves store choice names and are replayed to check them, and the loader refuses unknown keys. The endless Tower must not be pressed into them |
+| `Tower.*`, `TowerSession.*`, 15 `tower_scenario` files | **Examination only,** and for new lives with the additions of `STORY_AND_AWAKENING` 2.6a. Saves store choice names and are replayed to check them, and the loader refuses unknown keys. The endless Tower must not be pressed into them |
 | `RealmGenerator`: seeded, integer, no state | The pattern for `ClimbGenerator` |
 | `AwakenedProgression` | Grades and their thresholds. Its 1,000 ceiling and weekly limits stay for practice; class levels are stored beside it |
 | `TimeContract`: mission with fixed minutes | The price of a visit |
@@ -550,7 +648,7 @@ The club bout and the examination encounters must give the same result digests b
 | New | Holds |
 |---|---|
 | `ClimbGenerator` | Floor number to rooms, monsters, law, boss |
-| `ClimbState` (owner of floors cleared, repeats and falls for all documents), commands `climb.enter`, `climb.reach_rope`, `climb.finish_floor`, `climb.drop`, `climb.choose_reward` | Best floor, marks, repeats for each floor, falls today, **attempt open**, day of rest, weekly results. `climb.finish_floor` also credits the experience, once. Through the one command reducer |
+| `ClimbState` (owner of floors cleared, repeats and falls for all documents), commands `climb.enter`, `climb.reach_rope`, `climb.finish_floor`, `climb.drop`, `climb.choose_reward` | Best floor, marks, repeats for each floor, **fight open** with its journal, day the ban ends, defeats on each uncleared floor, dropped gear (piece, floor, day the crew brings it), the fall book, weekly results. A defeat is one command, `climb.fall`, which sets the ban, the level loss and the dropped gear together or not at all. `climb.finish_floor` also credits the experience, once. Through the one command reducer |
 | `ClimbBoards` | Simulated climbers, weekly and seasonal lists |
 | Content types `climb_monster`, `climb_boss`, `climb_room`, `climb_floor`, `climb_law`, `climb_theme` | One file a record, one validator |
 | Unreal: room builder, monster presenter, boss presenter, companion control, climb HUD | Shows rules, never decides them |
@@ -591,11 +689,11 @@ One order at a time, on its own branch. Hours are agent hours **[E]**.
 | Order | Content | Done when | Hours |
 |---|---|---|---:|
 | **ET-0** | Finish the existing combat rules from the snapshots, as the combat plan already orders | Its own test list in section 4.2 of that plan passes in a fresh build | 8-12 |
-| **ET-1** | **One playable floor: The Brickfield.** Cinderling, Kilnback, Shardfan, Firemouth, three rooms and the arena. Combat rules for one climber, five monsters attacking two at a time, and a boss with three phases. Boxes and simple shapes are allowed, sound is not optional. Opened by a test command. The school hall's first floor can then be built on the same code | **Core:** a careful bot clears it in 200 of 200 seeds; an idle one never; an unhurt clear is possible; no tell under 24 ticks; never more than two attackers; same input, same digest; old encounters keep their digests. **Game:** a scripted run walks in, falls once at the boss, stands up at the rope, wins, saves, quits and continues. The owner plays it in under 15 minutes and says whether he wants floor 2 | 26-36 |
+| **ET-1** | **One playable floor: The Brickfield.** Cinderling, Kilnback, Shardfan, Firemouth, three rooms and the arena. Combat rules for one climber, five monsters attacking two at a time, and a boss with three phases. Boxes and simple shapes are allowed, sound is not optional. Opened by a test command. The school hall's first floor can then be built on the same code | **Core:** a careful bot clears it in 200 of 200 seeds; an idle one never; an unhurt clear is possible; no tell under 24 ticks; never more than two attackers; same input, same digest; old encounters keep their digests. **Game:** a scripted run walks in, falls once at the boss, lands in a plain net hall that shows what the fall would cost, goes in again by command and wins. Nothing is saved yet. The owner plays it in under 15 minutes and says whether he wants floor 2 | 26-36 |
 | **ET-2** | The Kilnwork kit and Firemouth in Blender, light, dust, embers, sound | Each piece passes the two-metre photo test; tells are readable with sound off, and with colour off; 95% of frames inside 14 ms on the RTX 5060 | 18-26 |
-| **ET-3** | `ClimbState`, plumb, ropes, falls, level table, the gift table of 3.6, prices and materials, saves | Commands cover every way to leave; each way saves and loads to the same hash; **on a third attempt the cord, quitting and a killed process all count as the fall**; a week of easy floors earns less than the lowest job; old saves load; the fourth repeat of a floor adds nothing; the table equals 3.5 | 12-16 |
-| **ET-4** | The door and the Landing hall; opening day after the examination | A character of 17 and one before the examination are refused politely; one on the morning after goes in; one who never goes in finishes a scripted month normally | 10-14 |
-| **ET-5** | Companions, and the classes that exist by then on floor 1. The skills themselves are SP-6 in the joint order, not here | Every class that exists clears it with bots, alone and in a team, in 150 to 300 seconds for the boss; the slowest needs at most 1.6 times the time of the quickest; four control climbers hold the boss still under 20% | 14-20 |
+| **ET-3** | `ClimbState`, plumb, ropes, **bans, lost levels, dropped gear, winning back, the four brakes, fight journal and fall book**, level table, the gift table of 3.6, prices and materials, saves | Commands cover every way to leave; each way saves and loads to the same hash; **the loss table equals 2.4 and the class script for floors 1 to 1,000; the cord in a fight is a defeat; a killed process resumes the fight within one second; an earlier point of the life shows the fall as paid; the plumb, first tool and personal things never drop in 100,000 falls; nobody sinks below the ground; four work blocks or one floor give a level back, never above the highest; old saves have no ban**; a week of easy floors earns less than the lowest job; old saves load; the fourth repeat of a floor adds nothing; the table equals 3.5 | 20-28 |
+| **ET-4** | The door and the Landing hall with net hall, gear counter and one Echo Room; opening day after the examination | A character of 17 and one before the examination are refused politely; one on the morning after goes in; one who never goes in finishes a scripted month normally; the Echo Room gives nothing and costs nothing; a ban of ten days can be lived and can be skipped, with the same result | 14-20 |
+| **ET-5** | Companions, and the classes that exist by then on floor 1. The skills themselves are SP-6 in the joint order, not here | Every class that exists clears it with bots, alone and in a team, in 150 to 300 seconds for the boss; the slowest needs at most 1.6 times the time of the quickest; four control climbers hold the boss still under 20%; down, raised and dropped work for the player and for each companion; a companion pays by their own level | 16-22 |
 | **ET-6** | Floors 2 to 5 | As ET-1 for each floor; median first clear under 15 minutes in five played runs | 45-65 |
 | **ET-7** | Floors 6 to 10 | As ET-6; Span holds the frame budget | 55-80 |
 | **ET-8** | `ClimbGenerator`. The 30 rooms and 10 arenas of floors 1 to 10 are its first 40 shells | 10,000 floors: all valid, all connected, no early repeats, same on two compilers; bots clear 100 drawn floors between 11 and 100 at an even level; **a printed count of how often one climber meets the same boss, room and law in floors 11 to 100** | 14-20 |
@@ -606,7 +704,7 @@ One order at a time, on its own branch. Hours are agent hours **[E]**.
 | **ET-12** | Tiers 5 to 10: six tier bosses, the Stormwork family, their new rules | Floors 71 to 80 played as a block by three people; each can say what was new | 80-110 |
 | **ET-13** | Trial bosses of floors 120, 160 and 190 | Designed in full first, then as ET-12 | 30-42 |
 
-**Total about 375 to 527 agent hours [E].** ET-0 to ET-10 are 220 to 315 of these; the first draft had promised the later tiers without an order for them. Players have something to enjoy after ET-1 and something beautiful after ET-2. Everything later may stop at any order and still leave a working game. **Only ET-0, ET-1 and ET-10a belong to the first slice**, with ET-3 and ET-4 in the second (`STORY_POWERS_ORDERS.md`).
+**Total about 389 to 547 agent hours [E].** ET-0 to ET-10 are 234 to 335 of these; the first draft had promised the later tiers without an order for them. Players have something to enjoy after ET-1 and something beautiful after ET-2. Everything later may stop at any order and still leave a working game. **Only ET-0, ET-1 and ET-10a belong to the first slice**, with ET-3 and ET-4 in the second (`STORY_POWERS_ORDERS.md`).
 
 ---
 
@@ -630,7 +728,7 @@ One order at a time, on its own branch. Hours are agent hours **[E]**.
 | | Tower | Gate |
 |---|---|---|
 | Reason | To grow | To protect named people and a real street |
-| Beaten | The plumb pulls you out; try again in seconds | The crew carries you out. One attempt. A real injury with a healing date |
+| Beaten | The plumb pulls you out unhurt. Days shut out, levels and gear lost, all of it to be won back | The crew carries you out. One attempt. A real injury with a healing date, and the neighbourhood pays too. No levels, no gear |
 | Tells | Fair and steady | Still 24 ticks or more, but no floor law, no marks, no score |
 | Being stronger | Up to eight times | Held to three times, so a Gate is never a stroll (section 3.5) |
 | Growth | Massive | Small. Pay, standing, licensed materials, a safer lane |
@@ -692,14 +790,16 @@ All earlier conflicts are settled. The table says where each shared rule is writ
 
 | Topic | Settled as | Written in |
 |---|---|---|
-| Is the body inside? | Yes. The state may claim for years that it built the Tower | here, 2.1 |
+| Is the body inside? | Yes. **[SECRET DECLINED]** The state may claim for years that it built the Tower | here, 2.1 |
 | When does the door open? | Tuesday 21 June 2044, the morning after the examination. Shut for a deferred candidate until their sitting is over | here, 2.3 |
 | Growth in the ten days | None, for anybody | `CLASSES_AND_STATUS` 4.2 |
 | Experience, levels, mastery, grades | The curve now runs ahead of the Tower; the old warning about level 50 is out of date | `CLASSES_AND_STATUS` 3.5 and 4 |
 | Strength, limits for each place, where gear counts | One table | here, 3.5 |
+| **What a defeat costs, winning back, what never drops** | One set of rules | here, 2.4 |
+| **Classes in the examination** | Full powers, level 1, limit of 1.5% between classes | `STORY_AND_AWAKENING` 2.6a |
 | What a floor gives | One table | here, 3.6 |
 | Practice floors, mock-ups, Borrowed Hour | Separate from the Tower's monsters | `STORY_AND_AWAKENING` 3 |
-| "One floor for each awakened person", the green door, a boss in the rail yard in 2048 | A floor can carry a story mark. Span suits the rail yard best | `STORY_AND_AWAKENING` 5 |
+| **[SECRET DECLINED]** "One floor for each awakened person" and the green door. Free of it: a boss in the rail yard in 2048 | A floor can carry a story mark. Span suits the rail yard best | `STORY_AND_AWAKENING` 5 |
 | Way to the Landing | Tower Bus and its stop, order ST-13 | `SCHOOL_AND_TRANSPORT_3D` |
 | `GATE_DUNGEONS` | Its Canal Works rooms, crew and water rule stay. Section 9 here is a proposal to its author | - |
 
@@ -711,10 +811,10 @@ The ones that block work are in `STORY_POWERS_ORDERS.md`: **the body inside the 
 
 | # | Question | Recommendation |
 |---:|---|---|
-| 1 | **How fast is massive?** All-in play reaches grade S after about 18 months of game time and 53 real hours | Accept, then judge by playing |
+| 1 | **How fast is massive?** With the price of defeat, an average all-in climber reaches grade S after about 32 months of game time and 53 real hours | Accept, then judge by playing |
 | 2 | **Does anybody ever die in the Tower?** | No. Deaths belong to real Gates, and never the player |
 | 3 | **May the Tower stand visibly over Kolkata,** 600 m of it, on the eastern edge? | Yes. It is the picture people will remember |
-| 4 | **Three falls a day, then two nights' rest?** | Yes for a start |
+| 4 | **Answered:** every defeat pulls you out, with a ban, lost levels and dropped gear. **Still open:** on floors 1 to 5 only the unfinished level is lost, not a whole one. Should a whole level go there too? | Keep the first five floors as they are |
 | 5 | **The sentence "Not a power fantasy" in `GAME_PLAN.md`** | Reword it: "a full power fantasy for those who climb, and a full life for those who do not" |
 
 ---
@@ -725,5 +825,6 @@ The ones that block work are in `STORY_POWERS_ORDERS.md`: **the body inside the 
 - The site of the Tower has not been tested against map data.
 - Names of monsters, bosses and laws were checked against existing games and stories **from memory only**. They need a proper search before anything is announced, and the craft and culture references need a reader from Kolkata.
 - Tiers 2 to 10, the two later families and the gift table were added in the last revision and nobody has reviewed them.
-- The class script's growth and boss times are paper models. Its shares were chosen so that the limits hold.
+- The loss table, the four brakes, the fight journal and the Echo Room are new on 30 December and nobody has reviewed them. Whether a fight can be carried over a crash exactly depends on the combat rules staying free of hidden state; ET-3 has to prove it.
+- The class script's growth, defeat and boss times are paper models. Its shares were chosen so that the limits hold.
 - Balance between class families cannot be judged before ET-5 has been played.

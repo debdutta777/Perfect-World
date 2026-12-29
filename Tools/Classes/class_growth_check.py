@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Paper check for Docs/CLASSES_AND_STATUS.md: class data, awakening offers and growth over 200 seeds.
+"""Paper check for Docs/CLASSES_AND_STATUS.md: class data, examination room, awakening offers, growth
+and the cost of defeat (ENDLESS_TOWER.md 2.4) over 200 seeds for careful, average and reckless climbers.
 
-Standard library only, one process, a few seconds. Integers for every rule; floats only in the simulated people.
+Standard library only, one process, about two minutes. Integers for every rule; floats only in the simulated people.
   python Tools/Classes/class_growth_check.py            check everything and print the results
   python Tools/Classes/class_growth_check.py --tables   print the class tables used in the document
 This is a model. It is not the game's rules code, and its players are simple invented policies.
@@ -86,6 +87,7 @@ BASIC = {
 BOSS_RESOLVE, BOSS_BULK, STRIKE = 300, .080, .35      # three phases, share of damage that gets through, share of time striking
 SKILL_USE, RETURNED = .70, .60                        # share of cooldowns used well; worth of protection and control that returns as force
 SOLO_MIN, SOLO_MAX, SOLO_RATIO = 150, 300, 1.6        # seconds, seconds, slowest over quickest
+EXAM_WINDOW, EXAM_TASKS, EXAM_NEED, EXAM_LIMIT = 45, 4, 240, 1.5   # seconds a task is open, tasks a floor, work it needs (thousands), most percent between classes
 STAGGER, RESIST = 60, 500                             # ticks a boss is stopped when its balance breaks, then ticks it cannot be stopped
 MASTERY_BLOCKS, MASTERY_STEPS = 2, 10                 # changing class: two-hour blocks for a step, steps
 FIXED, FREE = 36, 12                          # points a level: by class, and placed by the player
@@ -100,6 +102,24 @@ WORKS = [0, 20, 120, 280, 500, 800, 1200]     # work route: this many assessed t
 SPREAD = {(t, n): round(1200 * t / n ** .5) for t in range(1, 11) for n in range(1, 101)}
 
 
+# What a defeat costs (ENDLESS_TOWER 2.4). last floor of the band: (days the Tower is shut to you, whole levels lost, pieces of gear dropped)
+LOSS = [(5, 1, 0, 1), (10, 2, 1, 1), (20, 3, 1, 1), (30, 4, 1, 1), (40, 5, 2, 1), (50, 6, 2, 2), (60, 7, 2, 2), (70, 8, 2, 2),
+        (80, 9, 3, 2), (90, 10, 3, 2), (100, 11, 3, 3), (150, 13, 4, 3), (200, 16, 5, 3), (300, 22, 6, 4), (400, 30, 7, 4)]
+LOSS_TOP = (42, 8, 4)                                 # every floor above 400: the table ends here, the Tower does not
+WORN = ["main", "second", "coat", "boots", "fitting", "fitting"]   # what can drop; each of main and coat counts one level
+SPARE = 7                                             # days after the ban when a maker has a spare ready, for those who order one
+HOME_BY_CREW = 30                                     # days after the ban when the net crew has brought a dropped piece to the counter
+BACK_FLOOR, BACK_WORK = 5, 4                          # while below your highest level: one cleared floor made for at most five levels below you, or four assessed work blocks, give one lost level back
+# how people climb: levels ahead they want for a floor and for a tier boss, share of failing visits left in time between fights,
+# wins lost levels back first, goes in without main tool or coat, spends a ban on work
+MANNER = {"careful": (1, 2, .60, True, False, True), "average": (0, 1, .40, True, False, True), "reckless": (-99, -99, 0, False, True, False)}
+
+
+KNOWN = 5                                             # each defeat on a floor counts as one level more for you there, this many at most, until you clear it
+
+
+def loss(n): return next(((d, l, g) for top, d, l, g in LOSS if n <= top), LOSS_TOP)
+def ground(best): return max(1, best // 10 * 5)                         # a beaten tier boss holds you: floor 40 -> never below level 20
 def need(level): return 150 + 46 * level                                # class XP from level to level + 1
 def par(n): return (n + 1) // 2                                         # level a Tower floor is made for (ENDLESS_TOWER 3.5)
 def floor_xp(n): return 80 + 21 * par(n)                                # first clear, per person; a tier boss floor pays three times
@@ -159,6 +179,29 @@ def check_bosses(out):
     return bad
 
 
+def exam_work(key, play):
+    """Useful work (thousands) one candidate puts into one examination task, all three kinds counted alike. Third skill once a floor."""
+    _, _, dmg, ticks, _ = BASIC[key]
+    total = [k[8] + k[9] + k[10] for k in C[key][5]]
+    uses = [EXAM_WINDOW // k[3] + 1 for k in C[key][5][:2]]
+    return play * (total[0] * uses[0] + total[1] * uses[1] + total[2] / EXAM_TASKS + dmg / ticks * 50 * STRIKE * EXAM_WINDOW)
+
+
+def check_exam(out):
+    """Room for every class in the entrance examination. Paper only: the proof is the bot test of STORY_AND_AWAKENING 2.6."""
+    bad = []
+    for play in (.3, .4, .5, .7, .9):
+        w = {k: exam_work(k, play) for k in C}
+        score = {k: 3 * (1000 + .8 * (600 * min(1, v / EXAM_NEED) + 400 * play) + 200 * play) for k, v in w.items()}
+        race = {k: 3 * (1000 + .8 * (600 * v / max(w.values()) + 400 * play) + 200 * play) for k, v in w.items()}
+        lo, hi = min(w, key=w.get), max(w, key=w.get)
+        gap, other = (1 - min(score.values()) / max(score.values())) * 100, (1 - min(race.values()) / max(race.values())) * 100
+        out.append(f"examination, play {play:.0%}: work done {w[lo]:.0f} ({lo}) to {w[hi]:.0f} ({hi}) of {EXAM_NEED} needed; best to worst class {gap:.1f}% of the score; {other:.1f}% if more work gave more marks")
+        if play >= .4 and gap > EXAM_LIMIT: bad.append(f"examination: classes differ by {gap:.1f}% at play {play}")
+    out.append(f"bots: with 1000 whole examinations a class and a spread of 300 points a run, a difference between two classes is known to +-{1.96 * 300 * (2 / 1000) ** .5:.0f} points; the limit is {EXAM_LIMIT * 60:.0f}")
+    return bad
+
+
 def life(r, kind="ordinary"):
     """An invented life: every reading 0..1000, two or three habits stronger, a little conduct evidence.
     absent: no conduct seen at all. quiet: low readings, one habit. busy: high everywhere. year only: conduct from the school year alone."""
@@ -211,55 +254,114 @@ def eff_rating(practice, level, w, free):
 def top4(x): return sum(sorted(x)[-4:]) // 4
 
 
-def simulate(seed, mode, weeks=52 * 14):
-    r = random.Random(f"{seed}/{mode}")
+def simulate(seed, mode, manner="average", weeks=52 * 14, skill=None):
+    """One paper life. The clock runs in days; a visit, a ban and a working week all cost days."""
+    r = random.Random(f"{seed}/{mode}/{manner}")
     w = C[r.choice(sorted(C))][3]
     practice, free, level, xp = start_ratings(r), [0] * 6, 1, 0
-    skill = max(-0.12, min(0.12, r.gauss(0, 0.06)))
-    grade, cleared, hours, retake, reached, spare = 0, 0, 0, 0, {0: 0}, 0
+    if skill is None: skill = max(-0.12, min(0.12, r.gauss(0, 0.06)))
+    want, want_boss, leaves, wins_back, bare, busy = MANNER[manner]
     tower, blocks = {"all in": (8, 2), "mixed": (4, 4), "works only": (0, 8), "practice only": (0, 0)}[mode]
-    left, behind, done, at, ahead, falls = 0, 0, 0, {}, [], 0
+    o = dict(reached={}, at={}, ahead=[], falls=0, early=0, visits=0, banned=0, lost=0, dropped=0, behind=0, stuck=0, marks={}, peak=1, best=0, below=0)
+    grade = cleared = hours = retake = done = 0
+    peak, day, ban, waited, best_day, own = 1, 0.0, 0.0, 0, 0, 0.0
+    owed = 0                                                             # work blocks towards the next level won back
+    missing, known = [], {}                                                         # (piece, floor it hangs on, day it is back at the latest)
+
+    def back_one():                                                      # a lost level returns whole, with the progress it had
+        nonlocal level
+        level += 1
+
+    def gain(x):
+        nonlocal xp, level, peak
+        xp += x
+        while xp >= need(level): xp, level = xp - need(level), level + 1
+        if level > peak: peak = level
+
     for week in range(1, weeks + 1):
-        gain = 0
-        left += tower
-        while tower and left >= visit_blocks(cleared + 1):               # first clears only: repeats are never needed
+        end, banned_days = week * 7.0, 0.0
+        while tower and day < end:
+            if ban > day:
+                step = min(ban, end) - day
+                banned_days += step; o["banned"] += step; day += step
+                continue
+            missing = [m for m in missing if m[2] > day]
+            weak = sum(m[0] in ("main", "coat") for m in missing)
             n = cleared + 1
-            left -= visit_blocks(n)
+            now = level - weak + min(KNOWN, known.get(n, 0))
             boss = n % 10 == 0
-            g = floor_xp(n) * gap_permille(level, par(n)) // 1000 * (3 if boss else 1)
-            if r.random() < win_chance(level, par(n), skill, boss):
-                cleared = n
-                xp += g
-                while xp >= need(level): xp, level, spare = xp - need(level), level + 1, spare + FREE
-                ahead.append(level - par(n + 1))
-            else:
-                falls += 1
-                left -= tower * 2 / 7                                    # the third fall: two nights without the Tower
-            behind = max(behind, par(n) - level)
-        gain += blocks * work_xp(level)
-        now = eff_rating(practice, level, w, free)
-        aim = FLOOR[min(6, grade + 1)]
-        focus = sorted(range(6), key=lambda d: (now[d] >= aim, now[d] if now[d] < aim or mode == "practice only" else -w[d]))[:4]
-        xp += gain
-        while xp >= need(level): xp, level, spare = xp - need(level), level + 1, spare + FREE
-        if spare:
+            ready = now - par(n) >= (want_boss if boss else want) and (bare or not weak)
+            back = level < peak and wins_back
+            if back or (not ready and waited < 6):                       # an easier, cleared floor: wins levels back, or pays its fifth
+                easy = max(1, min(cleared, 2 * (level - BACK_FLOOR)))
+                if cleared and level < peak:
+                    n, boss, again, now = easy, False, True, level - weak
+                else:
+                    waited += 1; day += 7 / tower; continue              # waits: training, a maker, the crew
+            else: again = False
+            waited = 0
+            cost = (visit_blocks(n) + 1) // 2 if again else visit_blocks(n)   # you know the way: a cleared floor takes half the time
+            day += cost * 7 / tower
+            hours += 2 * cost
+            o["visits"] += 1
+            if r.random() < win_chance(now, par(n), skill, boss):
+                if level < peak and par(n) >= level - BACK_FLOOR: back_one()
+                if again: pass
+                else:
+                    cleared = n
+                    o["stuck"] = max(o["stuck"], day - best_day); best_day = day
+                    missing = [m for m in missing if m[1] != n]          # beat the floor and what hangs there is yours again
+                    # pay above your level is reckoned from your highest level, so falling never raises what a floor pays
+                    pay = gap_permille(peak, par(n)) if peak <= par(n) else gap_permille(max(level, par(n)), par(n))
+                    gain(floor_xp(n) * pay // 1000 * (3 if boss else 1))
+                    o["ahead"].append(level - par(n + 1))
+            elif r.random() >= leaves:                                   # a defeat: out, shut, poorer
+                days, levels, pieces = loss(n)
+                known[n] = known.get(n, 0) + 1; o["falls"] += 1; o["early"] += n <= 5
+                new = max(ground(cleared), level - levels)
+                o["lost"] += level - new
+                level, xp = new, 0
+                ban = day + days
+                for piece in r.sample(WORN, pieces):
+                    if len(missing) < 60: missing.append((piece, n, ban + (SPARE if wins_back else HOME_BY_CREW)))
+                o["dropped"] += pieces
+            o["behind"] = max(o["behind"], par(cleared + 1) - level)
+            o["below"] = max(o["below"], peak - level)
+        own += blocks + (min(max(0, 8 - blocks), tower * .75) * banned_days / 7 if busy else 0)
+        while own >= 1:
+            own -= 1; done += 1
+            if level < peak:
+                owed += 1
+                if owed == BACK_WORK: owed = 0; back_one()
+            else: owed = 0; gain(work_xp(level))
+        hours += 6
+        # points of the sheet follow the level: a lost level puts its points to sleep, a level won back wakes them
+        spend = FREE * (level - 1)
+        if sum(free) > spend:
+            order = sorted(range(6), key=lambda d: free[d])
+            while sum(free) > spend:
+                d = max(order, key=lambda d: free[d]); free[d] -= min(free[d], sum(free) - spend)
+        else:
+            now_r = eff_rating(practice, level, w, free)
             target = FLOOR[min(6, grade + 1)]
-            now = eff_rating(practice, level, w, free)
-            for _ in range(spare):
-                low = min(range(6), key=lambda d: now[d])
-                d = low if now[low] < target and level * 9 > THRESH[min(6, grade + 1)] - 60 else max(range(6), key=lambda d: (w[d], -d))
-                free[d] += 1; now[d] += 1
-            spare = 0
+            for _ in range(spend - sum(free)):
+                low = min(range(6), key=lambda d: now_r[d])
+                d = low if now_r[low] < target and level * 9 > THRESH[min(6, grade + 1)] - 60 else max(range(6), key=lambda d: (w[d], -d))
+                free[d] += 1; now_r[d] += 1
+        now_r = eff_rating(practice, level, w, free)
+        aim = FLOOR[min(6, grade + 1)]
+        focus = sorted(range(6), key=lambda d: (now_r[d] >= aim, now_r[d] if now_r[d] < aim or mode == "practice only" else -w[d]))[:4]
         cap = THRESH[min(6, grade + 1)] + 100
         for d in focus: practice[d] = min(cap, 1000, practice[d] + WEEKCAP[grade] * r.randint(5, 9) // 10)
-        hours += 6 + tower
-        done += blocks
-        now = eff_rating(practice, level, w, free)
-        while grade < 6 and week >= retake and top4(now) >= THRESH[grade + 1] and min(now) >= FLOOR[grade + 1] and hours >= 20 and (
+        now_r = eff_rating(practice, level, w, free)
+        while grade < 6 and week >= retake and top4(now_r) >= THRESH[grade + 1] and min(now_r) >= FLOOR[grade + 1] and hours >= 20 and (
                 cleared >= TRIAL[grade + 1] or done >= WORKS[grade + 1] or mode == "practice only"):
-            if r.random() < .85: grade += 1; reached[grade] = week; at[grade] = (level, cleared)
+            if r.random() < .85: grade += 1; o["reached"][grade] = week; o["hours_s"] = o["visits"] * 12 / 60; o["at"][grade] = (level, cleared)
             else: retake = week + 1
-    return reached, level, cleared, behind, at, ahead, falls
+        if week in (13, 26, 52, 104, 156, 260, 520): o["marks"][week] = (level, cleared, o["falls"])
+    o.update(level=level, cleared=cleared, peak=peak, share=o["banned"] / (weeks * 7))
+    o["stuck"] = max(o["stuck"], weeks * 7 - best_day) if tower else 0
+    return o
 
 
 def pct(v, q): v = sorted(v); return v[min(len(v) - 1, int(q * len(v)))]
@@ -269,6 +371,7 @@ def main():
     out = []
     bad = check_data(out)
     bad += check_bosses(out)
+    bad += check_exam(out)
     print("\n".join(out))
     for b in bad: print("BAD", b)
     first, seen, own, tops = {}, {}, 0, []
@@ -304,20 +407,38 @@ def main():
     turn = MASTERY_BLOCKS * MASTERY_STEPS
     print(f"changing class: {turn} two-hour blocks to full mastery: {turn/10:.1f} weeks at ten blocks a week, {turn/8:.1f} at eight, {turn/5:.1f} at five")
     if turn / 5 > 4: bad.append("changing class takes too long")
-    for mode in ["all in", "mixed", "works only", "practice only"]:
-        runs = [simulate(seed, mode) for seed in range(N)]
+    s_week, year5 = {}, {}
+    print("\nwhat a defeat costs, floor: days shut out / levels / pieces: " + ", ".join(f"{top}: {d}/{l}/{g}" for top, d, l, g in LOSS) + f", above: {'/'.join(map(str, LOSS_TOP))}")
+    for mode, manner in [(m, a) for m in ("all in", "mixed") for a in MANNER] + [("works only", "average"), ("practice only", "average")]:
+        runs = [simulate(seed, mode, manner) for seed in range(N)]
+        name = f"{mode}, {manner}" if mode in ("all in", "mixed") else mode
         row = []
         for g in range(1, 7):
-            got = [run[0][g] for run in runs if g in run[0]]
-            row.append(f"{GRADES[g]} {pct(got,.1)}/{pct(got,.5)}/{pct(got,.9)}w ({len(got)})" if got else f"{GRADES[g]} -")
-        lv = [run[1] for run in runs]
-        med = [f"{GRADES[g]} L{pct([x[4][g][0] for x in runs if g in x[4]], .5)} floor {pct([x[4][g][1] for x in runs if g in x[4]], .5)}" for g in range(1, 7)]
-        print(f"{mode:14s} weeks to grade p10/p50/p90 (lives of {N}): " + "; ".join(row))
-        print(f"{'':14s} after 14 years: level {pct(lv,.1)}/{pct(lv,.5)}/{pct(lv,.9)}, floor {pct([x[2] for x in runs],.5)}; most levels ever behind the floor being climbed: median {pct([x[3] for x in runs],.5)}, worst {max(x[3] for x in runs)}")
-        print(f"{'':14s} median level and floor at each grade: " + ", ".join(med))
-        a = [x for run in runs for x in run[5][20:]]
-        if a: print(f"{'':14s} levels ahead of the next floor, from floor 20 on: {pct(a,.1)}/{pct(a,.5)}/{pct(a,.9)}; lost visits for each floor cleared {sum(r_[6] for r_ in runs)/sum(r_[2] for r_ in runs):.2f}")
-        if mode in ("all in", "mixed") and (min(x[2] for x in runs) < 190 or pct(a, .5) < 1): bad.append(f"{mode}: stuck, or not ahead")
+            got = sorted([run["reached"].get(g, 9999) for run in runs])
+            show = [str(x) if x < 9999 else "never" for x in (pct(got, .1), pct(got, .5), pct(got, .9))]
+            row.append(f"{GRADES[g]} {'/'.join(show)}w ({sum(x < 9999 for x in got)})")
+            if g == 6: s_week[mode, manner] = pct(got, .5)
+        lv = [run["level"] for run in runs]
+        print(f"{name}: weeks to grade p10/p50/p90 (lives of {N}): " + "; ".join(row))
+        print(f"    after 14 years: level {pct(lv,.1)}/{pct(lv,.5)}/{pct(lv,.9)}, floor {pct([x['cleared'] for x in runs],.1)}/{pct([x['cleared'] for x in runs],.5)}/{pct([x['cleared'] for x in runs],.9)}")
+        if mode not in ("all in", "mixed"): continue
+        year5[mode, manner] = pct([x["marks"][260][1] for x in runs], .5)
+        print("    median level, floor, defeats after 13/26/52/104/156/260/520 weeks: " + "; ".join("/".join(str(pct([x["marks"][k][i] for x in runs], .5)) for i in range(3)) for k in (13, 26, 52, 104, 156, 260, 520)))
+        a = [x for run in runs for x in run["ahead"][20:]]
+        print(f"    defeats in 14 years {pct([x['falls'] for x in runs],.5)}, one for every {sum(x['cleared'] for x in runs)/max(1,sum(x['falls'] for x in runs)):.1f} floors cleared; on floors 1 to 5: {st.mean(x['early'] for x in runs):.1f}; "
+              f"levels lost {pct([x['lost'] for x in runs],.5)}, pieces dropped {pct([x['dropped'] for x in runs],.5)}; time shut out {st.mean(x['share'] for x in runs):.0%}")
+        print(f"    levels ahead of the next floor from floor 20 on {pct(a,.1)}/{pct(a,.5)}/{pct(a,.9)}; most levels below the own best: median {pct([x['below'] for x in runs],.5)}, worst {max(x['below'] for x in runs)}; "
+              f"real hours in the Tower up to S, 12 minutes a visit: {pct([x.get('hours_s', 0) for x in runs],.5):.0f}; most levels behind the next floor: worst {max(x['behind'] for x in runs)}; longest time without a new floor: median {pct([x['stuck'] for x in runs],.5)/7:.0f} weeks, worst {max(x['stuck'] for x in runs)/7:.0f}")
+        if manner != "reckless" and min(x["cleared"] for x in runs) < 190: bad.append(f"{name}: somebody never reached floor 190")
+        if max(x["stuck"] for x in runs) > 7 * 52: bad.append(f"{name}: somebody made no progress for a year")
+    for mode in ("all in", "mixed"):
+        c, a, k = (s_week[mode, m] for m in ("careful", "average", "reckless"))
+        print(f"{mode}: grade S against the average climber: careful {c/a:.2f}, reckless {k/a:.2f} times as long; floor after five years {year5[mode,'careful']}, {year5[mode,'average']}, {year5[mode,'reckless']}")
+        if k < 1.3 * a or year5[mode, "reckless"] > .8 * year5[mode, "average"]: bad.append(f"{mode}: reckless play does not hurt enough")
+        if a > 1.8 * {"all in": 78, "mixed": 131}[mode]: bad.append(f"{mode}: an average climber grows too slowly")
+    weak = [simulate(f"weak/{seed}", "mixed", "average", 52 * 14, -.40) for seed in range(N)]
+    print(f"weak hands (35% to win at an even level), mixed: floor after one year {pct([x['marks'][52][1] for x in weak],.5)}, five years {pct([x['marks'][260][1] for x in weak],.5)}, fourteen {pct([x['cleared'] for x in weak],.5)}; "
+          f"worst wait for a new floor {max(x['stuck'] for x in weak)/7:.0f} weeks; defeats {pct([x['falls'] for x in weak],.5)}")
     for L in (1, 10, 25, 50, 85, 100, 150, 300):
         lo = [top4([60 + (L - 1) * x for x in v[3]]) for v in C.values()]
         full = [top4([60 + (L - 1) * x + (L - 1) * (2.5 if x >= 6 else .5) for x in v[3]]) for v in C.values()]
