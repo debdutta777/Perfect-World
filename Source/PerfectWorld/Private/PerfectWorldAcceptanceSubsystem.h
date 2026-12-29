@@ -24,7 +24,8 @@ DECLARE_LOG_CATEGORY_EXTERN(LogPWAcceptance, Log, All);
  *   PerfectWorld.exe -RenderOffScreen -PWAcceptance=boot_walk_interact -PWAcceptanceOut=D:/PWAcc/run1 -PWAcceptanceCommit=<sha>
  *
  * Optional: -PWAcceptanceStart=auto|new|continue (default auto: Continue when a save exists, else a new life) and
- * -PWAcceptanceSlot=<n> (the slot a new life is written to; default the first empty slot).
+ * -PWAcceptanceSlot=<n> (the slot a new life is written to; default the first empty slot), and -PWAcceptanceClockWithoutFocus
+ * (the free-roam clock keeps running while the window has no focus; without it an off-screen run holds the clock as play does).
  *
  * THE CONTRACT (frozen 2026-10-18; AW-02's runner consumes it). One file per scenario, <out>/<scenario>.json:
  *   {"schema":1, "commit":"<sha or unknown>", "scenario":"<name>", "planned_steps":["<name>", ...],
@@ -53,12 +54,19 @@ struct FArgs
     FString Commit = TEXT("unknown");
     FString Start = TEXT("auto"); // auto, new or continue
     int32 Slot = -1;          // -1: first empty slot
+    bool bClockWithoutFocus = false; // only ever true together with bActive
 };
 
 PERFECTWORLD_API FArgs ParseArgs(const TCHAR* CommandLine);
 
 /** False in a Shipping build, whatever the command line says. */
 PERFECTWORLD_API bool IsBuildAllowed();
+
+/**
+ * Whether the window counts as focused for the free-roam clock: the real focus, or an acceptance run that asked for
+ * -PWAcceptanceClockWithoutFocus. For a player (no scenario on the command line, or a Shipping build) it is FApp::HasFocus().
+ */
+PERFECTWORLD_API bool HasFocusForClock();
 
 struct FStepRecord
 {

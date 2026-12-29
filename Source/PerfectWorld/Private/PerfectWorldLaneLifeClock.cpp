@@ -4,7 +4,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
-#include "Misc/App.h"
+#include "PerfectWorldAcceptanceSubsystem.h"
 #include "PerfectWorldConversationPresenter.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "Engine/GameInstance.h"
@@ -439,7 +439,7 @@ bool UPWLaneLifeSubsystem::UpdateClockHold()
     {
         Hold = EPWClockHold::School; // P406: includes a decision waiting for another overlay to release input
     }
-    else if (!FApp::HasFocus())
+    else if (!PWAcceptance::HasFocusForClock()) // FApp::HasFocus() in play
     {
         Hold = EPWClockHold::Unfocused;
     }
@@ -454,6 +454,14 @@ bool UPWLaneLifeSubsystem::UpdateClockHold()
         PerfectWorld::SetUiPause(ClockMode, bOverlay);
     }
     return Hold != EPWClockHold::None;
+}
+
+void UPWLaneLifeSubsystem::RefreshClockHold()
+{
+    if (Sim.IsValid() && UpdateClockHold())
+    {
+        RealMsFraction = 0.0; // as Tick does when the clock is held
+    }
 }
 
 void UPWLaneLifeSubsystem::CloseOrphanedConversation()

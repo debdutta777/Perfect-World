@@ -87,6 +87,17 @@ Owner saves stay in place. Acceptance uses a fresh private user directory at
 `<out>/<scenario>/user/Saved/SaveGames`. This also prevents ordinary scenarios
 from sharing test saves accidentally.
 
+An off-screen window has no focus, and the free-roam clock (with the people,
+crowd and traffic that follow it) holds while the window has none. A scenario
+that waits for time to pass, such as `traffic_round7` or the new-life half of
+`journal_today`, needs `--clock-without-focus`, which passes
+`-PWAcceptanceClockWithoutFocus`. The game reads that switch only together with a
+scenario, never in a Shipping build. The switch only removes the focus hold: menus,
+conversations and panels still hold the clock. It was not what stopped
+`journal_today` at `jt_open_pause`; there the paused game never reported its menu
+hold, which the pause menu now refreshes itself. Neither scenario has been run
+since these changes (2026-12-29).
+
 After each launch, the runner requires a save file in that private directory
 and unchanged normal save manifests. This is observed isolation evidence; the
 integrator should additionally inspect logs (or a file-access trace) to confirm

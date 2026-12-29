@@ -119,6 +119,12 @@ public:
     /** None while free roam is running; otherwise why it is standing still. */
     EPWClockHold GetClockHold() const { return ClockHold; }
 
+    /**
+     * Brings GetClockHold up to date at once; no time passes. The tick that normally does it stops with the paused game, so the
+     * pause menu calls this as it pauses, whichever way it was opened.
+     */
+    void RefreshClockHold();
+
     FPWLaneClockChanged OnClockChanged;
 
     /**

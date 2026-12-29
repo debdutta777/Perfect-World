@@ -89,6 +89,16 @@ bool InBounds(const FMeasure& Measured, const bool bLoose)
     return Measured.ReachCm <= Reach && (Measured.GroundCm <= Near || Measured.AngleDegrees <= Cone);
 }
 
+/**
+ * A door or a bell to the side or behind, admitted only by the near zone. It ranks after everything else: without this a bell on
+ * the opposite wall of a narrow passage (priority 12) took the prompt from the door being faced (10). Seats, people and shop
+ * counters are not affected: a customer beside a counter's Buy point still gets Buy before Talk.
+ */
+bool IsBesideOrBehind(const int32 Priority, const FMeasure& Measured)
+{
+    return Priority < PWInteraction::FacingMattersBelowPriority && Measured.AngleDegrees > PWInteraction::FrontHalfAngleDegrees;
+}
+
 /** 0 is dead centre and touching; about 1 is the edge of the reach and cone. Lower is better. */
 double Score(const FMeasure& Measured)
 {
@@ -111,6 +121,7 @@ bool IsOccluded(const UWorld& World, const APawn& Pawn, const AActor& TargetActo
 struct FCandidate
 {
     AActor* Actor = nullptr;
+    bool bBesideOrBehind = false;
     int32 Priority = 0;
     double Score = 0.0;
     FText Verb;
@@ -198,7 +209,7 @@ void UPWInteractionComponent::SetTarget(AActor* NewTarget, const FText& Verb, co
 
 namespace
 {
-/** Every interactable that qualifies under the strict bounds, best first: higher priority, then lower score. */
+/** Every interactable that qualifies under the strict bounds, best first: higher priority, then lower score; doors and bells that are not faced come last. */
 void CollectCandidates(const UWorld& World, const APawn& Pawn, const FReachFrame& Frame,
                        const TArray<TWeakObjectPtr<AActor>>& Interactables, TArray<FCandidate>& Out)
 {
@@ -224,12 +235,17 @@ void CollectCandidates(const UWorld& World, const APawn& Pawn, const FReachFrame
         FCandidate Candidate;
         Candidate.Actor = Actor;
         Candidate.Priority = Interactable->GetInteractionPriority();
+        Candidate.bBesideOrBehind = IsBesideOrBehind(Candidate.Priority, Measured);
         Candidate.Score = Score(Measured);
         Candidate.Verb = Verb;
         Out.Add(Candidate);
     }
     Out.Sort([](const FCandidate& A, const FCandidate& B)
     {
+        if (A.bBesideOrBehind != B.bBesideOrBehind)
+        {
+            return B.bBesideOrBehind;
+        }
         return A.Priority != B.Priority ? A.Priority > B.Priority : A.Score < B.Score;
     });
 }
@@ -254,6 +270,7 @@ void UPWInteractionComponent::Evaluate()
     // Does the current target still hold? It is judged by the larger bounds, and a brief occlusion is forgiven.
     AActor* Current = Target.Get();
     bool bKeepCurrent = false;
+    bool bCurrentBesideOrBehind = false;
     int32 CurrentPriority = 0;
     double CurrentScore = 0.0;
     FText CurrentVerb;
@@ -270,6 +287,7 @@ void UPWInteractionComponent::Evaluate()
                 bKeepCurrent = OccludedCount < PWInteraction::OccludedEvaluationsToDrop;
                 CurrentPriority = Interactable->GetInteractionPriority();
                 CurrentScore = Score(Measured);
+                bCurrentBesideOrBehind = IsBesideOrBehind(CurrentPriority, Measured);
             }
         }
     }
@@ -291,9 +309,11 @@ void UPWInteractionComponent::Evaluate()
     if (!bPinned && !Candidates.IsEmpty() && Candidates[0].Actor != Current)
     {
         const FCandidate& Best = Candidates[0];
-        const bool bHigherPriority = Best.Priority > CurrentPriority;
-        const bool bClearlyBetter = Best.Priority == CurrentPriority && Best.Score + PWInteraction::SwitchMargin < CurrentScore;
-        if (bHigherPriority || bClearlyBetter)
+        const bool bFacedInstead = !Best.bBesideOrBehind && bCurrentBesideOrBehind;
+        const bool bSameSide = Best.bBesideOrBehind == bCurrentBesideOrBehind;
+        const bool bHigherPriority = bSameSide && Best.Priority > CurrentPriority;
+        const bool bClearlyBetter = bSameSide && Best.Priority == CurrentPriority && Best.Score + PWInteraction::SwitchMargin < CurrentScore;
+        if (bFacedInstead || bHigherPriority || bClearlyBetter)
         {
             SetTarget(Best.Actor, Best.Verb, false);
             return;

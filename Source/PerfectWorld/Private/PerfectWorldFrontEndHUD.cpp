@@ -161,6 +161,10 @@ void APerfectWorldFrontEndHUD::ToggleInWorldMenu()
     {
         Mode = EFrontEndMode::Paused;
         UGameplayStatics::SetGamePaused(this, true);
+        if (UPWLaneLifeSubsystem* Life = UPWLaneLifeSubsystem::Get(this))
+        {
+            Life->RefreshClockHold(); // it does not tick again until the game resumes
+        }
         Root->ShowPause();
         ApplyMenuInput();
     }

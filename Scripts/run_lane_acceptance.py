@@ -407,6 +407,8 @@ def acceptance(args):
                            f'-PWAcceptance={scenario}', f'-PWAcceptanceOut={evidence.as_posix()}',
                            f'-PWAcceptanceCommit={commit}', f'-PWAcceptanceStart={start}',
                            '-PWAcceptanceSlot=0']
+                if args.clock_without_focus:
+                    command.append('-PWAcceptanceClockWithoutFocus')
                 run = {'scenario': scenario, 'phase': phase, 'status': 'INCOMPLETE',
                        'command': command, 'exe_sha256': summary['exe_sha256'],
                        'evidence': str(evidence), 'errors': []}
@@ -649,6 +651,8 @@ def main():
     parser.add_argument('--start', choices=['auto', 'new', 'continue'], default='auto')
     parser.add_argument('--restart-pair', action='store_true',
                         help='Same scenario twice, new then continue, separate evidence, shared private saves')
+    parser.add_argument('--clock-without-focus', action='store_true',
+                        help='Keep the free-roam clock running although the off-screen window has no focus')
     parser.add_argument('--saved-dir', type=Path, action='append', default=[],
                         help='Additional real SaveGames folder to protect (repeatable)')
     parser.add_argument('--recover', type=Path, help='Restore a stopped/interrupted run; launches no game')

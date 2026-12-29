@@ -12,9 +12,11 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
+#include "PerfectWorldAcceptanceSubsystem.h"
 #include "PerfectWorldBlockTestGameMode.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "PerfectWorldDoorActor.h"
+#include "PerfectWorldFrontEndHUD.h"
 #include "PerfectWorldLaneLifeSubsystem.h"
 #include "PerfectWorldNpcCharacter.h"
 #include "PerfectWorldNpcPresenceSubsystem.h"
@@ -271,6 +273,36 @@ bool Pb2FlowPlacement::RunTest(const FString& Parameters)
     Pb2Box(*Scene.World, FVector(0, -1000, -100), FVector(3000, 550, 200));
     TestFalse(TEXT("no safe origin refuses entry"), PWLaneLifePersistence::PlacePlayerAtSavedPlacement(*Scene.Player, Saved, UsedOrigin));
     TestTrue(TEXT("failed entry never teleports"), Scene.Pawn->GetActorLocation().Equals(PriorLocation));
+    return true;
+}
+
+// The journal_today stall of 2026-12-29: the lane life does not tick in a paused game, so a pause that did not come through the
+// world's own tick left the hold at its last value. The front end asks for a refresh as it pauses (ToggleInWorldMenu itself needs a
+// viewport and is covered by the journal_today scenario). A HUD that has not begun play has its menu up.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLaneLifePauseHoldTest, "PerfectWorld.LaneLife.ClockHoldFollowsTheMenuWithoutATick",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FLaneLifePauseHoldTest::RunTest(const FString& Parameters)
+{
+    Pb2EntryScene Scene;
+    UPWLaneLifeSubsystem* Life = Scene.World != nullptr ? Scene.World->GetSubsystem<UPWLaneLifeSubsystem>() : nullptr;
+    if (!TestTrue(TEXT("a player and the lane life"), Life != nullptr && Scene.Player != nullptr)) return false;
+    Scene.World->AddController(Scene.Player); // this world never initialised its actors, which is when a controller lists itself
+    TestFalse(TEXT("nothing runs the lane life in a paused game"), Life->IsTickableWhenPaused());
+
+    const EPWClockHold InPlay = PWAcceptance::HasFocusForClock() ? EPWClockHold::None : EPWClockHold::Unfocused;
+    Life->RefreshClockHold();
+    TestTrue(TEXT("in play only the window focus can hold the clock"), Life->GetClockHold() == InPlay);
+    const auto Before = Life->GetNow();
+    APerfectWorldFrontEndHUD* Hud = Scene.World->SpawnActor<APerfectWorldFrontEndHUD>();
+    if (!TestTrue(TEXT("a front end with its menu up"), Hud != nullptr && Hud->IsMenuOpen())) return false;
+    Scene.Player->MyHUD = Hud;
+    TestTrue(TEXT("without a tick the hold is still the old one"), Life->GetClockHold() == InPlay);
+    Life->RefreshClockHold();
+    TestTrue(TEXT("the refresh reports the menu, focused or not"), Life->GetClockHold() == EPWClockHold::Menu);
+    TestTrue(TEXT("and no time passed"), Life->GetNow() == Before);
+    Scene.Player->MyHUD = nullptr;
+    Life->RefreshClockHold();
+    TestTrue(TEXT("with the menu gone it is as before"), Life->GetClockHold() == InPlay);
     return true;
 }
 

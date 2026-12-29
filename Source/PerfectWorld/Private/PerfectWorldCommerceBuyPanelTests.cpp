@@ -247,28 +247,38 @@ bool FCmBuyKeysTest::RunTest(const FString& Parameters)
     const TSharedRef<FCmFakeCommerce> Fake = FCmFakeCommerce::MakeStandard(4);
     const TSharedRef<SPWBuyPanel> Panel = CmMakePanel(Fake, CmTeaShop, FVector2D(853.0, 480.0), Now, &Closed);
     const FGeometry Geometry;
+    // A key as Slate routes it to a focused control: the panel's preview pass first, then the control, then the panel.
+    const auto PressOn = [&Panel, &Geometry](const TSharedRef<SWidget>& Focused, const FKey& Key)
+    {
+        FReply Reply = Panel->OnPreviewKeyDown(Geometry, CmKey(Key));
+        if (!Reply.IsEventHandled()) Reply = Focused->OnKeyDown(Geometry, CmKey(Key));
+        if (!Reply.IsEventHandled()) Reply = Panel->OnKeyDown(Geometry, CmKey(Key));
+        return Reply;
+    };
+    const TSharedPtr<SWidget> GoodRow = CmFindTag(Panel, PWBuy::GoodRowTag);
+    if (!TestTrue(TEXT("a goods row to focus"), GoodRow.IsValid())) return false;
     // Slate's own handler answers a direction key with "handled, please navigate"; that reply, and not an unhandled one, is what
     // leaves a key to navigation. The panel's own handling of a key never asks for navigation.
-    const auto Navigates = [&Panel, &Geometry](const FKey& Key, const EUINavigation Direction)
+    const auto Navigates = [&Panel, &PressOn](const FKey& Key, const EUINavigation Direction)
     {
-        const FReply Reply = Panel->OnKeyDown(Geometry, CmKey(Key));
+        const FReply Reply = PressOn(Panel, Key);
         return Reply.IsEventHandled() && Reply.GetNavigationType() == Direction;
     };
 
     for (const FKey& Key : {EKeys::Right, EKeys::Gamepad_DPad_Right, EKeys::Gamepad_LeftStick_Right, EKeys::Equals, EKeys::Add, EKeys::Gamepad_RightShoulder})
     {
         const int32 Before = Panel->GetQuantity();
-        TestTrue(*(Key.ToString() + TEXT(" is handled")), Panel->OnKeyDown(Geometry, CmKey(Key)).IsEventHandled());
+        TestTrue(*(Key.ToString() + TEXT(" is handled")), PressOn(GoodRow.ToSharedRef(), Key).IsEventHandled());
         TestEqual(*(Key.ToString() + TEXT(" raises the quantity")), Panel->GetQuantity(), Before + 1);
     }
     for (const FKey& Key : {EKeys::Left, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_LeftStick_Left, EKeys::Hyphen, EKeys::Subtract, EKeys::Gamepad_LeftShoulder})
     {
         const int32 Before = Panel->GetQuantity();
-        TestTrue(*(Key.ToString() + TEXT(" is handled")), Panel->OnKeyDown(Geometry, CmKey(Key)).IsEventHandled());
+        TestTrue(*(Key.ToString() + TEXT(" is handled")), PressOn(GoodRow.ToSharedRef(), Key).IsEventHandled());
         TestEqual(*(Key.ToString() + TEXT(" lowers the quantity")), Panel->GetQuantity(), Before - 1);
     }
     TestEqual(TEXT("back at the start"), Panel->GetQuantity(), 1);
-    TestTrue(TEXT("the quantity never goes below one"), Panel->OnKeyDown(Geometry, CmKey(EKeys::Left)).IsEventHandled() && Panel->GetQuantity() == 1);
+    TestTrue(TEXT("the quantity never goes below one"), PressOn(GoodRow.ToSharedRef(), EKeys::Left).IsEventHandled() && Panel->GetQuantity() == 1);
     // Up and Down belong to Slate's navigation between the goods and the controls.
     TestTrue(TEXT("Up is left to navigation"), Navigates(EKeys::Up, EUINavigation::Up));
     TestTrue(TEXT("Down is left to navigation"), Navigates(EKeys::Down, EUINavigation::Down));

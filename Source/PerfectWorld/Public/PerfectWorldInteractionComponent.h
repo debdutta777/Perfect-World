@@ -23,6 +23,8 @@ namespace PWInteraction
 constexpr double ReachCm = 200.0;               // 2 m
 constexpr double ConeHalfAngleDegrees = 50.0;   // forgiving: 100 degrees wide
 constexpr double NearZoneCm = 100.0;            // inside this a target counts regardless of where the player faces
+constexpr double FrontHalfAngleDegrees = 65.0;  // a door or bell further round than this is to the side or behind (the cone plus its hysteresis)
+constexpr int32 FacingMattersBelowPriority = 15; // doors (10), bells and desks (12): not seats (15), people (20) or shop counters (25)
 constexpr double ReachHysteresisCm = 30.0;      // the current target survives this much beyond the reach
 constexpr double ConeHysteresisDegrees = 15.0;  // ... and this much beyond the cone
 constexpr double SwitchMargin = 0.2;            // a same-priority rival must be this much better (score 0 is best, 1 is the edge)
@@ -38,8 +40,9 @@ constexpr float CandidateRefreshSeconds = 0.5f; // how often the list of interac
  *  1. Targeting, evaluated at 10 Hz. Candidates are actors that implement IPWInteractable. A candidate qualifies when it is
  *     within PWInteraction::ReachCm of the capsule axis, inside the view cone (or within the near zone), has a non-empty
  *     verb, and a visibility trace from the eye reaches it. The winner has the highest priority, then the best score
- *     (nearer and more centred). The current target is sticky: it keeps the prompt while it stays inside a slightly larger
- *     reach and cone, and a rival of the same priority must be clearly better to replace it.
+ *     (nearer and more centred), except that a door or a bell to the side or behind (only the near zone admits it) comes after
+ *     everything else, so it never takes the prompt from a door being faced. The current target is sticky: it keeps the prompt
+ *     while it stays inside a slightly larger reach and cone, and a rival of the same priority must be clearly better.
  *  2. Cycling. CycleTarget picks the next qualifying candidate and pins it until it stops qualifying (the larger bounds).
  *  3. The prompt ("E / X - verb") drawn with Slate in the lower centre, only while there is a target and no menu or
  *     conversation is open.
@@ -60,7 +63,7 @@ public:
     /** Acts on the current target, if it still qualifies. Returns true when Interact was called. */
     bool TryInteract();
 
-    /** Moves the target to the next qualifying candidate, in priority-then-score order, and pins it. */
+    /** Moves the target to the next qualifying candidate, in the same order, and pins it. */
     void CycleTarget();
 
     /**

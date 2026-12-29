@@ -198,6 +198,22 @@ bool SPWBuyPanel::IsFooterFocused() const
     return Focused(ConfirmButton) || Focused(BackButton) || Focused(MoreButton) || Focused(DoneButton);
 }
 
+FReply SPWBuyPanel::OnPreviewKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
+{
+    // The preview pass, not OnKeyDown: SButton answers an arrow key itself ("handled, please navigate"), so with a goods row focused
+    // the key never bubbles up to this panel.
+    const FKey Key = InKeyEvent.GetKey();
+    const bool bLeft = Key == EKeys::Left || Key == EKeys::Gamepad_DPad_Left || Key == EKeys::Gamepad_LeftStick_Left;
+    const bool bRight = Key == EKeys::Right || Key == EKeys::Gamepad_DPad_Right || Key == EKeys::Gamepad_LeftStick_Right;
+    if ((bLeft || bRight) && Stage == PWBuy::EStage::Browsing && !IsFooterFocused())
+    {
+        // On the goods and the stepper, sideways changes the quantity; on Confirm and Back it moves between them (left to Slate).
+        StepQuantity(bRight ? 1 : -1);
+        return FReply::Handled();
+    }
+    return SCompoundWidget::OnPreviewKeyDown(MyGeometry, InKeyEvent);
+}
+
 FReply SPWBuyPanel::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
 {
     const FKey Key = InKeyEvent.GetKey();
@@ -218,14 +234,6 @@ FReply SPWBuyPanel::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKe
     if (Key == EKeys::Equals || Key == EKeys::Add || Key == EKeys::Gamepad_RightShoulder)
     {
         StepQuantity(1);
-        return FReply::Handled();
-    }
-    const bool bLeft = Key == EKeys::Left || Key == EKeys::Gamepad_DPad_Left || Key == EKeys::Gamepad_LeftStick_Left;
-    const bool bRight = Key == EKeys::Right || Key == EKeys::Gamepad_DPad_Right || Key == EKeys::Gamepad_LeftStick_Right;
-    if ((bLeft || bRight) && Stage == PWBuy::EStage::Browsing && !IsFooterFocused())
-    {
-        // On the goods and the stepper, sideways changes the quantity; on Confirm and Back it moves between them (left to Slate).
-        StepQuantity(bRight ? 1 : -1);
         return FReply::Handled();
     }
     return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);

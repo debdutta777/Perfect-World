@@ -299,7 +299,7 @@ void P36UAppendHomeworkSteps(TArray<FStepDef>& Out)
             Controller == nullptr || Controller->bShowMouseCursor)
             return FStepOutcome::Fail(TEXT("panel or cursor still owns play input"));
         // P317: off-screen runs have no OS focus. Closing releases School; the independent focus pause remains valid.
-        const bool bFocused = FApp::HasFocus();
+        const bool bFocused = PWAcceptance::HasFocusForClock();
         const auto ExpectedHold = bFocused ? EPWClockHold::None : EPWClockHold::Unfocused;
         Rt.Note = FString::Printf(TEXT("panel closed; focus %d; clock hold %d (expected %d)"),
             bFocused, static_cast<int32>(Life->GetClockHold()), static_cast<int32>(ExpectedHold));

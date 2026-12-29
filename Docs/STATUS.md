@@ -9,7 +9,14 @@
 
 **Not verified:** the packaged game target on 5.9, the packaged scenarios, a run with deliberately broken examination content, and how the changed screens look.
 
-**Open:** `save_restart` stops at `open_unit_a` (the prompt stays on the calling bell instead of Nirmal's door, cause unknown), so conversation memory and doors across a restart are unproved. `journal_today` and `traffic_round7` did not finish without window focus and must be run again with it. Buy panel: Left and Right probably do nothing while a goods row has focus.
+**Open:** `save_restart` stops at `open_unit_a`, so conversation memory and doors across a restart are unproved. `journal_today` and `traffic_round7` did not finish without window focus.
+
+**Fixes written for these, not yet verified** (causes found by reading; compiler syntax check only; no Unreal build, automation test or scenario run on them):
+
+- `open_unit_a`: in the tall flats' narrow passage the prompt went to a bell behind the player (most likely Sahana's) instead of the door ahead. A door or bell to the side or behind now ranks last. Seats, people and shop counters keep their order.
+- `journal_today`: the clock hold was not refreshed when the pause menu opened outside the world's tick. The pause menu now refreshes it. No time passes.
+- Scenario runs only: `--clock-without-focus` keeps the clock running in an unfocused window (`LANE_ACCEPTANCE.md`).
+- Buy panel: Left and Right were taken by the focused goods row. The panel now handles them first.
 
 **Visible changes:** pause menu pairs Today with Quests and Settings with Save; Subrata reads the noticeboard outside; vehicles wait at the stop line while someone is on a crossing; the shared auto has canopy posts; a missing recap text is shown.
 

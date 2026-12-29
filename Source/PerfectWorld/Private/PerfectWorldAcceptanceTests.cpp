@@ -13,6 +13,7 @@
 // includes the core one from its own directory, so this always reaches PerfectWorld::ParseJson.
 #include "ContentRegistry.h"
 #include "Json.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
@@ -115,6 +116,15 @@ bool FAcceptanceReadsArgsTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("commit"), Full.Commit, FString(TEXT("abc123")));
     TestEqual(TEXT("start"), Full.Start, FString(TEXT("new")));
     TestEqual(TEXT("slot"), Full.Slot, 3);
+    TestFalse(TEXT("the clock holds without focus unless asked"), Plain.bClockWithoutFocus || Full.bClockWithoutFocus);
+    TestTrue(TEXT("a scenario may ask for the clock to run without focus"),
+             PWAcceptance::ParseArgs(TEXT("-PWAcceptance=journal_today -PWAcceptanceOut=D:/x -PWAcceptanceClockWithoutFocus")).bClockWithoutFocus);
+    TestFalse(TEXT("the switch alone, without a scenario, does nothing"),
+              PWAcceptance::ParseArgs(TEXT("-PWAcceptanceClockWithoutFocus")).bClockWithoutFocus);
+    if (!PWAcceptance::ParseArgs(FCommandLine::Get()).bActive)
+    {
+        TestEqual(TEXT("without a scenario the clock follows the real window focus"), PWAcceptance::HasFocusForClock(), FApp::HasFocus());
+    }
 
     const PWAcceptance::FArgs Odd = PWAcceptance::ParseArgs(TEXT("-PWAcceptance=../evil\\name -PWAcceptanceOut=D:/x -PWAcceptanceStart=sideways -PWAcceptanceSlot=-4"));
     TestTrue(TEXT("a hostile scenario name is still read"), Odd.bActive);

@@ -8,6 +8,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformMisc.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
@@ -133,7 +134,15 @@ FArgs ParseArgs(const TCHAR* CommandLine)
     {
         Result.Slot = Slot;
     }
+    Result.bClockWithoutFocus = FParse::Param(CommandLine, TEXT("PWAcceptanceClockWithoutFocus"));
     return Result;
+}
+
+bool HasFocusForClock()
+{
+    // The command line does not change while the game runs; the clock asks every frame.
+    static const bool bWithoutFocus = IsBuildAllowed() && ParseArgs(FCommandLine::Get()).bClockWithoutFocus;
+    return bWithoutFocus || FApp::HasFocus();
 }
 
 // ---- The result file ----

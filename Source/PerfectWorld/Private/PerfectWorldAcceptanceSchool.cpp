@@ -374,7 +374,7 @@ static void S03AppendLessonSteps(TArray<FStepDef>& Out, bool bP313EntryOnly)
             return FStepOutcome::Fail(TEXT("world input was not restored after closing"));
         }
         if (Life == nullptr) return FStepOutcome::Fail(TEXT("no lane-life subsystem"));
-        const bool bFocused = FApp::HasFocus();
+        const bool bFocused = PWAcceptance::HasFocusForClock();
         const auto ExpectedHold = bFocused ? EPWClockHold::None : EPWClockHold::Unfocused;
         Rt.Note = FString::Printf(TEXT("panel closed; focus %d; clock hold %d (expected %d)"),
             bFocused, static_cast<int32>(Life->GetClockHold()), static_cast<int32>(ExpectedHold));

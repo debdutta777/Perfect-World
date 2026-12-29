@@ -79,6 +79,8 @@ public:
     void Construct(const FArguments& InArgs);
 
     virtual bool SupportsKeyboardFocus() const override { return true; }
+    /** Sideways keys, before the focused goods row or stepper button turns them into Slate navigation. */
+    virtual FReply OnPreviewKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
     virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
 
     // ---- Actions (the buttons and keys call these; tests call them directly) ----

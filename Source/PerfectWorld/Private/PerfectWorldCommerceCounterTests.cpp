@@ -237,4 +237,42 @@ bool FR810CounterSelectionTest::RunTest(const FString& Parameters)
     return true;
 }
 
+// A customer a step along the counter from the Buy point, facing it, with the keeper ahead. The Buy point (140 cm in front of the
+// keeper, as R88CustomerPoint places it) is then at the player's side, and must still win over Talk. The rule that puts doors and
+// bells at the side last does not apply to counters.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCmCounterSidewaysTest, "PerfectWorld.CommerceUi.Counter.BuyStaysFirstBesideTheCounterPoint",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FCmCounterSidewaysTest::RunTest(const FString& Parameters)
+{
+    struct FSpot
+    {
+        double AheadCm;
+        double SidewaysCm;
+    };
+    for (const FSpot& Spot : {FSpot{0.0, 55.0}, FSpot{0.0, 70.0}, FSpot{0.0, 95.0}, FSpot{20.0, 70.0}, FSpot{0.0, -70.0}})
+    {
+        const FString Name = FString::Printf(TEXT("%.0f cm ahead, %.0f cm sideways: "), Spot.AheadCm, Spot.SidewaysCm);
+        FCmCounterFixture Fixture;
+        if (!TestTrue(*(Name + TEXT("fixture")), Fixture.Ok())) return false;
+        const FVector Buy = Fixture.Player->GetActorLocation() + FVector(Spot.AheadCm, Spot.SidewaysCm, 0.0); // the player faces +X
+        FActorSpawnParameters Spawn;
+        Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        APWNpcCharacter* Keeper = Fixture.World->SpawnActor<APWNpcCharacter>(Buy + FVector(140.0, 0.0, 0.0), FRotator(0.0, 180.0, 0.0), Spawn);
+        if (!TestNotNull(*(Name + TEXT("keeper")), Keeper)) return false;
+        const auto Look = [&Fixture]()
+        {
+            Fixture.Interaction->TickComponent(0.1f, LEVELTICK_All, &Fixture.Interaction->PrimaryComponentTick);
+            return Fixture.Interaction->GetTarget();
+        };
+        TestTrue(*(Name + TEXT("the keeper ahead offers Talk while the counter is far away")), Look() == Keeper);
+        Fixture.Counter->SetActorLocation(Buy);
+        TestTrue(*(Name + TEXT("the counter takes the prompt from Talk")), Look() == Fixture.Counter);
+        TestEqual(*(Name + TEXT("the verb is Buy")), Fixture.Interaction->GetPromptVerb().ToString(), FString(TEXT("Buy")));
+        TestTrue(*(Name + TEXT("and keeps it")), Look() == Fixture.Counter);
+        Fixture.Interaction->CycleTarget();
+        TestTrue(*(Name + TEXT("Tab reaches the keeper")), Fixture.Interaction->GetTarget() == Keeper);
+    }
+    return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS && !UE_BUILD_SHIPPING
