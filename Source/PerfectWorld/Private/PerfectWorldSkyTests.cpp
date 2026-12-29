@@ -28,7 +28,7 @@ bool FPWSkySunPathTest::RunTest(const FString& Parameters)
     const FVector Light = LightDirection(Morning);
     TestTrue(TEXT("morning light travels west (-X) and down"), Light.X < -0.5 && Light.Z < 0.0);
     TestTrue(TEXT("evening light travels east (+X)"), LightDirection(SunOverKolkata(OpeningDay, 1020)).X > 0.5);
-    TestTrue(TEXT("winter midday light comes from the south (-Y)"), LightDirection(SunOverKolkata(Midwinter, 700)).Y > 0.5);
+    TestTrue(TEXT("winter midday light comes from the south (+Y)"), LightDirection(SunOverKolkata(Midwinter, 700)).Y < -0.5);
     TestTrue(TEXT("unit length"), FMath::IsNearlyEqual(Light.Size(), 1.0, 1.0e-6));
 
     const FExposureRange Noon = ExposureFor(60.0);

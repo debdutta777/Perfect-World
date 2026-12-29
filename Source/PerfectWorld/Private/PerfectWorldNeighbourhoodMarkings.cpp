@@ -177,7 +177,20 @@ void NsBuildMarkings(FNsSink& K, FNsContext& Ctx)
         const double Inner = bWestHalf ? Tram.X0 : Tram.X1;
         const double LaneX = 0.5 * (Outer + Inner);
         NsDashes(K, false, LaneX, MainRoad.Y0 + 150.0, MainRoad.Y1 - 150.0, MainClear);
-        const double Dir = bWestHalf ? 1.0 : -1.0; // northbound in the -X half, southbound in the +X half (left-running)
+        // The arrows follow the plan's own lane in this half: left-running, so northbound (-Y) in the -X half and southbound (+Y) in the +X half.
+        double Dir = 0.0;
+        for (const PerfectWorld::NeighbourhoodFeature& F : Ctx.Plan.Features)
+        {
+            if (F.Kind == NsKind::VehicleLane && F.ParentId == "street.nabapara.main" && F.Geometry.size() >= 2 &&
+                (F.Geometry[0].X < MainRoad.CentreX()) == bWestHalf)
+            {
+                Dir = F.Geometry[1].Y > F.Geometry[0].Y ? 1.0 : -1.0;
+            }
+        }
+        if (Dir == 0.0)
+        {
+            continue;
+        }
         for (double Y = MainRoad.Y0 + 1300.0; Y < MainRoad.Y1 - 800.0; Y += 3000.0)
         {
             for (const double Offset : {-0.5, 0.5})

@@ -1048,6 +1048,11 @@ target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/WorldExa
 add_executable(PerfectWorldExamSittingsTests Tests/WorldExamSittingsTests.cpp)
 target_link_libraries(PerfectWorldExamSittingsTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldExamSittingsTests COMMAND PerfectWorldExamSittingsTests ${CMAKE_SOURCE_DIR}/Data/Content)
+# WO-1: the city's compass and map projection (Docs/KOLKATA_CITY_PLAN.md section 3).
+target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/CityFrame.cpp)
+add_executable(PerfectWorldCityFrameTests Tests/CityFrameTests.cpp)
+target_link_libraries(PerfectWorldCityFrameTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldCityFrameTests COMMAND PerfectWorldCityFrameTests)
 # P406B: production examination bindings and pause handoff, without an Unreal map.
 add_executable(PerfectWorldP406BExaminationTests Tests/P406BExaminationTests.cpp)
 target_include_directories(PerfectWorldP406BExaminationTests PRIVATE Source/PerfectWorld/Private)

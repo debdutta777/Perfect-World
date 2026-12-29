@@ -247,8 +247,8 @@ void NeighbourhoodTraffic::Step(std::int64_t day,int ms,std::span<const Neighbou
                     return p.Bounds.X0<c.X1 && c.X0<p.Bounds.X1 && p.Bounds.Y0<c.Y1 && c.Y0<p.Bounds.Y1;}))
                     limit(crossing.StopCm-half,NeighbourhoodVehicleState::YieldingToPedestrians);
             }
-            // Dock the REAR at the stop anchor; the west bus then clears the crossing behind it.
-            const int busCentre=lane.BusCm+half;
+            // Dock the FRONT at the stop anchor; the northbound bus at the west stop then waits clear of the crossing ahead of it.
+            const int busCentre=lane.BusCm-half;
             if(v.Kind==NeighbourhoodVehicleKind::Bus && !s.ServedBus && lane.BusCm>=0)
                 limit(busCentre,NeighbourhoodVehicleState::DwellingAtBusStop);
             limit(leaderTail-NeighbourhoodTrafficGapCm-half,NeighbourhoodVehicleState::Queued);
