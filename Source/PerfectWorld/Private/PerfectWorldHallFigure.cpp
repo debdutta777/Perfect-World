@@ -16,13 +16,13 @@ namespace
 struct FHgKey { float At; FVector Centre; FVector Tip; };
 
 const FHgKey HgLightA[] = {{0.0f, {44, 9, -29}, {0.62, 0.10, 0.70}}, {0.65f, {34, 21, -19}, {0.05, 0.88, 0.46}}, {1.0f, {44, 17, -20}, {0.56, 0.81, 0.10}}, {1.5f, {62, 1, -24}, {0.96, 0.02, -0.26}},
-                           {2.0f, {55, -14, -28}, {0.52, -0.82, -0.24}}, {2.35f, {42, -19, -33}, {0.08, -0.96, -0.22}}, {3.0f, {46, 7, -31}, {0.70, -0.34, 0.63}}};
+                           {2.0f, {55, -14, -28}, {0.52, -0.82, -0.24}}, {2.35f, {42, -19, -33}, {0.08, -0.96, -0.22}}, {3.0f, {39, 15, -33}, {0.84, 0.03, 0.54}}};
 const FHgKey HgLightB[] = {{0.0f, {43, -10, -30}, {0.35, -0.80, 0.30}}, {0.6f, {36, -20, -22}, {0.02, -0.92, 0.38}}, {1.0f, {46, -15, -22}, {0.58, -0.80, 0.06}}, {1.5f, {62, 2, -25}, {0.96, 0.0, -0.27}},
-                           {2.0f, {55, 17, -28}, {0.52, 0.82, -0.22}}, {2.35f, {42, 22, -32}, {0.10, 0.96, -0.18}}, {3.0f, {46, 7, -31}, {0.70, -0.34, 0.63}}};
+                           {2.0f, {55, 17, -28}, {0.52, 0.82, -0.22}}, {2.35f, {42, 22, -32}, {0.10, 0.96, -0.18}}, {3.0f, {39, 15, -33}, {0.84, 0.03, 0.54}}};
 const FHgKey HgLightC[] = {{0.0f, {42, 10, -22}, {0.40, 0.40, 0.80}}, {0.7f, {36, 8, 2}, {-0.42, 0.16, 0.89}}, {1.0f, {44, 5, -2}, {0.34, 0.04, 0.94}}, {1.5f, {64, 0, -20}, {0.95, 0.0, -0.10}},
-                           {2.0f, {60, -2, -38}, {0.84, -0.06, -0.54}}, {2.4f, {54, -2, -44}, {0.78, -0.08, -0.62}}, {3.0f, {46, 7, -31}, {0.70, -0.34, 0.63}}};
+                           {2.0f, {60, -2, -38}, {0.84, -0.06, -0.54}}, {2.4f, {54, -2, -44}, {0.78, -0.08, -0.62}}, {3.0f, {39, 15, -33}, {0.84, 0.03, 0.54}}};
 const FHgKey HgHeavy[] = {{0.0f, {40, 14, -26}, {0.40, 0.50, 0.76}}, {0.45f, {29, 27, -14}, {-0.42, 0.78, 0.46}}, {0.82f, {25, 30, -9}, {-0.64, 0.64, 0.43}}, {1.0f, {42, 22, -15}, {0.42, 0.88, 0.16}},
-                          {1.5f, {70, 0, -27}, {0.96, 0.02, -0.27}}, {2.0f, {60, -20, -31}, {0.36, -0.90, -0.24}}, {2.45f, {40, -27, -36}, {-0.22, -0.94, -0.24}}, {3.0f, {46, 7, -31}, {0.70, -0.34, 0.63}}};
+                          {1.5f, {70, 0, -27}, {0.96, 0.02, -0.27}}, {2.0f, {60, -20, -31}, {0.36, -0.90, -0.24}}, {2.45f, {40, -27, -36}, {-0.22, -0.94, -0.24}}, {3.0f, {39, 15, -33}, {0.84, 0.03, 0.54}}};
 
 template <int32 N>
 FStaffPose HgAlong(const FHgKey (&Keys)[N], const float Phase)
@@ -68,17 +68,22 @@ FStaffPose StancePose(const EStance Stance)
 void FHallFigure::Build(AActor& Owner)
 {
     UMaterialInterface* Skin = Painted(Owner, FColor(146, 98, 70));
-    UMaterialInterface* Shirt = Painted(Owner, FColor(222, 220, 210));
-    UMaterialInterface* Trousers = Painted(Owner, FColor(38, 46, 66));
+    UMaterialInterface* Shirt = SurfaceOr(Owner, TEXT("cloth"), FColor(222, 220, 210));
+    UMaterialInterface* Trousers = SurfaceOr(Owner, TEXT("street_cloth_black"), FColor(38, 46, 66));
     UMaterialInterface* Canvas = SurfaceOr(Owner, TEXT("practice_canvas"), FColor(186, 176, 146));
     UMaterialInterface* Red = SurfaceOr(Owner, TEXT("practice_canvas_red"), FColor(150, 42, 38));
     UMaterialInterface* Black = Painted(Owner, FColor(28, 28, 30));
     const auto Ball = [&Owner](UMaterialInterface* Paint) { return AddShape(Owner, EShape::Ball, FTransform::Identity, Paint); };
     Head = Ball(Skin); Neck = Ball(Skin); Helmet = Ball(Canvas); HelmetBand = AddShape(Owner, EShape::Tube, FTransform::Identity, Red);
-    Chest = Ball(Shirt); Belly = Ball(Shirt); Hips = Ball(Trousers); Pad = Ball(Canvas);
+    Chest = Ball(Shirt); Belly = Ball(Shirt); Hips = Ball(Trousers);
+    // A straight padded vest over the shirt, with two red bands: the hall's own kit.
+    Pad = AddShape(Owner, EShape::Tube, FTransform::Identity, Canvas);
+    for (auto& Band : VestBand) Band = AddShape(Owner, EShape::Tube, FTransform::Identity, Red);
+    Collar = Ball(Shirt);
     for (int32 S = 0; S < 2; ++S)
     {
         UpperArm[S] = Ball(Shirt); ForeArm[S] = Ball(Skin); Sleeve[S] = Ball(Shirt);
+        Deltoid[S] = Ball(Shirt); Fold[S] = AddShape(Owner, EShape::Tube, FTransform::Identity, Shirt);
         Glove[S] = Ball(Canvas); Thumb[S] = Ball(Canvas); Cuff[S] = AddShape(Owner, EShape::Tube, FTransform::Identity, Red);
         Thigh[S] = Ball(Trousers); Shin[S] = Ball(Trousers); Shoe[S] = Ball(Black);
     }
@@ -195,11 +200,11 @@ void FHallFigure::Update(const FFigureView& View, const float DeltaSeconds)
                 Part->SetCastHiddenShadow(true);
             }
         };
-        for (const auto& Part : {Head, Helmet, HelmetBand, Chest, Belly, Hips, Pad, Neck}) Draw(Part, false);
+        for (const auto& Part : {Head, Helmet, HelmetBand, Chest, Belly, Hips, Pad, Neck, Collar, VestBand[0], VestBand[1], Deltoid[0], Deltoid[1]}) Draw(Part, false);
         for (int32 S = 0; S < 2; ++S)
         {
             for (const auto& Part : {Thigh[S], Shin[S], Shoe[S]}) Draw(Part, false);
-            for (const auto& Part : {UpperArm[S], ForeArm[S], Sleeve[S], Glove[S], Thumb[S], Cuff[S]}) Draw(Part, true);
+            for (const auto& Part : {UpperArm[S], ForeArm[S], Sleeve[S], Fold[S], Glove[S], Thumb[S], Cuff[S]}) Draw(Part, true);
         }
         for (const auto& Part : Staff) if (Part.IsValid()) Part->SetVisibility(bAllVisible && !View.bLamp);
         for (const auto& Part : Lamp) if (Part.IsValid()) Part->SetVisibility(bAllVisible && View.bLamp);
@@ -323,7 +328,12 @@ void FHallFigure::Update(const FFigureView& View, const float DeltaSeconds)
         const FVector Wrist = Hands[S] - Fore * 7.0;
         Limb(UpperArm[S].Get(), Shoulder, Elbow, 11.5f, 1.2f);
         Limb(ForeArm[S].Get(), Elbow, Wrist, 8.6f, 1.14f);
-        Limb(Sleeve[S].Get(), Shoulder + (Elbow - Shoulder) * 0.35, Elbow + Fore * 5.0, 12.4f, 1.1f);
+        // A white school sleeve, rolled up below the elbow.
+        const double Rolled = 11.0;
+        Limb(Sleeve[S].Get(), Elbow - Fore * 9.0, Elbow + Fore * (Rolled + 4.0), 11.4f, 1.1f);
+        if (Fold[S].IsValid()) Fold[S]->SetWorldTransform(FTransform(FRotationMatrix::MakeFromZ(Fore).ToQuat(), Elbow + Fore * Rolled, FVector(0.104, 0.104, 0.045)));
+        if (Deltoid[S].IsValid()) Deltoid[S]->SetWorldTransform(FTransform(Shoulder + (Elbow - Shoulder) * 0.12));
+        if (Deltoid[S].IsValid()) Deltoid[S]->SetWorldScale3D(FVector(0.155));
         const FVector Knuckle = View.bLamp ? Across : Grip;
         const FQuat Palm = FRotationMatrix::MakeFromXZ(Fore, Knuckle).ToQuat();
         if (Glove[S].IsValid()) Glove[S]->SetWorldTransform(FTransform(Palm, Hands[S] - Fore * 1.5, FVector(0.115, 0.092, 0.112)));
@@ -345,11 +355,17 @@ void FHallFigure::Update(const FFigureView& View, const float DeltaSeconds)
     Place(Helmet, Skull + FVector(0.0, 0.0, 4.5) - Front * 1.2, FVector(23.5, 20.5, 21.0));
     Place(HelmetBand, Skull + FVector(0.0, 0.0, 6.5) - Front * 1.2, FVector(23.6, 20.8, 2.6));
     Place(Neck, Skull - FVector(0.0, 0.0, 14.0) - Front * 1.0, FVector(11.0, 10.5, 15.0));
-    Limb(Chest.Get(), Breast + FVector(0.0, 0.0, 20.0), Breast - FVector(0.0, 0.0, 20.0), 34.0f, 1.12f);
-    if (Chest.IsValid()) Chest->SetWorldTransform(FTransform(Upright, Breast, FVector(23.0, 39.0, 48.0) / 100.0));
-    Place(Pad, Breast + Front * 2.0 - FVector(0.0, 0.0, 2.0), FVector(25.0, 34.0, 40.0));
-    if (Belly.IsValid()) Belly->SetWorldTransform(FTransform(Upright, (Breast + Hip) * 0.5 - FVector(0.0, 0.0, 4.0), FVector(21.0, 31.0, 38.0) / 100.0));
-    Place(Hips, Hip, FVector(24.0, 33.0, 25.0));
+    // The trunk bends from the hips to the chest; the vest lies along it.
+    const FQuat Trunk = FRotationMatrix::MakeFromZX((Breast + FVector(0.0, 0.0, 20.0) - Hip).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector), Front).ToQuat();
+    const auto Along = [&Trunk](const TWeakObjectPtr<UStaticMeshComponent>& Part, const FVector& At, const FVector& Size) { if (Part.IsValid()) Part->SetWorldTransform(FTransform(Trunk, At, Size / 100.0)); };
+    const FVector Up = Trunk.GetUpVector();
+    Along(Chest, Breast + Up * 7.0, FVector(22.0, 39.0, 30.0));
+    Along(Pad, Breast - Up * 5.0, FVector(25.0, 34.5, 34.0));
+    Along(VestBand[0], Breast + Up * 5.5, FVector(25.6, 35.1, 2.6));
+    Along(VestBand[1], Breast - Up * 15.5, FVector(25.6, 35.1, 2.6));
+    Along(Collar, Breast + Up * 19.0, FVector(17.0, 20.0, 10.0));
+    Along(Belly, Hip + Up * 10.0, FVector(22.0, 31.5, 34.0));
+    Place(Hips, Hip - FVector(0.0, 0.0, 1.0), FVector(23.5, 32.5, 27.0));
     for (int32 S = 0; S < 2; ++S)
     {
         const double Side = S == 0 ? -1.0 : 1.0;

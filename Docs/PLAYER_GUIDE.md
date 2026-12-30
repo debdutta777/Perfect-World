@@ -84,14 +84,14 @@ The table below lists the default key bindings for keyboard and gamepad.
 | Inventory | `inventory` | Interface | I | D-Pad Down | Yes |
 | Strike, hold for heavy; or light the lamp | `fight_attack` | Practice hall | Left Mouse Button | RT | Yes |
 | Guard and parry | `fight_guard` | Practice hall | Right Mouse Button | LT | Yes |
-| Dodge | `fight_dodge` | Practice hall | Space Bar | A (Bottom Face Button) | Yes |
+| Dodge | `fight_dodge` | Practice hall | Left Ctrl | B (Right Face Button) | Yes |
 | Lay the wedge, or change tools | `fight_tool` | Practice hall | E | X (Left Face Button) | Yes |
 | Keep the eyes on it | `fight_lock` | Practice hall | Q | Right Stick Click (R3) | Yes |
 
 The practice hall keys work only in the hall, so they may be the same as a walking key. The hall also uses the four movement keys, Run (there it slows you to a walk) and Toggle Camera.
 
 ### Practice Hall (Test Mode)
-- **Start:** choose **Practice hall (test mode)** on the title, or start the game with `-PWPracticeHall`. It is not part of any life and saves nothing.
+- **Start:** choose **Practice hall (test)** on the title, or start the game with `-PWPracticeHall`. It is not part of any life and saves nothing.
 - **The floor:** four fights in one yard: a Chalk Runner, a Slate Ram, both together, and the Old Roller. Every attack is announced by the body, by a sound and by a line of text with the time that is left.
 - **Two ways:** the padded bamboo, or the lens lamp and a wedge without one strike. Both can reach the same score. Change tools before the first fight or between two fights.
 - **Falls:** a fall costs points and starts the same fight again. The fourth fall ends the turn.

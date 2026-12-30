@@ -93,5 +93,6 @@ private:
     TArray<FMark> Marks;
     TArray<FVector2f> LightStates; // seconds left, seconds in all
     TArray<float> LightPower;
+    FVector LastEye = FVector::ZeroVector;
     int32 SpeckAt = 0, ChipAt = 0, MarkAt = 0, LightAt = 0;
 };

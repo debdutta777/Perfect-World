@@ -234,7 +234,7 @@ TSharedRef<SWidget> SPWTitleScreen::BuildMainView()
         const FSimpleDelegate Hall = OnPracticeHall;
         Menu->AddSlot().AutoHeight().Padding(0, 0, 0, 2)
         [SNew(SBox).Tag(TEXT("TitlePracticeHall"))
-            [MakeRow(LOCTEXT("PracticeHall", "Practice hall (test mode)"), PWUI::EButtonKind::TextRow, FOnClicked::CreateLambda([Hall]() { Hall.ExecuteIfBound(); return FReply::Handled(); }))]];
+            [MakeRow(LOCTEXT("PracticeHall", "Practice hall (test)"), PWUI::EButtonKind::TextRow, FOnClicked::CreateLambda([Hall]() { Hall.ExecuteIfBound(); return FReply::Handled(); }))]];
     }
     Menu->AddSlot().AutoHeight().Padding(0, 0, 0, 2)
     [MakeRow(LOCTEXT("Settings", "Settings"), PWUI::EButtonKind::TextRow, FOnClicked::CreateLambda([Settings]() { Settings.ExecuteIfBound(); return FReply::Handled(); }))];

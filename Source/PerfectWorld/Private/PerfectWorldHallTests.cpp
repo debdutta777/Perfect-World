@@ -10,6 +10,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Engine/World.h"
+#include "GameFramework/InputSettings.h"
 #include "PerfectWorldHallEffects.h"
 #include "PerfectWorldHallMode.h"
 #include "PerfectWorldHallPawn.h"
@@ -157,6 +158,20 @@ bool FHallSoundTest::RunTest(const FString& Parameters)
     return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHallMouseTest, "PerfectWorld.Hall.AHandsWidthOfMouseTurnsTheStudentRound", PWHallTest::Flags)
+bool FHallMouseTest::RunTest(const FString& Parameters)
+{
+    // The engine scales the mouse before the hall sees it. An ordinary mouse gives 800 to 1600 counts an inch, so two inches must turn
+    // somewhere between a quarter and a whole circle at the setting the game starts with.
+    const UInputSettings* Settings = GetDefault<UInputSettings>();
+    float Scale = 0.0f;
+    for (const FInputAxisConfigEntry& Entry : Settings->AxisConfig) if (Entry.AxisKeyName == EKeys::MouseX.GetFName()) Scale = Entry.AxisProperties.Sensitivity;
+    TestTrue(TEXT("the engine's own scale is known"), Scale > 0.0f);
+    const float PerCount = APWHallPawn::MouseDegrees * Scale * (Settings->bEnableFOVScaling ? Settings->FOVScale * 88.0f : 1.0f);
+    TestTrue(FString::Printf(TEXT("1600 counts turn %.0f degrees"), PerCount * 1600.0f), PerCount * 1600.0f > 90.0f && PerCount * 1600.0f < 360.0f);
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHallKeysTest, "PerfectWorld.Hall.KeysShareOnlyWithWhatIsNeverReadBesideThem", PWHallTest::Flags)
 bool FHallKeysTest::RunTest(const FString& Parameters)
 {
@@ -175,6 +190,7 @@ bool FHallKeysTest::RunTest(const FString& Parameters)
         for (int32 D = 0; D < KbDeviceCount; ++D)
         {
             const FKey Key = Default.Get(static_cast<EKbAction>(A), static_cast<EKbDevice>(D));
+            if (Key == EKeys::Gamepad_Left2D) continue; // the stick, which all four ways of walking share and nobody can change
             EKbAction Holder = EKbAction::Count;
             TestFalse(FString::Printf(TEXT("the default of %s collides with nothing"), KbInfo(static_cast<EKbAction>(A)).Id), Key.IsValid() && Default.FindHolder(static_cast<EKbAction>(A), static_cast<EKbDevice>(D), Key, Holder));
         }

@@ -239,8 +239,10 @@ void UPWHallEffects::Impact(const FVector& At, const FVector& Along, const float
     Star.At = At;
     Star.Speed = FVector::ZeroVector;
     Star.Life = 0.13f + 0.05f * Strength;
-    Star.Size = 34.0f + 42.0f * Strength;
-    Star.Grow = 190.0f;
+    // Near the eye a star is drawn smaller: it marks the blow, it must not hide what comes next.
+    const float Near = FMath::Clamp(static_cast<float>(FVector::Dist(At, LastEye)) / 260.0f, 0.22f, 1.0f);
+    Star.Size = (34.0f + 42.0f * Strength) * Near;
+    Star.Grow = 190.0f * Near;
     Star.Roll = FMath::FRandRange(0.0f, 360.0f);
     Star.Alpha = 0.95f;
     Star.Nits = RoomNits * 5.0f;
@@ -307,6 +309,7 @@ void UPWHallEffects::Flash(const FVector& At, const float Candela, const FLinear
 
 void UPWHallEffects::Advance(const float DeltaSeconds, const FVector& Eye)
 {
+    LastEye = Eye;
     for (int32 I = Playing.Num() - 1; I >= 0; --I)
     {
         Playing[I].Left -= DeltaSeconds;
@@ -353,7 +356,7 @@ void UPWHallEffects::Advance(const float DeltaSeconds, const FVector& Eye)
         {
             const FVector Along = Speck.Speed.GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
             Basis = FRotationMatrix::MakeFromXZ(Along, ToEye);
-            Scale = FVector(FMath::Max(3.0, Speck.Speed.Size() * 0.022), Speck.Size, 100.0) / 100.0;
+            Scale = FVector(FMath::Max(2.0, Speck.Speed.Size() * 0.016), Speck.Size, 100.0) / 100.0;
         }
         else
         {
@@ -370,6 +373,7 @@ void UPWHallEffects::Advance(const float DeltaSeconds, const FVector& Eye)
         else
         {
             Alpha *= 1.0f - Share * Share;
+            if (Speck.Look == ELook::Streak) Alpha *= static_cast<float>(FMath::Clamp((FVector::Dist(Eye, Speck.At) - 25.0) / 60.0, 0.0, 1.0));
         }
         FLinearColor Tint = Speck.Colour * Speck.Nits;
         Tint.A = Alpha;

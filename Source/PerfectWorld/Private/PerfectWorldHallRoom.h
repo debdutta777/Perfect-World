@@ -7,6 +7,7 @@ class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UPrimitiveComponent;
 class URectLightComponent;
+class UDirectionalLightComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
 
@@ -33,6 +34,8 @@ public:
     void SetRack(bool bBambooInRack, bool bLampInRack);
     void SetScoreText(const FString& Lines);
     void Update(float DeltaSeconds, bool bReducedMotion);
+    /** Turns the fill light, which falls on the mock-ups alone, with the view: dark slate keeps its shape from every side. */
+    void AimFill(float ViewYaw);
     bool IsBuilt() const { return bBuilt; }
     int32 KitPieces() const { return Pieces; }
 
@@ -46,6 +49,7 @@ private:
     TWeakObjectPtr<UStaticMeshComponent> Leaf;
     TWeakObjectPtr<UPrimitiveComponent> WayOutDark, WayOutLit;
     TWeakObjectPtr<URectLightComponent> DoorLight;
+    TWeakObjectPtr<UDirectionalLightComponent> Fill;
     TWeakObjectPtr<UTextRenderComponent> Score;
     TArray<TWeakObjectPtr<UStaticMeshComponent>> Strips;
     FTransform LeafShut;

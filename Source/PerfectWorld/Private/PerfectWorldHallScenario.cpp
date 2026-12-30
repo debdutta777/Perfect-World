@@ -89,8 +89,8 @@ struct FHsHands
             return;
         }
         const float Limit = Fastest * Dt;
-        if (FMath::Abs(Yaw) > 0.05f) Axis(EKeys::MouseX, FMath::Clamp(Yaw, -Limit, Limit) / (APWHallPawn::MouseDegrees * Pawn.GetSensitivity()), Dt);
-        if (FMath::Abs(Pitch) > 0.3f) Axis(EKeys::MouseY, FMath::Clamp(Pitch * 0.2f, -Limit, Limit) / (APWHallPawn::MouseDegrees * Pawn.GetSensitivity()), Dt);
+        if (FMath::Abs(Yaw) > 0.05f) Axis(EKeys::MouseX, FMath::Clamp(Yaw, -Limit, Limit) / Pawn.DegreesPerMouseCount(), Dt);
+        if (FMath::Abs(Pitch) > 0.3f) Axis(EKeys::MouseY, FMath::Clamp(Pitch * 0.2f, -Limit, Limit) / Pawn.DegreesPerMouseCount(), Dt);
     }
     /** Walks toward a heading (the core's angle). With keys only eight ways are possible; the rest is returned, to be turned by. */
     float Walk(const APWHallPawn& Pawn, const int32 HeadingDeci, const bool bGo, const float Dt)
@@ -132,6 +132,7 @@ struct FHsRun
     float Turned = 0.0f;
     int32 WaitShot = 0;
     FString NextShot;
+    FString LastStage; // the fight that was last on, for what is seen just after it
 
     void Want(const UPWAcceptanceSubsystem&, const FString& Name) { if (!Taken.Contains(Name)) { Taken.Add(Name); Asked.Add(Name); } }
     /** The same, a few frames later, when the dust is up. */
@@ -242,7 +243,8 @@ void HsWatch(const UPWAcceptanceSubsystem& Sub, FHsRun& R, const APWHallYard& Ya
     using Kind = CombatEventKind;
     const HallRun& Run = Yard.GetRun();
     static const TCHAR* const Names[] = {TEXT("1_runner"), TEXT("2_ram"), TEXT("3_pair"), TEXT("4_roller")};
-    const FString Stage = Names[FMath::Clamp(static_cast<int32>(Run.Stage), 0, 3)];
+    if (IsHallFighting(Run) || R.LastStage.IsEmpty()) R.LastStage = Names[FMath::Clamp(static_cast<int32>(Run.Stage), 0, 3)];
+    const FString Stage = R.LastStage;
     if (IsHallFighting(Run))
     {
         for (std::size_t I = 1; I <= Run.Fight.Definition.OpponentCount; ++I)
@@ -358,6 +360,42 @@ FStepDef HsEnd(const TSharedRef<FHsRun>& R)
         if (Run.Outcome != HallOutcome::Cleared) return FStepOutcome::Fail(TEXT("the floor was not cleared"));
         if (R->bLamp && Run.HitsLanded != 0) return FStepOutcome::Fail(TEXT("a strike was made on the way without one"));
         return FStepOutcome::Pass(FString::Printf(TEXT("score %d (fights %d, team %d, control %d, time %d), %d falls, %d hits taken, %d landed; %s"), S.Total, S.Objective, S.Team, S.Control, S.Time, Run.Falls, Run.HitsTaken, Run.HitsLanded, *R->FrameWords()));
+    };
+    return Def;
+}
+
+/** Stands still, eyes on the mock-up, until four falls have ended the turn; then begins again with the strike key. */
+FStepDef HsFalls(const TSharedRef<FHsRun>& R)
+{
+    FStepDef Def;
+    Def.Name = TEXT("four_falls");
+    Def.TimeoutSeconds = 200.0;
+    Def.Run = [R](UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt) -> FStepOutcome
+    {
+        const APWHallYard* Yard = HsYard(Sub);
+        const APWHallPawn* Pawn = HsPawn(Sub);
+        if (Yard == nullptr || Pawn == nullptr) return FStepOutcome::Fail(TEXT("the yard is gone"));
+        const HallRun& Run = Yard->GetRun();
+        Rt.Note = FString::Printf(TEXT("outcome %d, falls %d, hits taken %d"), static_cast<int32>(Run.Outcome), Run.Falls, Run.HitsTaken);
+        R->Pictures(Sub);
+        if (Rt.Phase == 0)
+        {
+            if (IsHallFighting(Run))
+            {
+                R->Hands.Turn(*Pawn, APWHallYard::ToYaw(CombatFacing(Yard->GetBody(), Run.Fight.Fighters[1].Position)), -4.0f, FMath::Min(static_cast<float>(Rt.Dt), 0.1f), 240.0f);
+                if (Run.HitsTaken > 0) R->WantSoon(TEXT("hurt"), 3);
+            }
+            else if (Run.Falls > 0) R->WantSoon(TEXT("fallen"), 40);
+            if (Run.Outcome == HallOutcome::Running) return FStepOutcome::Wait();
+            if (Run.Outcome != HallOutcome::FellOut || Run.Falls != 4) return FStepOutcome::Fail(TEXT("not the end that was expected. ") + Rt.Note);
+            Rt.NextPhase();
+            return FStepOutcome::Wait();
+        }
+        if (Rt.Phase == 1 && Rt.InPhase() > 2.0) { R->Want(Sub, TEXT("fell_out")); Rt.NextPhase(); return FStepOutcome::Wait(); }
+        if (Rt.Phase == 2 && R->PicturesDone()) { R->Hands.Hold(EKbAction::FightAttack, true); Rt.NextPhase(); return FStepOutcome::Wait(); }
+        if (Rt.Phase == 3 && Rt.InPhase() > 0.08) { R->Hands.Hold(EKbAction::FightAttack, false); Rt.NextPhase(); return FStepOutcome::Wait(); }
+        if (Rt.Phase == 4 && Run.Outcome == HallOutcome::Running && Run.Falls == 0) return FStepOutcome::Pass(TEXT("four falls ended the turn; the strike key began a new one"));
+        return FStepOutcome::Wait();
     };
     return Def;
 }
@@ -491,5 +529,13 @@ void AppendPracticeHallLampSteps(TArray<FStepDef>& OutSteps)
     OutSteps.Add(HsFight(R, TEXT("fight_3_pair"), 2));
     OutSteps.Add(HsFight(R, TEXT("fight_4_roller"), 3));
     OutSteps.Add(HsEnd(R));
+}
+
+void AppendPracticeHallFallsSteps(TArray<FStepDef>& OutSteps)
+{
+    const TSharedRef<FHsRun> R = MakeShared<FHsRun>();
+    OutSteps.Add(HsHallReady(R));
+    OutSteps.Add(HsPress(R, TEXT("begin"), EKbAction::FightAttack, HsStarted));
+    OutSteps.Add(HsFalls(R));
 }
 } // namespace PWAcceptance

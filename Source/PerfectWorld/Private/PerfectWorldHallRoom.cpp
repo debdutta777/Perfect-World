@@ -21,7 +21,7 @@ namespace
 {
 constexpr double HmWall = 330.0;   // the height of the kit's wall pieces
 constexpr double HmAlongX = RoomHalfX * 2.0 / 7.0, HmAlongY = RoomHalfY * 2.0 / 5.0; // seven and five pieces
-constexpr float HmEv = 7.2f;       // the hall is lit at one brightness: nothing hides in a change of exposure
+constexpr float HmEv = 6.9f;       // the hall is lit at one brightness: nothing hides in a change of exposure
 
 } // namespace
 
@@ -313,7 +313,20 @@ void FHallRoom::Lights(AActor& Owner)
     Sun->SetIntensity(5200.0f);
     Sun->SetLightColor(FLinearColor(1.0f, 0.88f, 0.70f));
     Sun->SetVolumetricScatteringIntensity(1.6f);
+    Sun->ForwardShadingPriority = 1;
     Sun->RegisterComponent();
+    // Slate is nearly black. A soft light from over the student's shoulder falls on lighting channel 1, which only the mock-ups are on.
+    UDirectionalLightComponent* Soft = NewObject<UDirectionalLightComponent>(&Owner);
+    Start(Soft, FVector::ZeroVector, FRotator(-30.0, 30.0, 0.0));
+    Soft->SetIntensity(420.0f);
+    Soft->SetLightColor(FLinearColor(1.0f, 0.94f, 0.84f));
+    Soft->SetLightingChannels(false, true, false);
+    Soft->SetCastShadows(false);
+    Soft->SetVolumetricScatteringIntensity(0.0f);
+    Soft->SetIndirectLightingIntensity(0.0f);
+    Soft->ForwardShadingPriority = 0;
+    Soft->RegisterComponent();
+    Fill = Soft;
     for (int32 I = 1; I < 7; I += 2)
     {
         const FVector Window(-RoomHalfX + HmAlongX * (I + 0.5), -RoomHalfY + 4.0, 166.0);
@@ -350,7 +363,7 @@ void FHallRoom::Lights(AActor& Owner)
             URectLightComponent* Lamp = NewObject<URectLightComponent>(&Owner);
             Start(Lamp, At - FVector(0.0, 0.0, 12.0), FRotator(-90.0, 0.0, 0.0));
             Lamp->SetIntensityUnits(ELightUnits::Candelas);
-            Lamp->SetIntensity(330.0f);
+            Lamp->SetIntensity(400.0f);
             Lamp->SetSourceWidth(8.0f);
             Lamp->SetSourceHeight(118.0f);
             Lamp->SetAttenuationRadius(1300.0f);
@@ -394,9 +407,17 @@ void FHallRoom::Lights(AActor& Owner)
     S.bOverride_VignetteIntensity = true;
     S.VignetteIntensity = 0.32f;
     S.bOverride_MotionBlurAmount = S.bOverride_MotionBlurMax = true;
-    S.MotionBlurAmount = 0.28f;
-    S.MotionBlurMax = 3.0f;
+    S.MotionBlurAmount = 0.18f;
+    S.MotionBlurMax = 1.6f;
     Eye->RegisterComponent();
+}
+
+void FHallRoom::AimFill(const float ViewYaw)
+{
+    if (Fill.IsValid())
+    {
+        Fill->SetWorldRotation(FRotator(-30.0, ViewYaw + 34.0, 0.0));
+    }
 }
 
 void FHallRoom::SetRack(const bool bBamboo, const bool bLamp)

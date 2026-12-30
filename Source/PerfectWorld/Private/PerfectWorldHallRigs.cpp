@@ -251,6 +251,7 @@ void FHallRig::Build(AActor& Owner, const EBeing InBeing)
             PinGone.Add(false);
         }
     }
+    for (const auto& List : {Parts, Pins}) for (const auto& Part : List) if (Part.IsValid()) Part->SetLightingChannels(true, true, false);
     SetVisible(false);
 }
 

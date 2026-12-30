@@ -39,7 +39,7 @@ const TArray<FKbActionInfo>& KbTable()
         Add(EKbAction::Inventory, TEXT("inventory"), EKbGroup::Interface, EKeys::I, EKeys::Gamepad_DPad_Down, true, true); // R88
         Add(EKbAction::FightAttack, TEXT("fight_attack"), EKbGroup::Fight, EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger, true, true);
         Add(EKbAction::FightGuard, TEXT("fight_guard"), EKbGroup::Fight, EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger, true, true);
-        Add(EKbAction::FightDodge, TEXT("fight_dodge"), EKbGroup::Fight, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom, true, true);
+        Add(EKbAction::FightDodge, TEXT("fight_dodge"), EKbGroup::Fight, EKeys::LeftControl, EKeys::Gamepad_FaceButton_Right, true, true);
         Add(EKbAction::FightTool, TEXT("fight_tool"), EKbGroup::Fight, EKeys::E, EKeys::Gamepad_FaceButton_Left, true, true);
         Add(EKbAction::FightLock, TEXT("fight_lock"), EKbGroup::Fight, EKeys::Q, EKeys::Gamepad_RightThumbstick, true, true);
         return Built;

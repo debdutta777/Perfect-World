@@ -137,7 +137,7 @@ private:
     TWeakObjectPtr<UStaticMeshComponent> LaidWedge;
     TWeakObjectPtr<APWHallPawn> Student;
 
-    bool bReady = true, bMenu = false, bLock = false;
+    bool bReady = true, bMenu = false, bLock = false, bDoorOpen = false;
     bool bBeginAsked = false;
     int32 LampAsked = 0, WedgeAsked = 0; // ticks a press is still remembered, like the core's own buffer
     float MsLeft = 0.0f;

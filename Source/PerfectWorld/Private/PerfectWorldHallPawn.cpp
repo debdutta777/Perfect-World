@@ -6,6 +6,8 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerInput.h"
+#include "GameFramework/InputSettings.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
@@ -192,6 +194,18 @@ void APWHallPawn::OnLook(const FInputActionValue& Value)
         const FVector2D Counts = Value.Get<FVector2D>();
         SetView(ViewYaw + static_cast<float>(Counts.X) * MouseDegrees * Sensitivity, ViewPitch + static_cast<float>(Counts.Y) * MouseDegrees * Sensitivity);
     }
+}
+
+float APWHallPawn::DegreesPerMouseCount() const
+{
+    const APlayerController* Player = Cast<APlayerController>(GetController());
+    if (Player == nullptr || Player->PlayerInput == nullptr)
+    {
+        return MouseDegrees * Sensitivity;
+    }
+    const UInputSettings* Settings = GetDefault<UInputSettings>();
+    const float View = Settings->bEnableFOVScaling && Player->PlayerCameraManager ? Settings->FOVScale * Player->PlayerCameraManager->GetFOVAngle() : 1.0f;
+    return FMath::Max(MouseDegrees * Sensitivity * Player->PlayerInput->GetMouseSensitivityX() * View, 0.001f);
 }
 
 void APWHallPawn::OnLookStick(const FInputActionValue& Value)

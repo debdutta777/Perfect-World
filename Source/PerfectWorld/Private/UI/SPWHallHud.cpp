@@ -132,7 +132,8 @@ TSharedRef<SWidget> SPWHallHud::BuildReadyCard()
     }
     Row(KeyLine(HhKey(EKbAction::FightDodge, bPad), LOCTEXT("KDodge", "Dodge the way you are going, or straight back")), 5.0f);
     Row(KeyLine(HhMoveKeys(bPad), FText::Format(LOCTEXT("KMove", "Move. {0} slows you to a walk"), HhKey(EKbAction::Run, bPad))), 5.0f);
-    Row(KeyLine(FText::Format(LOCTEXT("KTwo", "{0}   {1}"), HhKey(EKbAction::ToggleCamera, bPad), HhKey(EKbAction::FightLock, bPad)), LOCTEXT("KCam", "First or third person, and keep the eyes on it")), 5.0f);
+    Row(KeyLine(HhKey(EKbAction::ToggleCamera, bPad), LOCTEXT("KCam", "First or third person")), 5.0f);
+    Row(KeyLine(HhKey(EKbAction::FightLock, bPad), LOCTEXT("KLock", "Keep the eyes on it")), 5.0f);
     if (!bLamp) Row(KeyLine(HhKey(EKbAction::FightTool, bPad), LOCTEXT("KSwap", "Take the lamp and the wedge from the rack instead")), 5.0f);
     else Row(Words(FText::Format(LOCTEXT("KBack", "{0} here and between fights: change back to the bamboo."), HhKey(EKbAction::FightTool, bPad)), 15, Style.TextSecondary, false, true), 6.0f);
     Row(PWUI::MakeRule(), 14.0f);
@@ -357,7 +358,7 @@ int32 SPWHallHud::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeome
             const FPWHallFoeView& Foe = View.Foes[I];
             const float Wide = Foe.bBoss ? 560.0f : Many == 2 ? 250.0f : 340.0f;
             const float Left = Many == 2 ? Mid + (I == 0 ? -Wide - 14.0f : 14.0f) : Mid - Wide * 0.5f;
-            const float Y = 30.0f + 23.0f * Text;
+            const float Y = 33.0f + (Foe.bBoss ? 28.0f : 25.0f) * Text;
             Pen.Text(Foe.bGone ? FText::Format(LOCTEXT("Gone", "{0}: broken"), Foe.Name) : Foe.bLate ? FText::Format(LOCTEXT("Late", "{0}: faster now, and twice"), Foe.Name) : Foe.Name, Left, 29.0f, Foe.bBoss ? 18 : 16, Foe.bGone ? Soft : White, 0.0f, true);
             Pen.Meter(Left, Y, Wide, Foe.bBoss ? 13.0f : 9.0f, Foe.Resolve, FoeTrail[FMath::Min(I, 1)], Slate);
             // Pins: a filled square is in, an empty frame is out.
@@ -379,7 +380,7 @@ int32 SPWHallHud::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeome
         // ---- the warning: under the middle of the sight, always in the same place
         if (View.bTell)
         {
-            const float Bw = 330.0f, By = H * 0.69f, Bx = Mid - Bw * 0.5f;
+            const float Bw = 330.0f, By = H * 0.80f, Bx = Mid - Bw * 0.5f;
             const FVector2f Name = Pen.Measure(View.TellName, 21, true), Say = Pen.Measure(View.TellAdvice, 16, false);
             const float Pw = FMath::Max3(Name.X, Say.X, Bw) + 44.0f;
             Pen.Box(Mid - Pw * 0.5f, By - Name.Y - 14.0f, Pw, Name.Y + Say.Y + 44.0f, FLinearColor(0.012f, 0.014f, 0.018f, 0.66f));
@@ -403,8 +404,8 @@ int32 SPWHallHud::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeome
             FLinearColor C = White;
             C.A = View.MessageShare;
             const FVector2f Wide = Pen.Measure(View.Message, 19, true);
-            Pen.Box(Mid - Wide.X * 0.5f - 20.0f, H * 0.69f - Wide.Y - 12.0f, Wide.X + 40.0f, Wide.Y + 14.0f, FLinearColor(0.012f, 0.014f, 0.018f, 0.55f * View.MessageShare));
-            Pen.Text(View.Message, Mid, H * 0.69f - Wide.Y - 5.0f, 19, C, 0.5f, true);
+            Pen.Box(Mid - Wide.X * 0.5f - 20.0f, H * 0.80f - Wide.Y - 12.0f, Wide.X + 40.0f, Wide.Y + 14.0f, FLinearColor(0.012f, 0.014f, 0.018f, 0.55f * View.MessageShare));
+            Pen.Text(View.Message, Mid, H * 0.80f - Wide.Y - 5.0f, 19, C, 0.5f, true);
         }
 
         // ---- what lies open: brackets round the place, closing with the time

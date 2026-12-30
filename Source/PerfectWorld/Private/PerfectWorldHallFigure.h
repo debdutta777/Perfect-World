@@ -16,8 +16,8 @@ namespace PWHall
 /** The bamboo before the eyes: X ahead, Y to the right, Z up, in cm from the eye. Tip is the way its upper end points. */
 struct FStaffPose
 {
-    FVector Centre = FVector(46.0, 7.0, -31.0);
-    FVector Tip = FVector(0.70, -0.34, 0.63);
+    FVector Centre = FVector(39.0, 15.0, -33.0); // the padded end stands beside the sight, never in it
+    FVector Tip = FVector(0.84, 0.03, 0.54);
 };
 
 enum class EStance : uint8 { Ready, Swing, Guard, Dodge, Stagger, Lay, Down };
@@ -59,8 +59,8 @@ private:
     void Limb(UStaticMeshComponent* Part, const FVector& A, const FVector& B, float ThickA, float Bulge = 1.12f) const;
     void Bend(const FVector& From, const FVector& To, float LengthA, float LengthB, const FVector& Hint, FVector& OutJoint) const;
 
-    TWeakObjectPtr<UStaticMeshComponent> Head, Helmet, HelmetBand, Chest, Belly, Hips, Pad, Neck;
-    TWeakObjectPtr<UStaticMeshComponent> UpperArm[2], ForeArm[2], Sleeve[2], Glove[2], Thumb[2], Cuff[2], Thigh[2], Shin[2], Shoe[2];
+    TWeakObjectPtr<UStaticMeshComponent> Head, Helmet, HelmetBand, Chest, Belly, Hips, Pad, Neck, Collar, VestBand[2];
+    TWeakObjectPtr<UStaticMeshComponent> UpperArm[2], ForeArm[2], Deltoid[2], Sleeve[2], Fold[2], Glove[2], Thumb[2], Cuff[2], Thigh[2], Shin[2], Shoe[2];
     TArray<TWeakObjectPtr<UStaticMeshComponent>> Staff, Lamp, Wedge; // the kit's mesh, or a few shapes
     TArray<FTransform> StaffShape, LampShape, WedgeShape;
     TWeakObjectPtr<UStaticMeshComponent> Shutter;

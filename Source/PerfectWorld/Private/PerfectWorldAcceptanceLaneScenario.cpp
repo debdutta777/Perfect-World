@@ -509,6 +509,7 @@ bool BuildScenario(const FString& Name, TArray<FStepDef>& OutSteps)
         {TEXT("crowd_round7"), AppendCrowdRound7Steps},
         {TEXT("practice_hall"), AppendPracticeHallSteps},
         {TEXT("practice_hall_lamp"), AppendPracticeHallLampSteps},
+        {TEXT("practice_hall_falls"), AppendPracticeHallFallsSteps},
         {TEXT("stationery_shift"), AppendStationeryShiftSteps}};
     for (const auto& R88Scenario : R88Scenarios)
         if (Name == R88Scenario.Name) { R88Scenario.Append(OutSteps); return true; }

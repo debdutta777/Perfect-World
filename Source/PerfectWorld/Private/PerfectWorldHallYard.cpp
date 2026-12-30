@@ -256,7 +256,14 @@ void APWHallYard::Advance(const float DeltaSeconds, const FPWHallPresses& Presse
     const bool bStill = UPerfectWorldPresentationSettings::Get().IsReducedMotion();
     ShowFoes(Shown, Alpha);
     ShowPlayer(Shown, Alpha, Presses, ViewYaw);
-    Room.SetDoor((IsHallFighting(Run) && IsCombatExitOpen(Run.Fight)) || Run.Outcome == HallOutcome::Cleared);
+    const bool bDoorNow = (IsHallFighting(Run) && IsCombatExitOpen(Run.Fight)) || Run.Outcome == HallOutcome::Cleared;
+    if (bDoorNow != bDoorOpen)
+    {
+        bDoorOpen = bDoorNow;
+        Effects->Play(EPWHallSound::Door, ToRoom({7300, 0}, 110.0), 0.9f, bDoorNow ? 1.0f : 0.85f);
+    }
+    Room.SetDoor(bDoorNow);
+    Room.AimFill(ViewYaw);
     Room.Update(Shown, bStill);
     Effects->Advance(Shown, Student.IsValid() ? Student->CameraLocation() : EyeShown);
     MessageLeft = FMath::Max(0.0f, MessageLeft - Shown);
@@ -509,8 +516,8 @@ void APWHallYard::OnCombatEvent(const CombatEvent& Event)
         break;
     case CombatEventKind::Parried:
         Effects->Play(EPWHallSound::Parry, EyeShown + Toward * 60.0, 1.0f);
-        Effects->Sparks(EyeShown + Toward * 62.0 - FVector(0.0, 0.0, 14.0), -Toward + FVector(0.0, 0.0, 0.7), 26);
-        Effects->Impact(EyeShown + Toward * 70.0 - FVector(0.0, 0.0, 12.0), Toward, 0.8f, true);
+        Effects->Sparks(EyeShown + Toward * 80.0 - FVector(0.0, 0.0, 22.0), Toward * 0.3 + FVector(0.0, 0.0, 0.9), 22);
+        Effects->Impact(EyeShown + Toward * 84.0 - FVector(0.0, 0.0, 22.0), Toward, 0.7f, true);
         Effects->Flash(EyeShown + Toward * 60.0, 180.0f, FLinearColor(1.0f, 0.82f, 0.5f), 0.18f);
         Figure.Push(FVector(12.0, -3.0, 5.0), 16.0f);
         KickCamera(FRotator(-1.6, 0.0, 1.4), FVector(5.0, 0.0, 0.0), 0.30f);

@@ -60,7 +60,10 @@ public:
     FVector CameraLocation() const;
 
     /** Degrees for one count of the mouse before the player's own setting, and for one second of the stick at full. */
-    static constexpr float MouseDegrees = 0.12f;
+    /** The engine has already scaled the mouse (0.07 a count, and the field of view), so this is the same turn as in the lane. */
+    static constexpr float MouseDegrees = 1.0f;
+    /** Degrees turned for one raw count of the mouse, through the engine's own scaling and the player's setting. */
+    float DegreesPerMouseCount() const;
     static constexpr float StickDegrees = 200.0f;
     /** The mouse sensitivity from the settings screen, 0.2 to 3. */
     float GetSensitivity() const { return Sensitivity; }
