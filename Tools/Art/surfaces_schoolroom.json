@@ -3,8 +3,9 @@
  "surfaces": [
   {"id": "schoolroom_board", "set": "schoolroom_board", "tile_m": 4.8, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "WetResponse": 0.0, "MacroVariation": 0.0}},
   {"id": "schoolroom_desk", "set": "schoolroom_desk", "tile_m": 2.0, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "WetResponse": 0.0, "MacroVariation": 0.03}},
-  {"id": "schoolroom_wall", "set": "schoolroom_wall_b", "tile_m": 4.0, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "WetResponse": 0.0, "MacroVariation": 0.04}},
-  {"id": "schoolroom_floor", "set": "schoolroom_floor", "tile_m": 4.0, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "WetResponse": 0.0, "MacroVariation": 0.04}},
+  {"id": "schoolroom_wall", "set": "schoolroom_wall_c", "tile_m": 4.0, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "WetResponse": 0.0, "MacroVariation": 0.04}},
+  {"id": "schoolroom_floor", "set": "schoolroom_floor_b", "tile_m": 4.0, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "WetResponse": 0.0, "MacroVariation": 0.04}},
+  {"id": "schoolroom_print", "set": "schoolroom_print", "tile_m": 2.0, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "WetResponse": 0.0, "MacroVariation": 0.0}},
   {"id": "schoolroom_teak", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [112, 76, 48], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.05}},
   {"id": "schoolroom_teak_new", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [166, 128, 86], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.05}},
   {"id": "schoolroom_cement", "set": "scan_white_plaster_rough_01", "tile_m": 2.0, "tint": [92, 84, 74], "scalars": {"Streaks": 0.0, "GroundSplash": 0.0, "WetResponse": 0.0, "MacroVariation": 0.10}},

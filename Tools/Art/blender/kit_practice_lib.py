@@ -3,6 +3,7 @@
 The mock-ups are objects made in a school: riven slate, pressed chalk, bamboo, canvas, rope and iron. slate() builds a plate as it splits
 in the quarry: a core with thinner flakes on both faces, each with its own broken edge. chalk() builds a stick or a spike."""
 import math
+import random
 
 import bmesh
 import bpy
@@ -29,6 +30,17 @@ def rot(x=0, y=0, z=0):
 
 def at(x, y, z, rx=0, ry=0, rz=0):
     return Matrix.Translation((x, y, z)) @ rot(rx, ry, rz)
+
+
+def clean(p):
+    """Takes out faces with no area, which would give the game's normals nothing to stand on."""
+    for ob in p.objects:
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        if any(f.calc_area() < 1e-11 for f in bm.faces):
+            bmesh.ops.dissolve_degenerate(bm, dist=2e-6, edges=bm.edges)
+            bm.to_mesh(ob.data)
+        bm.free()
 
 
 # ------------------------------------------------------------ outlines
@@ -97,6 +109,31 @@ def plate(bm, layer, q, z0, z1, off):
         run += l
 
 
+def knock(bm, layer, pts, thick, size):
+    """Breaks corners off a plate with slanting cuts, so the stone's thickness shows. It only takes stone away and leaves the piece's own rng alone."""
+    r = random.Random(round(sum(a * 7919 + b * 104729 for a, b in pts) * 1000) + round(thick * 1e5))
+    for _ in range(2 + int(size > 0.14) + 2 * int(size > 0.22)):
+        g, side = r.uniform(0, math.tau), r.choice((-1, 1))
+        d = Vector((math.cos(g), math.sin(g)))
+        far = max(v.co.x * d.x + v.co.y * d.y for v in bm.verts)
+        lean = math.radians(r.uniform(28, 62))
+        nor = Vector((d.x * math.cos(lean), d.y * math.cos(lean), side * math.sin(lean)))
+        run = min(0.050, 0.17 * size) * r.uniform(0.35, 1.0)                    # how far the scar reaches in over the face
+        co = Vector((d.x * (far - run), d.y * (far - run), side * thick / 2))
+        got = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=co, plane_no=nor, clear_outer=True)
+        rim = [e for e in got["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+        if not rim:
+            continue
+        for f in bmesh.ops.edgeloop_fill(bm, edges=rim, mat_nr=1)["faces"]:
+            f.normal_update()
+            if f.normal.dot(nor) < 0:
+                f.normal_flip()
+            along = Vector((-d.y, d.x, 0))
+            up = nor.cross(along)
+            for loop in f.loops:
+                loop[layer].uv = (loop.vert.co.dot(along) + g, loop.vert.co.dot(up) + g)
+
+
 def slate(p, pts, thick, m=None, bite=0.010, flakes=2, step=0.016, mats=(SLATE, EDGE), bevel=0.0014):
     """A riven plate in its own XY plane, centred on z = 0. flakes: thinner leaves on each face, cut off along random lines."""
     rng = p.rng
@@ -127,6 +164,8 @@ def slate(p, pts, thick, m=None, bite=0.010, flakes=2, step=0.016, mats=(SLATE, 
             if len(q) > 5 and area(q) > 1e-4:
                 plate(bm, layer, q, *sorted((side * (z - 0.0006), side * (z + t))), (off[0] + 0.3 * k, off[1]))
                 z += t
+    if thick > 0.029:
+        knock(bm, layer, pts, thick, size)
     sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.link_faces[0].material_index != e.link_faces[1].material_index]
     if bevel:
         bmesh.ops.bevel(bm, geom=sharp, offset=min(bevel, thick * 0.09), segments=1, affect="EDGES", clamp_overlap=True, material=1)
@@ -153,7 +192,7 @@ def block(p, w, d, h, m, leaf=0.055, bite=0.012, taper=0.0, step=0.022):
         z += t
 
 
-def chalk(p, a, b, r0, r1=None, tip="broken", sides=14, mat=CHALK):
+def chalk(p, a, b, r0, r1=None, tip="broken", sides=18, mat=CHALK):
     """A chalk stick from a to b. tip: broken, worn (rounded) or spike."""
     a, b = Vector(a), Vector(b)
     L = (b - a).length
@@ -171,7 +210,7 @@ def chalk(p, a, b, r0, r1=None, tip="broken", sides=14, mat=CHALK):
         for k in range(sides):
             g = math.tau * k / sides
             w = Vector((math.cos(g) * 2, math.sin(g) * 2, t * L * 14)) + s
-            q = r * (1 + 0.07 * noise.noise(w) + 0.05 * noise.noise(w * 3.1))
+            q = r * (1 + 0.07 * noise.noise(w) + 0.016 * noise.noise(w * 2.3))
             z = t * L
             if t == 1.0 and tip == "broken":
                 z -= r * (0.55 + 0.9 * noise.noise(Vector((math.cos(g) * 1.3, math.sin(g) * 1.3, 0)) + s))

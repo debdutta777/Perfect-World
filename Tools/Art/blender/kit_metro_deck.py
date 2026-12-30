@@ -34,7 +34,7 @@ def box(name, x0, x1, y0, y1, z0, z1):
 
 def coach(front):
     ins, end = car.spans(front), car.BULKHEAD if front else car.END
-    d = dict(floors=[dict(name="saloon", z=F, polygon=rect(-car.END, end - 0.02, -IN, IN))], blockers=[], seats=[], doors=[], holds=[], lamps=[], places=[])
+    d = dict(floors=[dict(name="saloon", z=F, polygon=rect(-car.END, end - 0.02, 0.035 - IN, IN - 0.035))], blockers=[], seats=[], doors=[], holds=[], lamps=[], places=[])
     for side in (-1, 1):
         look = -90 if side > 0 else 90
         for i, (a, b) in enumerate(ins):
@@ -139,6 +139,7 @@ def check(folder, deck):
             (x0, y0), (x1, y1) = q.min(0) + 0.012, q.max(0) - 0.012
             for x in np.linspace(x0, x1, max(2, int((x1 - x0) / 0.11))):
                 for y in np.linspace(y0, y1, max(2, int((y1 - y0) / 0.11))):
+                    x, y = x + 0.0043, y + 0.0037      # off the lines of symmetry, where the joints between slabs lie
                     if not inside((x, y), f["polygon"]) or not clear(x, y, f["z"]):
                         continue
                     n += 1

@@ -41,8 +41,8 @@ def _(p):
         K.loft(rings, GRANITE, caps=True)
         K.bx((-w, y, z - RISER - 0.001), (w, y + 0.02, z - 0.033), GRANITE, 0)
         K.many([((-w + 0.03, y + 0.022 + 0.020 * j, z - 0.002), (w - 0.03, y + 0.032 + 0.020 * j, z + 0.0014)) for j in range(3)], TACTILE if i in (0, STEPS - 1) else MASK, 0.0008)
-    # soffit slab
-    K.prism(np.array([(0.0, -0.001), (0.36, -0.001), (run + 0.30, 2.80), (run + 0.30, 2.962), (run, 2.962)] + [(0.021, 0.0)]), "x", -w - 0.0, w + 0.0, CONCRETE, c=0)
+    # soffit slab; its top runs under the back edges of the treads, whose undersides lie at y / 2 - 0.034
+    K.prism(np.array([(0.0, -0.001), (0.36, -0.001), (run + 0.30, 2.80), (run + 0.30, 2.962), (run + 0.012, 2.962), (run + 0.012, 2.812), (0.080, 0.0)]), "x", -w - 0.0, w + 0.0, CONCRETE, c=0)
     for s in (-1, 1):
         x0, x1 = s * w, s * (w + 0.14)
         lift = 0.92

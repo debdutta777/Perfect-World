@@ -22,7 +22,7 @@
   {"id": "metro_brake_dust", "set": "scan_dirty_concrete", "tile_m": 2.0, "tint": [138, 108, 88], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.0}},
   {"id": "metro_insulator", "kind": "plain", "tint": [150, 78, 40], "roughness": 0.5, "metallic": 0.0},
   {"id": "metro_bellows", "kind": "plain", "tint": [44, 44, 46], "roughness": 0.78, "metallic": 0.0},
-  {"id": "metro_terrazzo", "set": "mosaic_floor", "tile_m": 1.2, "tint": [176, 170, 158], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.0}},
+  {"id": "metro_terrazzo", "set": "metro_terrazzo", "tile_m": 1.6, "tint": [176, 170, 158], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.0}},
   {"id": "metro_granite", "set": "scan_concrete_floor_worn_001", "tile_m": 2.0, "tint": [176, 170, 162], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.0}},
   {"id": "metro_tile_white", "set": "tile_glazed", "tile_m": 1.2, "tint": [222, 220, 208], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.0}},
   {"id": "metro_tunnel_concrete", "set": "scan_dirty_concrete", "tile_m": 2.0, "tint": [176, 171, 161], "displace": true},

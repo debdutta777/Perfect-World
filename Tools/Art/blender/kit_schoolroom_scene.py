@@ -301,6 +301,8 @@ def furniture(s, rng):
     p(K + "notice_board_120", -4.7, -3.4, 1.20, 90, tag="notice")
     p(K + "chart_100", -4.7, -5.1, 1.25, 90, tag="chart")
     p(K + "chart_100_b", -4.7, -6.7, 1.25, 90, tag="chart")
+    p(K + "chart_100_c", -4.7, -8.25, 1.25, 90, tag="chart")
+    p(K + "chart_100_d", 4.7, -3.6, 1.25, -90, tag="chart")
     p(K + "switch_board", 1.05, 0, 1.25, 0, tag="switch")
     for i, (x, y) in enumerate(FANS):
         p(K + "fan_body", x, y, 3.30, tag="fan")

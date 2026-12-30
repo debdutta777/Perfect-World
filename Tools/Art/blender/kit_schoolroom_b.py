@@ -18,6 +18,17 @@ OLD = {k: pwkit.PIECES.pop(k) for k in list(pwkit.PIECES) if k not in _before}  
 DESK, TEAK, NEW, FRAME, IRON, STEEL = "schoolroom_desk", "schoolroom_teak", "schoolroom_teak_new", "steel_worn_green", "iron_dark", "steel_bare"
 
 
+def clean(p):
+    """Takes out faces with no area, which would give the game's normals nothing to stand on."""
+    for ob in p.objects:
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        if any(f.calc_area() < 1e-11 for f in bm.faces):
+            bmesh.ops.dissolve_degenerate(bm, dist=2e-6, edges=bm.edges)
+            bm.to_mesh(ob.data)
+        bm.free()
+
+
 def reuse(p, old_id, swap):
     """Builds a piece of the school family and changes its surfaces."""
     OLD[old_id][0](p)
@@ -357,72 +368,42 @@ def _(p):
         p.box((a, -0.0275, 0.038), (b, 0.0, 0.762), TEAK, bevel=0.004, segments=3, grain="z")
     y = -0.0145
     paper(p, -0.53, 0.44, 0.21, 0.297, y, tilt=1.5, lines=11, head=True, pins=2)
-    paper(p, -0.28, 0.42, 0.297, 0.21, y, "school_paper_buff", tilt=-2.0, curl=0.006, pins=2)
+    drawing(p, -0.28, 0.42, 0.297, 0.21, y, (0.0, 1.5), tilt=-2.0)
     paper(p, 0.07, 0.40, 0.21, 0.297, y, "school_paper_blue", tilt=1.0, lines=13, pins=2)
     paper(p, 0.32, 0.455, 0.20, 0.28, y, tilt=-1.2, lines=8, head=True, pins=2)
-    paper(p, -0.50, 0.09, 0.297, 0.21, y, tilt=-1.0, curl=0.006, pins=2)
+    drawing(p, -0.50, 0.09, 0.297, 0.21, y, (0.32, 1.5), tilt=-1.0)
     paper(p, -0.16, 0.08, 0.21, 0.27, y, "school_paper_buff", tilt=2.2, lines=10, pins=1)
-    paper(p, 0.10, 0.07, 0.40, 0.28, y, tilt=0.4, curl=0.005, pins=2)
-    # Three drawings in crayon: a river with a bridge, a tram, and a tree in the rain.
-    yy = y - 0.0042
-    river = lambda x0, z0, k, a, f: [(x0 + 0.24 * i / 24, yy - 0.0004, z0 + k + a * math.sin(i * f)) for i in range(25)]
-    strands(p, [river(-0.255, 0.465, 0.012 * j, 0.004, 0.9) for j in range(3)], 0.0022, "schoolroom_crayon_blue", sides=5)
-    strands(p, [[(-0.25 + 0.23 * i / 20, yy - 0.0004, 0.51 + 0.05 * abs(math.sin(i * math.pi / 10)) ** 0.7) for i in range(21)], [(-0.25, yy - 0.0004, 0.51), (-0.02, yy - 0.0004, 0.508)]], 0.0020, "schoolroom_crayon_orange", sides=5)
-    tram = [[(-0.44, yy, 0.16), (-0.27, yy, 0.158), (-0.268, yy, 0.235), (-0.438, yy, 0.238), (-0.44, yy, 0.16)], [(-0.435, yy, 0.195), (-0.27, yy, 0.193)]] + [[(-0.40 + 0.045 * i, yy, 0.197), (-0.40 + 0.045 * i, yy, 0.232)] for i in range(3)]
-    strands(p, tram, 0.0022, "schoolroom_crayon_green", sides=5)
-    strands(p, [[(x + 0.014 * math.cos(t), yy, 0.150 + 0.014 * math.sin(t)) for t in [k * 0.45 for k in range(15)]] for x in (-0.40, -0.31)], 0.0020, "school_print", sides=5)
-    strands(p, [[(0.20, yy, 0.12), (0.205, yy, 0.17), (0.20, yy, 0.21)]], 0.0045, "schoolroom_cover_brown", sides=6)
-    strands(p, [[(0.20 + (0.045 + 0.012 * math.sin(5 * t)) * math.cos(t), yy, 0.250 + (0.040 + 0.010 * math.sin(4 * t)) * math.sin(t)) for t in [k * 0.21 for k in range(31)]] for _ in range(1)]
-            + [[(0.17 + 0.02 * i, yy, 0.23 + 0.012 * (i % 2)), (0.18 + 0.02 * i, yy, 0.265)] for i in range(4)], 0.0030, "schoolroom_crayon_green", sides=5)
-    strands(p, [[(0.29 + 0.022 * i, yy, 0.30 - 0.028 * (i % 3)), (0.28 + 0.022 * i, yy, 0.265 - 0.028 * (i % 3))] for i in range(8)], 0.0018, "schoolroom_crayon_blue", sides=5)
+    drawing(p, 0.10, 0.07, 0.40, 0.28, y, (0.64, 1.5), tilt=0.4)
 
 
-def chart(p):
-    """A cloth-backed wall chart on two battens. Returns where a point of the picture lies."""
-    p.sheet(lambda u, v: (-0.48 + 0.96 * u, -0.010 - 0.005 * math.sin(math.pi * v) - 0.003 * math.sin(2 * math.pi * u) * (1 - v), 0.03 + 0.70 * v), 16, 12, "school_paper", (0.96, 0.70), thickness=0.0012)
+def on_print(ob, u0, v0):
+    """Moves a sheet's UV0 on to its place in the atlas of printed sheets."""
+    for loop in ob.data.uv_layers.active.data:
+        loop.uv = (loop.uv[0] + u0, loop.uv[1] + v0)
+
+
+def drawing(p, x0, z0, w, h, y, place, tilt):
+    """A pupil's crayon drawing: the paper of the school kit with a picture from the atlas."""
+    n = len(p.objects)
+    paper(p, x0, z0, w, h, y, "schoolroom_print", tilt=tilt, curl=0.006, pins=2)
+    on_print(p.objects[n], *place)
+
+
+def chart(p, place):
+    """A printed, cloth-backed wall chart on two battens, a little wavy from being rolled. Its lower corners curl off the wall."""
+    ob = p.sheet(lambda u, v: (-0.48 + 0.96 * u, -0.010 - 0.005 * math.sin(math.pi * v) - 0.0035 * math.sin(2 * math.pi * u + 0.6) * (1 - v) * v * 3 - 0.0012 * math.sin(9 * math.pi * v), 0.022 + 0.708 * v), 24, 24, "schoolroom_print", (0.96, 0.70), thickness=0.0012)
+    on_print(ob, *place)
     for z in (0.018, 0.735):
         p.cylinder((-0.50, -0.013, z), (0.50, -0.013, z), 0.011, NEW, sides=16)
+        for s in (-1, 1):
+            p.cylinder((s * 0.499, -0.013, z), (s * 0.506, -0.013, z), 0.013, "schoolroom_bakelite", sides=16, bevel=0.002)
     pipe(p, [(-0.30, -0.013, 0.742), (0.0, -0.006, 0.795), (0.30, -0.013, 0.742)], 0.0015, "school_net", bend=0.002, sides=6)
     p.cylinder((0, 0.0, 0.793), (0, -0.014, 0.795), 0.0022, IRON, sides=8)
-    return lambda x, z: (x, -0.0185 - 0.005 * math.sin(math.pi * (z - 0.03) / 0.70) * 0 - 0.0005, z)
+    clean(p)
 
 
-@piece("kit.schoolroom.chart_100", pivot="wall, bottom centre; hang it at 125", size_cm=[100, 3, 75], front="picture")
-def _(p):
-    """The water cycle, as lines and shapes."""
-    f = chart(p)
-    sea = [[f(-0.44 + 0.034 * i, 0.10 + 0.024 * j + 0.004 * math.sin(i * 1.2 + j)) for i in range(15)] for j in range(4)]
-    strands(p, sea, 0.0030, "schoolroom_crayon_blue", sides=5)
-    strands(p, [[f(0.06 + 0.04 * i, 0.10 + 0.34 * (math.sin(math.pi * i / 10) ** 1.5)) for i in [k / 4 for k in range(41)]], [f(0.22 + 0.03 * i, 0.10 + 0.20 * math.sin(math.pi * i / 7)) for i in [k / 4 for k in range(29)]]], 0.0032, "schoolroom_crayon_green", sides=5)
-    cloud = lambda cx, cz, r: [f(cx + (r + 0.25 * r * abs(math.sin(3 * t))) * math.cos(t) * 1.6, cz + (r + 0.25 * r * abs(math.sin(3 * t))) * math.sin(t) * 0.8) for t in [k * math.tau / 40 for k in range(41)]]
-    strands(p, [cloud(0.20, 0.60, 0.050), cloud(-0.12, 0.62, 0.036)], 0.0026, "school_print", sides=5)
-    strands(p, [[f(0.12 + 0.03 * i, 0.53), f(0.105 + 0.03 * i, 0.485)] for i in range(6)], 0.0022, "schoolroom_crayon_blue", sides=5)
-    strands(p, [[f(-0.40 + 0.05 * math.cos(t), 0.62 + 0.05 * math.sin(t)) for t in [k * math.tau / 24 for k in range(25)]]], 0.0034, "schoolroom_crayon_orange", sides=5)
-    for x in (-0.34, -0.24, -0.14):                                            # rising water
-        strands(p, [[f(x + 0.010 * math.sin(k * 0.9), 0.22 + 0.026 * k) for k in range(10)], [f(x - 0.016, 0.43), f(x, 0.462), f(x + 0.018, 0.432)]], 0.0022, "schoolroom_crayon_orange", sides=5)
-
-
-@piece("kit.schoolroom.chart_100_b", pivot="wall, bottom centre; hang it at 125", size_cm=[100, 3, 75], front="picture")
-def _(p):
-    """Four solids with their hidden edges dashed: cube, cylinder, cone and ball."""
-    f = chart(p)
-    ring = lambda cx, cz, a, b, t0=0.0, t1=math.tau: [f(cx + a * math.cos(t0 + (t1 - t0) * k / 40), cz + b * math.sin(t0 + (t1 - t0) * k / 40)) for k in range(41)]
-
-    def dashed(q):
-        return [q[i:i + 3] for i in range(0, len(q) - 2, 4)]
-    line = lambda *q: [f(q[0][0] + (q[1][0] - q[0][0]) * k / 24, q[0][1] + (q[1][1] - q[0][1]) * k / 24) for k in range(25)]
-    c = [(-0.40, 0.42), (-0.20, 0.42), (-0.20, 0.62), (-0.40, 0.62)]
-    d = [(x + 0.075, z + 0.055) for x, z in c]
-    solid = [line(c[i], c[(i + 1) % 4]) for i in range(4)] + [line(d[1], d[2]), line(d[2], d[3])] + [line(c[i], d[i]) for i in (1, 2, 3)]
-    hidden = [line(d[0], d[1]), line(d[3], d[0]), line(c[0], d[0])]
-    strands(p, solid, 0.0028, "schoolroom_crayon_blue", sides=5)
-    strands(p, [q for h in hidden for q in dashed(h)], 0.0018, "schoolroom_crayon_blue", sides=5)
-    strands(p, [ring(0.22, 0.655, 0.105, 0.026), ring(0.22, 0.43, 0.105, 0.026, math.pi, math.tau), line((0.115, 0.43), (0.115, 0.655)), line((0.325, 0.43), (0.325, 0.655))], 0.0028, "schoolroom_crayon_green", sides=5)
-    strands(p, dashed(ring(0.22, 0.43, 0.105, 0.026, 0, math.pi)) + dashed(line((0.22, 0.43), (0.22, 0.655))), 0.0018, "schoolroom_crayon_green", sides=5)
-    strands(p, [ring(-0.26, 0.11, 0.115, 0.028, math.pi, math.tau), line((-0.375, 0.11), (-0.26, 0.335)), line((-0.145, 0.11), (-0.26, 0.335))], 0.0028, "schoolroom_crayon_orange", sides=5)
-    strands(p, dashed(ring(-0.26, 0.11, 0.115, 0.028, 0, math.pi)) + dashed(line((-0.26, 0.11), (-0.26, 0.335))), 0.0018, "schoolroom_crayon_orange", sides=5)
-    strands(p, [ring(0.22, 0.215, 0.115, 0.115), ring(0.22, 0.215, 0.115, 0.030, math.pi, math.tau)], 0.0028, "school_print", sides=5)
-    strands(p, dashed(ring(0.22, 0.215, 0.115, 0.030, 0, math.pi)) + dashed(line((0.22, 0.215), (0.335, 0.215))), 0.0018, "school_print", sides=5)
+for _id, _place, _note in (("chart_100", (0.0, 0.0), "the water cycle"), ("chart_100_b", (1.0, 0.0), "four solids and their nets"), ("chart_100_c", (0.0, 0.72), "a leaf cut open"), ("chart_100_d", (1.0, 0.72), "an invented river delta")):
+    piece("kit.schoolroom." + _id, pivot="wall, bottom centre; hang it at 125", size_cm=[101, 3, 75], front="picture", note=_note)(lambda p, at=_place: chart(p, at))
 
 
 # ------------------------------------------------------------ ceiling and wall fittings
@@ -525,6 +506,7 @@ def _(p):
     for s in (-1, 1):
         p.box((s * 0.084 - 0.0012, -0.014, 0.018), (s * 0.084 + 0.0012, 0.014, 0.047), STEEL, bevel=0.0008)
         p.cylinder((s * 0.0865, -0.015, 0.046), (s * 0.0865, 0.015, 0.046), 0.0022, STEEL, sides=10)
+    clean(p)
 
 
 @piece("kit.schoolroom.pupil_book_open", pivot="base, middle; the writer sits at -Y", size_cm=[34, 24, 2])

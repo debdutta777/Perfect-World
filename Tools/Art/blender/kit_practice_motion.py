@@ -271,7 +271,7 @@ def ram_tell(t):
     k = track(t, [(0.10, 0.0), (0.85, 1.0), (0.95, 0.97), (1.20, 1.05)])
     pose = {"pelvis@": (-0.040 * k, 0.040 * k, -0.030 - 0.040 * k), "waist": (-4 * k, 5 * k, 0)}
     ram_twist(pose, -66 * k)
-    pose["head"] = (4 + 10 * k + 0.8 * shake(t, 9), 0, 40 * k)                    # the horns stay on the target
+    pose["head"] = (4 + 10 * k + 0.8 * shake(t, 9), 0, 24 * k)                    # turned back towards the target as far as the shoulder lets it
     step = track(t, [(0.05, (0.0, 0.0, 0.0)), (0.22, (-0.22, -0.17, 0.14)), (0.42, (-0.40, -0.34, 0.0))])
     a, b = CHAIN["arm_r"][:2]
     g = ram_plant(pose, {"arm_l": step}, skip=("arm_r",) if t > 0.12 else ())
@@ -292,7 +292,7 @@ def ram_swing(t):
     y = track(t, [(0.0, -69.0), (0.06, -72.0), (0.30, 62.0), (0.46, 74.0)])
     pose = {"pelvis@": (track(t, [(0, -0.042), (0.30, 0.050)]), 0.040 - 0.10 * ease(t / 0.3), -0.072 - 0.02 * math.sin(math.pi * t / 0.46)), "waist": (track(t, [(0, -4.0), (0.22, 7.0), (0.46, 5.0)]), track(t, [(0, 5.0), (0.3, -6.0)]), 0)}
     ram_twist(pose, y)
-    pose["head"] = (track(t, [(0, 14.0), (0.2, 2.0), (0.46, 12.0)]), 0, track(t, [(0, 42.0), (0.30, -30.0), (0.46, -34.0)]))
+    pose["head"] = (track(t, [(0, 14.0), (0.2, 2.0), (0.46, 12)]), 0, track(t, [(0, 25.2), (0.30, -22), (0.46, -25)]))
     ram_strike_arm(pose, track(t, [(0, 78.0), (0.12, 72.0), (0.30, 58.0), (0.46, 46.0)]), track(t, [(0, 28.0), (0.12, 34.0), (0.24, -34.0), (0.46, -46.0)]), track(t, [(0, -61.0), (0.14, -40.0), (0.24, -8.0), (0.46, -22.0)]))
     m, b = dict(pose), ease((t - 0.03) / 0.20)                                    # the left fist leaves the floor where the tell put it
     ram_plant(m, {"arm_l": (-0.40, -0.34, 0.30 * ease(t / 0.14))}, skip=("arm_r", "leg_l", "leg_r"))
@@ -306,7 +306,7 @@ def ram_recover(t):
     k = track(t, [(0.0, 1.0), (0.34, 1.06), (1.05, 0.0)])
     pose = {"pelvis@": (0.050 * k, -0.060 * k, -0.030 - 0.042 * k), "waist": (5 * k, -6 * k, 0)}
     ram_twist(pose, 74 * k)
-    pose["head"] = (4 + 8 * k, 0, -34 * k)
+    pose["head"] = (4 + 8 * k, 0, -25 * k)
     e = track(t, [(0.26, 0.0), (0.72, 1.0)])
     m, high = dict(pose), track(t, [(0.66, 0.34), (1.05, 0.0)])                   # both fists come round above the floor and are set down last
     g = ram_plant(m, {"arm_l": (0, 0, high), "arm_r": (0, 0, high)})
@@ -327,7 +327,7 @@ def ram_stagger(t):
     """0.80 s when a guard throws the swing back, or a heavy blow lands."""
     k = track(t, [(0, 0.0), (0.12, 1.0), (0.40, 0.55), (0.80, 0.0)])
     pose = {"pelvis@": (0, 0.060 * k, -0.030 - 0.050 * k), "pelvis": (-3 * k, 0, 0), "waist": (-12 * k, 7 * k, -14 * k)}
-    pose["head"] = (4 - 24 * k + 3 * shake(t, 6, 5), 0, 8 * k)
+    pose["head"] = (4 + 3 * shake(t, 6, 5), 0, 0)
     lift = lambda a, b: track(t, [(0, 0.0), (a, 1.0), (b, 0.0)])
     return pose, ram_plant(pose, {"arm_r": tuple(c * lift(0.14, 0.46) for c in (-0.06, 0.05, 0.24)), "arm_l": tuple(c * lift(0.18, 0.52) for c in (0.05, 0.04, 0.16))})
 
@@ -337,15 +337,15 @@ def ram_break(t):
     k = track(t, [(0, 0.0), (0.30, 0.35), (0.80, 1.0)]) + 0.03 * abs(shake(t, 3, 6, 0.80))
     k1 = min(k, 1.0)
     pose = {"pelvis@": (0, -0.02 * k, -0.030 - 0.26 * k1), "pelvis": (-2 * k, 3 * k, 0), "waist": (8 * k, -5 * k, 6 * k)}
-    pose["head"] = (4 - 26 * k, 6 * k, -10 * k)
+    pose["head"] = (4 - 26 * k, 6 * k, 0)
     ram_plant(pose, {"arm_l": (0.34 * k1, -0.30 * k1, 0.03 * k1), "arm_r": (-0.30 * k1, -0.12 * k1, 0.03 * k1), "leg_l": (0.10 * k1, 0.12 * k1, 0.03 * k1), "leg_r": (-0.12 * k1, 0.16 * k1, 0.03 * k1)})
     return pose, []
 
 
 # ------------------------------------------------------------ Old Roller
 def roller(drum, bounce=0.0, pitch=0.0, jaw=0.0, claw=0.0, ta=0.0, tb=0.0, sway=0.0, side=0.0):
-    """claw 0 = folded back, 1 = dug in. jaw in degrees up. The drum's own turning is in degrees; + rolls towards -Y."""
-    return {"frame": (pitch, sway, 0), "frame@": (0, 0, bounce), "drum": (drum - pitch, 0, 0), "scraper": (-jaw, 0, 0), "claw_l": (34 - 34 * claw, 0, 0), "claw_r": (34 - 34 * claw, 0, 0),
+    """A drum that sways stands on one edge, so the frame rises by it. claw 0 = folded back, 1 = dug in. jaw in degrees up. The drum's own turning is in degrees; + rolls towards -Y."""
+    return {"frame": (pitch, sway, 0), "frame@": (0, 0, bounce + 0.9 * abs(math.sin(math.radians(sway)))), "drum": (drum - pitch, 0, 0), "scraper": (-jaw, 0, 0), "claw_l": (34 - 34 * claw, 0, 0), "claw_r": (34 - 34 * claw, 0, 0),
             "tail_a": (ta, side, 0), "tail_b": (tb, 0, 0)}
 
 
@@ -424,6 +424,7 @@ CLIPS = {  # family: (table, {clip: (function, seconds, loop, speed m/s, marks)}
         "brake": (roller_brake, 1.40, False, 0.0, {"from_speed_mps": BRAKE_FROM, "travel_m": round(BRAKE_FROM * BRAKE_TIME / 2, 3), "stands_s": BRAKE_TIME}), "blinded": (roller_blinded, 1.50, False, 0.0, {"open_s": [0.25, 1.15]}),
         "wedged": (roller_wedged, 1.60, False, 0.0, {"open_s": [0.46, 1.60]}), "break": (roller_break, 1.40, False, 0.0, {"burst_s": 0.80})}),
 }
+BLEND_IN = {"runner.charge": 0.13, "runner.skid": 0.13, "runner.break": 0.06, "ram.stagger": 0.06, "runner.stagger": 0.06}         # seconds of cross-fade the game needs into a clip; 0.10 for the rest
 ENDS = {"runner": {"r": ("toe_r", (0, 0, 0)), "l": ("toe_l", (0, 0, 0))},
         "ram": {"arm_l": ("wrist_l", (0, 0, -H_FIST)), "arm_r": ("wrist_r", (0, 0, -H_FIST)), "leg_l": ("ankle_l", (0, 0, -H_FOOT)), "leg_r": ("ankle_r", (0, 0, -H_FOOT))}}
 
@@ -487,7 +488,7 @@ def export(folder):
                     keys[j] = dict(rot_deg=[[round(a + b, 2) for a, b in zip(row[3], q.get(j, (0, 0, 0)))] for q in poses])
                 if any(j + "@" in q for q in poses):
                     keys.setdefault(j, {})["place_cm"] = [[round((a + b) * 100, 2) for a, b in zip(row[2], q.get(j + "@", (0, 0, 0)))] for q in poses]
-            out["clips"][name] = dict(seconds=sec, loop=loop, speed_mps=round(speed, 3), marks=marks, note=(fn.__doc__ or "").strip(), frames=n + 1, keys=keys)
+            out["clips"][name] = dict(seconds=sec, loop=loop, speed_mps=round(speed, 3), marks=marks, blend_in_s=BLEND_IN.get(f"{fam}.{name}", 0.10), note=(fn.__doc__ or "").strip(), frames=n + 1, keys=keys)
         path = os.path.join(folder, f"motion_{fam}.json")
         with open(path, "w", encoding="utf-8") as f:
             json.dump(out, f, separators=(",", ":"))

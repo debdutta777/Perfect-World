@@ -84,8 +84,29 @@ def metro_sheet(k):
     return finish(k, colour, 1.0, 0.5 + 0.22 * (grip - 0.5), rough, depth_mm=0.28, tile_m=1.6)
 
 
+def metro_terrazzo(k):
+    """Ground and polished terrazzo of a station floor: marble chips of 5 to 18 mm close together in a pale ground, pinholes, a slow change of
+    sheen where people walk. No joints: the slabs are modelled, and a second set of lines beside theirs looked wrong. Tile 1.6 m."""
+    colour = flat(k, rgb(206, 199, 182)) * (0.96 + 0.08 * k.fbm(3, 40, 1.2))[..., None]
+    used = np.zeros((k.n, k.n), np.float32)
+    chips = [rgb(236, 231, 219), rgb(222, 214, 197), rgb(158, 104, 84), rgb(92, 94, 90), rgb(190, 168, 130), rgb(126, 136, 118), rgb(240, 236, 226)]
+    for count, keep, radius in ((66, 0.60, 0.42), (112, 0.62, 0.43), (210, 0.55, 0.44)):
+        d1, _d2, who = k.cells(count, 0.95)
+        shape = d1 + 0.15 * (k.fbm(count * 0.8, count * 2.6, 0.9) - 0.5) * 2
+        inside = smooth(radius, radius - 0.07, shape) * (who < keep) * (1 - used)
+        index = np.minimum((who / keep * len(chips)).astype(int), len(chips) - 1)
+        tone = np.stack(chips)[index] * (0.92 + 0.15 * k.fbm(50, 300, 0.8))[..., None]
+        colour += (tone - colour) * inside[..., None]
+        used = np.maximum(used, inside)
+    hole = smooth(0.80, 0.90, k.fbm(160, 500, 0.2)) * (1 - used)
+    sheen = k.fbm(1, 6, 1.6)
+    colour = colour * ((1 - 0.35 * hole) * (0.985 + 0.03 * (sheen - 0.5)))[..., None]
+    rough = 0.27 + 0.16 * (sheen - 0.5) + 0.05 * (1 - used) + 0.3 * hole
+    return finish(k, colour, 1.0, 0.6 + 0.03 * used - 0.3 * hole, rough, depth_mm=0.3, tile_m=1.6)
+
+
 SETS = {"metro_lacquer": (metro_lacquer, 1024), "metro_panel": (metro_panel, 1024), "metro_brushed": (metro_brushed, 1024), "metro_vinyl": (metro_vinyl, 2048),
-        "metro_satin": (metro_satin, 1024), "metro_sheet": (metro_sheet, 2048)}
+        "metro_satin": (metro_satin, 1024), "metro_sheet": (metro_sheet, 2048), "metro_terrazzo": (metro_terrazzo, 2048)}
 
 
 def main():

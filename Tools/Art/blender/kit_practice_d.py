@@ -3,7 +3,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from kit_practice_lib import (BAMBOO, BRASS, CANVAS, IRON, LEATHER, POLISH, ROPE, RUST, X, Y, Z, at, bamboo, bar, bolts, hoop, knot, lash, pipe, place, strands, turn, wind)
+from kit_practice_lib import (BAMBOO, BRASS, CANVAS, IRON, LEATHER, POLISH, ROPE, RUST, X, Y, Z, at, bamboo, bar, bolts, clean, hoop, knot, lash, pipe, place, strands, turn, wind)
 from kit_tower_lib import dial_marks, loft
 from pwkit import piece
 
@@ -106,6 +106,7 @@ def _(p):
     turn(p, [(0.0, 0.106), (0.016, 0.106), (0.017, 0.110), (0.012, 0.116), (0.0, 0.116)], IRON, axis=(0, 1, 0), origin=c + Vector((0.042, 0, 0.010)), sides=24)
     bar(p, [(0.042, 0.114, 0.170), (0.042, 0.132, 0.178), (0.042, 0.146, 0.196)], 0.011, 0.006, POLISH, up=(1, 0, 0))
     pipe(p, [(-0.040, 0.118, 0.026), (-0.040, 0.142, 0.030), (-0.040, 0.142, 0.110), (-0.040, 0.100, 0.118)], 0.0042, "plastic_black", bend=0.020, sides=10)
+    clean(p)
 
 
 @piece("kit.practice.lens_lamp_shutter", front="-Y", pivot="hinge above the lens: at (0, -15.8, 28.2) in the lamp; -100 about X opens it", size_cm=[25, 2, 25])
