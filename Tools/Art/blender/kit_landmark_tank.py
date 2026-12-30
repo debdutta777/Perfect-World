@@ -1,6 +1,6 @@
 """Lal Dighi: the steps, the coping, the railing, two landing stages and the lamps round the tank. Pivot: middle of the mapped water, at
 pavement level. The mapped outline is the water's edge; the stone stands outside it. The water sheet itself is not here: its top
-belongs 30 cm under the pavement (WATER)."""
+belongs 95 cm under the pavement (WATER), so that five steps show above it as in the owner's picture; the city's tile still has it at 30."""
 import math
 
 from kit_landmark_lib import along, lerp, op, outline
@@ -8,7 +8,7 @@ from kit_landmark_parts import IRON, TRIM, bar_rail, lamp, make, plinth, rail, u
 from kit_landmark_tower import lerp2
 
 STEP, COPE = "renew_sandstone_cut", "renew_granite"
-WATER = -.30
+WATER = -.95
 STAGE_W = 9.0
 STAGE_NORTH = 26.0       # the broad steps before the secretariat, as in the owner's picture
 

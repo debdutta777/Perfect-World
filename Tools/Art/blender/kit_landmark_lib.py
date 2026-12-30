@@ -45,7 +45,7 @@ def op(x, w, z, h, rise=0.0, **more):
     return dict(x=x, w=w, z=z, h=h, rise=rise, **more)
 
 
-def rim(o, grow=0.0, n=14, foot=0.0):
+def rim(o, grow=0.0, n=26, foot=0.0):
     """Outline of an opening from bottom left, over the head, to bottom right, as (x, z)."""
     a, top = o["w"] / 2 + grow, o["z"] + o["h"]
     pts = [(o["x"] - a, o["z"] - foot)]
@@ -338,6 +338,9 @@ class Mesh:
         ring = loop + ([loop[0]] if sill else [])
         for a, b in zip(ring, ring[1:]):
             run.append(run[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        if "brick" in mat:                                         # courses stay level on the jambs and stand on end round the arch
+            self.grid([[(x, y, z), (x, y + deep, z)] for x, z in ring], mat, [0, deep], run)
+            return
         self.grid([[(x, yy, z) for x, z in loop] for yy in (y + deep, y)], mat, run, [0, deep], sill)
 
     def trim(self, o, profile, mat, y=0.0, grow=0.0, foot=0.0, gap=None):

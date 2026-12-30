@@ -96,11 +96,15 @@ def rail(b, path, z, h=1.05, mat=TRIM, step=0.30, pier=3.4, thick=0.15, closed=F
 
 # ------------------------------------------------------------ windows
 def _frame(b, w, h, rise, wood, bars, fan=True, y=0.0, stile=0.07):
+    if wood == TEAK:                                               # oiled teak is shown: a stouter frame and two more upright bars
+        stile = 0.10
+        for s in (-1, 1):
+            b.box((s * w * .26 - .016, y + .012, stile), (s * w * .26 + .016, y + .06, h - .05), wood, .005)
     o = op(0, w, 0, h, rise)
     b.prism(rim(o)[::-1], y, y + .09, wood, [rim(o, -stile, foot=-stile)[::-1]])
     if rise > 0 or fan:
         b.box((-w / 2 + .04, y - .015, h - .05), (w / 2 - .04, y + .08, h + .03), wood, .008)
-    b.box((-.035, y + .005, stile), (.035, y + .07, h - .05), wood, .008)
+    b.box((-stile * .5, y + .005, stile), (stile * .5, y + .07, h - .05), wood, .008)
     for z in bars:
         b.box((-w / 2 + stile, y + .012, z - .018), (w / 2 - stile, y + .06, z + .018), wood, .005)
     if rise > 0:
@@ -126,8 +130,8 @@ def _leaf(b, w, h, angle, side, mat, y=0.0, pitch=0.075):
             z = .16 + i * (h - .30) / n
             if abs(z - h * .46 - .045) < .075:
                 continue
-            with b.at(m=Matrix.Translation((0, 0, z)) @ Matrix.Rotation(math.radians(-35), 4, "X")):
-                b.box((x0 + .07, -.03, -.006), (x1 - .07, .03, .006), mat, 0, ("-x", "+x"))
+            with b.at(m=Matrix.Translation((0, 0, z)) @ Matrix.Rotation(math.radians(-52), 4, "X")):
+                b.box((x0 + .07, -.036, -.006), (x1 - .07, .036, .006), mat, 0, ("-x", "+x"))
         b.box((x0 + (x1 - x0) / 2 - .008, -.05, .2), (x0 + (x1 - x0) / 2 + .008, -.036, h - .16), mat, 0)
 
 
@@ -176,6 +180,9 @@ def _abacus(b, a, z, h, dip, mat):
 
 def corinth(b, d, mat, side=1.0):
     """A leafy capital, 1.12 d high, on a shaft whose top is 0.84 d wide."""
+    if mat == TRIM:                                                # the carved one; the old plain one stays for the far smaller houses
+        import kit_landmark_sculpt
+        return kit_landmark_sculpt.corinthian(b, d, mat, d > .6)
     r = .42 * d
     b.lathe([(r * .8, -.002), (r * 1.0, 0), (r * 1.1, .01 * d), (r * 1.1, .05 * d), (r * .98, .07 * d), (r * .98, .5 * d), (r * 1.1, .85 * d), (r * 1.34, .97 * d)], mat, 24)
     nj, ni = (8, 5) if d > .6 else (6, 3)                          # small capitals need fewer points

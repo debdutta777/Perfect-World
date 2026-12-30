@@ -63,14 +63,15 @@ balustrade between, carry a red brick gable, and have their own pilasters on the
   carved brackets with its own cornice and five loose balusters on top; second floor three arched windows; a broad corner pier.
 * Fourth floor: nine bays of 3.9, each a pair of shuttered windows, channelled piers between them, an urn over each pier, a figure on each corner.
 * Gable: apex figure on a red block, a lion on a red block at each foot. The real field carries a state emblem; ours has a plain gilded shield.
-* Roof: slate in two slopes, 60 degrees and then flatter (y11), deck with cresting.
+* Roof: slate in two slopes: steep to 25.6 m, about 0.8 m in from the wall, then flatter to the deck (z05 and y13 agree). The top floor is 10 m deep M.
 * Return walls (z05): a door arch, a three-column loggia, two arched windows, and three shutters on the fourth floor.
 
 ## Wings
 
 Each bay (z05, y03, z07-z09): a flat arch with channelled voussoirs and a white keystone over a white grille; a tall arched window with a white
 grid and balusters below it; two scroll panels and a boss; then an open veranda arch with white scroll railing, scalloped valance and a louvred
-fan. Leafy pilasters between the arches carry the entablature. The parapet is red with pierced rounds and cream blocks with urns.
+fan. Its impost caps end at 14.17, the keystone starts at 15.2, the wall is 0.74 thick M (y03, camera solved from nine points: the photographer
+stood in the inner window of the west pavilion). Leafy pilasters between the arches carry the entablature. The parapet is red with pierced rounds and cream blocks with urns.
 The three middle bays stand forward under a red gable with a carved round, a figure on top and lions at its feet. In the middle of each seven-bay
 part a block with a carved round and scrolls carries a group of three figures.
 
@@ -79,6 +80,9 @@ part a block with a carved round and scrolls carries a group of three figures.
 * Court wall (z13, z14, S): flat openings with fan heads and white rings, arches with white keystones, tall shallow arches with a white
   surround and scroll railing, three small square vents over each, cornice, then a set-back open gallery behind a red parapet.
 * East side beyond the pavilion (y12, S): the same main cornice, cream giant pilasters, a plain red fourth floor with flat shuttered windows.
+* As built: a beam at the springing of the first-floor arches, arches 3.75 apart, the gallery roof at 20.7 (E); the south range has no gallery.
+* As built, north front (E): the map's straight line kept, shallow three-bay blocks every nine bays, 0.85 forward like the wing gables, brown
+  shutters, and a rear door under an iron balcony in the middle. Finish taken from the owner's rear picture, shape not.
 * No photo shows the west side, the north front or the join of the blocks: these repeat the court bay and the east side (**E**).
 
 ## Owner's pictures for the parts no photo shows (added by the head, 2026-12-30 17:30)

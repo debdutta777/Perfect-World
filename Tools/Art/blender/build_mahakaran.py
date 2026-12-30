@@ -47,11 +47,20 @@ def save(path, data):
     os.replace(path + ".new", path)
 
 
-def write(part, a, objects, placed):
+def lamps_of(work, move):
+    """The lights a Work asked for, in game axes: kind, place, aim, lumens, kelvin, cone, reach in metres, group."""
+    out = []
+    for l in work.lights:
+        p, d = move @ Vector(l["at"]), move.to_3x3() @ Vector(l["aim"])
+        out.append(dict(l, at=[round(p.x * 100), round(-p.y * 100), round(p.z * 100)], aim=[round(d.x, 3), round(-d.y, 3), round(d.z, 3)]))
+    return out
+
+
+def write(part, a, objects, placed, lights=()):
     for ob in objects:
         pwkit.export_fbx(ob, a.out)
     save(os.path.join(a.out, f"kit_mahakaran_{part}.json"), [row(o) for o in objects])
-    save(os.path.join(HERE, "..", "landmarks", f"mahakaran_place_{part}.json"), dict(part=part, items=[dict(asset=k, at=v) for k, v in sorted(placed.items())]))
+    save(os.path.join(HERE, "..", "landmarks", f"mahakaran_place_{part}.json"), dict(part=part, lights=list(lights), items=[dict(asset=k, at=v) for k, v in sorted(placed.items())]))
     size = {o.name: tris(o.data) for o in objects}
     print("PART", part, "meshes", len(objects), "own", sum(size.values()), "instances", sum(len(v) for v in placed.values()),
           "drawn", sum(size.get(k, 0) * len(v) for k, v in placed.items()), flush=True)
@@ -70,7 +79,7 @@ def finish(part, a, work, at=(0, 0), extra=None):
         pieces[n] = m.object(f"SM_landmarkpart_{n}")
     for n, m, _ in work.items:
         placed.setdefault("SM_landmarkpart_" + n, []).append(game(move @ m))
-    write(part, a, objects + list(pieces.values()), placed)
+    write(part, a, objects + list(pieces.values()), placed, lamps_of(work, move))
     return objects, pieces
 
 
@@ -148,7 +157,7 @@ def main():
         for what, x, y, z, yaw, s in site.layout(P, None):
             key = what if what.startswith("SM_") else f"SM_mahakaran_{what}"
             placed.setdefault(key, []).append(game(Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Scale(s, 4)))
-        write("site", a, objects, placed)
+        write("site", a, objects, placed, lamps_of(w, Matrix.Identity(4)))
         print("STAGE", {k: (tuple(v) if not isinstance(v, (list, tuple)) else [tuple(q) for q in v]) for k, v in P.items() if k != "garden"}, flush=True)
     if "plants" in only:
         pwkit.reset()

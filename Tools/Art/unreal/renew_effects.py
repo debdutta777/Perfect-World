@@ -16,6 +16,7 @@ The last line is RENEW_FX_OK or RENEW_FX_FAIL.
 import os
 import sys
 import traceback
+import types
 
 import unreal
 
@@ -480,7 +481,7 @@ def relief(noise):
 
 
 def main():
-    pm.sh = sys.modules[__name__]  # Graph.custom looks its HLSL up here
+    pm.sh = types.SimpleNamespace(NODES=NODES)  # Graph.custom looks its HLSL up here; Unreal runs a script without a module of its own
     only = [s for s in os.environ.get("PW_FX_STAGE", "").split(",") if s]
     noise = load(NOISE)
     if noise is None:
