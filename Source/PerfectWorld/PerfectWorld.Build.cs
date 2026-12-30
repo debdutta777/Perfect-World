@@ -17,6 +17,6 @@ public class PerfectWorld : ModuleRules
         // EnhancedInput drives the walking player; its actions and mappings are built in code, so no input assets exist.
         PrivateDependencyModuleNames.AddRange(new[] { "InputCore", "Slate", "SlateCore", "EnhancedInput" });
         // The city streamer (PerfectWorldCity*) fills render buffers and collision shapes on a worker thread.
-        PrivateDependencyModuleNames.AddRange(new[] { "RenderCore", "RHI", "PhysicsCore", "Chaos", "ApplicationCore" });
+        PrivateDependencyModuleNames.AddRange(new[] { "RenderCore", "RHI", "PhysicsCore", "Chaos", "ChaosCore", "ApplicationCore" });
     }
 }
