@@ -27,8 +27,14 @@ SETTLE = float(os.environ.get("PW_SETTLE", "12"))
 NO_VIEWPORT = 120.0  # seconds to wait for the editor to open its viewport
 LONGEST = 1500.0  # seconds for one picture; the first one waits for every shader
 # The game's upper limit by day is EV 14.5, with Unreal's own +1 of compensation on top. A sunlit street under 105 000 lux needs about 16,
-# so in the game everything in the sun is over-exposed by more than a stop: bright, flat and, for reds and oranges, glaring.
-EXPOSURE = dict(auto_exposure_min_brightness=7.0, auto_exposure_max_brightness=16.5, auto_exposure_bias=0.4)
+# so in the game everything in the sun is over-exposed by more than a stop: bright, flat and, for reds and oranges, glaring. The meter also
+# lifts whatever it sees to 18 % grey, and a street of asphalt, shade and dark paint is half of that. With a bias of +0.4 the tram's teal,
+# measured in the picture, was 2.0 to 2.5 times its own colour, and with -0.7 it was 0.5 to 0.7 times; -0.2 lies between.
+EXPOSURE = dict(auto_exposure_min_brightness=7.0, auto_exposure_max_brightness=16.5, auto_exposure_bias=-0.2)
+# The fog takes only the mean colour of the sky, and no sunlight: at the horizon, where it is thickest, it stood as a dark blue band like a
+# sea (without fog the band is gone, without clouds it stays). Haze in the sun is brighter and warmer than the sky above it, so the sky's
+# share is raised until the fog is as bright as the bare sky at the horizon.
+HAZE = unreal.LinearColor(4.6, 3.2, 2.1, 1.0)
 EAL = unreal.EditorAssetLibrary
 PROBLEMS = []
 
@@ -54,7 +60,7 @@ class Builder:
     def __init__(self):
         self.actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
         self.levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
-        self.loaded = {}
+        self.loaded, self.absent = {}, {}
 
     def spawn(self, cls, label, at=(0, 0, 0), turn=None):
         actor = self.actors.spawn_actor_from_class(cls, vector(at), turn or unreal.Rotator(0, 0, 0))
@@ -67,7 +73,7 @@ class Builder:
         if path not in self.loaded:
             self.loaded[path] = EAL.load_asset(path) if EAL.does_asset_exist(path) else None
             if self.loaded[path] is None:
-                problem(f"{path} is not in the project")
+                self.absent.setdefault(path.rsplit("/", 1)[1].split("_")[1] if "/Kit/" in path else path, []).append(path)
         return self.loaded[path]
 
     def light(self):
@@ -83,13 +89,15 @@ class Builder:
         self.spawn(unreal.VolumetricCloud, "Clouds")
         fog = self.spawn(unreal.ExponentialHeightFog, "Haze", (0, 0, 100 * scene.GROUND_Z)).get_component_by_class(unreal.ExponentialHeightFogComponent)
         fog.set_editor_properties(dict(fog_density=0.008, fog_height_falloff=0.12, start_distance=300.0, fog_max_opacity=0.9, enable_volumetric_fog=True,
-                                       volumetric_fog_distance=9000.0, volumetric_fog_scattering_distribution=0.45))
+                                       volumetric_fog_distance=9000.0, volumetric_fog_scattering_distribution=0.45,
+                                       sky_atmosphere_ambient_contribution_color_scale=HAZE))
         grade = self.spawn(unreal.PostProcessVolume, "Exposure")
         grade.set_editor_property("unbound", True)
         look = grade.get_editor_property("settings").copy()
         for name, value in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_speed_up=20.0, auto_exposure_speed_down=20.0,
                                 lumen_front_layer_translucency_reflections=True, **EXPOSURE,
-                                local_exposure_highlight_contrast_scale=0.75, local_exposure_shadow_contrast_scale=0.80,
+                                lumen_final_gather_quality=2.0, lumen_scene_detail=2.0,  # the inside of the tram is one closed mesh: at 1 its ceiling is blotchy
+                                local_exposure_highlight_contrast_scale=0.65, local_exposure_shadow_contrast_scale=0.80,
                                 bloom_intensity=0.30, vignette_intensity=0.18, motion_blur_amount=0.0).items():
             look.set_editor_property("override_" + name, True)
             look.set_editor_property(name, value)
@@ -163,6 +171,8 @@ class Builder:
         self.dressing()
         facts = self.pieces()
         self.cameras()
+        for name, paths in self.absent.items():
+            problem(f"{name}: {len(paths)} of its assets are not in the project, so they are missing from the pictures (first: {paths[0]})")
         if not self.levels.save_current_level():
             problem("the level could not be saved")
         return facts

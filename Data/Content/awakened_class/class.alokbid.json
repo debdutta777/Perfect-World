@@ -1,0 +1,190 @@
+{
+  "type": "awakened_class",
+  "id": "class.alokbid",
+  "name": "Alokbid",
+  "script": {
+    "bn": "আলোকবিদ",
+    "say": "AH-lok-bid"
+  },
+  "meaning": "Light knower. A coined word.",
+  "family": "class_family.vidya",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "control",
+    "protect"
+  ],
+  "tattvas": [
+    "agni",
+    "akasha"
+  ],
+  "toolText": "Lens rings and a folding mirror.",
+  "dimensionPointsPerLevel": {
+    "output": 6,
+    "precision": 8,
+    "range": 7,
+    "duration": 4,
+    "perception": 7,
+    "coordination": 4
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.alokbid.lens_beam",
+    "name": "Lens Beam",
+    "text": "Lens beam that sharpens while held.",
+    "chainTicks": 95,
+    "chainDamage": 47000,
+    "chainCharge": 9000,
+    "reachMm": 18000
+  },
+  "signals": [
+    {
+      "signal": "study",
+      "weight": 3
+    },
+    {
+      "signal": "making",
+      "weight": 4
+    },
+    {
+      "signal": "attentiveness",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.alokbid.clear_glass",
+    "name": "Clear Glass",
+    "text": "Weak points stay open 10 ticks longer for the whole party."
+  },
+  "skills": [
+    {
+      "id": "class_skill.alokbid.scatter",
+      "slot": 1,
+      "name": "Scatter",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 10,
+      "activeTicks": 3,
+      "recoveryTicks": 14,
+      "reachMm": 20000,
+      "damage": 48000,
+      "protection": 0,
+      "control": 8000,
+      "text": "A beam that splits on the first thing it meets."
+    },
+    {
+      "id": "class_skill.alokbid.blue_hour",
+      "slot": 2,
+      "name": "Blue Hour",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 16,
+      "activeTicks": 8,
+      "recoveryTicks": 16,
+      "reachMm": 8000,
+      "damage": 0,
+      "protection": 35000,
+      "control": 55000,
+      "text": "Dusk falls in a ring; foes lose sight of the party."
+    },
+    {
+      "id": "class_skill.alokbid.zenith",
+      "slot": 3,
+      "name": "Zenith",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 36,
+      "activeTicks": 20,
+      "recoveryTicks": 26,
+      "reachMm": 25000,
+      "damage": 215000,
+      "protection": 0,
+      "control": 0,
+      "text": "Noon, through one lens."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.alokbid.road1.lens",
+          "name": "Lens",
+          "changes": "class_skill.alokbid.scatter",
+          "text": "One beam."
+        },
+        {
+          "id": "class_branch.alokbid.road1.prism",
+          "name": "Prism",
+          "changes": "class_skill.alokbid.scatter",
+          "text": "Many beams."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.alokbid.road2.afterimage",
+          "name": "Afterimage",
+          "adds": "class_skill.alokbid.afterimage",
+          "text": "Leave a double."
+        },
+        {
+          "id": "class_branch.alokbid.road2.lighthouse",
+          "name": "Lighthouse",
+          "adds": "class_skill.alokbid.lighthouse",
+          "text": "Show everything hidden."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.alokbid.road3.steered_beam",
+          "name": "Steered Beam",
+          "changes": "class_skill.alokbid.zenith",
+          "text": "A beam you steer."
+        },
+        {
+          "id": "class_branch.alokbid.road3.noon_hall",
+          "name": "Noon Hall",
+          "changes": "class_skill.alokbid.zenith",
+          "text": "A noon that covers the hall."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Microscopes, eye care, cinema and telescopes.",
+  "firstAct": "Bends a sunbeam round a corner.",
+  "look": {
+    "stitch": "dots"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

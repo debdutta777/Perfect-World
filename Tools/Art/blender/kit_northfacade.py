@@ -1,5 +1,5 @@
 """North facade family, part A: seven recessed windows and the variants of the tall one. Part B: balconies, arcade, rowak, gate, quoins.
-Part C: cornices, parapets, roof, scaffold, services. Part D: walls. Part E: broken windows, loose cloth and pots. `--modules kit_northfacade` builds all of them; kit_northfacade_house.py assembles one corner house.
+Part C: cornices, parapets, roof, scaffold, services. Part D: walls. Part E: broken windows, loose cloth and pots. Part F: tarpaulin, handbills, shop goods. `--modules kit_northfacade` builds all of them; kit_northfacade_house.py assembles one corner house.
 
 Pivot of a window: bottom centre of the clear opening on the wall face (y = 0). Joinery sits 18 cm back; hoods and sills come forward.
 `opening` in the listing is the clear hole (width, height, head) in cm; make the hole in the wall 2 cm larger on each side.
@@ -302,6 +302,7 @@ import kit_northfacade_b  # noqa: E402,F401
 import kit_northfacade_c  # noqa: E402,F401
 import kit_northfacade_d  # noqa: E402,F401
 import kit_northfacade_e  # noqa: E402,F401
+import kit_northfacade_f  # noqa: E402,F401
 
 
 # Every plaster piece carries the "weather" vertex colour; the walls bring a richer one of their own.

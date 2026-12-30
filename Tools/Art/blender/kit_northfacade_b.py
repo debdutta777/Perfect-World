@@ -6,6 +6,7 @@ Veranda modules are 110 deep and 200 or 240 long: put left, any number of mids, 
 brackets stand on the arcade's own column lines (bracket_x_cm in the listing), over arcade_arch_240_plain, whose spandrels are bare."""
 import math
 
+import bmesh
 from mathutils import Matrix, noise
 
 import kit_northfacade_lib as nf
@@ -308,14 +309,10 @@ def _(p):
     for x in (-0.60, 0.60):
         iron_bracket(p, x, 0.62, 0.50, RUST)
     nf.turn(p, p.objects[2:], Matrix.Translation((0, 0, -0.111)))
-    for i in range(5):                                        # bare reinforcement along the broken lip
-        y = -D - 0.004 + 0.004 * (i % 2)
-        if i < 2:
-            p.tube([(0.10, -D + 0.04, -0.050 - i * 0.035), (0.16, y - 0.006, -0.050 - i * 0.035), (0.50, y - 0.010, -0.052 - i * 0.033), (0.60, -D + 0.04, -0.048 - i * 0.035)], 0.005, RUST, sides=8)
-    for _i in range(16):                                      # spalled lumps around it
-        x, z = p.rng.uniform(0.06, 0.64), p.rng.uniform(-0.105, -0.01)
-        s = p.rng.uniform(0.012, 0.030)
-        p.box((x - s, -D - 0.008, z - s * 0.6), (x + s, -D + 0.02, z + s * 0.6), "northfacade_mortar", bevel=0.006, rot=(p.rng.uniform(-20, 20), p.rng.uniform(-40, 40), p.rng.uniform(-15, 15)))
+    edge = p.objects[0]                                       # the lip has spalled back to its bars: a ragged trough, two rusted rods in it
+    wear.cut(p, edge, [wear.lump(p.rng, (0.07 + 0.088 * i, -D - 0.004 + p.rng.uniform(-0.010, 0.006), p.rng.uniform(-0.075, -0.040)), p.rng.uniform(0.036, 0.056), long=1.3) for i in range(7)], "northfacade_mortar")
+    for z, y in ((-0.040, 0.014), (-0.074, 0.018)):
+        p.tube([(0.00, -D + 0.032, z), (0.10, -D + y, z - 0.002), (0.34, -D + y - 0.006, z - 0.005), (0.56, -D + y, z - 0.001), (0.68, -D + 0.032, z)], 0.005, RUST, sides=8)
     rail = three(W - 0.05, D - 0.05, 0.0)
     for z in (0.07, 0.80):
         flat_rail(p, rail, z, RUST, 0.004, 0.022)
@@ -519,26 +516,52 @@ def _(p):
 
 
 # ------------------------------------------------------------ quoins
+def broken_end(p, a, z):
+    """A cutter for the lost end of a block: a stepped, splintered line from the foot of its free end to its top edge, sloping inwards."""
+    line, s = [(-a - 0.12, 0.060), (-a + 0.030, 0.074), (-a + 0.105, 0.088), (-a + 0.120, 0.146), (-a + 0.205, 0.166), (-a + 0.222, 0.158), (-a + 0.240, 0.226), (-a + 0.318, 0.246), (-a + 0.345, 0.330), (-a + 0.350, 0.42)], p.rng.random() * 40
+    fine = []
+    for (x0, z0), (x1, z1) in zip(line, line[1:]):
+        n = max(1, int(math.dist((x0, z0), (x1, z1)) / 0.012))
+        for i in range(n):
+            u, v = x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n
+            fine.append((u + 0.016 * noise.noise((v * 34, u * 34, s)) + 0.007 * noise.noise((v * 110, u * 110, s)), v + 0.016 * noise.noise((u * 34, v * 34, s + 9)) + 0.007 * noise.noise((u * 110, v * 110, s + 9))))
+    q = [*fine, line[-1], (-a - 0.12, 0.42)]
+    bm = bmesh.new()
+    rings = []
+    for y, k in ((-0.09, 0.022), (0.030, -0.008)):            # wider at the face, so the break slopes
+        rings.append([bm.verts.new((u + k * (1 if i > 0 else 0), y, z + v - k)) for i, (u, v) in enumerate(q)])
+    bm.faces.new(rings[0])
+    bm.faces.new(rings[1][::-1])
+    for i in range(len(q)):
+        j = (i + 1) % len(q)
+        bm.faces.new((rings[0][j], rings[0][i], rings[1][i], rings[1][j]))
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def quoin(p, angle, kind="a"):
     """Pivot: the corner itself at the foot. First wall runs to -X and faces -Y; the second turns back by the inside angle.
-    a: knocked edges. b: one block recast in grey cement, the other with a lost corner. c: half a block gone, brick behind."""
+    a: knocked edges. b: one block recast in grey cement, the other with a lost corner. c: the end of a block gone, brick behind. d: sound."""
     d = math.radians(180 - angle)
     way = lambda a, b: [(-a, 0.0), (0.0, 0.0), (b * math.cos(d), b * math.sin(d))]
     for i, (a, b) in enumerate(((0.46, 0.27), (0.27, 0.46))):
         z = 0.300 * i
         grey = kind == "b" and i == 0
         ob = nf.sweep(p, way(a, b), [(-0.03, z + 0.004), (0.018, z + 0.004), (0.036, z + 0.022), (0.036, z + 0.278), (0.018, z + 0.296), (-0.03, z + 0.296)],
-                      "northfacade_stucco_grey" if grey else STUCCO, wear=0.0030 if grey else 0.0045, fade=False, smooth=25, bevel=0.004, step=0.05)
+                      "northfacade_stucco_grey" if grey else "northfacade_dado" if kind == "d" and i else STUCCO, wear=0.0030 if grey else 0.0045, fade=False, smooth=25, bevel=0.004, step=0.05)
         edge = [q * 0.034 / math.cos(d / 2) for q in (math.cos(d / 2 - math.pi / 2), math.sin(d / 2 - math.pi / 2))]      # on the arris
         lumps = []
         if kind == "a":
             lumps = [(edge[0], edge[1], z + p.rng.uniform(0.03, 0.27), 0.024), (-a, -0.036, z + p.rng.choice((0.02, 0.28)), 0.030), (-p.rng.uniform(0.05, a - 0.05), -0.036, z + 0.288, 0.020)]
         elif kind == "b" and i == 1:
             lumps = [(edge[0], edge[1], z + 0.275, 0.085), (edge[0], edge[1], z + 0.17, 0.045), (-a * 0.5, -0.036, z + 0.01, 0.022)]
-        elif kind == "c" and i == 0:                          # a run of lumps along a slanting break
-            lumps = [(-a + 0.02 + 0.075 * k, -0.02, z + 0.31 - 0.030 * k + p.rng.uniform(-0.02, 0.02), 0.115 - 0.006 * k) for k in range(5)] + [(edge[0], edge[1], z + 0.10, 0.028)]
+        elif kind == "c" and i == 0:                          # its whole upper end broke away, down to the joint of a brick course here and there
+            wear.cut(p, ob, [broken_end(p, a, z)], least=0.35)
         elif kind == "c":
             lumps = [(edge[0], edge[1], z + 0.02, 0.055), (-a, -0.036, z + 0.02, 0.05)]
+        elif kind == "d":                                     # nearly whole, from another hand: only the arris is rubbed
+            lumps = [(edge[0] * 1.25, edge[1] * 1.25, z + (0.20 if i else 0.09), 0.026), (-a + 0.02, -0.040, z + (0.03 if i else 0.27), 0.024)]
         if lumps:
             wear.cut(p, ob, [wear.lump(p.rng, q[:3], q[3]) for q in lumps], least=0.35)
         if kind == "c" and i == 0:                            # the brick corner that the block was cast on: the wall's own brick, courses level
@@ -548,7 +571,7 @@ def quoin(p, angle, kind="a"):
 
 
 for _angle in (90, 75):
-    for _kind in "abc":
-        @piece(f"kit.northfacade.quoin_{_angle}_060" + ("" if _kind == "a" else "_" + _kind), replaces="none: corner blocks, stack every 60, mix a, b and c", tile_z=60, corner_deg=_angle)
+    for _kind in "abcd":
+        @piece(f"kit.northfacade.quoin_{_angle}_060" + ("" if _kind == "a" else "_" + _kind), replaces="none: corner blocks, stack every 60, mix a to d", tile_z=60, corner_deg=_angle)
         def _(p, angle=_angle, kind=_kind):
             quoin(p, angle, kind)

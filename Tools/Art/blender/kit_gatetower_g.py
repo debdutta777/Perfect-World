@@ -141,13 +141,16 @@ def _(p):
 
 
 def lay(p, line):
-    """The four feeder cables, seam to seam. line(t) -> (point, sideways). They wander a little and come back into file at both ends."""
+    """The four feeder cables, seam to seam. line(t) -> (point, sideways). They wander together, each a finger's width on its own so that none
+    runs through its neighbour, and come back into file at both ends."""
+    both = p.rng.uniform(0, 60)
     for k, (y, r, m) in enumerate(FEED):
         sd, pts = p.rng.uniform(0, 60), []
         for i in range(25):
             t = i / 24
             at, side = line(t)
-            w = y + 0.075 * noise.noise(Vector((t * 2.6, sd, k))) * math.sin(math.pi * t) ** 2 * 1.6
+            fade = math.sin(math.pi * t) ** 2
+            w = y + fade * (0.13 * noise.noise(Vector((t * 2.6, both, 0.5))) + max(-0.014, min(0.014, 0.05 * noise.noise(Vector((t * 3.1, sd, k))))))
             pts.append((at[0] + side[0] * w, at[1] + side[1] * w, r + 0.0005))
         p.tube(pts, r, m, sides=10)
 

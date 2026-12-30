@@ -93,15 +93,112 @@ constexpr EncounterDef Weir(std::string_view id, bool pair) noexcept
     e.Moves[0].TellBells = 3; e.Moves[0].OpensWeakPoint = true;
     return e;
 }
+// --- The practice hall, floor 1: the Chalk Yard ----------------------------------------------------
+// Sizes, tells and speeds follow the models and their clips (kit_practice*.py): the presenter fits
+// clip to rule by the first tick in which each strike can land.
+//   Runner  tell 1.10 s, charge 7.96 m/s, skid 0.90 s. Body 0.40 m round the hips.
+//   Ram     tell 1.20 s and the first 0.10 s of the swing; fists 0.50 m out, reach of the arm 1.5 m.
+//   Roller  tell 1.40 s, 8.0 m/s, frame 1.97 m wide, drum 0.70 m ahead of the axle, stands 1.40 s. Its
+//           draw-bar swung out flat ends about 2.9 m from the middle: further than a light can reach it.
+constexpr CombatMoveDef RunnerCharge() noexcept
+{
+    auto m = Move("move.runner.charge", CombatShape::Thrust, 55, 1, 46, 80, 20000);
+    m.ChargeMm = 6500; m.ChargeMmPerTick = 160; m.BrakeTicks = 8; m.AimLockTicks = 10;
+    m.OpensWeakPoint = m.OpensOnlyOnMiss = true;
+    return m;
+}
+constexpr CombatMoveDef RamSwing() noexcept
+{
+    auto m = Move("move.ram.wide_swing", CombatShape::Sweep, 65, 10, 63, 2000, 26000, -1000, 1000);
+    m.LungeMm = 900; m.OpensWeakPoint = m.OpensOnlyOnMiss = true;
+    return m;
+}
+/** Fast and shy: it keeps away, circles, and runs in a straight line. One blow from behind bursts it. */
+constexpr CombatOpponentDef Runner() noexcept
+{
+    CombatOpponentDef o; o.BodyMm = 400; o.MoveMask = 1; o.LeavesNoBody = o.BurstsAtWall = true;
+    o.ResolveMilli = 50000; o.BalanceMilli = 20000; o.PlatePermille = 80; o.Latches = 1;
+    o.WalkMmPerSecond = 4500; o.TurnDeciPerTick = 60; o.StandoffMm = 4200; o.PatienceTicks = 90; o.IdleSpreadTicks = 50;
+    o.WeakTicks = 43; o.WeakOffsetDeci = 1800; o.WeakWidthDeci = 2600;
+    return o;
+}
+/** Slow and never stops coming. Its swing carries it round and leaves its right side open: two lights
+ * or one heavy there. A parry throws the whole stack back. */
+constexpr CombatOpponentDef Ram() noexcept
+{
+    CombatOpponentDef o; o.BodyMm = 620; o.MoveMask = 2; o.LeavesNoBody = true;
+    o.ResolveMilli = 75000; o.BalanceMilli = 20000; o.PlatePermille = 120; o.Latches = 2; o.HeavyLatches = 2;
+    o.WalkMmPerSecond = 1000; o.IdleSpreadTicks = 25;
+    o.TurnDeciPerTick = 55; // faster than anybody can run round it, so nobody simply stays behind it
+    o.WeakTicks = 43; o.WeakOffsetDeci = -900; o.WeakWidthDeci = 1600;
+    return o;
+}
+/** Never walks. It turns on the spot and comes down a lane; whoever hugs it gets the tail. Its hubs
+ * can be struck when it has braked. With two of its four pins gone it answers faster, and in pairs. */
+constexpr CombatOpponentDef OldRoller() noexcept
+{
+    CombatOpponentDef o; o.BodyMm = 1000; o.LeavesNoBody = true;
+    o.ResolveMilli = 100000; o.BalanceMilli = 80000; o.PlatePermille = 80; o.Latches = 4;
+    o.WalkMmPerSecond = 0; o.TurnDeciPerTick = 30; o.IdleSpreadTicks = 40;
+    o.WeakTicks = 75; o.WeakOffsetDeci = 900; o.WeakWidthDeci = 1100; o.WeakBothSides = true;
+    o.WedgeNoseMm = 700; o.WedgedTicks = 80;
+    o.LateLatches = 2; o.LateTellPermille = 750;
+    return o;
+}
+constexpr EncounterDef Yard(std::string_view id) noexcept
+{
+    EncounterDef e; e.Id = id;
+    e.ArenaMin = {-7000, -4500}; e.ArenaMax = {7000, 4500};
+    e.PlayerStart = {-2500, 0}; e.Spawn = {{{4500, 0}, {4500, 0}}};
+    e.HitPushMm = 1200; e.SweepsPerBlind = 1; e.BlindTicks = 110;
+    e.ExitStripShelters = false;
+    e.MaxTicks = CombatLongestTicks; // only a fall, a win or the hall's bell ends one of these
+    return e;
+}
+constexpr EncounterDef HallRunner() noexcept
+{
+    auto e = Yard("encounter.hall.chalk_runner");
+    e.MoveCount = 1; e.Moves[0] = RunnerCharge(); e.Opponents[0] = Runner();
+    return e;
+}
+constexpr EncounterDef HallRam() noexcept
+{
+    auto e = Yard("encounter.hall.slate_ram");
+    e.MoveCount = 2; e.Moves[0] = RunnerCharge(); e.Moves[1] = RamSwing(); e.Opponents[0] = Ram();
+    // The way past: the door in the far wall gives for a moment after each swing that was slipped.
+    e.HasExit = true; e.ExitXMm = 6900; e.ExitMinYMm = -800; e.ExitMaxYMm = 800;
+    return e;
+}
+constexpr EncounterDef HallPair() noexcept
+{
+    auto e = HallRam(); e.Id = "encounter.hall.runner_and_ram";
+    e.OpponentCount = 2; e.Opponents = {{Runner(), Ram()}};
+    e.Spawn = {{{4500, 2500}, {4500, -1500}}};
+    return e;
+}
+constexpr EncounterDef HallRoller() noexcept
+{
+    auto e = Yard("encounter.hall.old_roller");
+    e.MoveCount = 2; e.Opponents[0] = OldRoller(); e.IdleTicks = 25; e.HitPushMm = 1500;
+    auto& charge = e.Moves[0];
+    charge = Move("move.roller.charge", CombatShape::Thrust, 70, 1, 90, 60, 36000);
+    charge.Guardable = false; charge.ChargeMm = 16000; charge.ChargeMmPerTick = 160; charge.BrakeTicks = 40;
+    charge.LeftAtARun = true; // so nobody pokes it to death out of breath
+    charge.MinRangeMm = 2700; charge.AimLockTicks = 28; charge.OpensWeakPoint = charge.OpensOnlyOnMiss = true;
+    charge.TellBells = 2; // the claws bite, then the tail drops: from here on it cannot turn
+    e.Moves[1] = Move("move.roller.tail_lash", CombatShape::Burst, 48, 6, 40, 2360, 22000); // to 2.7 m, where the charge begins
+    return e;
+}
 // Chosen here, not in the plan: plating of half (ridge) and a quarter (weir) makes the authored weak
 // points the quick way to win and leaves plain striking a slow one. Two ridge openings, or one pawl.
 // The pylon has one move: its three bells are one long tell. That is the needed exception to "never
 // the same move three times". Both pylons keep quiet for the whole blind arc.
-constexpr std::array<EncounterDef, 7> Encounters{{
+constexpr std::array<EncounterDef, 11> Encounters{{
     Coach("encounter.club.bout_easy", 48, false), Coach("encounter.club.bout_fair", 36, false),
     Coach("encounter.club.bout_sharp", 24, true), Ridge("encounter.tower.ridge_sentinel", false),
     Ridge("encounter.tower.ridge_pair", true), Weir("encounter.tower.weir_pylon", false),
-    Weir("encounter.tower.weir_pair", true)}};
+    Weir("encounter.tower.weir_pair", true),
+    HallRunner(), HallRam(), HallPair(), HallRoller()}};
 }
 std::int32_t CombatAngle(std::int32_t angle) noexcept
 {
@@ -154,7 +251,7 @@ bool IsEncounterValid(const EncounterDef& e) noexcept
 {
     if (e.Id.empty() || e.MoveCount < 1 || e.MoveCount > CombatMoveLimit || e.OpponentCount < 1 || e.OpponentCount > 2 ||
         e.OpponentResolveMilli < 1 || e.OpponentResolveMilli > CombatMeterMax || e.OpponentBalanceMilli < 1 ||
-        e.OpponentBalanceMilli > CombatMeterMax || e.MaxTicks < 1 || e.MaxTicks > 9000 ||
+        e.OpponentBalanceMilli > CombatMeterMax || e.MaxTicks < 1 || e.MaxTicks > CombatLongestTicks ||
         e.TouchesToWin < 1 || e.TouchesToWin > 5 || e.LatchesToStandby < 1 || e.LatchesToStandby > 5 ||
         e.WeakTicks < 1 || e.WeakTicks > 500 || e.WeakWidthDeci < 1 || e.WeakWidthDeci > 3600 ||
         e.WeakOffsetDeci < -3600 || e.WeakOffsetDeci > 3600 || e.IdleTicks < 1 || e.IdleTicks > 500 ||
@@ -180,6 +277,21 @@ bool IsEncounterValid(const EncounterDef& e) noexcept
             b.Centre.YMm < e.ArenaMin.YMm || b.Centre.YMm > e.ArenaMax.YMm) return false;
     }
     for (const auto p : e.Spawn) if (p.XMm < -CombatArenaMm || p.XMm > CombatArenaMm || p.YMm < -CombatArenaMm || p.YMm > CombatArenaMm) return false;
+    for (const auto& o : e.Opponents)
+        if (o.BodyMm < 100 || o.BodyMm > 1500 || o.ResolveMilli < 0 || o.ResolveMilli > CombatMeterMax || o.BalanceMilli < 0 ||
+            o.BalanceMilli > CombatMeterMax || o.PlatePermille < 0 || o.PlatePermille > 1000 || o.WalkMmPerSecond < -1 ||
+            o.WalkMmPerSecond > 5000 || o.TurnDeciPerTick < 0 || o.TurnDeciPerTick > 1800 || o.Latches < 0 || o.Latches > 5 ||
+            o.WeakTicks < 0 || o.WeakTicks > 500 || o.WeakWidthDeci < 0 || o.WeakWidthDeci > 3600 || o.WeakOffsetDeci < -3600 ||
+            o.WeakOffsetDeci > 3600 || o.HeavyLatches < 1 || o.HeavyLatches > 5 || o.StandoffMm < 0 || o.StandoffMm > CombatArenaMm ||
+            o.PatienceTicks < 1 || o.PatienceTicks > 149 || o.IdleSpreadTicks < 0 || o.IdleSpreadTicks > 200 || o.WedgeNoseMm < 0 || o.WedgeNoseMm > 3000 || o.WedgedTicks < 1 ||
+            o.WedgedTicks > 500 || o.LateLatches < 0 || o.LateLatches > 5 || o.LateTellPermille < 250 || o.LateTellPermille > 1000) return false;
+    for (std::size_t i = 0; i < e.OpponentCount; ++i)
+    {
+        const auto inset = e.Opponents[i].BodyMm - CombatBodyMm;
+        const auto own = e.Opponents[i].MoveMask & ((1u << e.MoveCount) - 1u);
+        if (own == 0 || (inset > 0 && (e.Spawn[i].XMm < e.ArenaMin.XMm + inset || e.Spawn[i].XMm > e.ArenaMax.XMm - inset ||
+            e.Spawn[i].YMm < e.ArenaMin.YMm + inset || e.Spawn[i].YMm > e.ArenaMax.YMm - inset))) return false;
+    }
     for (std::size_t i = 0; i < e.MoveCount; ++i)
     {
         const auto& m = e.Moves[i];
@@ -190,7 +302,10 @@ bool IsEncounterValid(const EncounterDef& e) noexcept
             m.LungeMm < 0 || m.LungeMm > 3000 ||
             m.SweepStartDeci < -1800 || m.SweepEndDeci > 1800 || m.SweepStartDeci > m.SweepEndDeci ||
             m.HalfWidthDeci < 0 || m.HalfWidthDeci > 900 || m.LineHalfWidthMm < 1 || m.LineHalfWidthMm > 2000 ||
-            m.TellBells < 1 || m.TellBells > 3) return false;
+            m.TellBells < 1 || m.TellBells > 3 || m.MinRangeMm < 0 || m.MinRangeMm > CombatArenaMm ||
+            m.AimLockTicks < CombatAimLockTicks || m.AimLockTicks > m.TellTicks || m.ChargeMm < 0 || m.ChargeMm > 2 * CombatArenaMm ||
+            m.ChargeMmPerTick < 20 || m.ChargeMmPerTick > 250 || m.BrakeTicks < 0 || m.BrakeTicks > 100 ||
+            (m.ChargeMm > 0 && (e.FixedInPlace || e.TouchBout || m.Feint || m.ReachMm < m.ChargeMmPerTick / 4 + 10))) return false;
         for (std::size_t j = 0; j < i; ++j) if (m.Id == e.Moves[j].Id) return false;
     }
     return true;

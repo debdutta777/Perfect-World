@@ -1,3 +1,14 @@
+# 2026-12-30: fight rules, classes, life timeline and the first walk in the real city
+
+| Work | Rung reached |
+|---|---|
+| SP-1 fight rules, SP-2 life timeline, SP-3 practice floor 1, SP-5 levels, 24 classes, class offer and Tower losses | Merged at `66a283c`, independently checked. Portable CTest on the merged tree, fresh build: **248 of 248**. Not compiled in Unreal |
+| Real map streets behind `-PWCity` (`city/stage-0`) | Unreal editor build succeeded, 7 of 7 city automation tests, `city_walk_river` PASS over 1,049 m: no fall through the ground; median 9.9 ms, 95% 28.5 ms, worst 442 ms at 1280x720. Uncooked. Plain colours only |
+| Art import: transit, facade, street, bridge, riverside | 256 meshes, 0 problems. The art review's faults are being worked on |
+| Story: fourteen realms, defeat, examination, school pace | Design documents merged; the last revision was not reviewed; four owner answers open (our world as one of fourteen, the seven-year night, defeat cost, climbing speed) |
+
+**Known limits:** nobody has played the fights yet, only bots; class offers are uneven for lives with little recorded; `ClassWayBonusFromPresentLevel` differs from two documents on purpose until the owner decides. The entry below, about stopping for the night, is superseded for these branches.
+
 # 2026-12-30, 00:17: stopped for the night
 
 All running work was stopped on purpose, committed as work in progress and pushed. **Nothing in the table is finished or independently checked.**

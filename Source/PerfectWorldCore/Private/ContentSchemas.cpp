@@ -230,7 +230,8 @@ const std::vector<const TypeSchema*>& TopLevelSchemas()
                                                        &ThreadTemplateSchema(), &NpcScheduleSchema(),
                                                        &R82CommerceItemSchema(), &R82CommerceShopSchema(), &R82CommerceFundingSchema(),
                                                        &R93TutorialSchema(), &SchoolSceneSchema(), &TowerScenarioSchema(),
-                                                        &SchoolFollowupSchema(), &SchoolLessonSchema(), &SchoolWorkBriefSchema()};
+                                                        &SchoolFollowupSchema(), &SchoolLessonSchema(), &SchoolWorkBriefSchema(),
+                                                       &AwakenedClassSchema()};
     return all;
 }
 
@@ -295,6 +296,7 @@ void CheckSemantics(const ContentDb& db, std::vector<ContentIssue>& issues)
     CheckCalendarSemantics(db, issues);
     CheckAssessmentSemantics(db, issues);
     CheckAbilitySemantics(db, issues);
+    CheckAwakenedClassSemantics(db, issues);
     CheckThreadSemantics(db, issues);
     ValidateNpcScheduleSemantics(db, issues);
     ValidateCommerceContentSemantics(db, issues);

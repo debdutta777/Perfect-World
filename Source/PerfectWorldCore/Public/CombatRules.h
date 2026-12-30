@@ -26,11 +26,12 @@ namespace PerfectWorld
 inline constexpr std::int32_t CombatMeterMax = 100000;
 inline constexpr std::int32_t CombatArenaMm = 12000; // body samples are clamped to +/- this
 inline constexpr std::uint32_t CombatTickMs = 20;
+inline constexpr std::uint32_t CombatLongestTicks = 24000; // no encounter may run longer before it resets: eight minutes
 inline constexpr std::size_t CombatFighterLimit = 3; // the player, then up to two opponents
 inline constexpr std::size_t CombatMoveLimit = 4;
 inline constexpr std::size_t CombatEventLimit = 64;
 inline constexpr std::size_t CombatBlockerLimit = 8;
-inline constexpr std::int32_t CombatBodyMm = 340; // radius of every body circle
+inline constexpr std::int32_t CombatBodyMm = 340; // radius of the player's body circle, and of an opponent's unless it says otherwise
 
 inline constexpr std::int32_t CombatBufferTicks = 12;     // a press is remembered this long
 inline constexpr std::int32_t CombatHeavyHoldTicks = 12;  // holding attack this long is a heavy
@@ -48,6 +49,9 @@ inline constexpr std::int32_t CombatRegenDelayTicks = 40; // idle this long befo
 inline constexpr std::int32_t CombatRegenMilli = 500;     // then this much each tick
 inline constexpr std::int32_t CombatPlayerStaggerTicks = 45;
 inline constexpr std::int32_t CombatOpponentStaggerTicks = 60;
+inline constexpr std::int32_t CombatWedgeTicks = 150;     // a wedge laid on the floor holds this long
+inline constexpr std::int32_t CombatWedgeRunMm = 1000;    // a charge that has run less kicks the wedge aside
+inline constexpr std::int32_t CombatBlindedTicks = 75;    // a charger that looked into the lamp stands this long
 
 struct CombatPoint
 {
@@ -61,7 +65,10 @@ enum class CombatEventKind : std::uint8_t
 {
     TellStarted, ActiveStarted, Hit, Guarded, GuardBroken, Parried, Dodged,
     WeakPointOpened, WeakPointStruck, Staggered, BarrierDown, RingOut, Touch, Standby,
-    PlayerDown, Won, Lost, Passed, Reset
+    PlayerDown, Won, Lost, Passed, Reset,
+    // Crashed: Who ran into Target, or into the wall when they are the same. A fellow that is run into
+    // is dazed and lies open where its weak point is.
+    Crashed, Wedged, Blinded
 };
 enum class CombatPress : std::uint8_t { None, Light, Heavy, Dodge };
 enum class CombatBlockerShape : std::uint8_t { Round, Square };
@@ -77,6 +84,18 @@ struct CombatMoveDef
     std::int32_t LungeMm = 0; // carried forward evenly over the active ticks
     bool Guardable = true, BreaksGuard = false, Feint = false, OpensWeakPoint = false;
     std::int32_t TellBells = 1; // evenly spaced in Tell, starting at phase tick zero
+    std::int32_t MinRangeMm = 0; // not chosen while the player is nearer
+    std::int32_t AimLockTicks = CombatAimLockTicks;
+    // A charge: above zero, the body itself is the weapon. It runs straight along the locked aim for
+    // at most this far, stands still in its tell, and takes as long as the lane needs (ActiveTicks is
+    // not used). It strikes only what is ahead of it, within ReachMm of touching, and stops at whoever
+    // it strikes. The safe ticks of a dodge do not help: get out of its way.
+    std::int32_t ChargeMm = 0;
+    std::int32_t ChargeMmPerTick = 160, BrakeTicks = 0; // the last ticks slow down evenly to a stop
+    bool OpensOnlyOnMiss = false; // no weak point after a clean hit, nor after a charge that met a guard
+    // Running is answer enough. It is then used on a player without the breath for a guard or a dodge too:
+    // otherwise somebody who spends every breath on striking would never be attacked again.
+    bool LeftAtARun = false;
     bool operator==(const CombatMoveDef&) const = default;
 };
 struct CombatBlocker
@@ -85,6 +104,30 @@ struct CombatBlocker
     std::int32_t RadiusMm = 500; // radius, or half the side of an axis-aligned square
     CombatBlockerShape Shape = CombatBlockerShape::Round;
     bool operator==(const CombatBlocker&) const = default;
+};
+/** What sets one opponent apart from the numbers of its encounter. A zero (for the walk, minus one)
+ * leaves the encounter's number in force. */
+struct CombatOpponentDef
+{
+    std::int32_t BodyMm = CombatBodyMm;
+    std::uint8_t MoveMask = 0x0f; // which of the encounter's moves are its own
+    std::int32_t ResolveMilli = 0, BalanceMilli = 0, PlatePermille = 0, WalkMmPerSecond = -1, TurnDeciPerTick = 0;
+    std::int32_t Latches = 0, WeakTicks = 0, WeakWidthDeci = 0;
+    std::int32_t WeakOffsetDeci = 0; // read only when WeakWidthDeci is set
+    bool WeakBothSides = false; // a second arc at the mirrored offset
+    std::int32_t HeavyLatches = 1; // what a heavy into the open weak point counts, except while it is dazed
+    // Above zero: between strikes it keeps about this far away and circles, instead of closing in. It
+    // starts nothing nearer than three quarters of it until it has been ready for PatienceTicks.
+    std::int32_t StandoffMm = 0, PatienceTicks = 75;
+    std::int32_t IdleSpreadTicks = 0; // up to this much longer between strikes, drawn from the seed
+    bool BurstsAtWall = false; // a charge that runs into a wall or a fellow finishes it
+    bool LeavesNoBody = false; // once in standby it is no longer in anybody's way
+    std::int32_t WedgeNoseMm = 0; // above zero: a wedge this far ahead of its middle stops its charge
+    std::int32_t WedgedTicks = 80;
+    // Above zero: from this many latches on, its tells shorten, it turns twice as fast and its charges
+    // come in pairs. Only the second of a pair opens the weak point.
+    std::int32_t LateLatches = 0, LateTellPermille = 1000;
+    bool operator==(const CombatOpponentDef&) const = default;
 };
 struct EncounterDef
 {
@@ -114,9 +157,14 @@ struct EncounterDef
     bool HasExit = false;
     std::int32_t ExitXMm = 3500, ExitMinYMm = 1000, ExitMaxYMm = 1800;
     std::int32_t BlindTicks = 125, SweepsPerBlind = 2;
+    // While the exit is open, the strip between its two Y values, along the whole arena, shelters from
+    // the strikes that open it. True for the tower's chimes; a fist or a drum passes through nobody.
+    bool ExitStripShelters = true;
     // The opening sweep reaches everyone at X >= NarrowsMinXMm, however far away.
     bool CoversNarrows = false;
     std::int32_t NarrowsMinXMm = -1800, HitPushMm = 0;
+    // The walls above are where a body of CombatBodyMm may have its middle; a bigger one stays further in.
+    std::array<CombatOpponentDef, 2> Opponents{};
     bool operator==(const EncounterDef&) const = default;
 };
 struct CombatEnvelope
@@ -160,6 +208,14 @@ struct CombatantState
     std::int32_t DodgeDeci = 0;
     std::uint32_t MovesStarted = 0;
     std::int32_t LastMove = -1, PreviousMove = -1;
+    CombatPoint LaneFrom; // the charge in progress: where it left, and how far it can run
+    std::int32_t LaneMm = 0;
+    bool LaneEndsAtWall = false;
+    bool Landed = false;  // this swing met the player: a clean hit, or a charge of any kind
+    bool Grazed = false;  // this charge has the player close ahead
+    bool Rebound = false; // the first of a pair of charges is over
+    std::int32_t WaitTicks = 0; // ready, without having found a move
+    bool Dazed = false; // blinded or run into: it neither turns nor walks until this idle phase is over
     bool operator==(const CombatantState&) const = default;
 };
 struct CombatEvent
@@ -219,6 +275,8 @@ struct CombatFight
     std::size_t NextOpponent = 1;
     bool ParryArmed = false, PassBroken = false, GuardPressed = false, ValidDefinition = false;
     bool GuardSunk = false; // out of breath: the guard stays down until its button is pressed again
+    CombatPoint WedgeAt; // lies there while WedgeTicksLeft is above zero
+    std::int32_t WedgeTicksLeft = 0;
     bool operator==(const CombatFight&) const = default;
 };
 
@@ -241,11 +299,12 @@ PERFECTWORLDCORE_API bool IsCombatExitOpen(const CombatFight& fight) noexcept;
  * Fair by construction: one opponent at a time is in Tell or Active, no Tell is shorter than 24
  * ticks, and no Tell starts while the player is unable to act (staggered, thrown, paused after a
  * touch, or in the first two ticks of a dodge). None starts that the player has not the stamina to
- * guard, or to dodge where only that will do; the one exception is an opponent whose single move
- * cannot be guarded, and no built-in is one. Between strikes a guard stays up only while the stamina
+ * guard, or to dodge where only that will do. Two exceptions: a move that says LeftAtARun, because
+ * legs are enough against it (the Old Roller's charge), and an opponent whose single move cannot be
+ * guarded, and no built-in is one. Between strikes a guard stays up only while the stamina
  * for a dodge is left; below that it sinks and needs a new press, so a guard already up when a Tell
  * starts can always be left by a dodge. So nothing can hit a player who has not had a whole tell,
- * and the breath, to answer it. What the player starts for themselves is their own risk: a heavy is
+ * and the breath or the room to run, to answer it. What the player starts for themselves is their own risk: a heavy is
  * committed for 27 ticks, longer than the shortest tell. */
 PERFECTWORLDCORE_API CombatFight StartCombat(const EncounterDef&, const CombatEnvelope&, std::uint64_t seed) noexcept;
 /** One 20 ms tick. The body sample is trusted; Motion is what the body should do before the next.
@@ -258,6 +317,19 @@ PERFECTWORLDCORE_API CombatFight StartCombat(const EncounterDef&, const CombatEn
  * outEvents is always cleared. A finished fight never changes again. */
 PERFECTWORLDCORE_API void StepCombat(CombatFight&, const CombatInput&, CombatEventList& outEvents) noexcept;
 PERFECTWORLDCORE_API CombatResult ResultOf(const CombatFight&) noexcept;
+/** The radius of one fighter's body circle; index zero is the player. Zero: nothing is left to walk into. */
+PERFECTWORLDCORE_API std::int32_t CombatBodyOf(const CombatFight&, std::size_t who) noexcept;
+/** From this latch count on the opponent fights its late way. */
+PERFECTWORLDCORE_API bool IsCombatLate(const CombatFight&, std::size_t who) noexcept;
+/** `from` lies where a strike would reach the weak point, if it is open. */
+PERFECTWORLDCORE_API bool InCombatWeakArc(const CombatFight&, std::size_t who, CombatPoint from) noexcept;
+
+// Two tools that answer a charge without a blow. Call them after StepCombat; both go into the digest.
+/** Lays a wedge on the floor. A charge that has run far enough and meets it stands for its WedgedTicks
+ * and has lost one latch. One wedge at a time; false when one already lies there or the fight is over. */
+PERFECTWORLDCORE_API bool LayCombatWedge(CombatFight&, CombatPoint at) noexcept;
+/** Breaks the tell of a charge: the opponent stands CombatBlindedTicks. False when it is telling no charge. */
+PERFECTWORLDCORE_API bool BlindCombatOpponent(CombatFight&, std::size_t who, CombatEventList& outEvents) noexcept;
 
 // The sampling rule, kept here so that it can be tested without an engine.
 struct CombatControls

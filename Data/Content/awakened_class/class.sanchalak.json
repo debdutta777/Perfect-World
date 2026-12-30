@@ -1,0 +1,190 @@
+{
+  "type": "awakened_class",
+  "id": "class.sanchalak",
+  "name": "Sanchalak",
+  "script": {
+    "bn": "সঞ্চালক",
+    "say": "shon-CHAH-lok"
+  },
+  "meaning": "Conductor, one who runs things.",
+  "family": "class_family.sabha",
+  "rarity": "starting",
+  "role": [
+    "control",
+    "protect",
+    "help"
+  ],
+  "tattvas": [
+    "akasha",
+    "vayu"
+  ],
+  "toolText": "Signal lamp and short baton.",
+  "dimensionPointsPerLevel": {
+    "output": 4,
+    "precision": 6,
+    "range": 7,
+    "duration": 6,
+    "perception": 6,
+    "coordination": 7
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.sanchalak.lamp_and_baton",
+    "name": "Lamp and Baton",
+    "text": "Lamp flash, baton point.",
+    "chainTicks": 95,
+    "chainDamage": 48000,
+    "chainCharge": 9000,
+    "reachMm": 10000
+  },
+  "signals": [
+    {
+      "signal": "order",
+      "weight": 5
+    },
+    {
+      "signal": "people",
+      "weight": 2
+    },
+    {
+      "signal": "steadfastness",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.sanchalak.timetable",
+    "name": "Timetable",
+    "text": "The party sees the boss's next move one beat earlier."
+  },
+  "skills": [
+    {
+      "id": "class_skill.sanchalak.green_lamp",
+      "slot": 1,
+      "name": "Green Lamp",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 10,
+      "activeTicks": 4,
+      "recoveryTicks": 12,
+      "reachMm": 20000,
+      "damage": 0,
+      "protection": 45000,
+      "control": 12000,
+      "text": "An ally moves at once, unharmed on the way."
+    },
+    {
+      "id": "class_skill.sanchalak.red_lamp",
+      "slot": 2,
+      "name": "Red Lamp",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 16,
+      "activeTicks": 6,
+      "recoveryTicks": 16,
+      "reachMm": 18000,
+      "damage": 0,
+      "protection": 0,
+      "control": 90000,
+      "text": "One foe stops."
+    },
+    {
+      "id": "class_skill.sanchalak.clear_the_line",
+      "slot": 3,
+      "name": "Clear the Line",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 26,
+      "activeTicks": 10,
+      "recoveryTicks": 20,
+      "reachMm": 20000,
+      "damage": 0,
+      "protection": 170000,
+      "control": 45000,
+      "text": "A protected road opens across the whole field."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.sanchalak.road1.two_green_lamps",
+          "name": "Two Green Lamps",
+          "changes": "class_skill.sanchalak.green_lamp",
+          "text": "Two allies move."
+        },
+        {
+          "id": "class_branch.sanchalak.road1.one_long_red",
+          "name": "One Long Red",
+          "changes": "class_skill.sanchalak.red_lamp",
+          "text": "One foe is stopped for longer."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.sanchalak.road2.relief_crew",
+          "name": "Relief Crew",
+          "adds": "class_skill.sanchalak.relief_crew",
+          "text": "Swap places with an ally."
+        },
+        {
+          "id": "class_branch.sanchalak.road2.priority_call",
+          "name": "Priority Call",
+          "adds": "class_skill.sanchalak.priority_call",
+          "text": "Reset one ally's skill."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.sanchalak.road3.two_roads",
+          "name": "Two Roads",
+          "changes": "class_skill.sanchalak.clear_the_line",
+          "text": "Two roads open."
+        },
+        {
+          "id": "class_branch.sanchalak.road3.carrying_road",
+          "name": "Carrying Road",
+          "changes": "class_skill.sanchalak.clear_the_line",
+          "text": "A road that carries foes off the field."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Control rooms, ambulances, shipping and election logistics.",
+  "firstAct": "Clears a crowded door with one hand.",
+  "look": {
+    "stitch": "loops"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "type": "awakened_class",
+  "id": "class.roofrunner",
+  "name": "Roofrunner",
+  "script": {
+    "say": "as written"
+  },
+  "meaning": "One who runs the roofs.",
+  "family": "class_family.pathik",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "move"
+  ],
+  "tattvas": [
+    "vayu",
+    "agni"
+  ],
+  "toolText": "Hook line and two short batons.",
+  "dimensionPointsPerLevel": {
+    "output": 7,
+    "precision": 6,
+    "range": 6,
+    "duration": 6,
+    "perception": 6,
+    "coordination": 5
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.roofrunner.fast_batons",
+    "name": "Fast Batons",
+    "text": "Fast batons, five touches.",
+    "chainTicks": 88,
+    "chainDamage": 50000,
+    "chainCharge": 9000,
+    "reachMm": 1000
+  },
+  "signals": [
+    {
+      "signal": "bodywork",
+      "weight": 4
+    },
+    {
+      "signal": "senses",
+      "weight": 2
+    },
+    {
+      "signal": "making",
+      "weight": 1
+    },
+    {
+      "signal": "resourcefulness",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.roofrunner.spring_heel",
+    "name": "Spring Heel",
+    "text": "The first dodge after a hit costs half."
+  },
+  "skills": [
+    {
+      "id": "class_skill.roofrunner.line_kick",
+      "slot": 1,
+      "name": "Line Kick",
+      "charge": 12000,
+      "stamina": 12000,
+      "cooldownTicks": 400,
+      "startupTicks": 10,
+      "activeTicks": 6,
+      "recoveryTicks": 16,
+      "reachMm": 9000,
+      "damage": 56000,
+      "protection": 0,
+      "control": 0,
+      "text": "Fly in on the line."
+    },
+    {
+      "id": "class_skill.roofrunner.blind_side",
+      "slot": 2,
+      "name": "Blind Side",
+      "charge": 20000,
+      "stamina": 12000,
+      "cooldownTicks": 750,
+      "startupTicks": 10,
+      "activeTicks": 5,
+      "recoveryTicks": 16,
+      "reachMm": 6000,
+      "damage": 80000,
+      "protection": 10000,
+      "control": 0,
+      "text": "Over the shoulder and strike from behind."
+    },
+    {
+      "id": "class_skill.roofrunner.parapet_dance",
+      "slot": 3,
+      "name": "Parapet Dance",
+      "charge": 40000,
+      "stamina": 20000,
+      "cooldownTicks": 2500,
+      "startupTicks": 20,
+      "activeTicks": 50,
+      "recoveryTicks": 24,
+      "reachMm": 8000,
+      "damage": 180000,
+      "protection": 30000,
+      "control": 0,
+      "text": "Bounce from wall to foe to wall, untouchable between blows."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.roofrunner.road1.long_line",
+          "name": "Long Line",
+          "changes": "class_skill.roofrunner.line_kick",
+          "text": "The hook reaches farther."
+        },
+        {
+          "id": "class_branch.roofrunner.road1.fast_hands",
+          "name": "Fast Hands",
+          "changes": "class_skill.roofrunner.line_kick",
+          "text": "More touches before you leave."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.roofrunner.road2.drop_in",
+          "name": "Drop In",
+          "adds": "class_skill.roofrunner.drop_in",
+          "text": "Carry an ally with you."
+        },
+        {
+          "id": "class_branch.roofrunner.road2.steal_the_moment",
+          "name": "Steal the Moment",
+          "adds": "class_skill.roofrunner.steal_the_moment",
+          "text": "Interrupt a foe and take its charge."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.roofrunner.road3.never_landing",
+          "name": "Never Landing",
+          "changes": "class_skill.roofrunner.parapet_dance",
+          "text": "A dance that never lands."
+        },
+        {
+          "id": "class_branch.roofrunner.road3.ceiling_plunge",
+          "name": "Ceiling Plunge",
+          "changes": "class_skill.roofrunner.parapet_dance",
+          "text": "One plunge from the ceiling."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Couriers, facade repair, film stunts and urban rescue.",
+  "firstAct": "Lands without a sound.",
+  "look": {
+    "stitch": "zigzag"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

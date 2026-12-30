@@ -30,7 +30,8 @@ PARTS = {"corner_house": ((0, 0, 0), (9, -15, 4), (-2.6, 1, 6.2), 26.0),
          "tram": ((600, 0, 0), (13, -13, 4.5), (0, 0, 1.6), 32.0)}
 # More looks at a part, in the same terms. Only the cameras named like their part have a Blender picture to compare with.
 CLOSER = {"tram_side": ("tram", (5.2, -3.1, 1.62), (3.0, -1.0, 1.42), 22.0),    # 2 m from its side, eyes at 1.62 m
-          "tram_inside": ("tram", (6.9, 0.12, 2.42), (1.5, -0.12, 1.75), 17.0)}  # standing behind the driver, looking back
+          "tram_inside": ("tram", (6.9, 0.12, 2.42), (1.5, -0.12, 1.75), 17.0),  # standing behind the driver, looking back
+          "shop_front": ("tram", (-1.6, 8.75, 1.62), (-4.2, 11.7, 1.15), 24.0)}  # across the footpath from the shutters
 CAMERAS = {**{name: (name, *rest) for name, (_origin, *rest) in PARTS.items()}, **CLOSER}
 
 
@@ -104,7 +105,7 @@ def dressing():
         at, yaw, wall = x - 80, 0 if side > 0 else 180, y + side * (far + 3.2)
         while at < x + 80:
             wide, floors = rng.choice((7.8, 10.4, 13.0)), rng.choice((2, 3, 3, 4))
-            top, colour = 0.15 + 3.4 * floors, rng.choice(("wall_ochre", "wall_cream", "wall_sage", "wall_terracotta", "wall_dusty_blue", "wall_butter"))
+            top, colour = 0.15 + 3.4 * floors, rng.choice(("wall_ochre", "wall_cream", "wall_cream", "wall_sage", "plaster_warm", "plaster_pale", "wall_terracotta", "wall_dusty_blue"))
             a, b = ends(far + 3.2, far + 12)
             box("Street/house", colour, (at, y + a, 0), (at + wide, y + b, top))
             a, b = ends(far + 3.05, far + 12.1)
@@ -123,12 +124,12 @@ def dressing():
             out.append(("Street/pole", "SM_street_pole_tram", None, (x + 22.0 * k + 9, y + side * (far + 0.7), 0.15), 0 if side > 0 else 180, (1, 1, 1)))
     # ---- the town beyond: haze and distance do the rest
     for part, ((px, py, _z), *_rest) in PARTS.items():
-        for _k in range(150):
-            turn, away = rng.uniform(0, 2 * math.pi), 75 + 420 * rng.random() ** 0.8
-            bx, by, wide, deep, tall = px + away * math.cos(turn), py + away * math.sin(turn), rng.uniform(9, 24), rng.uniform(9, 20), rng.uniform(6, 15)
+        for _k in range(330):
+            turn, away = rng.uniform(0, 2 * math.pi), 75 + 900 * rng.random() ** 0.75
+            bx, by, wide, deep, tall = px + away * math.cos(turn), py + away * math.sin(turn), rng.uniform(12, 34), rng.uniform(12, 28), rng.choice((7, 10, 10, 13, 13, 16, 20)) + rng.uniform(-0.5, 0.5)
             if min(math.hypot(bx - q[0][0], by - q[0][1]) for q in PARTS.values()) < 74 or (abs(by) < 34 and abs(bx - x) < 96):
                 continue
-            box("Town/block", rng.choice(("wall_cream", "wall_ochre", "plinth", "concrete", "wall_sage", "wall_butter")), (bx, by, -0.3), (bx + wide, by + deep, tall))
+            box("Town/block", rng.choice(("wall_cream", "wall_cream", "wall_ochre", "concrete", "concrete", "wall_sage", "plaster_pale", "plaster_warm")), (bx, by, -0.3), (bx + wide, by + deep, tall))
             box("Town/block", "trim_dark", (bx + wide * 0.3, by + deep * 0.3, tall), (bx + wide * 0.55, by + deep * 0.6, tall + 2.6))
     return out
 

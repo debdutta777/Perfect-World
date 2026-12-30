@@ -105,7 +105,8 @@ if ('surfaces' -in $stages) {  # needs a renderer, or the materials are not comp
 if ($go -and ('meshes' -in $stages -or 'verify' -in $stages)) {
     $what = if ('meshes' -in $stages) { 'meshes,verify' } else { 'verify' }
     foreach ($name in $families) {
-        $r = Invoke-Unreal "mesh_$name" "$bake -nullrhi" @{ PW_STAGE = $what; PW_FAMILY = $name }
+        # Not a commandlet: Unreal's mesh subsystem, which makes the LODs of see-through pieces, only exists in the full editor.
+        $r = Invoke-Unreal "mesh_$name" "-ExecutePythonScript=`"$($scripts.Replace('\', '/'))/bake_kit.py`" -nullrhi" @{ PW_STAGE = $what; PW_FAMILY = $name }
         Show-Result $name $r
         if (-not $r -or $r.failed) { $go = $false; break }
     }

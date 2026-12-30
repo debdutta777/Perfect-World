@@ -1,0 +1,194 @@
+{
+  "type": "awakened_class",
+  "id": "class.taritkar",
+  "name": "Taritkar",
+  "script": {
+    "bn": "তড়িৎকার",
+    "say": "TOH-rit-kar"
+  },
+  "meaning": "Electricity maker. A coined word.",
+  "family": "class_family.karigar",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "control",
+    "move"
+  ],
+  "tattvas": [
+    "vayu",
+    "agni"
+  ],
+  "toolText": "Switch-rod and throwing pins.",
+  "dimensionPointsPerLevel": {
+    "output": 8,
+    "precision": 6,
+    "range": 6,
+    "duration": 4,
+    "perception": 6,
+    "coordination": 6
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.taritkar.pin_and_spark",
+    "name": "Pin and Spark",
+    "text": "Throw a pin, throw a pin, spark.",
+    "chainTicks": 96,
+    "chainDamage": 48000,
+    "chainCharge": 9000,
+    "reachMm": 10000
+  },
+  "signals": [
+    {
+      "signal": "study",
+      "weight": 3
+    },
+    {
+      "signal": "craft",
+      "weight": 2
+    },
+    {
+      "signal": "senses",
+      "weight": 2
+    },
+    {
+      "signal": "attentiveness",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.taritkar.grounded",
+    "name": "Grounded",
+    "text": "Your own current never hurts you or your party. A parry plants a free pin."
+  },
+  "skills": [
+    {
+      "id": "class_skill.taritkar.earth_fault",
+      "slot": 1,
+      "name": "Earth Fault",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 10,
+      "activeTicks": 4,
+      "recoveryTicks": 14,
+      "reachMm": 10000,
+      "damage": 58000,
+      "protection": 0,
+      "control": 0,
+      "text": "Lightning leaps from pin to pin."
+    },
+    {
+      "id": "class_skill.taritkar.relay_step",
+      "slot": 2,
+      "name": "Relay Step",
+      "charge": 25000,
+      "stamina": 10000,
+      "cooldownTicks": 750,
+      "startupTicks": 8,
+      "activeTicks": 6,
+      "recoveryTicks": 14,
+      "reachMm": 12000,
+      "damage": 55000,
+      "protection": 15000,
+      "control": 20000,
+      "text": "You become the spark and arrive at a pin."
+    },
+    {
+      "id": "class_skill.taritkar.load_shed",
+      "slot": 3,
+      "name": "Load Shed",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 30,
+      "activeTicks": 6,
+      "recoveryTicks": 26,
+      "reachMm": 14000,
+      "damage": 180000,
+      "protection": 0,
+      "control": 30000,
+      "text": "Every pin lets go at once."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.taritkar.road1.long_lines",
+          "name": "Long Lines",
+          "changes": "class_skill.taritkar.earth_fault",
+          "text": "Pins can stand farther apart."
+        },
+        {
+          "id": "class_branch.taritkar.road1.close_lines",
+          "name": "Close Lines",
+          "changes": "class_skill.taritkar.earth_fault",
+          "text": "Arcs jump twice."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.taritkar.road2.dead_circuit",
+          "name": "Dead Circuit",
+          "adds": "class_skill.taritkar.dead_circuit",
+          "text": "Silence a machine or a caster's charge."
+        },
+        {
+          "id": "class_branch.taritkar.road2.overdrive",
+          "name": "Overdrive",
+          "adds": "class_skill.taritkar.overdrive",
+          "text": "An ally's cooldowns run faster for five seconds."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.taritkar.road3.one_great_bolt",
+          "name": "One Great Bolt",
+          "changes": "class_skill.taritkar.load_shed",
+          "text": "All the charge falls in one bolt."
+        },
+        {
+          "id": "class_branch.taritkar.road3.lasting_storm",
+          "name": "Lasting Storm",
+          "changes": "class_skill.taritkar.load_shed",
+          "text": "The storm goes on."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Grids, metro signals, radio and alarms.",
+  "firstAct": "Lights a dead lamp.",
+  "look": {
+    "stitch": "cross"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

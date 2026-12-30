@@ -441,10 +441,38 @@ def rank_b():
     return t, 179.0
 
 
+PROUD = ("panel_window", "panel_vent", "panel_sheared", "panel_sheared_b", "panel_sheared_c")
+CARRIED = (("riser", 0.0, 4.0), ("stair_bay", -0.1, 5.1), ("collar_stair", -1.0, 1.1), ("cooling_rack", -0.8, 2.8), ("sensor_rack", 0.0, 4.0), ("scaffold", -0.3, 4.7))
+
+
+def settle(t):
+    """A hood, a window frame or a strapped break stands 0.3 to 0.5 m proud of the wall, so none may sit behind pipes, racks, the stair or a
+    scaffold that is tied close to the wall. Those lifts become blank ones that differ from every neighbour. Uses its own dice, so that nothing else in a list moves."""
+    dice, rows = random.Random(77), [i for i in t.items if i["piece"].startswith("kit.gatetower.panel_plain")]
+    for i in t.items:
+        name = i["piece"][14:]
+        if name not in PROUD:
+            continue
+        x, y, z = i["at"]
+        for o in t.items:
+            c = next((c for c in CARRIED if o["piece"][14:].startswith(c[0])), None)
+            away = math.dist((x, y), o["at"][:2])
+            if c and away < (0.6 if c[0] == "scaffold" else 1.9) and z + 0.05 < o["at"][2] + c[2] and o["at"][2] + c[1] < z + 3.95:
+                near = {q["piece"] for q in rows if math.dist(q["at"], i["at"]) < 4.6}
+                i["piece"] = dice.choice([v for v in ("kit.gatetower.panel_plain" + e for e in ("", "_b", "_c", "_d")) if v not in near] or ["kit.gatetower.panel_plain_d"])
+                i["asset"] = "SM_gatetower_" + i["piece"][14:]
+                rows.append(i)
+                break
+    for n, i in enumerate([i for i in t.items if i["piece"][14:].startswith("panel_sheared")]):    # no two alike next to each other
+        i["piece"] = "kit.gatetower.panel_sheared" + ("_c", "", "_b")[n % 3]
+        i["asset"] = "SM_gatetower_" + i["piece"][14:]
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     for fn in (rank_f, rank_d, rank_b):
         t, h = fn()
+        settle(t)
         counts = {}
         for i in t.items:
             counts[i["piece"]] = counts.get(i["piece"], 0) + 1

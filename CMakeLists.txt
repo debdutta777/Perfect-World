@@ -12,6 +12,7 @@ add_library(PerfectWorldCore STATIC
     Source/PerfectWorldCore/Private/CombatRules.cpp
     Source/PerfectWorldCore/Private/CombatDefs.cpp
     Source/PerfectWorldCore/Private/CombatMotion.cpp
+    Source/PerfectWorldCore/Private/PracticeHall.cpp
     Source/PerfectWorldCore/Private/CharacterCreation.cpp
     Source/PerfectWorldCore/Private/CreationPresets.cpp
     Source/PerfectWorldCore/Private/CreationEdits.cpp
@@ -147,6 +148,11 @@ add_executable(PerfectWorldCombatRulesTests Tests/CombatRulesTests.cpp)
 target_link_libraries(PerfectWorldCombatRulesTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldCombatRulesTests COMMAND PerfectWorldCombatRulesTests)
 set_tests_properties(PerfectWorldCombatRulesTests PROPERTIES TIMEOUT 300)
+
+add_executable(PerfectWorldPracticeHallTests Tests/PracticeHallTests.cpp)
+target_link_libraries(PerfectWorldPracticeHallTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldPracticeHallTests COMMAND PerfectWorldPracticeHallTests)
+set_tests_properties(PerfectWorldPracticeHallTests PROPERTIES TIMEOUT 300)
 
 add_executable(PerfectWorldCoreTests Tests/CharacterCreationTests.cpp)
 target_link_libraries(PerfectWorldCoreTests PRIVATE PerfectWorldCore)
@@ -1103,3 +1109,18 @@ target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/LifeTime
 add_executable(PerfectWorldLifeTimelineTests Tests/LifeTimelineTests.cpp)
 target_link_libraries(PerfectWorldLifeTimelineTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldLifeTimelineTests COMMAND PerfectWorldLifeTimelineTests ${CMAKE_SOURCE_DIR}/Data/Content)
+
+# SP-5: levels, class sheets, the class offer and the Tower's defeat table; 24 classes as data. Pure rules; no save, hash or world state.
+target_sources(PerfectWorldCore PRIVATE
+  Source/PerfectWorldCore/Private/ClassContent.cpp
+  Source/PerfectWorldCore/Private/ContentAwakenedClassSchemas.cpp
+  Source/PerfectWorldCore/Private/ClassProgress.cpp
+  Source/PerfectWorldCore/Private/ClassSheet.cpp
+  Source/PerfectWorldCore/Private/ClassOffer.cpp
+  Source/PerfectWorldCore/Private/TowerDefeat.cpp)
+foreach(sp5_test ClassProgress ClassOffer)
+  add_executable(PerfectWorld${sp5_test}Tests Tests/${sp5_test}Tests.cpp)
+  target_link_libraries(PerfectWorld${sp5_test}Tests PRIVATE PerfectWorldCore)
+  add_test(NAME PerfectWorld${sp5_test}Tests COMMAND PerfectWorld${sp5_test}Tests ${CMAKE_SOURCE_DIR}/Data/Content
+           ${CMAKE_SOURCE_DIR}/Tests/Fixtures/ClassProgress/class_growth_vectors.txt)
+endforeach()

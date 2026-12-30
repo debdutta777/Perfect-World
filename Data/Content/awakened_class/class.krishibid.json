@@ -1,0 +1,194 @@
+{
+  "type": "awakened_class",
+  "id": "class.krishibid",
+  "name": "Krishibid",
+  "script": {
+    "bn": "কৃষিবিদ",
+    "say": "KRI-shi-bid"
+  },
+  "meaning": "Agricultural scientist.",
+  "family": "class_family.arogya",
+  "rarity": "starting",
+  "role": [
+    "control",
+    "protect",
+    "help"
+  ],
+  "tattvas": [
+    "prithvi",
+    "jala"
+  ],
+  "toolText": "Seed staff and soil pins.",
+  "dimensionPointsPerLevel": {
+    "output": 5,
+    "precision": 5,
+    "range": 7,
+    "duration": 8,
+    "perception": 5,
+    "coordination": 6
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.krishibid.thorn_and_staff",
+    "name": "Thorn and Staff",
+    "text": "Thorn throw, staff plant.",
+    "chainTicks": 95,
+    "chainDamage": 48000,
+    "chainCharge": 9000,
+    "reachMm": 8000
+  },
+  "signals": [
+    {
+      "signal": "order",
+      "weight": 3
+    },
+    {
+      "signal": "resolve",
+      "weight": 3
+    },
+    {
+      "signal": "senses",
+      "weight": 1
+    },
+    {
+      "signal": "care",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.krishibid.good_ground",
+    "name": "Good Ground",
+    "text": "Standing five seconds in one area makes your plants there 15% stronger."
+  },
+  "skills": [
+    {
+      "id": "class_skill.krishibid.quickroot",
+      "slot": 1,
+      "name": "Quickroot",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 14,
+      "activeTicks": 6,
+      "recoveryTicks": 14,
+      "reachMm": 10000,
+      "damage": 10000,
+      "protection": 0,
+      "control": 48000,
+      "text": "Roots seize feet and joints."
+    },
+    {
+      "id": "class_skill.krishibid.shelter_belt",
+      "slot": 2,
+      "name": "Shelter Belt",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 18,
+      "activeTicks": 8,
+      "recoveryTicks": 16,
+      "reachMm": 8000,
+      "damage": 0,
+      "protection": 80000,
+      "control": 10000,
+      "text": "A hedge springs up, blocks shots and mends those behind it."
+    },
+    {
+      "id": "class_skill.krishibid.harvest_day",
+      "slot": 3,
+      "name": "Harvest Day",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 32,
+      "activeTicks": 12,
+      "recoveryTicks": 24,
+      "reachMm": 10000,
+      "damage": 120000,
+      "protection": 85000,
+      "control": 0,
+      "text": "The field ripens at once: thorns for foes, strength for friends."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.krishibid.road1.thorn",
+          "name": "Thorn",
+          "changes": "class_skill.krishibid.quickroot",
+          "text": "Roots with thorns."
+        },
+        {
+          "id": "class_branch.krishibid.road1.shade",
+          "name": "Shade",
+          "changes": "class_skill.krishibid.quickroot",
+          "text": "Roots that shelter as they hold."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.krishibid.road2.mangrove_stand",
+          "name": "Mangrove Stand",
+          "adds": "class_skill.krishibid.mangrove_stand",
+          "text": "A living maze."
+        },
+        {
+          "id": "class_branch.krishibid.road2.seed_bank",
+          "name": "Seed Bank",
+          "adds": "class_skill.krishibid.seed_bank",
+          "text": "Give each ally one instant use of a plant."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.krishibid.road3.spreading_field",
+          "name": "Spreading Field",
+          "changes": "class_skill.krishibid.harvest_day",
+          "text": "The field spreads."
+        },
+        {
+          "id": "class_branch.krishibid.road3.walking_field",
+          "name": "Walking Field",
+          "changes": "class_skill.krishibid.harvest_day",
+          "text": "The field walks with you."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Farms, wetlands, restoration and food for a city.",
+  "firstAct": "Wakes a dry seed.",
+  "look": {
+    "stitch": "chain"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

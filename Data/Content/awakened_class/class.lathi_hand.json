@@ -1,0 +1,188 @@
+{
+  "type": "awakened_class",
+  "id": "class.lathi_hand",
+  "name": "Lathi Hand",
+  "script": {
+    "say": "LAH-thee"
+  },
+  "meaning": "One who works with the staff.",
+  "family": "class_family.rakshi",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "protect"
+  ],
+  "tattvas": [
+    "vayu",
+    "prithvi"
+  ],
+  "toolText": "Bamboo staff shod with iron.",
+  "dimensionPointsPerLevel": {
+    "output": 7,
+    "precision": 7,
+    "range": 6,
+    "duration": 6,
+    "perception": 5,
+    "coordination": 5
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.lathi_hand.low_high_butt",
+    "name": "Low, High, Butt",
+    "text": "Low sweep, high sweep, butt.",
+    "chainTicks": 95,
+    "chainDamage": 51000,
+    "chainCharge": 9000,
+    "reachMm": 3000
+  },
+  "signals": [
+    {
+      "signal": "bodywork",
+      "weight": 3
+    },
+    {
+      "signal": "resolve",
+      "weight": 4
+    },
+    {
+      "signal": "restraint",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.lathi_hand.measure",
+    "name": "Measure",
+    "text": "A strike in the last half metre of reach does 12% more."
+  },
+  "skills": [
+    {
+      "id": "class_skill.lathi_hand.long_arc",
+      "slot": 1,
+      "name": "Long Arc",
+      "charge": 12000,
+      "stamina": 12000,
+      "cooldownTicks": 400,
+      "startupTicks": 12,
+      "activeTicks": 6,
+      "recoveryTicks": 16,
+      "reachMm": 3000,
+      "damage": 58000,
+      "protection": 0,
+      "control": 0,
+      "text": "A full-reach sweep."
+    },
+    {
+      "id": "class_skill.lathi_hand.twirl_guard",
+      "slot": 2,
+      "name": "Twirl Guard",
+      "charge": 20000,
+      "stamina": 10000,
+      "cooldownTicks": 750,
+      "startupTicks": 8,
+      "activeTicks": 40,
+      "recoveryTicks": 12,
+      "reachMm": 2000,
+      "damage": 30000,
+      "protection": 60000,
+      "control": 0,
+      "text": "The staff becomes a wheel that turns blows and shots aside."
+    },
+    {
+      "id": "class_skill.lathi_hand.hundred_steps",
+      "slot": 3,
+      "name": "Hundred Steps",
+      "charge": 40000,
+      "stamina": 20000,
+      "cooldownTicks": 2500,
+      "startupTicks": 22,
+      "activeTicks": 60,
+      "recoveryTicks": 26,
+      "reachMm": 4000,
+      "damage": 215000,
+      "protection": 0,
+      "control": 0,
+      "text": "A running storm of strikes, every step a hit."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.lathi_hand.road1.long_staff",
+          "name": "Long Staff",
+          "changes": "class_skill.lathi_hand.long_arc",
+          "text": "More reach."
+        },
+        {
+          "id": "class_branch.lathi_hand.road1.two_short_staffs",
+          "name": "Two Short Staffs",
+          "changes": "class_skill.lathi_hand.long_arc",
+          "text": "Two short staffs, one in each hand."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.lathi_hand.road2.pole_vault",
+          "name": "Pole Vault",
+          "adds": "class_skill.lathi_hand.pole_vault",
+          "text": "Vault over a foe on the staff."
+        },
+        {
+          "id": "class_branch.lathi_hand.road2.break_the_line",
+          "name": "Break the Line",
+          "adds": "class_skill.lathi_hand.break_the_line",
+          "text": "One blow through a whole row."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.lathi_hand.road3.endless_flurry",
+          "name": "Endless Flurry",
+          "changes": "class_skill.lathi_hand.hundred_steps",
+          "text": "The flurry lasts while stamina does."
+        },
+        {
+          "id": "class_branch.lathi_hand.road3.one_perfect_strike",
+          "name": "One Perfect Strike",
+          "changes": "class_skill.lathi_hand.hundred_steps",
+          "text": "The whole storm in one strike."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Teaches sport and self-defence, stewards crowds and fairs.",
+  "firstAct": "Catches a falling pole.",
+  "look": {
+    "stitch": "straight"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

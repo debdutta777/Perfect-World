@@ -310,7 +310,7 @@ def console(p, x, z, mat=STUCCO, reach=0.15, drop=0.30, width=0.09):
     out = [(a, z + b) for a, b in pts]
     p.extrude(out, width, mat, plane="yz", at=x - width / 2, bevel=0.005, smooth=35)
     for s in (-1, 1):
-        p.extrude([(a - (0.008 if a < 0.02 else 0), b) for a, b in out], 0.012, mat, plane="yz", at=x + s * width * 0.32 - 0.006, bevel=0.003, smooth=35)
+        p.extrude([(a - (0.008 if a < 0.02 else 0), min(max(b, z - drop + 0.002), z - 0.003)) for a, b in out], 0.012, mat, plane="yz", at=x + s * width * 0.32 - 0.006, bevel=0.003, smooth=35)
 
 
 def leaf(p, x, y, z0, z1, w, parts, mat, yaw=0.0, hinge="left", lean=0.0, missing=(), thick=0.034, tilt=38, glass="glass_window"):

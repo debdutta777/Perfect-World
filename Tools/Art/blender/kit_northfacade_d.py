@@ -1,6 +1,6 @@
 """North facade family, part D: wall bays with real holes for the recessed windows, and the unique walls of the corner house.
 
-Wall bays are 240 wide, 335 high, 30 thick (y = 0 to 0.30): 4 mm of paint layers over 18 mm of render over brick, so a loss shows two steps.
+Wall bays are 240 wide, 335 high, 30 thick (y = 0 to 0.30): 2.4 mm of limewash layers over 20 mm of render over brick, so a loss shows two steps.
 The paint coat carries the "weather" vertex colour (see kit_northfacade_wear.py): run-off under every sill, balcony and cornice, rising damp.
 Hole = clear opening of the matching window + 2 cm each side. `sill_cm` is the height at which the window's pivot goes.
 
@@ -16,7 +16,7 @@ import kit_northfacade_wear as wear
 from kit_northfacade_lib import opening
 from pwkit import piece, slot
 
-BRICK, SKIN, PAINT_T = "northfacade_brick_wall", 0.022, 0.004
+BRICK, SKIN, PAINT_T = "northfacade_brick_wall", 0.022, 0.0024
 WALL_H = 3.35
 FRONT, SIDE, ANGLE = 7.30, 5.70, 75.0
 FLOORS = (4.00, 7.45, 10.80, 14.15)
@@ -31,10 +31,14 @@ def hole(w, h, kind="rect", rise=0.0, x=0.0, z=0.0):
 
 
 def damp_edge(h, seed):
-    """Upper edge of the damp zone: slow swings, then bites of 1 to 3 cm."""
+    """Upper edge of the damp zone: slow swings, then quiet lengths and ragged ones in turn. Salts lift the paint in patches, so the bites
+    come in clusters of many sizes and never at one pitch."""
     def top(x):
-        q = noise.noise((x * 17.0, seed, 2.0))
-        return h + 0.16 * noise.noise((x * 1.3, seed, 0.0)) + 0.07 * noise.noise((x * 5.0, seed, 1.0)) + 0.045 * q + 0.022 * noise.noise((x * 48.0, seed, 3.0)) + (0.022 if q > 0.12 else 0.0)
+        x += 0.05 * noise.noise((x * 3.1, seed, 8.0))
+        rough = max(0.10, 0.55 + 1.5 * noise.noise((x * 2.3, seed, 5.0)))
+        q, r = noise.noise((x * 9.0, seed, 2.0)), noise.noise((x * 26.0, seed, 6.0))
+        bite = 0.075 * max(0.0, q - 0.02) ** 0.6 * rough - 0.030 * max(0.0, r - 0.22) ** 0.5
+        return h + 0.21 * noise.noise((x * 1.1, seed, 0.0)) + 0.085 * noise.noise((x * 3.7, seed, 1.0)) + bite + 0.016 * rough * noise.noise((x * 60.0, seed, 3.0)) + 0.005 * noise.noise((x * 130.0, seed, 4.0))
     return top
 
 
@@ -98,7 +102,7 @@ def wall(p, outline, holes, losses, skin, mitre=0.0, depth=0.30, damp=0.0, sheds
         line = []
         for i, (a, b) in enumerate(zip(outline, [*outline[1:], outline[0]])):
             if abs(a[1]) < 1e-6 and abs(b[1]) < 1e-6:
-                n = max(2, int(abs(b[0] - a[0]) / 0.012))
+                n = max(2, int(abs(b[0] - a[0]) / 0.008))
                 line += [(a[0] + (b[0] - a[0]) * k / n, top(a[0] + (b[0] - a[0]) * k / n)) for k in range(n + 1)]
             elif not (abs(a[1]) < 1e-6 and line and abs(line[-1][0] - a[0]) < 1e-6):
                 line.append(a)
@@ -116,7 +120,7 @@ def wall(p, outline, holes, losses, skin, mitre=0.0, depth=0.30, damp=0.0, sheds
                     z = top(x) - r * 1.8 - 0.045 - 0.35 * p.rng.random() ** 2.2
                     q = scrap(p, x, z, r)
                     if all(wear.apart(wear.span(q), wear.span(k)) for k in bare):
-                        p.extrude(q, PAINT_T, skin, at=0.0004, bevel=0.0012)
+                        p.extrude(q, PAINT_T, skin, at=0.0003, bevel=0.0007)
     if mitre:
         for ob in (core, body, face):
             for v in ob.data.vertices:
@@ -199,10 +203,11 @@ for _name, (_sill, _make) in BAYS.items():
             bay(p, name, worn)
 
 
-GROUND = {                                                    # tail: (height of the damp zone, losses)
-    "": (0.95, [(-0.98, 0.30, 0.20, 0.24, (-1.185, -0.62, 0.04, 0.62)), (0.86, 2.2, 0.28, 0.55, (0.45, 1.185, 1.3, 3.25))]),
-    "_b": (0.88, [(-0.92, 2.55, 0.26, 0.52, (-1.185, -0.45, 1.5, 3.29))]),
-    "_c": (1.06, [(0.90, 0.38, 0.27, 0.30, (0.52, 1.185, 0.04, 0.74))]),
+GROUND = {                                                    # tail: (height of the damp zone, losses). Losses that reach an edge need a pipe there.
+    "": (0.95, [(-0.72, 0.30, 0.20, 0.22, (-1.15, -0.30, 0.04, 0.62))]),
+    "_b": (0.88, [(-0.92, 2.55, 0.26, 0.52, (-1.185, -0.45, 1.5, 3.29))]),                                 # pipe at the left edge
+    "_c": (1.06, [(0.90, 0.38, 0.27, 0.30, (0.52, 1.185, 0.04, 0.74)), (0.94, 2.30, 0.24, 0.56, (0.45, 1.185, 1.4, 3.25))]),      # pipe at the right edge
+    "_d": (1.12, []),
 }
 for _tail, (_damp, _lost) in GROUND.items():
     @piece("kit.northfacade.wall_bay_240_ground" + _tail, replaces="none: wall panel that stands on the footpath", tile_x=240, tile_z=335)
@@ -276,17 +281,22 @@ def _(p):
     sheds = sheds_of(SIDE_OPENINGS, 0.0, SIDE, [(1.50, 0.86, F1 - 0.12, 1.5), (1.50, 0.86, F3 - 0.17, 1.8), (4.77, 0.03, 2.84, 1.6), (DOOR, 0.62, 2.94, 0.8)], [(0.0, SIDE, F1), (0.0, SIDE, F2), (0.0, SIDE, F3)])
     wall(p, out, holes_of(SIDE_OPENINGS), lost, PAINT, mitre=m, damp=0.92, sheds=sheds, flakes=85)
     first = len(p.objects)
-    # Gate passage: a dark lobby with stairs going up, seen through the lattice.
+    # Gate passage: a lobby with stairs going up, seen through the lattice.
     x0, x1 = GATE - 0.91, GATE + 0.91
-    p.box((x0 - 0.02, 0.29, 0.0), (x1 + 0.02, 3.0, 0.15), "floor_cement", bevel=0.004, grain="x")
-    p.box((x0 - 0.10, 0.295, 0.0), (x0 - 0.02, 3.0, 2.70), "plaster_pale", bevel=0.0)
-    p.box((x1 + 0.02, 0.295, 0.0), (x1 + 0.10, 3.0, 2.70), "plaster_pale", bevel=0.0)
-    p.box((x0 - 0.1, 3.0, 0.0), (x1 + 0.1, 3.1, 2.70), "plaster_pale", bevel=0.0)
-    p.box((x0 - 0.1, 0.295, 2.62), (x1 + 0.1, 3.0, 2.70), "ceiling_white", bevel=0.0)
-    for i in range(9):
-        p.box((x0 + 0.62, 1.2 + i * 0.22, 0.15 + i * 0.18), (x1 + 0.015, 1.46 + i * 0.22, 0.33 + i * 0.18), "floor_oxide", bevel=0.006, grain="x")
-    p.cylinder((GATE - 0.3, 1.4, 2.62), (GATE - 0.3, 1.4, 2.50), 0.035, "plastic_white", sides=16)
-    p.lathe([(0.0, -0.06), (0.022, -0.052), (0.032, -0.028), (0.026, 0.0), (0.014, 0.02), (0.0, 0.02)], "lamp_warm", sides=20, origin=(GATE - 0.3, 1.4, 2.485))
+    p.box((x0 - 0.02, 0.29, 0.0), (x1 + 0.02, 1.80, 0.15), "floor_cement", bevel=0.004, grain="x")
+    p.box((x0 - 0.10, 0.295, 0.0), (x0 - 0.02, 1.80, 2.70), "plaster_pale", bevel=0.0)
+    p.box((x1 + 0.02, 0.295, 0.0), (x1 + 0.10, 1.80, 2.70), "plaster_pale", bevel=0.0)
+    p.box((x0 - 0.1, 1.80, 0.0), (x1 + 0.1, 1.86, 2.70), "plaster_pale", bevel=0.0)        # no deeper: the open shop lies behind
+    p.box((x0 - 0.1, 0.295, 2.62), (x1 + 0.1, 1.80, 2.70), "ceiling_white", bevel=0.0)
+    for i in range(5):                                        # up to a half landing; the next flight turns back over it, seen as a sloping soffit
+        p.box((x0 + 0.72, 0.72 + i * 0.20, 0.15 + i * 0.18 - (0.0 if i else 0.02)), (x1 + 0.015, 1.795, 0.33 + i * 0.18), "floor_oxide", bevel=0.006, grain="x")
+    p.extrude([(x0 - 0.01, 2.45), (x0 + 0.95, 1.80), (x0 + 0.95, 1.68), (x0 - 0.01, 2.31)], 0.72, "plaster_pale", at=1.075, bevel=0.004)
+    for y in (0.80, 1.20, 1.60):
+        z = 0.33 + 0.18 * round((y - 0.80) / 0.20)
+        p.cylinder((x0 + 0.76, y, z - 0.01), (x0 + 0.76, y, z + 0.80), 0.008, "iron_dark", sides=10)
+    p.tube([(x0 + 0.76, 0.76, 1.09), (x0 + 0.76, 1.66, 1.90)], 0.016, "wood_dark", sides=12)
+    p.cylinder((GATE - 0.3, 0.85, 2.62), (GATE - 0.3, 0.85, 2.50), 0.035, "plastic_white", sides=16)
+    p.lathe([(0.0, -0.06), (0.022, -0.052), (0.032, -0.028), (0.026, 0.0), (0.014, 0.02), (0.0, 0.02)], "lamp_warm", sides=20, origin=(GATE - 0.3, 0.85, 2.485))
     nf.sweep(p, opening(1.82, 2.53, x=GATE), [(-0.010, -0.294), (-0.010, 0.004), (0.03, 0.004), (0.03, -0.294)], nf.STUCCO, plane="xz", side=-1, wear=0.002, fade=False)
     # Plaster margin round the gate.
     nf.architrave(p, opening(1.82, 2.53, x=GATE), width=0.12, proud=0.035)
@@ -329,22 +339,8 @@ def _(p):
     for x in (sx0 - 0.1, sx1):
         p.box((x, back + 0.225, 0.30), (x + 0.1, sy, 3.0), "plaster_pale", bevel=0.0)
     p.box((sx0, back + 0.225, 2.90), (sx1, sy, 3.0), "ceiling_white", bevel=0.0)
-    for j in range(5):
-        z = 0.95 + j * 0.36
-        p.box((sx0 + 0.02, sy - 0.30, z), (sx1 - 0.02, sy - 0.01, z + 0.025), "wood_pale", bevel=0.003, grain="x")
-        x = sx0 + 0.12
-        while x < sx1 - 0.12:
-            r, h = p.rng.uniform(0.045, 0.075), p.rng.uniform(0.14, 0.27)
-            mat = p.rng.choice(["goods_red", "goods_yellow", "goods_green", "goods_orange", "plastic_white", "steel_bare", "northfacade_board"])
-            if p.rng.random() < 0.5:
-                p.lathe([(0, 0), (r, 0.0), (r, h * 0.8), (r * 0.8, h * 0.88), (r * 0.8, h), (0, h)], mat, sides=16, origin=(x, sy - 0.16, z + 0.0255))
-            else:
-                p.box((x - r, sy - 0.24, z + 0.0255), (x + r, sy - 0.10, z + h), mat, bevel=0.003)
-            x += 2 * r + p.rng.uniform(0.01, 0.05)
-    p.box((sx0 + 0.10, back + 0.30, 0.302), (sx1 - 0.75, back + 0.80, 1.17), "northfacade_paint_blue", bevel=0.006, grain="z")
-    p.box((sx0 + 0.06, back + 0.26, 1.171), (sx1 - 0.71, back + 0.84, 1.205), "wood_dark", bevel=0.006, grain="x")
-    for i in range(5):
-        p.lathe([(0, 0), (0.075, 0.0), (0.082, 0.02), (0.082, 0.17), (0.060, 0.20), (0.062, 0.235), (0, 0.24)], "goods_orange" if i % 2 else "goods_yellow", sides=20, origin=(sx0 + 0.25 + i * 0.19, back + 0.42, 1.206))
+    from kit_northfacade_f import shop_fittings
+    shop_fittings(p, sx0, sx1, back + 0.225, sy, 0.302)      # the placement list adds glass jars and open sacks
     for x, y in ((-3.6, 2.9), (-6.1, 1.2)):
         top = 2.90 if x > -5 else F1 - 0.10
         p.tube([(x, y, top), (x, y, 2.62)], 0.004, "wire_black", sides=6)

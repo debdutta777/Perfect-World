@@ -1,0 +1,193 @@
+{
+  "type": "awakened_class",
+  "id": "class.ganitbid",
+  "name": "Ganitbid",
+  "script": {
+    "bn": "গণিতবিদ",
+    "say": "GO-nit-bid"
+  },
+  "meaning": "Mathematician.",
+  "family": "class_family.vidya",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "control"
+  ],
+  "tattvas": [
+    "akasha",
+    "agni"
+  ],
+  "toolText": "A gauntlet of counting rods.",
+  "dimensionPointsPerLevel": {
+    "output": 7,
+    "precision": 8,
+    "range": 6,
+    "duration": 4,
+    "perception": 7,
+    "coordination": 4
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.ganitbid.counting_rods",
+    "name": "Counting Rods",
+    "text": "Counting rods, each half as late.",
+    "chainTicks": 94,
+    "chainDamage": 47000,
+    "chainCharge": 9000,
+    "reachMm": 14000
+  },
+  "signals": [
+    {
+      "signal": "study",
+      "weight": 6
+    },
+    {
+      "signal": "resolve",
+      "weight": 1
+    },
+    {
+      "signal": "senses",
+      "weight": 1
+    },
+    {
+      "signal": "attentiveness",
+      "weight": 2
+    }
+  ],
+  "passive": {
+    "id": "class_skill.ganitbid.proof",
+    "name": "Proof",
+    "text": "An attack you have already avoided once shows its reach the next time."
+  },
+  "skills": [
+    {
+      "id": "class_skill.ganitbid.tangent",
+      "slot": 1,
+      "name": "Tangent",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 12,
+      "activeTicks": 4,
+      "recoveryTicks": 14,
+      "reachMm": 18000,
+      "damage": 56000,
+      "protection": 0,
+      "control": 0,
+      "text": "A bright line that glances from wall to foe to foe."
+    },
+    {
+      "id": "class_skill.ganitbid.zero_point",
+      "slot": 2,
+      "name": "Zero Point",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 18,
+      "activeTicks": 6,
+      "recoveryTicks": 18,
+      "reachMm": 12000,
+      "damage": 0,
+      "protection": 0,
+      "control": 90000,
+      "text": "Set a foe's motion to nothing."
+    },
+    {
+      "id": "class_skill.ganitbid.infinite_series",
+      "slot": 3,
+      "name": "Infinite Series",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 32,
+      "activeTicks": 60,
+      "recoveryTicks": 22,
+      "reachMm": 18000,
+      "damage": 215000,
+      "protection": 0,
+      "control": 0,
+      "text": "A blow, then half, then half again, closer and closer to a perfect finish."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.ganitbid.road1.geometry",
+          "name": "Geometry",
+          "changes": "class_skill.ganitbid.tangent",
+          "text": "More bounces."
+        },
+        {
+          "id": "class_branch.ganitbid.road1.number",
+          "name": "Number",
+          "changes": "class_skill.ganitbid.tangent",
+          "text": "A stronger first hit."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.ganitbid.road2.mirror_case",
+          "name": "Mirror Case",
+          "adds": "class_skill.ganitbid.mirror_case",
+          "text": "Copy the last ally skill at 60%."
+        },
+        {
+          "id": "class_branch.ganitbid.road2.strike_out",
+          "name": "Strike Out",
+          "adds": "class_skill.ganitbid.strike_out",
+          "text": "Remove one advantage from a foe."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.ganitbid.road3.quick_sum",
+          "name": "Quick Sum",
+          "changes": "class_skill.ganitbid.infinite_series",
+          "text": "The series adds up faster."
+        },
+        {
+          "id": "class_branch.ganitbid.road3.spreading_series",
+          "name": "Spreading Series",
+          "changes": "class_skill.ganitbid.infinite_series",
+          "text": "The series spreads."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Research, teaching, forecasting and navigation.",
+  "firstAct": "Knows where a rolling ball will stop.",
+  "look": {
+    "stitch": "dots"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}
