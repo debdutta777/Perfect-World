@@ -212,8 +212,14 @@ bool FPWStatusModelTest::RunTest(const FString&)
     for (const PWStatus::FOfferCard& Card : Model.Cards())
     {
         WithReasons += Card.Reasons.IsEmpty() ? 0 : 1;
-        TestFalse(TEXT("a card has words"), Card.Why.IsEmpty() || Card.Name.IsEmpty() || Card.Script.IsEmpty() || Card.Meaning.IsEmpty());
+        TestFalse(TEXT("a card has words"), Card.Why.IsEmpty() || Card.Name.IsEmpty() || Card.Say.IsEmpty() || Card.Meaning.IsEmpty());
     }
+    int32 Bengali = 0;
+    for (const PWStatus::FOfferCard& Card : Model.AllClasses())
+    {
+        Bengali += Card.Script.IsEmpty() ? 0 : 1; // six classes have an English name and no Bengali spelling
+    }
+    TestEqual(TEXT("eighteen names have their Bengali spelling"), Bengali, 18);
     TestTrue(TEXT("a full life gives reasons"), WithReasons > 0);
 
     Model.SetMoment(PWStatus::EMoment::QuietMorning);
@@ -255,7 +261,11 @@ bool FPWStatusModelTest::RunTest(const FString&)
 
     Model.SetMoment(PWStatus::EMoment::AfterFall);
     TestFalse(TEXT("after a fall the Tower rests"), Model.IsTowerOpen());
-    TestEqual(TEXT("the level is whole"), Model.Level(), Level);
+    const int32 Price = PerfectWorld::TowerPriceOf(17).Levels;
+    TestTrue(TEXT("a fall on floor 17 has a price in levels"), Price > 0);
+    TestEqual(TEXT("the levels the core's table takes are gone"), Model.Level(), Level - Price);
+    TestEqual(TEXT("and the best level is remembered"), Model.HighestLevel(), Level);
+    TestTrue(TEXT("the page says how to win them back"), Model.TowerLines().Num() >= 4);
     int32 Hanging = 0;
     for (const PWStatus::FGearRow& Gear : Model.Gear())
     {
@@ -383,7 +393,7 @@ bool FPWStatusActsTest::RunTest(const FString&)
     TestTrue(TEXT("right goes to the button"), Window->Move(EMoved::Right) && Window->GetStop() == FName(TEXT("raise")));
     const int64 Skill = Window->GetModel().SkillPoints();
     Window->Press();
-    TestTrue(TEXT("a rank costs points, or the window says why not"), Window->GetModel().SkillPoints() < Skill || StTexts(Window).Num() > 0);
+    TestTrue(TEXT("a rank costs skill points"), Skill > 0 && Window->GetModel().SkillPoints() < Skill);
     TestEqual(TEXT("the button keeps the focus"), Window->GetStop(), FName(TEXT("raise")));
 
     // A person who put it off sees Class open, and can come back to the offer.

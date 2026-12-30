@@ -419,8 +419,9 @@ TSharedRef<SWidget> SPWStatusWindow::BuildFoot()
         Add(TEXT("Z"), TEXT("X"), LOCTEXT("HintUndo", "Undo"), [this]()
         {
             const FName Here = CurrentStop;
-            Say(Model.Undo() ? LOCTEXT("Undone", "Put back as it was.") : LOCTEXT("NothingToUndo", "There is nothing to put back."));
+            const bool bDone = Model.Undo();
             Rebuild(Here);
+            Say(bDone ? LOCTEXT("Undone", "Put back as it was.") : LOCTEXT("NothingToUndo", "There is nothing to put back."));
         });
     }
     Add(TEXT("F2"), TEXT("View"), LOCTEXT("HintTest", "Test options"), [this]() { OpenOverlay(EOverlay::Options); });

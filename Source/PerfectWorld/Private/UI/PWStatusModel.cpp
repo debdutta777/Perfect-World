@@ -284,6 +284,11 @@ bool FModel::Load(const ContentDb* Content)
         {
             Scripts.Add(UTF8_TO_TCHAR(Class.Id.c_str()), ToText(Bengali->String));
         }
+        const JsonValue* Say = Script != nullptr && Script->IsObject() ? Script->Find("say") : nullptr;
+        if (Say != nullptr && Say->IsString())
+        {
+            Sayings.Add(UTF8_TO_TCHAR(Class.Id.c_str()), FText::Format(LOCTEXT("SaidLike", "said {0}"), ToText(Say->String)));
+        }
     }
     WishId = StWish;
     bReady = true;
@@ -308,6 +313,7 @@ FOfferCard FModel::MakeCard(const ClassOfferRow& Row) const
     }
     Card.Name = ToText(Card.Def->Name);
     Card.Script = ScriptOf(Row.ClassId);
+    Card.Say = Sayings.FindRef(Card.ClassId);
     Card.Meaning = ToText(Card.Def->Meaning);
     Card.Family = FText::Format(LOCTEXT("FamilyLine", "{0}, {1}"), FamilyName(Card.Def->Family), FamilyPurpose(Card.Def->Family));
     Card.Band = Row.Band;

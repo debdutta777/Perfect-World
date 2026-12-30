@@ -72,7 +72,7 @@ TSharedRef<SWidget> SPWStatusWindow::BuildOfferCard(const PWStatus::FOfferCard& 
             + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SNew(SPWClassMark).ClassId(Id).Size(bTall ? 196.0f : 104.0f).Reveal(Drawn)]
             + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.0f, bTall ? 14.0f : 4.0f, 0.0f, 0.0f)[WishTag]
             + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Words(Card.Name, 30, Look().TextPrimary, PWUI::EFontWeight::SemiBold, false)]
-            + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Words(Card.Script, 22, Look().Accent, PWUI::EFontWeight::Medium, false)]
+            + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Words(Card.Script.IsEmpty() ? Card.Say : Card.Script, 22, Look().Accent, PWUI::EFontWeight::Medium, false)]
             + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Words(Card.Meaning, 18, Look().TextSecondary)]
             + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.0f, bTall ? 12.0f : 4.0f, 0.0f, 0.0f)[StFit(Card)]
             + SVerticalBox::Slot().AutoHeight().Padding(0.0f, bTall ? 18.0f : 7.0f)[Rule()]
@@ -101,7 +101,7 @@ TSharedRef<SWidget> SPWStatusWindow::BuildOfferCard(const PWStatus::FOfferCard& 
             + SHorizontalBox::Slot().FillWidth(1.0f)[SNullWidget::NullWidget]
             + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(8.0f, 0.0f, 0.0f, 3.0f)
             [Card.bWish && Mode == EMode::Narrow ? StaticCastSharedRef<SWidget>(Label(LOCTEXT("Wish", "What you hoped for"))) : SNullWidget::NullWidget]]
-        + SVerticalBox::Slot().AutoHeight()[Small(FText::Format(LOCTEXT("MeaningFamily", "{0}. {1}."), Card.Meaning, Card.Family))]
+        + SVerticalBox::Slot().AutoHeight()[Small(FText::Format(LOCTEXT("MeaningFamily", "{0} {1}."), Card.Meaning, Card.Family))]
         + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 1.0f)[StFit(Card)]
         + SVerticalBox::Slot().AutoHeight()[Words(Card.Why, 15, Look().TextPrimary)];
     const TSharedRef<SWidget> Content = SNew(SOverlay)
@@ -211,7 +211,8 @@ TSharedRef<SWidget> SPWStatusWindow::BuildConfirm()
             + SVerticalBox::Slot().AutoHeight()
             [SNew(SHorizontalBox)
                 + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Words(Card->Name, bWide ? 30 : 22, Look().TextPrimary, PWUI::EFontWeight::SemiBold, false)]
-                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(12.0f, 0.0f, 0.0f, 2.0f)[Words(Card->Script, bWide ? 22 : 18, Look().Accent, PWUI::EFontWeight::Medium, false)]]
+                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(12.0f, 0.0f, 0.0f, 2.0f)[Words(Card->Script, bWide ? 22 : 18, Look().Accent, PWUI::EFontWeight::Medium, false)]
+                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(12.0f, 0.0f, 0.0f, 3.0f)[Words(Card->Say, 15, Look().TextSecondary, PWUI::EFontWeight::Regular, false)]]
             + SVerticalBox::Slot().AutoHeight()[Body(Card->Meaning)]
             + SVerticalBox::Slot().AutoHeight()[StFit(*Card)]];
     TSharedRef<SWidget> Middle = SNullWidget::NullWidget;
@@ -241,7 +242,8 @@ TSharedRef<SWidget> SPWStatusWindow::BuildAllClasses()
     const int32 Columns = bWide ? 4 : Mode == EMode::Narrow ? 2 : 1;
     const TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
     int32 GridRow = 0;
-    for (const PerfectWorld::ClassFamily Family : {PerfectWorld::ClassFamily::Prahari, PerfectWorld::ClassFamily::Astrakar, PerfectWorld::ClassFamily::Karigar, PerfectWorld::ClassFamily::Sevak})
+    for (const PerfectWorld::ClassFamily Family : {PerfectWorld::ClassFamily::Karigar, PerfectWorld::ClassFamily::Rakshi, PerfectWorld::ClassFamily::Arogya,
+                                                    PerfectWorld::ClassFamily::Pathik, PerfectWorld::ClassFamily::Vidya, PerfectWorld::ClassFamily::Sabha})
     {
         List->AddSlot().AutoHeight().Padding(4.0f, GridRow == 0 ? 0.0f : 10.0f, 0.0f, 4.0f)
         [Label(FText::Format(LOCTEXT("FamilyLine", "{0}, {1}"), PWStatus::FamilyName(Family), PWStatus::FamilyPurpose(Family)))];

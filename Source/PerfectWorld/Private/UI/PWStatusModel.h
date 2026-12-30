@@ -110,7 +110,10 @@ struct FOfferCard
     FString ClassId;
     const PerfectWorld::AwakenedClassDef* Def = nullptr;
     FText Name;
+    /** The Bengali spelling; empty for a class whose name is an English word. */
     FText Script;
+    /** How the name is said, with its stress; an English word says so. */
+    FText Say;
     FText Meaning;
     FText Family;
     PerfectWorld::ClassFitBand Band = PerfectWorld::ClassFitBand::NewGround;
@@ -224,6 +227,7 @@ private:
     PerfectWorld::AwakenedClassSet Classes;
     PerfectWorld::AbilityRecipeSet Recipes;
     TMap<FString, FText> Scripts;
+    TMap<FString, FText> Sayings;
     PerfectWorld::ClassState State;
     PerfectWorld::AwakenedProfile Profile;
     PerfectWorld::TowerFallBook Falls;

@@ -119,10 +119,10 @@ FStepDef StAcOpen()
     return Def;
 }
 
-FStepDef StAcResize(const int32 Width, const int32 Height)
+FStepDef StAcResize(const int32 Width, const int32 Height, const TCHAR* Again = TEXT(""))
 {
     FStepDef Def;
-    Def.Name = FString::Printf(TEXT("size_%dx%d"), Width, Height);
+    Def.Name = FString::Printf(TEXT("size_%dx%d%s"), Width, Height, Again);
     Def.TimeoutSeconds = 40.0;
     Def.Run = [Width, Height](UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt) -> FStepOutcome
     {
@@ -369,8 +369,8 @@ void StAcRound(TArray<FStepDef>& Out, const FString& Size, const int32 Cards)
     // The day after a fall.
     Out.Add(StAcKeys(Name(TEXT("fall_status")), StAcOption(3), [](FStWindow& Window, FString& Said)
     {
-        Said = TEXT("the Tower rests and the level is whole");
-        return !Window.GetModel().IsTowerOpen() && Window.GetModel().Level() >= 24;
+        Said = FString::Printf(TEXT("the Tower rests; level %d, %d at the best"), Window.GetModel().Level(), Window.GetModel().HighestLevel());
+        return !Window.GetModel().IsTowerOpen() && Window.GetModel().Level() < Window.GetModel().HighestLevel();
     }, true));
     Out.Add(StAcKeys(Name(TEXT("fall_equipment")), {EKeys::Q}, StAcOn(EPage::Equipment), true));
     Out.Add(StAcKeys(Name(TEXT("options")), {EKeys::F2}, Over(EOverlay::Options, TEXT("F2 opens the test's own menu")), true));
@@ -405,7 +405,7 @@ void AppendStatusWindowSteps(TArray<FStepDef>& OutSteps)
             Said = FString::Printf(TEXT("text at %.0f%%, laid out for %.0fx%.0f"), Window.GetTextScale() * 100.0f, Window.GetLogicalSize().X, Window.GetLogicalSize().Y);
             return FMath::IsNearlyEqual(Window.GetTextScale(), 1.5f) && Window.IsCompact();
         }, true));
-    OutSteps.Add(StAcResize(853, 480));
+    OutSteps.Add(StAcResize(853, 480, TEXT("_large_text")));
     OutSteps.Add(StAcKeys(TEXT("853x480_text150_status"), {EKeys::Down}, StAcOn(EPage::Status), true));
     OutSteps.Add(StAcKeys(TEXT("853x480_text150_skills"), {EKeys::E, EKeys::E}, StAcOn(EPage::Skills), true));
     OutSteps.Add(StAcKeys(TEXT("853x480_text150_offer"), StAcOption(0), [](FStWindow& Window, FString& Said) { Said = TEXT("the offer at the largest text"); return Window.IsOfferShown(); }, true));
