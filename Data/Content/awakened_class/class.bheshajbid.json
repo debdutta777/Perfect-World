@@ -1,0 +1,194 @@
+{
+  "type": "awakened_class",
+  "id": "class.bheshajbid",
+  "name": "Bheshajbid",
+  "script": {
+    "bn": "ভেষজবিদ",
+    "say": "BHAY-shoj-bid"
+  },
+  "meaning": "One who knows medicinal plants.",
+  "family": "class_family.arogya",
+  "rarity": "starting",
+  "role": [
+    "help",
+    "control",
+    "strike"
+  ],
+  "tattvas": [
+    "jala",
+    "agni"
+  ],
+  "toolText": "Vial sling and an iron pestle.",
+  "dimensionPointsPerLevel": {
+    "output": 6,
+    "precision": 7,
+    "range": 6,
+    "duration": 6,
+    "perception": 6,
+    "coordination": 5
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.bheshajbid.sling_pellets",
+    "name": "Sling Pellets",
+    "text": "Sling pellets, third bursts.",
+    "chainTicks": 95,
+    "chainDamage": 48000,
+    "chainCharge": 9000,
+    "reachMm": 9000
+  },
+  "signals": [
+    {
+      "signal": "study",
+      "weight": 5
+    },
+    {
+      "signal": "order",
+      "weight": 2
+    },
+    {
+      "signal": "craft",
+      "weight": 1
+    },
+    {
+      "signal": "attentiveness",
+      "weight": 2
+    }
+  ],
+  "passive": {
+    "id": "class_skill.bheshajbid.right_dose",
+    "name": "Right Dose",
+    "text": "A third vial on the same target within ten seconds works 25% better, a fourth 25% less."
+  },
+  "skills": [
+    {
+      "id": "class_skill.bheshajbid.bitter_draught",
+      "slot": 1,
+      "name": "Bitter Draught",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 12,
+      "activeTicks": 4,
+      "recoveryTicks": 14,
+      "reachMm": 10000,
+      "damage": 35000,
+      "protection": 22000,
+      "control": 0,
+      "text": "Throw a vial that harms a foe or mends an ally."
+    },
+    {
+      "id": "class_skill.bheshajbid.leaf_smoke",
+      "slot": 2,
+      "name": "Leaf Smoke",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 16,
+      "activeTicks": 10,
+      "recoveryTicks": 16,
+      "reachMm": 6000,
+      "damage": 0,
+      "protection": 42000,
+      "control": 48000,
+      "text": "A cloud that slows foes and clears poisons from friends."
+    },
+    {
+      "id": "class_skill.bheshajbid.three_vessels",
+      "slot": 3,
+      "name": "Three Vessels",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 28,
+      "activeTicks": 6,
+      "recoveryTicks": 22,
+      "reachMm": 10000,
+      "damage": 100000,
+      "protection": 105000,
+      "control": 0,
+      "text": "Throw three at once; what lands together reacts."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.bheshajbid.road1.remedies",
+          "name": "Remedies",
+          "changes": "class_skill.bheshajbid.bitter_draught",
+          "text": "Draughts that mend more."
+        },
+        {
+          "id": "class_branch.bheshajbid.road1.toxins",
+          "name": "Toxins",
+          "changes": "class_skill.bheshajbid.bitter_draught",
+          "text": "Draughts that harm more, against Tower beings only."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.bheshajbid.road2.long_brew",
+          "name": "Long Brew",
+          "adds": "class_skill.bheshajbid.long_brew",
+          "text": "Prepare one effect before a floor."
+        },
+        {
+          "id": "class_branch.bheshajbid.road2.shatterglass",
+          "name": "Shatterglass",
+          "adds": "class_skill.bheshajbid.shatterglass",
+          "text": "A vial that bursts into fragments."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.bheshajbid.road3.five_vessels",
+          "name": "Five Vessels",
+          "changes": "class_skill.bheshajbid.three_vessels",
+          "text": "Five vessels at once."
+        },
+        {
+          "id": "class_branch.bheshajbid.road3.one_great_vessel",
+          "name": "One Great Vessel",
+          "changes": "class_skill.bheshajbid.three_vessels",
+          "text": "One great vessel."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Pharmacies, food safety and botanical research. The game gives no real medical advice.",
+  "firstAct": "Names a leaf by its smell.",
+  "look": {
+    "stitch": "chain"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

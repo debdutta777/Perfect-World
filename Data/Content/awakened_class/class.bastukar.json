@@ -1,0 +1,228 @@
+{
+  "type": "awakened_class",
+  "id": "class.bastukar",
+  "name": "Bastukar",
+  "script": {
+    "bn": "বাস্তুকার",
+    "say": "BAHS-too-kar"
+  },
+  "meaning": "Builder, civil engineer.",
+  "family": "class_family.karigar",
+  "rarity": "starting",
+  "role": [
+    "protect",
+    "control",
+    "build"
+  ],
+  "tattvas": [
+    "prithvi",
+    "akasha"
+  ],
+  "toolText": "Sounding hammer and marking line.",
+  "dimensionPointsPerLevel": {
+    "output": 6,
+    "precision": 6,
+    "range": 4,
+    "duration": 8,
+    "perception": 5,
+    "coordination": 7
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.bastukar.hammer_ring",
+    "name": "Hammer Ring",
+    "text": "Hammer ring, three swings.",
+    "chainTicks": 100,
+    "chainDamage": 54000,
+    "chainCharge": 9000,
+    "reachMm": 2000
+  },
+  "signals": [
+    {
+      "signal": "craft",
+      "weight": 4
+    },
+    {
+      "signal": "study",
+      "weight": 2
+    },
+    {
+      "signal": "order",
+      "weight": 1
+    },
+    {
+      "signal": "steadfastness",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.bastukar.sound_footing",
+    "name": "Sound Footing",
+    "text": "Stand still for half a second and pushes move you half as far."
+  },
+  "skills": [
+    {
+      "id": "class_skill.bastukar.raise_buttress",
+      "slot": 1,
+      "name": "Raise Buttress",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 12,
+      "activeTicks": 6,
+      "recoveryTicks": 14,
+      "reachMm": 6000,
+      "damage": 0,
+      "protection": 50000,
+      "control": 10000,
+      "text": "A brick pier slams up out of the ground and stops a charge."
+    },
+    {
+      "id": "class_skill.bastukar.load_line",
+      "slot": 2,
+      "name": "Load Line",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 18,
+      "activeTicks": 10,
+      "recoveryTicks": 18,
+      "reachMm": 10000,
+      "damage": 30000,
+      "protection": 0,
+      "control": 60000,
+      "text": "Snap a chalk line. Whatever crosses it is dragged down by its own weight."
+    },
+    {
+      "id": "class_skill.bastukar.keystone_ward",
+      "slot": 3,
+      "name": "Keystone Ward",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 30,
+      "activeTicks": 10,
+      "recoveryTicks": 24,
+      "reachMm": 4000,
+      "damage": 0,
+      "protection": 200000,
+      "control": 20000,
+      "text": "A ribbed dome closes over the party and holds until it is spent."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.bastukar.road1.bridge_hand",
+          "name": "Bridge Hand",
+          "changes": "class_skill.bastukar.raise_buttress",
+          "text": "The buttress leans over and becomes a ramp."
+        },
+        {
+          "id": "class_branch.bastukar.road1.wall_hand",
+          "name": "Wall Hand",
+          "changes": "class_skill.bastukar.raise_buttress",
+          "text": "Two smaller piers rise side by side."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.bastukar.road2.falling_arch",
+          "name": "Falling Arch",
+          "adds": "class_skill.bastukar.falling_arch",
+          "text": "Drop a vault on a marked spot."
+        },
+        {
+          "id": "class_branch.bastukar.road2.safe_room",
+          "name": "Safe Room",
+          "adds": "class_skill.bastukar.safe_room",
+          "text": "A doorway that nothing hostile can cross for six seconds."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.bastukar.road3.walking_ward",
+          "name": "Walking Ward",
+          "changes": "class_skill.bastukar.keystone_ward",
+          "text": "The dome moves with you."
+        },
+        {
+          "id": "class_branch.bastukar.road3.bursting_ward",
+          "name": "Bursting Ward",
+          "changes": "class_skill.bastukar.keystone_ward",
+          "text": "The dome throws back what it has taken."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "branchSkills": [
+    {
+      "id": "class_skill.bastukar.falling_arch",
+      "slot": 4,
+      "name": "Falling Arch",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 24,
+      "activeTicks": 6,
+      "recoveryTicks": 20,
+      "reachMm": 12000,
+      "damage": 60000,
+      "protection": 0,
+      "control": 30000,
+      "text": "A stone vault forms overhead and comes down on the mark."
+    },
+    {
+      "id": "class_skill.bastukar.safe_room",
+      "slot": 4,
+      "name": "Safe Room",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 16,
+      "activeTicks": 6,
+      "recoveryTicks": 16,
+      "reachMm": 3000,
+      "damage": 0,
+      "protection": 75000,
+      "control": 15000,
+      "text": "A doorway stands in the open, and nothing hostile can cross it."
+    }
+  ],
+  "worksText": "Inspects and braces houses, bridges and Gate towers.",
+  "firstAct": "Steadies a rocking bench.",
+  "look": {
+    "stitch": "cross"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema": "pw.content_manifest/1",
-  "fileCount": 320,
-  "recordCount": 379,
+  "fileCount": 344,
+  "recordCount": 669,
   "files": [
     {
       "path": "/ability_recipe/ability_recipe.agni_assay_flame.json",
@@ -175,6 +175,416 @@
       "path": "/attribute/attribute.willpower.json",
       "records": [
         { "id": "attribute.willpower", "kind": "attribute" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.alokbid.json",
+      "records": [
+        { "id": "class.alokbid", "kind": "awakened_class" },
+        { "id": "class_branch.alokbid.road1.lens", "kind": "class_branch" },
+        { "id": "class_branch.alokbid.road1.prism", "kind": "class_branch" },
+        { "id": "class_branch.alokbid.road2.afterimage", "kind": "class_branch" },
+        { "id": "class_branch.alokbid.road2.lighthouse", "kind": "class_branch" },
+        { "id": "class_branch.alokbid.road3.noon_hall", "kind": "class_branch" },
+        { "id": "class_branch.alokbid.road3.steered_beam", "kind": "class_branch" },
+        { "id": "class_skill.alokbid.blue_hour", "kind": "class_skill" },
+        { "id": "class_skill.alokbid.clear_glass", "kind": "class_passive" },
+        { "id": "class_skill.alokbid.lens_beam", "kind": "class_basic" },
+        { "id": "class_skill.alokbid.scatter", "kind": "class_skill" },
+        { "id": "class_skill.alokbid.zenith", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.bastukar.json",
+      "records": [
+        { "id": "class.bastukar", "kind": "awakened_class" },
+        { "id": "class_branch.bastukar.road1.bridge_hand", "kind": "class_branch" },
+        { "id": "class_branch.bastukar.road1.wall_hand", "kind": "class_branch" },
+        { "id": "class_branch.bastukar.road2.falling_arch", "kind": "class_branch" },
+        { "id": "class_branch.bastukar.road2.safe_room", "kind": "class_branch" },
+        { "id": "class_branch.bastukar.road3.bursting_ward", "kind": "class_branch" },
+        { "id": "class_branch.bastukar.road3.walking_ward", "kind": "class_branch" },
+        { "id": "class_skill.bastukar.falling_arch", "kind": "class_skill" },
+        { "id": "class_skill.bastukar.hammer_ring", "kind": "class_basic" },
+        { "id": "class_skill.bastukar.keystone_ward", "kind": "class_skill" },
+        { "id": "class_skill.bastukar.load_line", "kind": "class_skill" },
+        { "id": "class_skill.bastukar.raise_buttress", "kind": "class_skill" },
+        { "id": "class_skill.bastukar.safe_room", "kind": "class_skill" },
+        { "id": "class_skill.bastukar.sound_footing", "kind": "class_passive" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.bheshajbid.json",
+      "records": [
+        { "id": "class.bheshajbid", "kind": "awakened_class" },
+        { "id": "class_branch.bheshajbid.road1.remedies", "kind": "class_branch" },
+        { "id": "class_branch.bheshajbid.road1.toxins", "kind": "class_branch" },
+        { "id": "class_branch.bheshajbid.road2.long_brew", "kind": "class_branch" },
+        { "id": "class_branch.bheshajbid.road2.shatterglass", "kind": "class_branch" },
+        { "id": "class_branch.bheshajbid.road3.five_vessels", "kind": "class_branch" },
+        { "id": "class_branch.bheshajbid.road3.one_great_vessel", "kind": "class_branch" },
+        { "id": "class_skill.bheshajbid.bitter_draught", "kind": "class_skill" },
+        { "id": "class_skill.bheshajbid.leaf_smoke", "kind": "class_skill" },
+        { "id": "class_skill.bheshajbid.right_dose", "kind": "class_passive" },
+        { "id": "class_skill.bheshajbid.sling_pellets", "kind": "class_basic" },
+        { "id": "class_skill.bheshajbid.three_vessels", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.dhalbahak.json",
+      "records": [
+        { "id": "class.dhalbahak", "kind": "awakened_class" },
+        { "id": "class_branch.dhalbahak.road1.thrown_shield", "kind": "class_branch" },
+        { "id": "class_branch.dhalbahak.road1.tower_shield", "kind": "class_branch" },
+        { "id": "class_branch.dhalbahak.road2.open_lane", "kind": "class_branch" },
+        { "id": "class_branch.dhalbahak.road2.return_post", "kind": "class_branch" },
+        { "id": "class_branch.dhalbahak.road3.unbroken_wall", "kind": "class_branch" },
+        { "id": "class_branch.dhalbahak.road3.walking_wall", "kind": "class_branch" },
+        { "id": "class_skill.dhalbahak.baton_and_edge", "kind": "class_basic" },
+        { "id": "class_skill.dhalbahak.rooted_wall", "kind": "class_skill" },
+        { "id": "class_skill.dhalbahak.shared_weight", "kind": "class_passive" },
+        { "id": "class_skill.dhalbahak.shield_step", "kind": "class_skill" },
+        { "id": "class_skill.dhalbahak.stand_behind_me", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.ganitbid.json",
+      "records": [
+        { "id": "class.ganitbid", "kind": "awakened_class" },
+        { "id": "class_branch.ganitbid.road1.geometry", "kind": "class_branch" },
+        { "id": "class_branch.ganitbid.road1.number", "kind": "class_branch" },
+        { "id": "class_branch.ganitbid.road2.mirror_case", "kind": "class_branch" },
+        { "id": "class_branch.ganitbid.road2.strike_out", "kind": "class_branch" },
+        { "id": "class_branch.ganitbid.road3.quick_sum", "kind": "class_branch" },
+        { "id": "class_branch.ganitbid.road3.spreading_series", "kind": "class_branch" },
+        { "id": "class_skill.ganitbid.counting_rods", "kind": "class_basic" },
+        { "id": "class_skill.ganitbid.infinite_series", "kind": "class_skill" },
+        { "id": "class_skill.ganitbid.proof", "kind": "class_passive" },
+        { "id": "class_skill.ganitbid.tangent", "kind": "class_skill" },
+        { "id": "class_skill.ganitbid.zero_point", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.gatikar.json",
+      "records": [
+        { "id": "class.gatikar", "kind": "awakened_class" },
+        { "id": "class_branch.gatikar.road1.lance_runner", "kind": "class_branch" },
+        { "id": "class_branch.gatikar.road1.sled_rider", "kind": "class_branch" },
+        { "id": "class_branch.gatikar.road2.couple_up", "kind": "class_branch" },
+        { "id": "class_branch.gatikar.road2.turntable", "kind": "class_branch" },
+        { "id": "class_branch.gatikar.road3.party_tram", "kind": "class_branch" },
+        { "id": "class_branch.gatikar.road3.two_trams", "kind": "class_branch" },
+        { "id": "class_skill.gatikar.flywheel", "kind": "class_skill" },
+        { "id": "class_skill.gatikar.last_tram", "kind": "class_skill" },
+        { "id": "class_skill.gatikar.momentum", "kind": "class_passive" },
+        { "id": "class_skill.gatikar.quickening_lance", "kind": "class_basic" },
+        { "id": "class_skill.gatikar.ratchet_rush", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.ispatkar.json",
+      "records": [
+        { "id": "class.ispatkar", "kind": "awakened_class" },
+        { "id": "class_branch.ispatkar.road1.heavy_hammer", "kind": "class_branch" },
+        { "id": "class_branch.ispatkar.road1.twin_hammers", "kind": "class_branch" },
+        { "id": "class_branch.ispatkar.road2.drop_forge", "kind": "class_branch" },
+        { "id": "class_branch.ispatkar.road2.rivet_storm", "kind": "class_branch" },
+        { "id": "class_branch.ispatkar.road3.bursting_plates", "kind": "class_branch" },
+        { "id": "class_branch.ispatkar.road3.mending_plates", "kind": "class_branch" },
+        { "id": "class_skill.ispatkar.crucible_spill", "kind": "class_skill" },
+        { "id": "class_skill.ispatkar.folded_steel", "kind": "class_skill" },
+        { "id": "class_skill.ispatkar.forge_blow", "kind": "class_basic" },
+        { "id": "class_skill.ispatkar.quench_blow", "kind": "class_skill" },
+        { "id": "class_skill.ispatkar.temper", "kind": "class_passive" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.krishibid.json",
+      "records": [
+        { "id": "class.krishibid", "kind": "awakened_class" },
+        { "id": "class_branch.krishibid.road1.shade", "kind": "class_branch" },
+        { "id": "class_branch.krishibid.road1.thorn", "kind": "class_branch" },
+        { "id": "class_branch.krishibid.road2.mangrove_stand", "kind": "class_branch" },
+        { "id": "class_branch.krishibid.road2.seed_bank", "kind": "class_branch" },
+        { "id": "class_branch.krishibid.road3.spreading_field", "kind": "class_branch" },
+        { "id": "class_branch.krishibid.road3.walking_field", "kind": "class_branch" },
+        { "id": "class_skill.krishibid.good_ground", "kind": "class_passive" },
+        { "id": "class_skill.krishibid.harvest_day", "kind": "class_skill" },
+        { "id": "class_skill.krishibid.quickroot", "kind": "class_skill" },
+        { "id": "class_skill.krishibid.shelter_belt", "kind": "class_skill" },
+        { "id": "class_skill.krishibid.thorn_and_staff", "kind": "class_basic" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.kushtigir.json",
+      "records": [
+        { "id": "class.kushtigir", "kind": "awakened_class" },
+        { "id": "class_branch.kushtigir.road1.holds", "kind": "class_branch" },
+        { "id": "class_branch.kushtigir.road1.strikes", "kind": "class_branch" },
+        { "id": "class_branch.kushtigir.road2.giants_knee", "kind": "class_branch" },
+        { "id": "class_branch.kushtigir.road2.roll_out", "kind": "class_branch" },
+        { "id": "class_branch.kushtigir.road3.mountain_throw", "kind": "class_branch" },
+        { "id": "class_branch.kushtigir.road3.second_ring", "kind": "class_branch" },
+        { "id": "class_skill.kushtigir.clinch", "kind": "class_skill" },
+        { "id": "class_skill.kushtigir.low_centre", "kind": "class_passive" },
+        { "id": "class_skill.kushtigir.palm_elbow_shoulder", "kind": "class_basic" },
+        { "id": "class_skill.kushtigir.ring_of_dust", "kind": "class_skill" },
+        { "id": "class_skill.kushtigir.throw_through", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.lathi_hand.json",
+      "records": [
+        { "id": "class.lathi_hand", "kind": "awakened_class" },
+        { "id": "class_branch.lathi_hand.road1.long_staff", "kind": "class_branch" },
+        { "id": "class_branch.lathi_hand.road1.two_short_staffs", "kind": "class_branch" },
+        { "id": "class_branch.lathi_hand.road2.break_the_line", "kind": "class_branch" },
+        { "id": "class_branch.lathi_hand.road2.pole_vault", "kind": "class_branch" },
+        { "id": "class_branch.lathi_hand.road3.endless_flurry", "kind": "class_branch" },
+        { "id": "class_branch.lathi_hand.road3.one_perfect_strike", "kind": "class_branch" },
+        { "id": "class_skill.lathi_hand.hundred_steps", "kind": "class_skill" },
+        { "id": "class_skill.lathi_hand.long_arc", "kind": "class_skill" },
+        { "id": "class_skill.lathi_hand.low_high_butt", "kind": "class_basic" },
+        { "id": "class_skill.lathi_hand.measure", "kind": "class_passive" },
+        { "id": "class_skill.lathi_hand.twirl_guard", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.madhyastha.json",
+      "records": [
+        { "id": "class.madhyastha", "kind": "awakened_class" },
+        { "id": "class_branch.madhyastha.road1.shield_of_words", "kind": "class_branch" },
+        { "id": "class_branch.madhyastha.road1.weight_of_words", "kind": "class_branch" },
+        { "id": "class_branch.madhyastha.road2.terms", "kind": "class_branch" },
+        { "id": "class_branch.madhyastha.road2.witness", "kind": "class_branch" },
+        { "id": "class_branch.madhyastha.road3.longer_pause", "kind": "class_branch" },
+        { "id": "class_branch.madhyastha.road3.one_sided_pause", "kind": "class_branch" },
+        { "id": "class_skill.madhyastha.cease", "kind": "class_skill" },
+        { "id": "class_skill.madhyastha.common_table", "kind": "class_skill" },
+        { "id": "class_skill.madhyastha.hear_me", "kind": "class_skill" },
+        { "id": "class_skill.madhyastha.level_voice", "kind": "class_passive" },
+        { "id": "class_skill.madhyastha.staff_knock", "kind": "class_basic" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.meghbid.json",
+      "records": [
+        { "id": "class.meghbid", "kind": "awakened_class" },
+        { "id": "class_branch.meghbid.road1.rain", "kind": "class_branch" },
+        { "id": "class_branch.meghbid.road1.wind", "kind": "class_branch" },
+        { "id": "class_branch.meghbid.road2.eye_of_the_storm", "kind": "class_branch" },
+        { "id": "class_branch.meghbid.road2.heat_haze", "kind": "class_branch" },
+        { "id": "class_branch.meghbid.road3.longer_storm", "kind": "class_branch" },
+        { "id": "class_branch.meghbid.road3.storm_in_one_spot", "kind": "class_branch" },
+        { "id": "class_skill.meghbid.change_in_the_weather", "kind": "class_passive" },
+        { "id": "class_skill.meghbid.gust_and_crack", "kind": "class_basic" },
+        { "id": "class_skill.meghbid.kalbaisakhi", "kind": "class_skill" },
+        { "id": "class_skill.meghbid.low_pressure", "kind": "class_skill" },
+        { "id": "class_skill.meghbid.squall_line", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.nakshabid.json",
+      "records": [
+        { "id": "class.nakshabid", "kind": "awakened_class" },
+        { "id": "class_branch.nakshabid.road1.heavy_pins", "kind": "class_branch" },
+        { "id": "class_branch.nakshabid.road1.many_pins", "kind": "class_branch" },
+        { "id": "class_branch.nakshabid.road2.cut_the_map", "kind": "class_branch" },
+        { "id": "class_branch.nakshabid.road2.second_exit", "kind": "class_branch" },
+        { "id": "class_branch.nakshabid.road3.fold_for_four", "kind": "class_branch" },
+        { "id": "class_branch.nakshabid.road3.fold_it_back", "kind": "class_branch" },
+        { "id": "class_skill.nakshabid.brass_pins", "kind": "class_basic" },
+        { "id": "class_skill.nakshabid.folded_map", "kind": "class_skill" },
+        { "id": "class_skill.nakshabid.known_ground", "kind": "class_passive" },
+        { "id": "class_skill.nakshabid.plumb_line", "kind": "class_skill" },
+        { "id": "class_skill.nakshabid.true_north", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.pulsekeeper.json",
+      "records": [
+        { "id": "class.pulsekeeper", "kind": "awakened_class" },
+        { "id": "class_branch.pulsekeeper.road1.many_hands", "kind": "class_branch" },
+        { "id": "class_branch.pulsekeeper.road1.one_patient", "kind": "class_branch" },
+        { "id": "class_branch.pulsekeeper.road2.hold_the_line", "kind": "class_branch" },
+        { "id": "class_branch.pulsekeeper.road2.pressure_point", "kind": "class_branch" },
+        { "id": "class_branch.pulsekeeper.road3.far_breath", "kind": "class_branch" },
+        { "id": "class_branch.pulsekeeper.road3.two_breaths", "kind": "class_branch" },
+        { "id": "class_skill.pulsekeeper.bedside", "kind": "class_passive" },
+        { "id": "class_skill.pulsekeeper.glove_tap", "kind": "class_basic" },
+        { "id": "class_skill.pulsekeeper.read_the_pulse", "kind": "class_skill" },
+        { "id": "class_skill.pulsekeeper.second_breath", "kind": "class_skill" },
+        { "id": "class_skill.pulsekeeper.steady_hands", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.rasayanbid.json",
+      "records": [
+        { "id": "class.rasayanbid", "kind": "awakened_class" },
+        { "id": "class_branch.rasayanbid.road1.frost", "kind": "class_branch" },
+        { "id": "class_branch.rasayanbid.road1.heat", "kind": "class_branch" },
+        { "id": "class_branch.rasayanbid.road2.catalyst", "kind": "class_branch" },
+        { "id": "class_branch.rasayanbid.road2.neutralise", "kind": "class_branch" },
+        { "id": "class_branch.rasayanbid.road3.long_reaction", "kind": "class_branch" },
+        { "id": "class_branch.rasayanbid.road3.one_enormous_reaction", "kind": "class_branch" },
+        { "id": "class_skill.rasayanbid.chain_reaction", "kind": "class_skill" },
+        { "id": "class_skill.rasayanbid.fulminate_flask", "kind": "class_skill" },
+        { "id": "class_skill.rasayanbid.precipitate", "kind": "class_skill" },
+        { "id": "class_skill.rasayanbid.residue", "kind": "class_passive" },
+        { "id": "class_skill.rasayanbid.small_flasks", "kind": "class_basic" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.ribbonblade.json",
+      "records": [
+        { "id": "class.ribbonblade", "kind": "awakened_class" },
+        { "id": "class_branch.ribbonblade.road1.one_long_band", "kind": "class_branch" },
+        { "id": "class_branch.ribbonblade.road1.two_bands", "kind": "class_branch" },
+        { "id": "class_branch.ribbonblade.road2.skip_rope", "kind": "class_branch" },
+        { "id": "class_branch.ribbonblade.road2.snare", "kind": "class_branch" },
+        { "id": "class_branch.ribbonblade.road3.thrown_storm", "kind": "class_branch" },
+        { "id": "class_branch.ribbonblade.road3.wider_storm", "kind": "class_branch" },
+        { "id": "class_skill.ribbonblade.figure_of_eight", "kind": "class_basic" },
+        { "id": "class_skill.ribbonblade.never_still", "kind": "class_passive" },
+        { "id": "class_skill.ribbonblade.silver_circle", "kind": "class_skill" },
+        { "id": "class_skill.ribbonblade.storm_ribbon", "kind": "class_skill" },
+        { "id": "class_skill.ribbonblade.uncoil", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.roofrunner.json",
+      "records": [
+        { "id": "class.roofrunner", "kind": "awakened_class" },
+        { "id": "class_branch.roofrunner.road1.fast_hands", "kind": "class_branch" },
+        { "id": "class_branch.roofrunner.road1.long_line", "kind": "class_branch" },
+        { "id": "class_branch.roofrunner.road2.drop_in", "kind": "class_branch" },
+        { "id": "class_branch.roofrunner.road2.steal_the_moment", "kind": "class_branch" },
+        { "id": "class_branch.roofrunner.road3.ceiling_plunge", "kind": "class_branch" },
+        { "id": "class_branch.roofrunner.road3.never_landing", "kind": "class_branch" },
+        { "id": "class_skill.roofrunner.blind_side", "kind": "class_skill" },
+        { "id": "class_skill.roofrunner.fast_batons", "kind": "class_basic" },
+        { "id": "class_skill.roofrunner.line_kick", "kind": "class_skill" },
+        { "id": "class_skill.roofrunner.parapet_dance", "kind": "class_skill" },
+        { "id": "class_skill.roofrunner.spring_heel", "kind": "class_passive" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.sanchalak.json",
+      "records": [
+        { "id": "class.sanchalak", "kind": "awakened_class" },
+        { "id": "class_branch.sanchalak.road1.one_long_red", "kind": "class_branch" },
+        { "id": "class_branch.sanchalak.road1.two_green_lamps", "kind": "class_branch" },
+        { "id": "class_branch.sanchalak.road2.priority_call", "kind": "class_branch" },
+        { "id": "class_branch.sanchalak.road2.relief_crew", "kind": "class_branch" },
+        { "id": "class_branch.sanchalak.road3.carrying_road", "kind": "class_branch" },
+        { "id": "class_branch.sanchalak.road3.two_roads", "kind": "class_branch" },
+        { "id": "class_skill.sanchalak.clear_the_line", "kind": "class_skill" },
+        { "id": "class_skill.sanchalak.green_lamp", "kind": "class_skill" },
+        { "id": "class_skill.sanchalak.lamp_and_baton", "kind": "class_basic" },
+        { "id": "class_skill.sanchalak.red_lamp", "kind": "class_skill" },
+        { "id": "class_skill.sanchalak.timetable", "kind": "class_passive" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.sluicewright.json",
+      "records": [
+        { "id": "class.sluicewright", "kind": "awakened_class" },
+        { "id": "class_branch.sluicewright.road1.narrow_jet", "kind": "class_branch" },
+        { "id": "class_branch.sluicewright.road1.wide_jet", "kind": "class_branch" },
+        { "id": "class_branch.sluicewright.road2.lock_chamber", "kind": "class_branch" },
+        { "id": "class_branch.sluicewright.road2.undertow", "kind": "class_branch" },
+        { "id": "class_branch.sluicewright.road3.returning_wave", "kind": "class_branch" },
+        { "id": "class_branch.sluicewright.road3.ridden_wave", "kind": "class_branch" },
+        { "id": "class_skill.sluicewright.counterflow", "kind": "class_skill" },
+        { "id": "class_skill.sluicewright.flood_gate", "kind": "class_skill" },
+        { "id": "class_skill.sluicewright.head_of_pressure", "kind": "class_passive" },
+        { "id": "class_skill.sluicewright.held_jet", "kind": "class_basic" },
+        { "id": "class_skill.sluicewright.open_valve", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.splintwright.json",
+      "records": [
+        { "id": "class.splintwright", "kind": "awakened_class" },
+        { "id": "class_branch.splintwright.road1.light_braces", "kind": "class_branch" },
+        { "id": "class_branch.splintwright.road1.load_braces", "kind": "class_branch" },
+        { "id": "class_branch.splintwright.road2.grip_arm", "kind": "class_branch" },
+        { "id": "class_branch.splintwright.road2.iron_lung", "kind": "class_branch" },
+        { "id": "class_branch.splintwright.road3.four_frames", "kind": "class_branch" },
+        { "id": "class_branch.splintwright.road3.giant_frame", "kind": "class_branch" },
+        { "id": "class_skill.splintwright.fitted", "kind": "class_passive" },
+        { "id": "class_skill.splintwright.pacer_pulse", "kind": "class_skill" },
+        { "id": "class_skill.splintwright.piston_punch", "kind": "class_basic" },
+        { "id": "class_skill.splintwright.quick_brace", "kind": "class_skill" },
+        { "id": "class_skill.splintwright.walking_frame", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.taalkar.json",
+      "records": [
+        { "id": "class.taalkar", "kind": "awakened_class" },
+        { "id": "class_branch.taalkar.road1.fast_cycle", "kind": "class_branch" },
+        { "id": "class_branch.taalkar.road1.slow_cycle", "kind": "class_branch" },
+        { "id": "class_branch.taalkar.road2.call_and_answer", "kind": "class_branch" },
+        { "id": "class_branch.taalkar.road2.silence", "kind": "class_branch" },
+        { "id": "class_branch.taalkar.road3.last_beat", "kind": "class_branch" },
+        { "id": "class_branch.taalkar.road3.thirty_two_beats", "kind": "class_branch" },
+        { "id": "class_skill.taalkar.drum_strokes", "kind": "class_basic" },
+        { "id": "class_skill.taalkar.first_beat", "kind": "class_skill" },
+        { "id": "class_skill.taalkar.in_time", "kind": "class_passive" },
+        { "id": "class_skill.taalkar.off_beat", "kind": "class_skill" },
+        { "id": "class_skill.taalkar.sixteen", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.tanabana.json",
+      "records": [
+        { "id": "class.tanabana", "kind": "awakened_class" },
+        { "id": "class_branch.tanabana.road1.lantern_drones", "kind": "class_branch" },
+        { "id": "class_branch.tanabana.road1.needle_drones", "kind": "class_branch" },
+        { "id": "class_branch.tanabana.road2.pull_tight", "kind": "class_branch" },
+        { "id": "class_branch.tanabana.road2.wing_cloth", "kind": "class_branch" },
+        { "id": "class_branch.tanabana.road3.ground_loom", "kind": "class_branch" },
+        { "id": "class_branch.tanabana.road3.hunting_loom", "kind": "class_branch" },
+        { "id": "class_skill.tanabana.needle_shuttle", "kind": "class_basic" },
+        { "id": "class_skill.tanabana.shuttle_drone", "kind": "class_skill" },
+        { "id": "class_skill.tanabana.sky_loom", "kind": "class_skill" },
+        { "id": "class_skill.tanabana.spare_thread", "kind": "class_passive" },
+        { "id": "class_skill.tanabana.weft_net", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.taritkar.json",
+      "records": [
+        { "id": "class.taritkar", "kind": "awakened_class" },
+        { "id": "class_branch.taritkar.road1.close_lines", "kind": "class_branch" },
+        { "id": "class_branch.taritkar.road1.long_lines", "kind": "class_branch" },
+        { "id": "class_branch.taritkar.road2.dead_circuit", "kind": "class_branch" },
+        { "id": "class_branch.taritkar.road2.overdrive", "kind": "class_branch" },
+        { "id": "class_branch.taritkar.road3.lasting_storm", "kind": "class_branch" },
+        { "id": "class_branch.taritkar.road3.one_great_bolt", "kind": "class_branch" },
+        { "id": "class_skill.taritkar.earth_fault", "kind": "class_skill" },
+        { "id": "class_skill.taritkar.grounded", "kind": "class_passive" },
+        { "id": "class_skill.taritkar.load_shed", "kind": "class_skill" },
+        { "id": "class_skill.taritkar.pin_and_spark", "kind": "class_basic" },
+        { "id": "class_skill.taritkar.relay_step", "kind": "class_skill" }
+      ]
+    },
+    {
+      "path": "/awakened_class/class.tirandaz.json",
+      "records": [
+        { "id": "class.tirandaz", "kind": "awakened_class" },
+        { "id": "class_branch.tirandaz.road1.heavy_bow", "kind": "class_branch" },
+        { "id": "class_branch.tirandaz.road1.quick_bow", "kind": "class_branch" },
+        { "id": "class_branch.tirandaz.road2.rope_arrow", "kind": "class_branch" },
+        { "id": "class_branch.tirandaz.road2.two_feathers", "kind": "class_branch" },
+        { "id": "class_branch.tirandaz.road3.longer_rain", "kind": "class_branch" },
+        { "id": "class_branch.tirandaz.road3.through_everything", "kind": "class_branch" },
+        { "id": "class_skill.tirandaz.draw_and_loose", "kind": "class_basic" },
+        { "id": "class_skill.tirandaz.held_breath", "kind": "class_passive" },
+        { "id": "class_skill.tirandaz.marked_arrow", "kind": "class_skill" },
+        { "id": "class_skill.tirandaz.rain_of_reeds", "kind": "class_skill" },
+        { "id": "class_skill.tirandaz.whistling_shaft", "kind": "class_skill" }
       ]
     },
     {

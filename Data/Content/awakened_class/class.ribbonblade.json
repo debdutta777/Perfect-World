@@ -1,0 +1,192 @@
+{
+  "type": "awakened_class",
+  "id": "class.ribbonblade",
+  "name": "Ribbonblade",
+  "script": {
+    "say": "as written"
+  },
+  "meaning": "Flexible blade.",
+  "family": "class_family.rakshi",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "move"
+  ],
+  "tattvas": [
+    "vayu",
+    "agni"
+  ],
+  "toolText": "A long flexible steel band, after South Indian flexible swords.",
+  "dimensionPointsPerLevel": {
+    "output": 8,
+    "precision": 7,
+    "range": 7,
+    "duration": 4,
+    "perception": 5,
+    "coordination": 5
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.ribbonblade.figure_of_eight",
+    "name": "Figure of Eight",
+    "text": "Unbroken figure of eight.",
+    "chainTicks": 94,
+    "chainDamage": 49000,
+    "chainCharge": 9000,
+    "reachMm": 4000
+  },
+  "signals": [
+    {
+      "signal": "bodywork",
+      "weight": 4
+    },
+    {
+      "signal": "making",
+      "weight": 2
+    },
+    {
+      "signal": "senses",
+      "weight": 2
+    },
+    {
+      "signal": "attentiveness",
+      "weight": 2
+    }
+  ],
+  "passive": {
+    "id": "class_skill.ribbonblade.never_still",
+    "name": "Never Still",
+    "text": "Each second of movement adds 3% strike power, up to 15%. Standing still loses it."
+  },
+  "skills": [
+    {
+      "id": "class_skill.ribbonblade.uncoil",
+      "slot": 1,
+      "name": "Uncoil",
+      "charge": 12000,
+      "stamina": 10000,
+      "cooldownTicks": 400,
+      "startupTicks": 10,
+      "activeTicks": 6,
+      "recoveryTicks": 18,
+      "reachMm": 4000,
+      "damage": 60000,
+      "protection": 0,
+      "control": 0,
+      "text": "The band lashes round a guard."
+    },
+    {
+      "id": "class_skill.ribbonblade.silver_circle",
+      "slot": 2,
+      "name": "Silver Circle",
+      "charge": 20000,
+      "stamina": 15000,
+      "cooldownTicks": 750,
+      "startupTicks": 12,
+      "activeTicks": 24,
+      "recoveryTicks": 18,
+      "reachMm": 3000,
+      "damage": 70000,
+      "protection": 22000,
+      "control": 0,
+      "text": "A ring of steel around you."
+    },
+    {
+      "id": "class_skill.ribbonblade.storm_ribbon",
+      "slot": 3,
+      "name": "Storm Ribbon",
+      "charge": 40000,
+      "stamina": 20000,
+      "cooldownTicks": 2500,
+      "startupTicks": 26,
+      "activeTicks": 50,
+      "recoveryTicks": 30,
+      "reachMm": 5000,
+      "damage": 220000,
+      "protection": 0,
+      "control": 0,
+      "text": "A dance that fills the air with edges of light."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.ribbonblade.road1.one_long_band",
+          "name": "One Long Band",
+          "changes": "class_skill.ribbonblade.uncoil",
+          "text": "One band with more reach."
+        },
+        {
+          "id": "class_branch.ribbonblade.road1.two_bands",
+          "name": "Two Bands",
+          "changes": "class_skill.ribbonblade.uncoil",
+          "text": "A band in each hand."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.ribbonblade.road2.snare",
+          "name": "Snare",
+          "adds": "class_skill.ribbonblade.snare",
+          "text": "Bind a weapon."
+        },
+        {
+          "id": "class_branch.ribbonblade.road2.skip_rope",
+          "name": "Skip Rope",
+          "adds": "class_skill.ribbonblade.skip_rope",
+          "text": "Leap the band and strike behind."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.ribbonblade.road3.wider_storm",
+          "name": "Wider Storm",
+          "changes": "class_skill.ribbonblade.storm_ribbon",
+          "text": "The storm grows wider."
+        },
+        {
+          "id": "class_branch.ribbonblade.road3.thrown_storm",
+          "name": "Thrown Storm",
+          "changes": "class_skill.ribbonblade.storm_ribbon",
+          "text": "A storm you throw."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Stage and film, sport, fine cutting and metal inspection.",
+  "firstAct": "Writes a name in the air with a paper strip.",
+  "look": {
+    "stitch": "straight"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

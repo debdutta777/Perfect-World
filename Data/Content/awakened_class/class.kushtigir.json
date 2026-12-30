@@ -1,0 +1,189 @@
+{
+  "type": "awakened_class",
+  "id": "class.kushtigir",
+  "name": "Kushtigir",
+  "script": {
+    "bn": "কুস্তিগীর",
+    "say": "koosh-ti-GEER"
+  },
+  "meaning": "Wrestler.",
+  "family": "class_family.rakshi",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "control"
+  ],
+  "tattvas": [
+    "prithvi",
+    "vayu"
+  ],
+  "toolText": "Wrapped hands and a climbing hook.",
+  "dimensionPointsPerLevel": {
+    "output": 8,
+    "precision": 6,
+    "range": 4,
+    "duration": 7,
+    "perception": 5,
+    "coordination": 6
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.kushtigir.palm_elbow_shoulder",
+    "name": "Palm, Elbow, Shoulder",
+    "text": "Palm, elbow, shoulder.",
+    "chainTicks": 90,
+    "chainDamage": 50000,
+    "chainCharge": 9000,
+    "reachMm": 1000
+  },
+  "signals": [
+    {
+      "signal": "bodywork",
+      "weight": 6
+    },
+    {
+      "signal": "resolve",
+      "weight": 2
+    },
+    {
+      "signal": "restraint",
+      "weight": 2
+    }
+  ],
+  "passive": {
+    "id": "class_skill.kushtigir.low_centre",
+    "name": "Low Centre",
+    "text": "You cannot be knocked down while your stamina is above a quarter."
+  },
+  "skills": [
+    {
+      "id": "class_skill.kushtigir.clinch",
+      "slot": 1,
+      "name": "Clinch",
+      "charge": 12000,
+      "stamina": 10000,
+      "cooldownTicks": 400,
+      "startupTicks": 8,
+      "activeTicks": 5,
+      "recoveryTicks": 16,
+      "reachMm": 2000,
+      "damage": 20000,
+      "protection": 0,
+      "control": 38000,
+      "text": "Catch a limb and stop its blow."
+    },
+    {
+      "id": "class_skill.kushtigir.throw_through",
+      "slot": 2,
+      "name": "Throw Through",
+      "charge": 20000,
+      "stamina": 15000,
+      "cooldownTicks": 750,
+      "startupTicks": 14,
+      "activeTicks": 8,
+      "recoveryTicks": 20,
+      "reachMm": 2000,
+      "damage": 70000,
+      "protection": 0,
+      "control": 25000,
+      "text": "Throw a foe, or climb a huge one and pull it off balance."
+    },
+    {
+      "id": "class_skill.kushtigir.ring_of_dust",
+      "slot": 3,
+      "name": "Ring of Dust",
+      "charge": 40000,
+      "stamina": 20000,
+      "cooldownTicks": 2500,
+      "startupTicks": 24,
+      "activeTicks": 12,
+      "recoveryTicks": 28,
+      "reachMm": 5000,
+      "damage": 150000,
+      "protection": 0,
+      "control": 70000,
+      "text": "Drag everything into a ring and slam it down."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.kushtigir.road1.holds",
+          "name": "Holds",
+          "changes": "class_skill.kushtigir.clinch",
+          "text": "The clinch holds longer."
+        },
+        {
+          "id": "class_branch.kushtigir.road1.strikes",
+          "name": "Strikes",
+          "changes": "class_skill.kushtigir.clinch",
+          "text": "The clinch ends in a blow."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.kushtigir.road2.giants_knee",
+          "name": "Giant's Knee",
+          "adds": "class_skill.kushtigir.giants_knee",
+          "text": "Bring a boss to one knee."
+        },
+        {
+          "id": "class_branch.kushtigir.road2.roll_out",
+          "name": "Roll Out",
+          "adds": "class_skill.kushtigir.roll_out",
+          "text": "Take an ally out of danger in a tumble."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.kushtigir.road3.second_ring",
+          "name": "Second Ring",
+          "changes": "class_skill.kushtigir.ring_of_dust",
+          "text": "A second ring follows the first."
+        },
+        {
+          "id": "class_branch.kushtigir.road3.mountain_throw",
+          "name": "Mountain Throw",
+          "changes": "class_skill.kushtigir.ring_of_dust",
+          "text": "One mountain-breaking throw."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Wrestling pits, physiotherapy gyms, dock and rescue lifting.",
+  "firstAct": "Lifts a full steel desk.",
+  "look": {
+    "stitch": "straight"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

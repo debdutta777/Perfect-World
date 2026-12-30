@@ -1,0 +1,193 @@
+{
+  "type": "awakened_class",
+  "id": "class.dhalbahak",
+  "name": "Dhalbahak",
+  "script": {
+    "bn": "ঢালবাহক",
+    "say": "DHAAL-bah-hok"
+  },
+  "meaning": "Shield bearer.",
+  "family": "class_family.rakshi",
+  "rarity": "starting",
+  "role": [
+    "protect",
+    "control"
+  ],
+  "tattvas": [
+    "prithvi",
+    "jala"
+  ],
+  "toolText": "Broad shield and baton.",
+  "dimensionPointsPerLevel": {
+    "output": 5,
+    "precision": 4,
+    "range": 4,
+    "duration": 8,
+    "perception": 7,
+    "coordination": 8
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.dhalbahak.baton_and_edge",
+    "name": "Baton and Edge",
+    "text": "Baton, baton, shield edge.",
+    "chainTicks": 98,
+    "chainDamage": 53000,
+    "chainCharge": 9000,
+    "reachMm": 2000
+  },
+  "signals": [
+    {
+      "signal": "bodywork",
+      "weight": 2
+    },
+    {
+      "signal": "resolve",
+      "weight": 2
+    },
+    {
+      "signal": "people",
+      "weight": 2
+    },
+    {
+      "signal": "steadfastness",
+      "weight": 4
+    }
+  ],
+  "passive": {
+    "id": "class_skill.dhalbahak.shared_weight",
+    "name": "Shared Weight",
+    "text": "15% of the harm to an ally within four metres comes to you, reduced by half."
+  },
+  "skills": [
+    {
+      "id": "class_skill.dhalbahak.shield_step",
+      "slot": 1,
+      "name": "Shield Step",
+      "charge": 12000,
+      "stamina": 10000,
+      "cooldownTicks": 400,
+      "startupTicks": 8,
+      "activeTicks": 8,
+      "recoveryTicks": 14,
+      "reachMm": 3000,
+      "damage": 25000,
+      "protection": 33000,
+      "control": 0,
+      "text": "Close the gap behind the shield."
+    },
+    {
+      "id": "class_skill.dhalbahak.stand_behind_me",
+      "slot": 2,
+      "name": "Stand Behind Me",
+      "charge": 20000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 8,
+      "activeTicks": 50,
+      "recoveryTicks": 12,
+      "reachMm": 4000,
+      "damage": 0,
+      "protection": 95000,
+      "control": 0,
+      "text": "Everything aimed at the party meets the shield."
+    },
+    {
+      "id": "class_skill.dhalbahak.rooted_wall",
+      "slot": 3,
+      "name": "Rooted Wall",
+      "charge": 40000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 24,
+      "activeTicks": 10,
+      "recoveryTicks": 20,
+      "reachMm": 6000,
+      "damage": 0,
+      "protection": 180000,
+      "control": 40000,
+      "text": "Plant the shield and nothing passes."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.dhalbahak.road1.tower_shield",
+          "name": "Tower Shield",
+          "changes": "class_skill.dhalbahak.shield_step",
+          "text": "A taller shield that covers more."
+        },
+        {
+          "id": "class_branch.dhalbahak.road1.thrown_shield",
+          "name": "Thrown Shield",
+          "changes": "class_skill.dhalbahak.shield_step",
+          "text": "Throw the shield; it comes back."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.dhalbahak.road2.return_post",
+          "name": "Return Post",
+          "adds": "class_skill.dhalbahak.return_post",
+          "text": "Send the stored force back."
+        },
+        {
+          "id": "class_branch.dhalbahak.road2.open_lane",
+          "name": "Open Lane",
+          "adds": "class_skill.dhalbahak.open_lane",
+          "text": "A protected corridor for people to run through."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.dhalbahak.road3.walking_wall",
+          "name": "Walking Wall",
+          "changes": "class_skill.dhalbahak.rooted_wall",
+          "text": "The wall walks."
+        },
+        {
+          "id": "class_branch.dhalbahak.road3.unbroken_wall",
+          "name": "Unbroken Wall",
+          "changes": "class_skill.dhalbahak.rooted_wall",
+          "text": "The wall never breaks for eight seconds."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Evacuation, fire and flood crews, protection of public events.",
+  "firstAct": "Holds a slammed door.",
+  "look": {
+    "stitch": "straight"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

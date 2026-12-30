@@ -1,0 +1,190 @@
+{
+  "type": "awakened_class",
+  "id": "class.taalkar",
+  "name": "Taalkar",
+  "script": {
+    "bn": "তালকার",
+    "say": "TAAL-kar"
+  },
+  "meaning": "Rhythm maker. A coined word.",
+  "family": "class_family.sabha",
+  "rarity": "starting",
+  "role": [
+    "help",
+    "control",
+    "strike"
+  ],
+  "tattvas": [
+    "vayu",
+    "akasha"
+  ],
+  "toolText": "Frame drum and mallets, an ordinary practice instrument.",
+  "dimensionPointsPerLevel": {
+    "output": 5,
+    "precision": 6,
+    "range": 5,
+    "duration": 6,
+    "perception": 6,
+    "coordination": 8
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.taalkar.drum_strokes",
+    "name": "Drum Strokes",
+    "text": "Drum strokes; on the beat they carry.",
+    "chainTicks": 96,
+    "chainDamage": 49000,
+    "chainCharge": 9000,
+    "reachMm": 7000
+  },
+  "signals": [
+    {
+      "signal": "making",
+      "weight": 4
+    },
+    {
+      "signal": "people",
+      "weight": 3
+    },
+    {
+      "signal": "attentiveness",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.taalkar.in_time",
+    "name": "In Time",
+    "text": "A parry or dodge within 6 ticks of your beat returns charge."
+  },
+  "skills": [
+    {
+      "id": "class_skill.taalkar.first_beat",
+      "slot": 1,
+      "name": "First Beat",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 10,
+      "activeTicks": 4,
+      "recoveryTicks": 12,
+      "reachMm": 8000,
+      "damage": 25000,
+      "protection": 32000,
+      "control": 0,
+      "text": "Mark the beat; an ally who strikes on it hits harder."
+    },
+    {
+      "id": "class_skill.taalkar.off_beat",
+      "slot": 2,
+      "name": "Off-Beat",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 14,
+      "activeTicks": 4,
+      "recoveryTicks": 16,
+      "reachMm": 8000,
+      "damage": 0,
+      "protection": 0,
+      "control": 90000,
+      "text": "Break a foe's rhythm in the middle of its move."
+    },
+    {
+      "id": "class_skill.taalkar.sixteen",
+      "slot": 3,
+      "name": "Sixteen",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 20,
+      "activeTicks": 100,
+      "recoveryTicks": 20,
+      "reachMm": 10000,
+      "damage": 110000,
+      "protection": 105000,
+      "control": 0,
+      "text": "A sixteen-beat cycle; the party grows stronger with every beat it keeps."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.taalkar.road1.fast_cycle",
+          "name": "Fast Cycle",
+          "changes": "class_skill.taalkar.first_beat",
+          "text": "A quicker beat."
+        },
+        {
+          "id": "class_branch.taalkar.road1.slow_cycle",
+          "name": "Slow Cycle",
+          "changes": "class_skill.taalkar.first_beat",
+          "text": "A slower, heavier beat."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.taalkar.road2.call_and_answer",
+          "name": "Call and Answer",
+          "adds": "class_skill.taalkar.call_and_answer",
+          "text": "Repeat the last ally skill at half strength."
+        },
+        {
+          "id": "class_branch.taalkar.road2.silence",
+          "name": "Silence",
+          "adds": "class_skill.taalkar.silence",
+          "text": "Nothing can be cast for two seconds."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.taalkar.road3.thirty_two_beats",
+          "name": "Thirty-Two Beats",
+          "changes": "class_skill.taalkar.sixteen",
+          "text": "The cycle runs for thirty-two beats."
+        },
+        {
+          "id": "class_branch.taalkar.road3.last_beat",
+          "name": "Last Beat",
+          "changes": "class_skill.taalkar.sixteen",
+          "text": "The cycle's last beat is one great blow."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Music, rehabilitation, work crews and festivals.",
+  "firstAct": "Brings forty tapping feet into one beat.",
+  "look": {
+    "stitch": "loops"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

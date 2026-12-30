@@ -1,0 +1,194 @@
+{
+  "type": "awakened_class",
+  "id": "class.ispatkar",
+  "name": "Ispatkar",
+  "script": {
+    "bn": "ইস্পাতকার",
+    "say": "ISS-paat-kar"
+  },
+  "meaning": "Steel maker. A coined word.",
+  "family": "class_family.karigar",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "protect",
+    "build"
+  ],
+  "tattvas": [
+    "agni",
+    "prithvi"
+  ],
+  "toolText": "Forge hammer and tong gauntlet.",
+  "dimensionPointsPerLevel": {
+    "output": 8,
+    "precision": 6,
+    "range": 4,
+    "duration": 6,
+    "perception": 4,
+    "coordination": 8
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.ispatkar.forge_blow",
+    "name": "Forge Blow",
+    "text": "Two slow hot blows.",
+    "chainTicks": 104,
+    "chainDamage": 56000,
+    "chainCharge": 9000,
+    "reachMm": 2000
+  },
+  "signals": [
+    {
+      "signal": "craft",
+      "weight": 4
+    },
+    {
+      "signal": "bodywork",
+      "weight": 3
+    },
+    {
+      "signal": "resolve",
+      "weight": 1
+    },
+    {
+      "signal": "resourcefulness",
+      "weight": 2
+    }
+  ],
+  "passive": {
+    "id": "class_skill.ispatkar.temper",
+    "name": "Temper",
+    "text": "Each parry heats the tool for 6 seconds: 4% more strike power, five times at most."
+  },
+  "skills": [
+    {
+      "id": "class_skill.ispatkar.quench_blow",
+      "slot": 1,
+      "name": "Quench Blow",
+      "charge": 15000,
+      "stamina": 9000,
+      "cooldownTicks": 400,
+      "startupTicks": 14,
+      "activeTicks": 5,
+      "recoveryTicks": 18,
+      "reachMm": 2000,
+      "damage": 60000,
+      "protection": 0,
+      "control": 0,
+      "text": "Strike white-hot, then snap the metal cold so it cracks."
+    },
+    {
+      "id": "class_skill.ispatkar.crucible_spill",
+      "slot": 2,
+      "name": "Crucible Spill",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 20,
+      "activeTicks": 8,
+      "recoveryTicks": 20,
+      "reachMm": 5000,
+      "damage": 60000,
+      "protection": 0,
+      "control": 30000,
+      "text": "A tongue of molten light runs along the floor."
+    },
+    {
+      "id": "class_skill.ispatkar.folded_steel",
+      "slot": 3,
+      "name": "Folded Steel",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 28,
+      "activeTicks": 6,
+      "recoveryTicks": 22,
+      "reachMm": 8000,
+      "damage": 120000,
+      "protection": 90000,
+      "control": 0,
+      "text": "Fold glowing plates over your arms and an ally's."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.ispatkar.road1.heavy_hammer",
+          "name": "Heavy Hammer",
+          "changes": "class_skill.ispatkar.quench_blow",
+          "text": "One slow blow that lands harder."
+        },
+        {
+          "id": "class_branch.ispatkar.road1.twin_hammers",
+          "name": "Twin Hammers",
+          "changes": "class_skill.ispatkar.quench_blow",
+          "text": "Two quick blows, one from each hand."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.ispatkar.road2.drop_forge",
+          "name": "Drop Forge",
+          "adds": "class_skill.ispatkar.drop_forge",
+          "text": "Leap and land as the anvil."
+        },
+        {
+          "id": "class_branch.ispatkar.road2.rivet_storm",
+          "name": "Rivet Storm",
+          "adds": "class_skill.ispatkar.rivet_storm",
+          "text": "A short-range burst of rivets."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.ispatkar.road3.bursting_plates",
+          "name": "Bursting Plates",
+          "changes": "class_skill.ispatkar.folded_steel",
+          "text": "The plates explode off when they are spent."
+        },
+        {
+          "id": "class_branch.ispatkar.road3.mending_plates",
+          "name": "Mending Plates",
+          "changes": "class_skill.ispatkar.folded_steel",
+          "text": "The plates repair themselves."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Tools, joints, machine parts and the strongest gear in the game.",
+  "firstAct": "Straightens a bent key.",
+  "look": {
+    "stitch": "cross"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

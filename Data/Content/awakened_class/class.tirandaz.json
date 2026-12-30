@@ -1,0 +1,189 @@
+{
+  "type": "awakened_class",
+  "id": "class.tirandaz",
+  "name": "Tirandaz",
+  "script": {
+    "bn": "তিরন্দাজ",
+    "say": "tee-ron-DAAZ"
+  },
+  "meaning": "Archer.",
+  "family": "class_family.pathik",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "control"
+  ],
+  "tattvas": [
+    "vayu",
+    "akasha"
+  ],
+  "toolText": "A tall composite bow.",
+  "dimensionPointsPerLevel": {
+    "output": 7,
+    "precision": 8,
+    "range": 8,
+    "duration": 4,
+    "perception": 5,
+    "coordination": 4
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.tirandaz.draw_and_loose",
+    "name": "Draw and Loose",
+    "text": "Draw and loose; full draw hits harder.",
+    "chainTicks": 94,
+    "chainDamage": 47000,
+    "chainCharge": 9000,
+    "reachMm": 30000
+  },
+  "signals": [
+    {
+      "signal": "senses",
+      "weight": 5
+    },
+    {
+      "signal": "bodywork",
+      "weight": 2
+    },
+    {
+      "signal": "restraint",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.tirandaz.held_breath",
+    "name": "Held Breath",
+    "text": "Full draw for half a second adds 15% to weak-point damage."
+  },
+  "skills": [
+    {
+      "id": "class_skill.tirandaz.marked_arrow",
+      "slot": 1,
+      "name": "Marked Arrow",
+      "charge": 12000,
+      "stamina": 8000,
+      "cooldownTicks": 400,
+      "startupTicks": 16,
+      "activeTicks": 2,
+      "recoveryTicks": 12,
+      "reachMm": 30000,
+      "damage": 55000,
+      "protection": 0,
+      "control": 0,
+      "text": "Aimed, exact, made for weak points."
+    },
+    {
+      "id": "class_skill.tirandaz.whistling_shaft",
+      "slot": 2,
+      "name": "Whistling Shaft",
+      "charge": 20000,
+      "stamina": 8000,
+      "cooldownTicks": 750,
+      "startupTicks": 18,
+      "activeTicks": 2,
+      "recoveryTicks": 14,
+      "reachMm": 30000,
+      "damage": 50000,
+      "protection": 0,
+      "control": 38000,
+      "text": "A howling arrow that breaks concentration."
+    },
+    {
+      "id": "class_skill.tirandaz.rain_of_reeds",
+      "slot": 3,
+      "name": "Rain of Reeds",
+      "charge": 40000,
+      "stamina": 10000,
+      "cooldownTicks": 2500,
+      "startupTicks": 34,
+      "activeTicks": 40,
+      "recoveryTicks": 22,
+      "reachMm": 25000,
+      "damage": 210000,
+      "protection": 0,
+      "control": 0,
+      "text": "The sky fills."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.tirandaz.road1.heavy_bow",
+          "name": "Heavy Bow",
+          "changes": "class_skill.tirandaz.marked_arrow",
+          "text": "A slower draw that hits harder."
+        },
+        {
+          "id": "class_branch.tirandaz.road1.quick_bow",
+          "name": "Quick Bow",
+          "changes": "class_skill.tirandaz.marked_arrow",
+          "text": "A quicker draw."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.tirandaz.road2.rope_arrow",
+          "name": "Rope Arrow",
+          "adds": "class_skill.tirandaz.rope_arrow",
+          "text": "A line to cross."
+        },
+        {
+          "id": "class_branch.tirandaz.road2.two_feathers",
+          "name": "Two Feathers",
+          "adds": "class_skill.tirandaz.two_feathers",
+          "text": "Two targets at once."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.tirandaz.road3.through_everything",
+          "name": "Through Everything",
+          "changes": "class_skill.tirandaz.rain_of_reeds",
+          "text": "One arrow through everything."
+        },
+        {
+          "id": "class_branch.tirandaz.road3.longer_rain",
+          "name": "Longer Rain",
+          "changes": "class_skill.tirandaz.rain_of_reeds",
+          "text": "A longer rain."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Sport, wildlife survey and line-throwing at floods.",
+  "firstAct": "Throws a cap onto a far hook.",
+  "look": {
+    "stitch": "zigzag"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}
