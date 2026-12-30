@@ -14,6 +14,7 @@ using Event = CombatEventKind;
 constexpr std::int32_t GuardArcDeci = 1400;
 constexpr std::int32_t ParryBalanceMilli = 20000;
 constexpr std::int32_t DodgeSafeFirst = 3, DodgeSafeLast = 16;
+constexpr std::int32_t DodgeHeadTicks = 2; // no tell begins this early in a dodge
 constexpr std::int32_t HeavyIndex = 3;
 constexpr std::int32_t NearMm = 1500; // the range half of the move draw
 constexpr std::int32_t LongestParryTicks = 16;
@@ -42,11 +43,13 @@ void Idle(CombatantState& a, std::int32_t length) noexcept
 }
 /** Idle and not serving out a pause. */
 bool Ready(const CombatantState& a) noexcept { return a.Phase == Phase::Idle && a.PhaseTick >= a.PhaseLength - 1; }
-/** Staggered, thrown or paused by the rules, as against busy with something the player chose. */
+/** Staggered, thrown or paused by the rules, as against busy with something the player chose. The
+ * first ticks of a dodge count too: it outlasts the shortest tell, but is untouchable only early on. */
 bool PlayerHelpless(const CombatFight& f) noexcept
 {
     const auto& p = f.Fighters[0];
-    return f.PushTicksLeft > 0 || p.Phase == Phase::Stagger || (p.Phase == Phase::Idle && !Ready(p));
+    return f.PushTicksLeft > 0 || p.Phase == Phase::Stagger || (p.Phase == Phase::Idle && !Ready(p)) ||
+        (p.Phase == Phase::Dodge && p.PhaseTick < DodgeHeadTicks);
 }
 void ClearPlayerPlans(CombatFight& f) noexcept
 {
@@ -153,12 +156,29 @@ void Remember(CombatFight& f, const CombatInput& in) noexcept
     else if (f.BufferTicks > 0) --f.BufferTicks;
     else f.Buffered = CombatPress::None;
 }
+/** Some opponent is telling or striking and has not yet met the player. */
+bool StrikeOnItsWay(const CombatFight& f) noexcept
+{
+    for (std::size_t i = 1; i <= f.Definition.OpponentCount; ++i)
+    {
+        const auto& a = f.Fighters[i];
+        if (a.Phase == Phase::Tell || (a.Phase == Phase::Active && (a.HitMask & 1) == 0)) return true;
+    }
+    return false;
+}
+/** A guard may be kept up between strikes only with the breath of a dodge left, which is also more
+ * than any blow of the built-in encounters costs. With less it sinks, or does not rise, until the
+ * button is pressed again. So stamina returns, and the next tell finds a guard that is down and can
+ * parry. Once a strike is on its way the guard rises for its plain cost. */
 void Guard(CombatFight& f, bool pressed, bool able) noexcept
 {
     auto& p = f.Fighters[0];
+    const auto left = p.StaminaMilli - (p.Guarding ? 0 : CombatGuardCostMilli);
+    if (!pressed) f.GuardSunk = false;
+    else if (left < CombatDodgeCostMilli && !StrikeOnItsWay(f)) f.GuardSunk = true;
     f.GuardHeldTicks = pressed && f.GuardPressed ? std::min(f.GuardHeldTicks + 1, LongestParryTicks + 1) : 0;
     f.GuardPressed = pressed;
-    if (!pressed || !able) p.Guarding = false;
+    if (!pressed || !able || f.GuardSunk) p.Guarding = false;
     else if (!p.Guarding && p.StaminaMilli >= CombatGuardCostMilli)
     {
         Spend(f, CombatGuardCostMilli);
@@ -201,11 +221,10 @@ std::uint64_t Mix(std::uint64_t x) noexcept
     x ^= x >> 30; x *= 0xbf58476d1ce4e5b9ull; x ^= x >> 27; x *= 0x94d049bb133111ebull; return x ^ (x >> 31);
 }
 /** The player can pay for a guard, or for a dodge where only that will do. Somebody out of breath is
- * circled until some returns; holding a guard up does not count as out of breath. */
+ * circled until some returns. A guard that is up between strikes has the breath of a dodge behind it. */
 bool CanAnswer(const CombatantState& player, const CombatMoveDef& m) noexcept
 {
-    return m.Guardable ? player.Guarding || player.StaminaMilli >= CombatGuardCostMilli
-                       : player.StaminaMilli >= CombatDodgeCostMilli;
+    return player.StaminaMilli >= (m.Guardable ? CombatGuardCostMilli : CombatDodgeCostMilli);
 }
 /** The next move of one opponent, or -1 to keep closing in. Drawn from seed, step and range. */
 std::int32_t ChooseMove(const CombatFight& f, std::size_t who) noexcept
@@ -213,7 +232,7 @@ std::int32_t ChooseMove(const CombatFight& f, std::size_t who) noexcept
     const auto& a = f.Fighters[who];
     const auto& d = f.Definition;
     const auto goal = f.Fighters[0].Position;
-    if (d.MoveCount == 1 && d.FixedInPlace) return 0;
+    if (d.MoveCount == 1 && d.FixedInPlace) return !d.Moves[0].Guardable || CanAnswer(f.Fighters[0], d.Moves[0]) ? 0 : -1;
     // Chimes come every other action, so that weak points and the blind arc can be counted on.
     const auto chimes = d.MoveCount > 1 && d.Moves[0].OpensWeakPoint;
     std::array<std::int32_t, CombatMoveLimit> usable{};

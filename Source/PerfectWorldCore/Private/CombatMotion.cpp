@@ -190,8 +190,9 @@ bool Contacts(const CombatFight& f, std::size_t who, std::size_t target) noexcep
     const auto& m = MoveOf(f, who);
     if (m.Feint) return false;
     const auto& d = f.Definition;
-    if (who != 0 && d.HasExit && f.BlindTicksLeft > 0)
+    if (who != 0 && m.OpensWeakPoint && d.HasExit && f.BlindTicksLeft > 0)
     {
+        // The leeward strip shelters from the chime only; a thrust or a shove still lands there.
         const auto inStrip = [&](CombatPoint p) { return p.YMm >= d.ExitMinYMm && p.YMm <= d.ExitMaxYMm; };
         if (inStrip(b.Position) && inStrip(b.PreviousPosition)) return false;
     }

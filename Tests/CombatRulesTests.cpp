@@ -62,6 +62,8 @@ struct Referee
     std::uint32_t FreeSince = 0, LastContact = 0, HelplessRun = 0;
     std::uint32_t ShortestTellSeen = 9999, ShortestFree = 9999, ShortestGap = 9999, LongestHelpless = 0;
     std::uint64_t Digest = 0;
+    std::array<std::array<std::uint32_t, CombatFighterLimit>, CombatFighterLimit> MetAt{}; // this swing, by attacker and target
+    std::size_t LastTeller = 0;
 
     void Step(CombatFight& f, const CombatInput& in, CombatEventList& out)
     {
@@ -76,6 +78,8 @@ struct Referee
         if (helpless) FreeSince = Now + 1;
         HelplessRun = helpless ? HelplessRun + 1 : 0;
         LongestHelpless = std::max(LongestHelpless, HelplessRun);
+        // Drifting out of the ring while staggered starts the touch pause on top; both sides wait it out.
+        if (Has(out, CombatEventKind::RingOut)) HelplessRun = 0;
         for (std::size_t i = 0; i < out.Count; ++i)
         {
             const auto& e = out.Items[i];
@@ -84,14 +88,27 @@ struct Referee
             Mix(Digest, e.Tick); Mix(Digest, static_cast<std::uint64_t>(e.Kind)); Mix(Digest, e.Who * 8 + e.Target);
             Mix(Digest, static_cast<std::uint64_t>(e.AmountMilli)); Mix(Digest, static_cast<std::uint64_t>(e.Where.XMm));
             Mix(Digest, static_cast<std::uint64_t>(e.Where.YMm));
+            if (e.Kind == CombatEventKind::TellStarted) MetAt[e.Who] = {};
+            const auto answered = e.Kind == CombatEventKind::Guarded || e.Kind == CombatEventKind::Parried || e.Kind == CombatEventKind::Dodged;
+            if (answered || e.Kind == CombatEventKind::Hit)
+            {
+                auto& met = answered ? MetAt[e.Target][e.Who] : MetAt[e.Who][e.Target];
+                Check(met == 0 || met == Now, "one swing meets one target once");
+                met = Now;
+            }
             if (e.Who != 0 && e.Kind == CombatEventKind::TellStarted)
             {
+                Check(f.Definition.OpponentCount == 1 || e.Who != LastTeller || f.Fighters[3 - e.Who].Phase == CombatPhase::Standby,
+                    "two opponents take turns");
+                LastTeller = e.Who;
                 TellAt[e.Who] = Now;
                 const auto& p = f.Fighters[0];
                 bool guardable = true;
                 for (const auto& m : f.Definition.Moves) if (m.Id == e.MoveId) guardable = m.Guardable;
-                Check(f.Definition.MoveCount == 1 || f.Resets != resets || Has(out, CombatEventKind::Touch) || (guardable ? p.Guarding || p.StaminaMilli >= CombatGuardCostMilli
-                    : p.StaminaMilli >= CombatDodgeCostMilli), "no tell begins that the player cannot pay to answer");
+                // A guard already up cannot parry in time, so its owner must have the breath of a dodge.
+                Check(p.StaminaMilli >= (guardable && !p.Guarding ? CombatGuardCostMilli : CombatDodgeCostMilli),
+                    "no tell begins that the player cannot pay to answer");
+                Check(p.Phase != CombatPhase::Dodge || p.PhaseTick >= 2, "no tell begins in the first two ticks of a dodge");
                 auto& last = Last[e.Who];
                 Check(f.Definition.MoveCount == 1 || e.MoveId != last[0] || e.MoveId != last[1], "no move comes three times running");
                 last = {e.MoveId, last[0]};
@@ -110,7 +127,7 @@ struct Referee
                 LastContact = Now;
             }
         }
-        if (f.Resets != resets) { Last = {}; FreeSince = Now; }
+        if (f.Resets != resets) { Last = {}; FreeSince = Now; LastTeller = 0; }
     }
     void Merge(const Referee& o)
     {
@@ -192,16 +209,29 @@ CombatFight Play(const EncounterDef& d, std::uint64_t seed, Bot bot, Referee& re
     return f;
 }
 Wish Still(const CombatFight&) { return {}; }
+/** Walks in and presses attack. No defence at all. */
+Wish Attacker(const CombatFight& f)
+{
+    Wish w;
+    const auto target = f.NextOpponent;
+    w.Facing = w.Heading = CombatFacing(f.Fighters[0].Position, f.Fighters[target].Position);
+    if (!Near(f.Fighters[0].Position, f.Fighters[target].Position, 1300)) w.PaceMm = RunMm;
+    w.Light = true;
+    return w;
+}
 
 void TestBotsOverSeeds()
 {
     for (std::size_t i = 0; i < Ids.size(); ++i)
     {
+        std::uint64_t swung = 0, swungHits = 0, swungTicks = 0;
         std::uint64_t won = 0, untouched = 0, lost = 0, passed = 0, ticks = 0, idleTicks = 0;
         std::uint32_t slowest = 0;
         for (std::uint64_t seed = 0; seed < Seeds; ++seed)
         {
-            Referee ref, again, idle, pass;
+            Referee ref, again, idle, pass, swing;
+            const auto s = Play(Def(i), seed, Attacker, swing, 9000); // reported, not judged: tuning
+            swung += s.Outcome == CombatOutcome::Won; swungHits += static_cast<std::uint64_t>(s.Metrics.HitsTaken); swungTicks += swing.Now;
             const auto f = Play(Def(i), seed, Careful, ref, 9000);
             const auto g = Play(Def(i), seed, Careful, again, 9000);
             Check(f == g && ref.Digest == again.Digest && ResultOf(f) == ResultOf(g), "the same fight twice is the same in every field and event");
@@ -225,6 +255,7 @@ void TestBotsOverSeeds()
         std::cout << Ids[i] << ": careful won " << won << '/' << Seeds << " (untouched " << untouched << ", mean "
             << ticks / Seeds << " ticks, slowest " << slowest << "); idle lost " << lost << '/' << Seeds << " (mean " << idleTicks / Seeds << ')';
         if (Def(i).HasExit) std::cout << "; passed " << passed << '/' << Seeds;
+        std::cout << "; attack only won " << swung << '/' << Seeds << " (mean " << swungTicks / Seeds << " ticks, " << swungHits / Seeds << " hits taken)";
         std::cout << std::endl;
         Check(won == Seeds, "the careful bot wins every seed without preparation");
         Check(untouched == Seeds, "and is never hit, blocked through or touched");
@@ -234,6 +265,7 @@ void TestBotsOverSeeds()
 }
 // --- Fairness --------------------------------------------------------------------------------------
 enum class Start { Fresh, Spent, InLight, InHeavy };
+constexpr std::array<std::int32_t, 9> Breaths{{0, 2999, 3000, 6000, 14399, 19999, 20000, 23000, 100000}};
 struct Plan { int Kind = 0; std::int32_t At = 0, Deci = 0; }; // 0 dodge, 1 guard, 2 run; ticks since the tell began
 /** Plays one answer to one strike. True when it is over and nothing was even blocked. */
 bool Answers(const EncounterDef& d, Start start, const Plan& plan)
@@ -268,6 +300,94 @@ bool AnyAnswer(const EncounterDef& d, Start start, int kind, std::int32_t first)
     for (auto at = first; at < last; at += 2) // finer than the 14 safe ticks of a dodge and the 8 of a parry
         for (int turn = 0; turn < (kind == 0 ? 3600 : 1); turn += 900) if (Answers(d, start, {kind, at, 1800 + turn})) return true;
     return false;
+}
+/** What a player was doing when the opponent became ready to strike. */
+struct Busy { bool Guard = false, Dodge = false; std::int32_t DodgeTurn = 0, Breath = CombatMeterMax; };
+/** The fight up to the first tick of the tell. The opponent chooses when that is. */
+CombatFight UntilTell(EncounterDef d, const Busy& busy)
+{
+    constexpr std::uint32_t Ready = 40;
+    d.IdleTicks = Ready; d.WalkMmPerSecond = 0;
+    auto f = StartCombat(d, {}, 1); Referee ref; CombatEventList out;
+    f.Fighters[0].StaminaMilli = busy.Breath;
+    while (f.Fighters[1].Phase != CombatPhase::Tell)
+    {
+        Wish w; w.Facing = CombatFacing(f.Fighters[0].Position, f.Fighters[1].Position);
+        w.Guard = busy.Guard;
+        w.Dodge = busy.Dodge && f.Tick + 1 == Ready; w.DodgeDeci = CombatAngle(w.Facing + busy.DodgeTurn);
+        ref.Step(f, InputFor(f, w), out);
+        if (busy.Dodge && ref.Now > Ready + CombatDodgeTicks) break; // it dodged out of reach
+        Check(ref.Now < 400, "a tired player who holds the guard button does not stall the fight");
+    }
+    return f;
+}
+/** From the first tick of a tell: a held guard button stays down until the player reacts. */
+bool AnswersFrom(CombatFight f, bool held, const Plan& plan, std::int32_t reaction)
+{
+    CombatEventList out;
+    for (std::int32_t tick = 1; tick < 200; ++tick)
+    {
+        Wish w; w.Facing = CombatFacing(f.Fighters[0].Position, f.Fighters[1].Position);
+        w.Guard = held && tick < reaction;
+        if (plan.Kind == 0 && tick == plan.At) { w.Dodge = true; w.DodgeDeci = CombatAngle(w.Facing + plan.Deci); }
+        if (plan.Kind == 1 && tick >= plan.At) w.Guard = true;
+        if (plan.Kind == 2 && tick >= plan.At) { w.PaceMm = RunMm; w.Heading = w.Facing + plan.Deci; }
+        StepCombat(f, InputFor(f, w), out);
+        if (f.Metrics.HitsTaken != 0 || f.Metrics.Blocks != 0) return false;
+        if (f.Fighters[1].Phase == CombatPhase::Recovery || f.Fighters[1].Phase == CombatPhase::Stagger) return true;
+    }
+    return false;
+}
+bool AnyAnswerFrom(const CombatFight& f, bool held, std::int32_t reaction)
+{
+    const auto& m = f.Definition.Moves[0];
+    for (int turn = 0; turn < 3600; turn += 300) if (AnswersFrom(f, held, {2, reaction, turn}, reaction)) return true;
+    for (auto at = reaction + 1; at <= m.TellTicks + m.ActiveTicks; ++at)
+    {
+        if (m.Guardable && AnswersFrom(f, held, {1, at, 0}, reaction)) return true;
+        for (int turn = 0; turn < 3600; turn += 900) if (AnswersFrom(f, held, {0, at, turn}, reaction)) return true;
+    }
+    return false;
+}
+/** The player is already holding the guard button, with any breath, or has just begun a dodge. */
+void TestBusyPlayers()
+{
+    constexpr std::int32_t Reaction = 12;
+    std::array<int, Breaths.size()> guard{};
+    int places = 0, dodging = 0, dodges = 0;
+    for (std::size_t i = 0; i < Ids.size(); ++i) for (std::size_t j = 0; j < Def(i).MoveCount; ++j)
+    {
+        const auto& m = Def(i).Moves[j];
+        if (m.Feint) continue;
+        const auto centre = Def(i).FixedInPlace ? Def(i).Spawn[0] : CombatPoint{};
+        for (const auto distance : {700, 1000, 1500, 2100}) for (int bearing = 0; bearing < 3600; bearing += 900)
+        {
+            const auto player = Along(centre, bearing, distance);
+            auto d = OneMove(Def(i), m, centre, player);
+            if (!IsEncounterValid(d) || !Near(centre, player, m.ReachMm + CombatBodyMm)) continue;
+            // A lone move that cannot be guarded is always begun; two make the opponent wait for breath.
+            if (!m.Guardable) { d.Moves[1] = m; d.Moves[1].Id = "move.test.again"; d.MoveCount = 2; }
+            ++places;
+            for (std::size_t b = 0; b < Breaths.size(); ++b)
+            {
+                Busy busy; busy.Guard = true; busy.Breath = Breaths[b];
+                const auto found = AnyAnswerFrom(UntilTell(d, busy), true, Reaction);
+                guard[b] += found;
+            }
+            for (const auto breath : {23000, CombatMeterMax}) for (int turn = 0; turn < 3600; turn += 900)
+            {
+                Busy busy; busy.Dodge = true; busy.DodgeTurn = turn; busy.Breath = breath;
+                const auto f = UntilTell(d, busy);
+                if (f.Fighters[0].Phase != CombatPhase::Dodge) continue; // out of reach, or out of breath for this move
+                ++dodges; dodging += AnyAnswerFrom(f, false, Reaction);
+            }
+        }
+    }
+    std::cout << "Busy players: guard button held in " << places << " places, answered with breath";
+    for (std::size_t b = 0; b < Breaths.size(); ++b) std::cout << ' ' << Breaths[b] << ": " << guard[b];
+    std::cout << "; dodge begun just before the tell " << dodging << '/' << dodges << std::endl;
+    for (const auto n : guard) Check(n == places, "a held guard always leaves an answer, whatever the breath");
+    Check(places > 60 && dodges > 100 && dodging == dodges, "so does a dodge begun as the opponent makes ready");
 }
 /** Every move of every encounter from a ring of places, answered only after 12 ticks (0.24 s) of tell. */
 void TestNothingIsUnavoidable()
@@ -338,7 +458,8 @@ void TestAssistance()
         Check(f.Outcome == CombatOutcome::Won && f.Metrics.HitsTaken == 0 && ref.ShortestTellSeen >= 36, "assistance keeps every fight winnable, with longer tells");
     }
 }
-/** Helpless players, to look for stun locks: one that holds its guard until it breaks, one that swings. */
+/** Helpless players, to look for stun locks: one that never lets go of its guard, one that raises it
+ * far too early for every blow until it breaks, one that swings. */
 void TestNoStunLock()
 {
     Referee worst;
@@ -351,12 +472,19 @@ void TestNoStunLock()
         };
         const auto turtle = [&](const CombatFight& f)
         {
-            broken += f.Fighters[0].Phase == CombatPhase::Stagger && f.Fighters[0].PhaseTick == 0;
             auto w = face(f); w.Guard = true; return w;
         };
+        const auto flincher = [&](const CombatFight& f)
+        {
+            broken += f.Fighters[0].Phase == CombatPhase::Stagger && f.Fighters[0].PhaseTick == 0;
+            // It wastes its breath on dodges between blows, then hides behind the guard for the whole tell.
+            auto w = face(f); w.Guard = Threat(f) != 0; w.Dodge = !w.Guard; w.DodgeDeci = f.Tick % 2 * 1800; return w;
+        };
         const auto masher = [&](const CombatFight& f) { auto w = face(f); w.Light = f.Tick % 5 == 0; w.Heavy = f.Tick % 170 < 2; return w; };
-        Referee a, b;
-        Play(Def(i), seed, turtle, a, 1500);
+        Referee a, b, c;
+        const auto held = Play(Def(i), seed, turtle, a, 9000);
+        Check(held.Outcome == CombatOutcome::Lost && held.Resets == 0, "holding the guard for ever loses; it does not stall");
+        Play(Def(i), seed, flincher, c, 1500); worst.Merge(c);
         Play(Def(i), seed, masher, b, 1500);
         worst.Merge(a); worst.Merge(b);
     }
@@ -414,6 +542,10 @@ void TestPlayerTiming()
     while (p.MoveIndex == 3) ref.Step(f, in, out);
     ref.Step(f, in, out);
     Check(p.MoveIndex == 0, "a heavy ends the chain");
+    f = StartCombat(d, {}, 1); in = At({}); in.Heavy = true; ref.Step(f, in, out); in.Heavy = false; in.Guard = in.Dodge = true;
+    for (int i = 0; i < 26; ++i) { ref.Step(f, in, out); Check(p.MoveIndex == 3 && !p.Guarding, "a heavy is committed for 22 and 5 ticks"); }
+    ref.Step(f, in, out);
+    Check(p.Phase == CombatPhase::Dodge, "until its recovery");
 
     f = StartCombat(d, {}, 1); in = At({}); in.Guard = true; ref.Step(f, in, out);
     Check(p.Guarding && p.StaminaMilli == 97000 && f.ParryArmed, "raising the guard costs 3000");
@@ -427,6 +559,33 @@ void TestPlayerTiming()
     }
     p.StaminaMilli = 2999; in.Guard = false; ref.Step(f, in, out); in.Guard = true; ref.Step(f, in, out);
     Check(!p.Guarding, "a guard that cannot be paid for does not rise");
+}
+/** Between strikes a guard needs the breath of a dodge behind it. With a strike coming, 3000 is enough. */
+void TestGuardWithoutBreath()
+{
+    auto d = Plain(Def(3).Moves[1]); d.IdleTicks = 400;
+    for (const auto breath : {22999, 23000})
+    {
+        auto f = StartCombat(d, {}, 1); auto& p = f.Fighters[0]; Referee ref; CombatEventList out;
+        p.StaminaMilli = breath; auto in = At({}); in.Guard = true; ref.Step(f, in, out);
+        Check(p.Guarding == (breath == 23000) && p.StaminaMilli == (breath == 23000 ? 20000 : 22999),
+            "between strikes a guard rises only if a dodge's breath is left after it, and a refusal is free");
+        if (breath == 23000) { p.StaminaMilli = 19999; ref.Step(f, in, out); Check(!p.Guarding, "and sinks when it is not"); }
+        for (int i = 0; i < 60; ++i) { ref.Step(f, in, out); Check(!p.Guarding, "holding the button does not raise it again"); }
+        Check(p.StaminaMilli > 23000, "stamina returns under a held button");
+        in.Guard = false; ref.Step(f, in, out); in.Guard = true; ref.Step(f, in, out);
+        Check(p.Guarding && f.ParryArmed, "a new press does");
+    }
+    d.IdleTicks = 1; // the tell is under way, so the last breath may be spent on a parry
+    auto f = StartCombat(d, {}, 1); Referee ref; CombatEventList out;
+    f.Fighters[0].StaminaMilli = 3000;
+    while (f.Metrics.Parries + f.Metrics.HitsTaken + f.Metrics.Blocks == 0)
+    {
+        auto in = At({}); in.Guard = f.Tick >= 26; ref.Step(f, in, out);
+    }
+    Check(f.Metrics.Parries == 1 && f.Fighters[0].StaminaMilli == 0, "the last 3000 buys a parry");
+    auto in = At({}); in.Guard = true; ref.Step(f, in, out);
+    Check(!f.Fighters[0].Guarding, "and the guard sinks once the strike has been met");
 }
 /** Runs a plain fight, with guard pressed `held` ticks before the strike meets the player. */
 CombatFight Struck(const EncounterDef& d, const CombatEnvelope& e, int held, CombatEventList& out, std::int32_t facing = 0, std::int32_t stamina = -1)
@@ -681,6 +840,109 @@ void TestSweptContactsAndBlockers()
         Check(Near(f.Fighters[1].Position, d.PlayerStart, 1000), "it walks round it");
     }
 }
+void TestOpponentMovement()
+{
+    CombatEventList out;
+    auto d = Def(0); d.IdleTicks = 400; d.Spawn[0] = {2800, 0}; d.PlayerStart = {-2800, 0};
+    auto f = StartCombat(d, {}, 1); Referee ref;
+    for (int i = 0; i < 50; ++i) ref.Step(f, At(d.PlayerStart), out);
+    Check(f.Fighters[1].Position == CombatPoint{1100, 0}, "the coach walks 1700 mm in a second");
+    d.Spawn[0] = {1000, 0}; f = StartCombat(d, {}, 1); Referee back;
+    auto at = CombatPoint{0, 0};
+    for (int i = 0; i < 100; ++i) { at.XMm -= WalkMm; back.Step(f, At(at), out); }
+    Check(Near(f.Fighters[1].Position, at, 950), "and closes in on a player who backs away");
+
+    for (const std::size_t i : {0u, 1u, 2u, 3u}) for (std::size_t j = 0; j < Def(i).MoveCount; ++j)
+    {
+        // The player steps from one side to the other, so the aim always has somewhere to go.
+        const auto one = OneMove(Def(i), Def(i).Moves[j], {1000, 0}, {-100, 0});
+        f = StartCombat(one, {}, 1); Referee r;
+        const auto& a = f.Fighters[1];
+        std::int32_t locked = -1; int turned = 0;
+        while (a.Phase != CombatPhase::Recovery && f.Metrics.HitsTaken == 0)
+        {
+            const auto facing = a.FacingDeci;
+            r.Step(f, At({-100, a.PhaseLength - a.PhaseTick > 18 ? -900 : 900}), out);
+            const auto moved = std::abs(Signed(a.FacingDeci - facing));
+            Check(moved <= one.TurnDeciPerTick, "an opponent turns no faster than its rate");
+            if (a.Phase == CombatPhase::Tell && a.PhaseLength - a.PhaseTick > CombatAimLockTicks) { turned += moved > 0; continue; }
+            if (locked < 0) locked = facing;
+            Check(a.FacingDeci == locked, "and not at all from 6 ticks before its strike to the end of it");
+        }
+        Check(turned > 5, "it does follow before that");
+    }
+
+    auto jab = Def(0).Moves[2];
+    d = OneMove(Def(0), jab, {2000, 0}, {-1500, 0}); d.WalkMmPerSecond = 0;
+    f = StartCombat(d, {}, 1); Referee lunge;
+    while (f.Fighters[1].Phase != CombatPhase::Recovery && f.Metrics.HitsTaken == 0) lunge.Step(f, At(d.PlayerStart), out);
+    Check(f.Fighters[1].Position == CombatPoint{500, 0}, "the jab advances exactly 1500 mm");
+    d.PlayerStart = {1000, 0}; d.TouchBout = false; f = StartCombat(d, {}, 1); Referee stop;
+    while (f.Fighters[1].Phase != CombatPhase::Recovery) stop.Step(f, At(d.PlayerStart), out);
+    Check(!Near(f.Fighters[1].Position, d.PlayerStart, 2 * CombatBodyMm) && f.Fighters[1].Position.XMm < 2000, "but stops at a body in the way");
+}
+void TestRidgeNarrows()
+{
+    CombatEventList out;
+    int struck = 0, spared = 0, far = 0;
+    for (const bool blind : {false, true}) for (int x = -4200; x <= 3400; x += 400) for (int y = -1800; y <= 1800; y += 200)
+    {
+        const CombatPoint at{x, y};
+        auto d = OneMove(Def(3), Def(3).Moves[0], {0, 0}, at); d.WalkMmPerSecond = 0; // the reach alone, not the pursuit
+        if (Near(at, d.Spawn[0], 2 * CombatBodyMm)) continue;
+        auto f = StartCombat(d, {}, 1); Referee ref;
+        f.Fighters[1].FacingDeci = 1800;
+        if (blind) f.BlindTicksLeft = d.BlindTicks;
+        CombatPoint push;
+        for (int i = 0; i < 80; ++i)
+        {
+            ref.Step(f, At(at), out);
+            push.XMm += f.Motion.PushMm.XMm; push.YMm += f.Motion.PushMm.YMm;
+        }
+        const auto strip = blind && y >= d.ExitMinYMm && y <= d.ExitMaxYMm;
+        const auto hit = f.Metrics.HitsTaken == 1;
+        if (strip) { Check(!hit, "the leeward strip is safe while the arc is blind"); ++spared; }
+        else if (x >= d.NarrowsMinXMm) { Check(hit, "otherwise the chime reaches the whole narrows"); ++struck; }
+        else if (!hit) ++far;
+        if (hit) Check(push == CombatPoint{-1000, 0}, "a hit asks for a push of 1000 mm back down the ridge");
+        else Check(push == CombatPoint{}, "no hit, no push");
+    }
+    // The strip shelters from the chime alone.
+    for (const std::size_t move : {1u, 2u}) for (const int ticks : {0, 125})
+    {
+        auto open = OneMove(Def(3), Def(3).Moves[move], {0, 1400}, {-900, 1400}); open.WalkMmPerSecond = 0;
+        auto g = StartCombat(open, {}, 1); g.BlindTicksLeft = ticks; Referee r;
+        for (int i = 0; i < 40; ++i) r.Step(g, At(open.PlayerStart), out);
+        Check(g.Metrics.HitsTaken == 1, "a thrust or a shove lands in the leeward strip, blind arc or not");
+    }
+    // Slipping behind the sentinel once its aim is locked is no shelter either.
+    auto d = OneMove(Def(3), Def(3).Moves[0], {0, 0}, {-1200, 0}); d.WalkMmPerSecond = 0;
+    auto f = StartCombat(d, {}, 1); Referee ref;
+    while (f.Fighters[1].Phase != CombatPhase::Recovery)
+    {
+        const auto& a = f.Fighters[1];
+        const auto late = a.Phase == CombatPhase::Active || (a.Phase == CombatPhase::Tell && a.PhaseLength - a.PhaseTick <= CombatAimLockTicks);
+        Check(f.Metrics.HitsTaken == 0 || a.PhaseTick == a.PhaseLength - 1, "behind it, the gust arrives with the last tick");
+        ref.Step(f, At(late ? CombatPoint{2500, 0} : d.PlayerStart), out);
+    }
+    Check(f.Metrics.HitsTaken == 1, "but it does arrive");
+    std::cout << "Narrows: struck " << struck << ", spared in the strip " << spared << ", out of reach " << far << std::endl;
+    Check(struck > 300 && spared > 50 && far > 50, "all three kinds of place were tried");
+}
+void TestFinishedBeforePassed()
+{
+    for (const int resolve : {1000, 100000})
+    {
+        auto d = Plain(Def(3).Moves[1]); d.OpponentResolveMilli = resolve;
+        d.HasExit = true; d.ExitXMm = 200; d.ExitMinYMm = -500; d.ExitMaxYMm = 500;
+        auto f = StartCombat(d, {}, 1); f.BlindTicksLeft = d.BlindTicks; Referee ref; CombatEventList out;
+        auto in = At({}); in.Light = true;
+        while (f.Tick < 10) { ref.Step(f, in, out); in.Light = false; }
+        in.XMm = 200; ref.Step(f, in, out);
+        Check(f.Metrics.HitsLanded == 1 && f.Outcome == (resolve == 1000 ? CombatOutcome::Won : CombatOutcome::Passed),
+            "a strike that finishes the fight comes before the crossing in the same tick");
+    }
+}
 // --- Frame rate ------------------------------------------------------------------------------------
 /** Plays through the sampler the way the presenter does, with frames of the given lengths. */
 template <typename Lengths>
@@ -822,9 +1084,10 @@ void TestPinnedDigests()
 int main()
 {
     using Test = void (*)();
-    constexpr std::array<std::pair<const char*, Test>, 19> tests{{
+    constexpr std::array<std::pair<const char*, Test>, 24> tests{{
         {"DefinitionsAndGeometry", TestDefinitionsAndGeometry},
         {"PlayerTiming", TestPlayerTiming},
+        {"GuardWithoutBreath", TestGuardWithoutBreath},
         {"GuardParryBalance", TestGuardParryBalance},
         {"StrikesOnOpponents", TestStrikesOnOpponents},
         {"BarrierComesBack", TestBarrierComesBack},
@@ -834,8 +1097,12 @@ int main()
         {"PassingRules", TestPassingRules},
         {"EndingsAndExtremes", TestEndingsAndExtremes},
         {"SweptContactsAndBlockers", TestSweptContactsAndBlockers},
+        {"OpponentMovement", TestOpponentMovement},
+        {"RidgeNarrows", TestRidgeNarrows},
+        {"FinishedBeforePassed", TestFinishedBeforePassed},
         {"BotsOverSeeds", TestBotsOverSeeds},
         {"NothingIsUnavoidable", TestNothingIsUnavoidable},
+        {"BusyPlayers", TestBusyPlayers},
         {"Corners", TestCorners},
         {"Assistance", TestAssistance},
         {"NoStunLock", TestNoStunLock},

@@ -218,6 +218,7 @@ struct CombatFight
     std::int32_t PushTicksLeft = 0, PushDeci = 0;
     std::size_t NextOpponent = 1;
     bool ParryArmed = false, PassBroken = false, GuardPressed = false, ValidDefinition = false;
+    bool GuardSunk = false; // out of breath: the guard stays down until its button is pressed again
     bool operator==(const CombatFight&) const = default;
 };
 
@@ -238,10 +239,14 @@ PERFECTWORLDCORE_API bool IsCombatExitOpen(const CombatFight& fight) noexcept;
 /** An invalid definition gives an inert fight whose outcome is Lost and ValidDefinition is false.
  *
  * Fair by construction: one opponent at a time is in Tell or Active, no Tell is shorter than 24
- * ticks, and no Tell starts while the player is unable to act (staggered, thrown or paused after a
- * touch). An opponent with a choice of moves also begins none that the player has not the stamina to
- * guard, or to dodge where only that will do. So nothing can hit a player who has not had a whole
- * tell, and the breath, to answer it. */
+ * ticks, and no Tell starts while the player is unable to act (staggered, thrown, paused after a
+ * touch, or in the first two ticks of a dodge). None starts that the player has not the stamina to
+ * guard, or to dodge where only that will do; the one exception is an opponent whose single move
+ * cannot be guarded, and no built-in is one. Between strikes a guard stays up only while the stamina
+ * for a dodge is left; below that it sinks and needs a new press, so a guard already up when a Tell
+ * starts can always be left by a dodge. So nothing can hit a player who has not had a whole tell,
+ * and the breath, to answer it. What the player starts for themselves is their own risk: a heavy is
+ * committed for 27 ticks, longer than the shortest tell. */
 PERFECTWORLDCORE_API CombatFight StartCombat(const EncounterDef&, const CombatEnvelope&, std::uint64_t seed) noexcept;
 /** One 20 ms tick. The body sample is trusted; Motion is what the body should do before the next.
  *
