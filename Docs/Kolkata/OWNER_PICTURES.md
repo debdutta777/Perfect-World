@@ -4,7 +4,24 @@
 
 **Files starting with `gen_` look computer-made.** Take mood, light and colour from them, never sizes, plans or building details: the three terminus pictures disagree with each other and with the real photos.
 
-## The look the owner wants: match these four in the game
+## DAYTIME TARGETS: "i want this level of things" (owner, 2026-12-30, 15:05)
+
+Six pictures ending in `_day_renovated_2046.jpg`. **They set the standard for the city by day and come before every other mood picture.** They are computer-made: match light, cleanliness, planting, paving and richness; take sizes and layout from the map, documents and real photos.
+
+| File (folder) | Match this in the game | Correct this |
+|---|---|---|
+| `gen_mahakaran_front_day` (1) | Deep red brick against bright cream-white columns, arches and balustrades; teak windows; three clear floors of arcade; statue group on the pediment; stone steps, balustrade and low planting down to the water | Real length and bay count; the road between front and tank exists on the map; statues generic, no emblem |
+| `gen_north_kolkata_houses_day` (4) | Warm ochre, rose and cream walls; emerald louvres; black iron balconies on brackets, full of ferns and bougainvillea; black lantern lamps; grey setts; stone kerbs; yellow round taxi; no wires | The few plaster patches: 8% of fronts at most, as repairs under way |
+| `gen_college_street_day` (4) | Matching teak and iron bookstalls with green awnings, glass shelves, stacks of books; cream and green tram on setts; benches; large shade trees; arcaded cream college front | Invented college name; readable invented book titles only |
+| `gen_esplanade_metropolitan_day` (2) | White restored store with gilded domes; open pedestrian square in pale stone; raised planters; tram on grass track; light pavilion stop; white and blue tram | Real dome count and corner shape from photos. Blue is allowed on trams: a clear royal blue, not teal |
+| `gen_victoria_memorial_maidan_day` (3) | White marble, long reflecting pool with sloped stone edge, clipped hedges, flame trees, banyan, benches, green lamps | Map size 103 x 69 m, 56 m high |
+| `gen_howrah_bridge_riverfront_day` (3) | Broad ghat steps, white balustrade, colonnaded white river hall, palms, lawns, white electric catamaran ferries, light grey bridge behind | River stays green-brown and only slightly clearer than today, never swimming-pool blue |
+
+**What the six have in common, use it everywhere:** soft sun from one side with clear shadows; blue sky with a few real clouds; colours rich but not neon; every street has greenery at three heights; paving with visible joints and slight colour changes; black lantern lamps every 15-20 m; benches; people walking in small groups; not one stain, loose wire, hoarding or bare grey wall.
+
+**Test by day:** the same six viewpoints in the game, side by side with these.
+
+## The look the owner wants: the four evening and night targets
 
 | File | Take | Do not take |
 |---|---|---|
