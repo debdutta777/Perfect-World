@@ -229,7 +229,13 @@ void TestAttackOnlyFromEveryDistance()
         if (stage == HallStage::Ram || stage == HallStage::Roller) Check(still + round == 0, "the ram and the boss never fall to attack alone, from any distance");
         if (stage == HallStage::Runner) Check(still == 0, "nor the runner to somebody who stands still");
         if (stage == HallStage::Pair) Check(stillMost * 10 <= Few && roundMost * 5 <= Few, "nor the pair, except by a rare accident");
-        if (stage == HallStage::Roller) Check(wait <= 120, "the boss never stands about, however little breath the student has");
+        // The longest it can be kept waiting: its own pause, then the student's heavy, and the breath for a
+        // guard to come back. Every strike costs more than that guard, so nobody can keep it waiting on purpose.
+        const auto& d = Def(stage); const auto& heavy = PlayerCombatMove(3);
+        const auto most = d.IdleTicks + d.Opponents[0].IdleSpreadTicks + heavy.TellTicks + heavy.ActiveTicks + heavy.RecoveryTicks +
+            CombatRegenDelayTicks + CombatGuardCostMilli / CombatRegenMilli;
+        Check(PlayerCombatMove(0).StaminaMilli > CombatGuardCostMilli, "a guard costs less than any strike");
+        if (stage == HallStage::Roller) Check(static_cast<std::int32_t>(wait) <= most, "the boss never stands about longer than that");
     }
     // The way it was once beaten: careful up to the boss, then poked out of breath from beyond its tail.
     int cleared = 0;
@@ -611,7 +617,7 @@ void TestEveryChargeCanBeLeft()
                         Check(away(false), "every charge can be left by a dodge begun a quarter of a second after the aim is locked");
                     }
     std::cout << "Leaving the lane: " << cases << " places, all by a dodge, " << walked << " also at a run" << std::endl;
-    Check(walked * 100 >= cases * 95, "nearly everywhere running is enough");
+    Check(walked == cases, "and everywhere running is enough: the roller charges somebody without breath for a dodge too");
 }
 /** A runner that charges from close by can be answered too: guarded, parried or left. */
 void TestCloseCharges()
