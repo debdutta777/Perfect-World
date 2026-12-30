@@ -81,7 +81,7 @@ def low_wear(nt, bsdf, colour, scalars, tex, sum_of):
     height = calc("MULTIPLY", calc("SUBTRACT", z_of("ShaderNodeNewGeometry", "Position"), z_of("ShaderNodeObjectInfo", "Location")), 100.0)
     low = calc("SUBTRACT", 1.0, calc("DIVIDE", calc("SUBTRACT", height, scalars["LowWearBase"]), max(scalars["LowWearSpan"], 1.0)), clamp=True)
     gate = calc("SUBTRACT", 1.02, calc("MULTIPLY", 0.5 * scalars["LowWear"], calc("POWER", low, 1.5)))
-    both = calc("ADD", calc("MULTIPLY", noise[0], 0.55), calc("MULTIPLY", noise[1], 0.45))
+    both = calc("ADD", calc("MULTIPLY", noise[0], 0.55 * 1.9), calc("ADD", calc("MULTIPLY", noise[1], 0.45 * 1.9), 0.5 - 0.5 * 1.9))
     here = calc("GREATER_THAN", low, 0.0)
     eaten = calc("MULTIPLY", smoothstep(gate, calc("ADD", gate, 0.05), both), here)
     stain = calc("MULTIPLY", calc("MULTIPLY", smoothstep(calc("SUBTRACT", gate, 0.16), gate, both), here), calc("SUBTRACT", 1.0, eaten))

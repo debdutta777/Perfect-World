@@ -20,11 +20,11 @@ RENDER, MOSSY = "northfacade_render", "northfacade_stucco_mossy"
 def lump(rng, at, r, flat=1.0, long=1.0):
     """A broken-off shape: an uneven faceted ball, stretched `long` times along x. Returns a bmesh in place."""
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    bmesh.ops.create_icosphere(bm, subdivisions=3 if r > 0.034 else 2, radius=1.0)
     k = Vector((rng.uniform(0, 50), rng.uniform(0, 50), 0))
     s = (rng.uniform(0.75, 1.35) * long, rng.uniform(0.75, 1.1) * flat, rng.uniform(0.7, 1.25))
     for v in bm.verts:
-        q = 1 + 0.42 * noise.noise(v.co * 1.5 + k) + 0.20 * noise.noise(v.co * 4.5 + k)
+        q = 1 + 0.40 * noise.noise(v.co * 1.3 + k) + 0.13 * noise.noise(v.co * 3.6 + k) + 0.07 * noise.noise(v.co * 8.0 + k)
         v.co = Vector((v.co.x * s[0], v.co.y * s[1], v.co.z * s[2])) * q * r + Vector(at)
     return bm
 
@@ -54,10 +54,39 @@ def cut(p, ob, lumps, mat=RENDER, least=0.45):
     mod.operation, mod.object, mod.solver, mod.use_self, mod.material_mode = "DIFFERENCE", tool, "EXACT", True, "TRANSFER"
     p._apply(ob)
     bpy.data.objects.remove(tool)
+    crumbs(ob)
     after = volume(ob.data)
     assert least * before < after <= before * 1.001, f"{p.name}: the cut went wrong ({before:.5f} to {after:.5f})"
     p._shade(ob, 32)
     return ob
+
+
+def crumbs(ob, share=0.04):
+    """Slivers that the cut left hanging in the air fall off."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    seen, groups = set(), []
+    for start in bm.faces:
+        if start in seen:
+            continue
+        group, todo = [], [start]
+        seen.add(start)
+        while todo:
+            f = todo.pop()
+            group.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g not in seen:
+                        seen.add(g)
+                        todo.append(g)
+        groups.append(group)
+    if len(groups) > 1:
+        size = [sum(f.calc_area() for f in g) for g in groups]
+        small = [f for g, a in zip(groups, size) if a < share * max(size) for f in g]
+        if small:
+            bmesh.ops.delete(bm, geom=small, context="FACES")
+            bm.to_mesh(ob.data)
+    bm.free()
 
 
 def volume(me):

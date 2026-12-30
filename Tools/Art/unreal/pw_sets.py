@@ -85,7 +85,20 @@ def steel_weathered(k):
     return finish(k, colour, 1 - bare, height, rough, depth_mm=1.1, tile_m=tile_m)
 
 
-SETS = {"steel_weathered": steel_weathered}
+
+def rust_bare(k):
+    """Rusted sheet, for the modelled rust runs, chips and mends, which are centimetres wide: dark scale, brown rust and a little fresh
+    orange in ragged patches, never one flat colour. Everything is under the tint mask. Tile 0.6 m."""
+    tile_m, n = 0.6, k.n
+    patch, fine, grain = k.warp(k.fbm(4, 60, 0.9), 0.02, 8, 80), k.fbm(30, 500, 0.7), k.fbm(200, 1000, 0.4)
+    scale, fresh = smooth(0.48, 0.80, patch * 0.55 + fine * 0.45), smooth(0.54, 0.80, k.warp(k.fbm(7, 160, 0.9), 0.02, 10, 90))
+    colour = mix(flat(k, rgb(146, 92, 66)), flat(k, rgb(84, 56, 46)), scale)
+    colour = mix(colour, flat(k, rgb(182, 112, 70)), fresh * (1 - scale) * 0.6) * (0.86 + 0.28 * grain)[..., None]
+    height = 0.45 + 0.30 * scale * (0.6 + 0.4 * fine) + 0.12 * (grain - 0.5)
+    return finish(k, colour, np.ones((n, n), np.float32), height, 0.86 + 0.10 * (grain - 0.5) - 0.06 * scale, depth_mm=0.8, tile_m=tile_m)
+
+
+SETS = {"steel_weathered": steel_weathered, "rust_bare": rust_bare}
 
 
 def measure(folder):

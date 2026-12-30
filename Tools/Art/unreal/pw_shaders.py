@@ -95,11 +95,12 @@ return lerp(lerp(R, R * 0.55, Wet), 0.06, Puddle);
 """
 
 # Rust where water stands: along the bottom of a painted sheet. Height is centimetres above the pivot, which is the ground or the foot of
-# the piece. At Base two fifths of the sheet have gone; it thins out over Span and ends in single spots. The noise lies in the
+# the piece. At Base an Amount of 0.55 eats an eighth of the sheet and 0.9 over a third; it thins out over Span and ends in single spots.
+# Two noises mixed vary less than one (deviation 0.11), so the mix is spread out again: without that hardly a spot appeared. The noise lies in the
 # mesh's own UV, in metres, so it does not swim over anything that moves.
 LOW_WEAR = f"""
 float Low = saturate(1.0 - (Height - Base) / max(Span, 1.0));
-float N = {spread("NoiseA")} * 0.55 + {spread("NoiseB")} * 0.45;
+float N = ({spread("NoiseA")} * 0.55 + {spread("NoiseB")} * 0.45 - 0.5) * 1.9 + 0.5;
 float Gate = 1.02 - 0.50 * Amount * Low * sqrt(Low);
 float Eaten = smoothstep(Gate, Gate + 0.05, N);
 return float3(Eaten, smoothstep(Gate - 0.16, Gate, N) * (1.0 - Eaten), {spread("NoiseB")}) * step(0.001, Amount * Low);

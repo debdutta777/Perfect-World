@@ -194,20 +194,23 @@ def _(p):
 
 
 # ------------------------------------------------------------ loose things for balconies
-def hang(p, w, out, back, mat, s, folds=3, thick=0.004, taper=0.0, quilted=0.0):
-    """A cloth folded over a round rail: `out` hangs in front, `back` behind. quilted: depth of the seams of running stitch, 9 cm apart."""
+def hang(p, w, out, back, mat, s, folds=3, thick=0.004, taper=0.0, quilted=0.0, at=0.0):
+    """A cloth folded over a rail 5 cm wide: `out` hangs in front, `back` behind. quilted: depth of the seams of running stitch, 9 cm apart.
+    Folds only ever swing away from the railing, so no bar comes through. Returns the surface, for sewing things on."""
     total = out + back + 0.05
 
     def f(u, v):
         d = v * total - back                                  # signed distance along the cloth from the rail
         side = max(-1.0, min(1.0, (d - 0.025) / 0.025))
         drop = max(0.0, abs(d - 0.025) - 0.025)
-        fold = 0.016 * math.sin(u * folds * 2 * math.pi + s + drop * 2) * min(1.0, drop / 0.15) + 0.022 * min(1.0, drop / 0.1) * noise.noise((u * 2.3 + s, drop * 3, side))
+        fold = 0.015 * (1 + math.sin(u * folds * 2 * math.pi + s + drop * 2)) * min(1.0, drop / 0.15) + 0.020 * min(1.0, drop / 0.1) * (0.6 + noise.noise((u * 2.3 + s, drop * 3, side)))
         edge = 0.02 * noise.noise((u * 3 + s, side * 5, 0)) * min(1.0, drop / 0.2)
-        x = w * (u - 0.5) * (1 - taper * drop) + 0.012 * noise.noise((drop * 5, s, u * 2))
+        x = at + w * (u - 0.5) * (1 - taper * drop) + 0.012 * noise.noise((drop * 5, s, u * 2))
         puff = quilted * (min(1.0, 2.2 * abs(math.sin(math.pi * (d + 0.03) / 0.09))) ** 0.6 - 1 + 0.5 * noise.noise((u * 9, d * 20, s))) if quilted else 0.0
-        return x, -0.022 * side - fold * (1 if side > 0 else 0.4) - 0.006 * (side > 0) - puff * side, 0.010 - 0.006 * abs(side) - drop + edge
+        stand = 0.030 + 0.008 * min(1.0, drop / 0.06)          # clear of the hand rail, then of the bars and anything wired to them
+        return x, -stand * side - max(0.0, fold) * side * (1 if side > 0 else 0.5) - puff * side, 0.010 - 0.006 * abs(side) - drop + edge
     p.sheet(f, 36, 110 if quilted else 44, mat, (w, total), thickness=thick)
+    return f
 
 
 @piece("kit.northfacade.balcony_cloth_sheet", replaces="none: add-on, washing over a rail")
@@ -227,12 +230,26 @@ def _(p):
 
 @piece("kit.northfacade.balcony_cloth_small", replaces="none: add-on, small washing on a rail")
 def _(p):
-    """Two towels and a shirt laid flat over the rail."""
-    for x, w, o, b, m, s in ((-0.42, 0.24, 0.36, 0.30, "home_cotton", 1.0), (-0.12, 0.28, 0.48, 0.18, "home_cotton_leaf", 8.0), (0.34, 0.42, 0.44, 0.40, "home_cotton_indigo", 4.0)):
-        hang(p, w, o, b, m, s, folds=2 if w > 0.3 else 1, taper=0.12 if w > 0.4 else 0.0)
-        p.move(p.objects[-1], (x, 0, 0))
-    for sx in (-1, 1):                                        # sleeves
-        p.sheet(lambda u, v, sx=sx: (0.34 + sx * (0.19 + 0.10 * v + 0.012 * math.sin(6 * u)), -0.034 - 0.012 * math.sin(math.pi * u), -0.02 - 0.115 * u - 0.10 * v), 8, 8, "home_cotton_indigo", (0.14, 0.16), thickness=0.004)
+    """Two towels, and a shirt folded over the rail at its chest: tails, placket and one cuff outside. 110 wide, from -52 to +58."""
+    hang(p, 0.24, 0.36, 0.30, "home_cotton", 1.0, folds=1, at=-0.40)
+    hang(p, 0.28, 0.48, 0.18, "home_cotton_leaf", 8.0, folds=1, at=-0.11)
+    mat, total = "home_cotton_indigo", 0.47 + 0.36 + 0.05
+    f = hang(p, 0.44, 0.47, 0.36, mat, 4.0, folds=1.5, thick=0.0025, at=0.30)
+    p.sheet(lambda u, v: Vector(f(0.475 + 0.065 * u, 0.44 + 0.555 * v)) + Vector((0, -0.0032, 0)), 4, 30, mat, (0.03, 0.46), thickness=0.0012)       # the buttoned edge
+    for v in (0.55, 0.70, 0.85):
+        c = Vector(f(0.507, v))
+        p.cylinder(c + Vector((0, -0.0038, 0)), c + Vector((0, -0.0066, 0)), 0.0055, "plastic_white", sides=12, bevel=0.0008)
+    for u0, v0, u1, v1 in ((0.02, 0.975, 0.98, 0.975),):       # the hem is turned up and stitched
+        p.sheet(lambda u, v: Vector(f(u0 + (u1 - u0) * u, v0 + 0.022 * v)) + Vector((0, -0.0024, 0)), 36, 2, mat, (0.42, 0.02), thickness=0.0010)
+
+    def sleeve(u, v):
+        """Falls from the rail beside the body, flat at the cuff."""
+        w = 0.15 - 0.045 * v
+        x = 0.565 + 0.012 * math.sin(3 * v) - 0.03 * v + w * (u - 0.5)
+        turn = 0.016 * math.sin(math.pi * u) * (1 - 0.4 * v)
+        return x, -0.056 - 0.030 * min(1.0, v / 0.2) - turn - 0.010 * noise.noise((u * 3, v * 4, 9)), 0.016 - 0.43 * v - 0.055 * (1 - v) ** 3 * abs(2 * u - 1)
+    p.sheet(sleeve, 14, 26, mat, (0.15, 0.43), thickness=0.007)
+    p.sheet(lambda u, v: Vector(sleeve(0.02 + 0.96 * u, 0.88 + 0.115 * v)) + Vector((0, -0.0050, 0)), 12, 4, mat, (0.10, 0.05), thickness=0.0022)
 
 
 def pot(p, x, y, r, soil=True, mat="terracotta", seed=0):

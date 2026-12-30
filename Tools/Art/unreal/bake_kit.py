@@ -1,6 +1,6 @@
 """Bakes surfaces and mesh families into /Game/PW, then reopens every mesh and checks it against its Blender listing.
 
-Started by Scripts/pipeline/import_art.ps1 in a commandlet. Safe to stop and to run again: each finished asset is written to a
+Started by Scripts/pipeline/import_art.ps1: surfaces in a commandlet, meshes in the full editor without a renderer. Safe to stop and to run again: each finished asset is written to a
 state file with the hash of its sources, and only what is missing, changed or damaged is made again. Settings are in the environment:
   PW_ART     Tools/Art folder            PW_TEX  packed textures          PW_FBX  folder with one subfolder for each family
   PW_STAGE   comma list of: surfaces, meshes, verify    (default: all). "surfaces" compiles shaders and needs -AllowCommandletRendering
@@ -163,6 +163,8 @@ def main():
     started, timing, meshes, problems = time.time(), {}, [], []
     stages = chosen("PW_STAGE", ["surfaces", "meshes", "verify"])
     folders = chosen("PW_FAMILY", plan.families(FBX))
+    # The mesh stages run in the full editor, which builds meshes in the background; a mesh must be whole before it is checked and saved.
+    unreal.SystemLibrary.execute_console_command(None, "Editor.AsyncStaticMeshCompilation 0")
     if "surfaces" in stages:
         problems += bake_surfaces(folders)
     for family in folders if "meshes" in stages else ():
