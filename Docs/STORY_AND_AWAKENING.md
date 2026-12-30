@@ -9,9 +9,9 @@ Every statement carries one of these marks, or stands under a heading that does:
 - **[OPEN]** needs an answer. Collected in section 9.
 - **[CALC]** worked out by script from the calendar, not guessed. Section 8 says how.
 - **[E]** an estimate nobody has measured.
-- **[SECRET DECLINED]** this passage leans on the secret of copied people. The owner did not accept it on 29 December 2026 and asked for other ideas. The text stays only so that nothing is lost from view: **nothing may be built, written or recorded from it** until a new secret is chosen. Everything without this mark works without the secret.
+- **The central idea of the story is the owner's own [OWNER, 30 December 2026]:** the Tower joins fourteen realms. It is worked out in [FOURTEEN_REALMS.md](FOURTEEN_REALMS.md), which owns the realms, the race, the acts and the endings. Every earlier secret is gone from this document.
 
-**Revised 2026-12-30** after the owner's answers (`GAME_PLAN.md` section 10): longer school life (2.7), full class powers in the examination (2.6a), and the price of a defeat in the Tower (`ENDLESS_TOWER.md` 2.4).
+**Revised 2026-12-30** after the owner's answers (`GAME_PLAN.md` section 10): longer school life (2.7), full class powers in the examination (2.6a), and the price of a defeat in the Tower (`ENDLESS_TOWER.md` 2.4). **Revised again the same day** for the fourteen realms: signs in sections 2.7 to 4, and the whole of section 5. **A third time, after two checks:** the realms come two years sooner, the contest above floor 100 lasts five years before its great night, and the limits of the examination are stated honestly (2.6a).
 
 Companion documents, written at the same time by others: `CLASSES_AND_STATUS.md` (classes, stats, windows), `ENDLESS_TOWER.md` (floors, bosses, growth), `SCHOOL_AND_TRANSPORT_3D.md` (rooms and vehicles). This document never sets their numbers. Section 7 says how they fit. **The order of building and all owner decisions are in `STORY_POWERS_ORDERS.md`.**
 
@@ -27,9 +27,9 @@ Companion documents, written at the same time by others: `CLASSES_AND_STATUS.md`
 - The entrance examination follows ten days later, **Monday 20 June 2044, 06:00**. The real Tower opens its door to them the next morning, **Tuesday 21 June**. University opens **Monday 1 August 2044**.
 - The new dates are the old dates plus **exactly 72 weeks**. Every weekday stays the same, so the ten days already built can move without being redesigned.
 - **Time:** normal road, own awakening after about 16 hours and the first real Tower floor after about 22. Quick road, about 4 and 6. All are targets, none is measured. What keeps the wait alive is that fights start in the first quarter of an hour and borrowed class power comes in the third week.
-- **The entrance examination counts full class powers [OWNER].** The 24 classes must therefore be equal in it: at equal play the best and the worst class may differ by at most 1.5% of the score, and bots prove it before anybody sits (2.6a).
+- **The entrance examination counts full class powers [OWNER].** The 24 classes must therefore be equal in it: at equal play the best and the worst class may differ by at most 1.5% of the score, each class is shown its two suitable routes before the start, and bots prove the limit before anybody sits (2.6a). Until then it is a promise, not a result.
 - Old saves keep their 2043 dates and keep working. Only new lives use 2044.
-- **[SECRET DECLINED]** Central mystery: **something behind the Gates is copying the world, and a person's copy is finished when they stop growing.** The Tower is the part of it that people can climb.
+- **[OWNER] The central idea:** the Tower is joined to fourteen realms, whose peoples climb it too. Above floor 100 humanity competes with them. When the player begins, the highest human floor is 21, by the USA; India, China, France and Russia follow at 20. The Tower's difficulty is built around that record (`ENDLESS_TOWER.md` 3.8). The player hears of the thirteen others in the first ten minutes, as a skipping rhyme and thirteen marks nobody can explain, and **a few minutes later somebody behind the record board knocks, and answers when the player knocks back.**
 
 ---
 
@@ -46,6 +46,8 @@ The game only allows birth dates from 3 June 2025 to 2 June 2026, which makes ev
 | Fri 23 Jan 2043 (today's code) | 130 are 16, 235 are 17 | Wrong age |
 | Tue 2 Feb 2044 | 120 are 17, 245 are 18 | A third of players too young |
 | **Fri 10 June 2044** | **all have turned 18** (357 are 18; the 8 born 3 to 10 June 2025 have just turned 19) | **[OWNER] Used:** awakening 10 June, examination 20 June 2044 |
+
+**It is also the first year in which everybody was born after the Gates opened.** That matters later (5.2).
 
 June also fits school life: board examinations are over, results are out, and university has not started.
 
@@ -187,10 +189,11 @@ Somebody with "Class open" sits too, with basic strikes, the First Gift and the 
 - **Shelter:** protect, mend, prop, carry through.
 - **Hold:** slow, still, calm, direct, keep in place.
 
-Two rules make this fair:
+Three rules make this fair:
 
 1. **Enough is enough.** A task needs a fixed amount of work. Doing more gives no more marks. On paper even a clumsy candidate of the weakest class, using three openings in ten, does 1.4 times what a task needs **[CALC, class script]**. If more work did give more marks, the classes would lie 2.0 to 2.3% apart by their numbers alone.
 2. **Marks are for how you used it:** the right moment, the right place, nobody hurt, nothing wasted, the sign read before it was too late, the team told what you were doing. A healer, a maker and a fighter are asked the same question in different words.
+3. **Nobody chooses blind.** Before each floor the candidate sees the three routes with one line on what each asks, and the two that suit their class are named. The third stays open to anybody. A candidate who takes it can lose something, and the test below says how much at most.
 
 **The three floors, and what each family does there**
 
@@ -210,11 +213,12 @@ No class is tied to a cell. On each floor every class must have at least two of 
 | Test, at equal play | Limit |
 |---|---|
 | **Best class against worst class, whole examination, each on its best road** | **1.5% of the score, at most 90 of 6,000 points** |
-| The same, in places | at most 3 places in every 100 |
+| **The same on the third, unsuitable route** | 5%, and the candidate was told |
+| The same, in places | **at most 6 places in every 100** in the crowded middle, fewer at both ends. 90 points among results with a spread of 600 are exactly that **[CALC]**. *An earlier draft promised 3; that cannot be kept, because results bunch in the middle* |
 | Fighters against non-fighters, average of the families | 1% |
 | Combat method against endurance on the same route | 1%, and combat never higher at the top |
 | Each class: top score reachable on two of three routes a floor, without a blow | always |
-| "Class open" against the average class | 3% |
+| "Class open" against the average class | 1.5%, the same as any class |
 | Six slots of training against none, same play | 1% |
 
 **How bots prove it**
@@ -223,17 +227,18 @@ No class is tied to a cell. On each floor every class must have at least two of 
 2. 24 classes and "Class open", each at five levels, **1,000 whole examinations** on the best road, and 200 on each of the nine routes, all with the same seeds. With a spread of 300 points a run **[E]**, 1,000 runs fix a difference to within 26 points **[CALC]**, well inside the limit of 90.
 3. The report prints all classes in order, with the task on which each lost most. If a limit breaks, the task or the skill is changed and everything runs again. **There is no hidden extra mark for a weak class.**
 4. **People after bots:** five people sit the practice paper with at least three classes each. If their order of classes differs clearly from the bots', the bots are wrong and are corrected first.
-5. **The gate:** a class that has not passed is not offered at an awakening. If only three or six classes exist when new lives begin, the test covers these, and every later class must pass against all earlier ones.
-6. A result once given is never lowered by a later correction of the rules.
+5. **Places are tested directly:** at each of the five levels of play the report also says how many places the best and the worst class lie apart in the final table of peers. That number, not a hope, goes into the player guide.
+6. **The gate:** a class that has not passed is not offered at an awakening. If only three or six classes exist when new lives begin, the test covers these, and every later class must pass against all earlier ones.
+7. A result once given is never lowered by a later correction of the rules.
 
-On paper, room exists for all 24 **[CALC]**: in one task the weakest class (Tirandaz) can do 451 units of work and the strongest (Gatikar) 490 when four openings in ten are used, and a task needs 240. This says only that the numbers leave room. Reach, timing, the shape of each room and the hands of real people are not in it.
+**This is a paper check of room, and it proves nothing about balance.** On paper, room exists for all 24 **[CALC]**: in one task the weakest class (Tirandaz) can do 451 units of work and the strongest (Gatikar) 490 when four openings in ten are used, and a task needs 240. This says only that the numbers leave room. Reach, timing, the shape of each room and the hands of real people are not in it.
 
 **What the existing rules and tests need**
 
 | Today | Change |
 |---|---|
 | `Tower.h/.cpp`: routes, methods, points, penalty | **None** |
-| `NationalRank`: 899 of 999 invented peers stand one point apart, so 90 points are 90 places | **Must be spread out for the 2044 lives,** over at least 3,000 points, from bot results of all classes. Without this the limit in places cannot hold. The old table stays for old lives |
+| `NationalRank`: 899 of 999 invented peers stand one point apart, so 90 points are 90 places | **Must be spread out for the 2044 lives,** with a standard spread of at least 600 points, from bot results of all classes. Without this the limit in places cannot hold. The old table stays for old lives |
 | `TowerSession`: a choice has fixed strain, minutes and marks; each beat needs one perfect choice without combat | A second kind of beat, the *power task*, resolved by the combat rules and giving the same three numbers. The perfect choice must exist for every class. New contract version 2; version 1 stays |
 | `TowerPreparationSnapshot`, frozen at the start | Beside it, a frozen class record: class, ranks, First Gift. Changing class after 06:00 has no effect on the sitting |
 | Saves store the names of choices and are replayed | A power task stores its inputs' digest and result, checked against its bounds. A sitting can be left and resumed between tasks, never undone |
@@ -269,8 +274,8 @@ On paper, room exists for all 24 **[CALC]**: in one task the weakest class (Tira
 | **2. Festival and winter** (18 Oct to 27 Feb) | Hall Day, 23 January; first loss to Rudrani Bagchi's team | The friendship that changes; sports day, 5 December | Trying for a small job: tea stall, print shop, clinic desk; the metro for the first time | Puja nights in the para; lights of Diwali; Christmas cake; Saraswati Puja at school | A guild star visits; a Gate drill sends everyone home |
 | **3. Heat 2043** (28 Feb to 7 June) | Night league on Banyan Maidan, Nabapara's own playing field (not the great Maidan, where nobody fights) | Annual examination; the class splits into streams of plans | First paid work; dawn ferry when the heat is worst | Bengali New Year, with new clothes and debts settled; a relative who needs you | A nation is accused of awakening children early |
 | **4. Monsoon 2043** (8 June to 2 Oct) | Flooded Court; you call the team | Class XII; younger students look up to you | A job with responsibility, or a course; the great flood day | 12 June: you hold the hand of someone who shakes; Eid | 22 August: a school drill turns into a true evacuation by the canal |
-| **5. Winter 2043** (3 Oct to 5 Feb) | League final, 4 December | What to do after school: money, family, distance | The far city: elevated metro, the Landing hall seen from outside, the real door closed | Second Puja, and this time you help to run something; winter picnic | Rudrani asks for a private bout; **[SECRET DECLINED]** a first whisper that the floors repeat something old |
-| **6. Boards and the wait** (6 Feb to 9 June 2044) | The Whole School, the last practice floor | Boards, results, farewell | Last shift; what your wages bought | The evening the form is filled in | The Gates go quiet. Nobody knows why |
+| **5. Winter 2043** (3 Oct to 5 Feb) | League final, 4 December | What to do after school: money, family, distance | The far city: elevated metro, the Landing hall seen from outside, the real door closed | Second Puja, and this time you help to run something; winter picnic | Rudrani asks for a private bout; Kabir Sandhu's climb to floor 20 is on every phone; a brick from the canal, cut long before 2024, bears our own mark from the record board |
+| **6. Boards and the wait** (6 Feb to 9 June 2044) | The Whole School, the last practice floor | Boards, results, farewell | Last shift; what your wages bought | The evening the form is filled in | The Gates go quiet. Nobody knows why (`FOURTEEN_REALMS.md` 6, act 1) |
 
 **How the hall's monsters grow.** The coach and the hall's engineers bring out a new *edition* each season. Students have no levels, so the mock-ups grow in size, wit and number, never in endless health:
 
@@ -354,7 +359,8 @@ Skipped spans use the year system already designed in `COMPRESSED_YEAR.md` and `
 - **Every school has one and every student gets the same: two 45-minute sessions a week, outside the six daily periods, which are full.** For the player's class: **Monday 08:30 to 09:15, before school, and Thursday 16:00 to 16:45, after it.** The gate opens at 08:15 on hall mornings; today it opens at 09:30. Six classes need twelve sessions: ten on weekdays before and after school, and two on Saturday morning. This is a new rule for the new timetables. The old ones are not touched.
 - **One session for forty:** the floor is divided into two lanes, a team of four in each. Ten teams make five rounds of about seven minutes. The other 32 watch, call and are next. Rich schools have better lights, not better floors.
 - One extra open hour a week at Udaan Fitness Hall, for anyone who comes.
-- It is **not the Tower.** The Tower does not open to anybody who has not awakened (section 5.2 says why). Students are told the hall is only an imitation. **[SECRET DECLINED]** That is true, and it is not the whole truth.
+- It is **not the Tower.** The Tower does not open to anybody who has not awakened (section 5.2 says why). Students are told the hall is only an imitation, and that is the truth: it puts no weight on anybody, so it gives skill and no power.
+- **The record board** hangs on the wall beside the class scores: the highest floor of each nation, and above them fourteen brass strips. The lowest is lit, with our number and our own mark beside it, which every child can draw. Thirteen others carry marks nobody can read. Now and then one of them moves. **The wall behind it is thin, and somebody is there** (3.9).
 
 ### 3.2 What a student without powers can do
 
@@ -410,7 +416,7 @@ Practice floors are finite. The endless thing is the Tower, and it is waiting. N
 
 **What gets built first:** floor 1 with the Old Roller, then floors 2 and 3. Floors 4 to 10 use the boss code, room builder and moves of the Tower's bosses under new shapes, and wait for the owner's reaction to the first ones. Until a floor exists, the hall offers team drills and earlier floors in that month.
 
-Floor 10 is the hall's best moment: the engineers built it from the hall's own recordings of the best runs, and everybody knows it. **[SECRET DECLINED]** It was also meant as the story's first true clue: how does a school toy remember how people fight?
+Floor 10 is the hall's best moment: the engineers built it from the hall's own recordings of the best runs, and everybody knows it. The four mock-ups wear the chalk numbers of real older students, who may be standing in the crowd.
 
 ### 3.5 Another way through
 
@@ -457,15 +463,16 @@ Counted from New Game, with a preset. **The clock column matters:** in free play
 |---|---|---|
 | 0:00 | New Game, preset, name, quick road or full road | none |
 | 0:08 | Wake at home, 06:00. Rain on the shutters. A phone message: *Hall induction, 08:30. Bring shoes that grip.* | scene: 06:00 |
-| 0:09 | The lane, the tea stall, the first Gate tower over the roofs and, far behind it, the Tower with no top | scene: arrival is 08:20 whatever the pace |
+| 0:09 | The lane, the tea stall, the first Gate tower over the roofs and, far behind it, the Tower with no top. **Girls skip in the lane:** *Fourteen boats at one old post, thirteen rings, so who sleeps most?* | scene: arrival is 08:20 whatever the pace |
 | 0:12 | School gate. Mira, Ishan, Tara and Arup in the queue | scene |
-| 0:13 | The hall. The coach throws you a bamboo. *"Show me how you stand."* | scene: 08:30 to 09:15 |
+| 0:13 | The hall. The coach throws you a bamboo. *"Show me how you stand."* **On the wall the record board: USA 21, India 20, China 20, France 20, Russia 20,** and thirteen lit marks above. *"Don't look at those. Nobody knows what those are."* One of them moves | scene: 08:30 to 09:15 |
 | **0:14** | **First Chalk Runner. You against it, the class shouting. Dodge it, hit it, it bursts** | scene |
 | 0:16 | Slate Ram, then two together. Guard and heavy strike | scene |
 | 0:18 | A door that should be locked is not. **The Old Roller** wakes. You are not meant to win today; you can | scene |
 | 0:23 | Chalk dust, laughing, a score on the wall. Rudrani Bagchi's name is at the top of the city list | scene |
+| **0:24** | **The hall empties. From behind the record board somebody knocks: three slow, two quick.** The player can knock back, in any rhythm, and it answers in the same one. Or fetch the coach, and it is silent. Or walk away. Whoever answered gets their own rhythm back years later, on floor 11 of the Tower | scene, half a minute |
 | 0:25 | One lesson played in the room, the others attended. The walk home. An older neighbour, eighteen last month: *"Eleven days, then it's me."* The first evening, and the diary | normal rules |
-| **0:40** quick, **1:15** normal | **Friday 13 June 2042, 10:00.** The whole street stops. You see someone you know awaken, from outside, and you want it | scene |
+| **0:40** quick, **1:15** normal | **Friday 13 June 2042, 10:00.** The whole street stops. You see someone you know awaken, from outside, and you want it. On the board in the hall the thirteen marks dim for one breath, **and for one minute there is light in the hundredth window of the Tower.** The evening news denies it | scene |
 | **0:46** quick, **1:38** normal | **Thursday 19 June, 16:00. The first Borrowed Hour.** For one floor, the power is in your hands | scene |
 
 On the normal road four more days are lived between the first evening and the Borrowed Hour: finding team mates, a second hall session, a wet Sunday, a first ride.
@@ -506,7 +513,7 @@ On the normal road four more days are lived between the first evening and the Bo
 | 10:20 | **First Light** (optional): ten minutes in the hall, with your new power, against everything you fought for two years | Cheering from other schools across the canal |
 | 12:00 | Lunch on the court. Everyone shows, or does not show, their slip | The first rain of the monsoon |
 | 15:00 | Home, or the children's home, where the table is already laid | Lists, rumours, first offers |
-| 18:00 | The ten days begin. The clock appears | The news shows something strange (section 4.5, **[SECRET DECLINED]**) |
+| 18:00 | The ten days begin. The clock appears | **A lamp in the window of the hundredth floor** (section 4.5) |
 | 20:50 | The full moon over the river. A quiet scene with one person you choose | |
 
 ### 4.2 The minute
@@ -516,7 +523,7 @@ The best ninety seconds in the game. How it plays:
 1. **The room goes silent.** Not quiet: silent. The fans turn without a sound.
 2. **You see the nation in slices**, each two or three seconds, from the same height as your own eyes: a girl on a fishing boat with an officer beside her; a hospital ward; a hill school; a factory floor in Chennai; a stadium in Delhi with sixty thousand; a boy alone in a railway cabin.
 3. **Then back into your own body.** Two years of your own choices pass: the exact things this player did, taken from their records. A carried bag. A repaired fan. A last bell held. Never something they did not do.
-4. **The power arrives as a physical thing.** The floor under your feet, the rain not yet fallen, the breath of forty people: for one second you feel all of it. Then it is yours.
+4. **The power arrives as a physical thing.** The floor under your feet, the rain not yet fallen, the breath of forty people: for one second you feel all of it. **Then, much farther off, thirteen others. They have stopped to listen.** Then it is yours.
 5. **The window opens.** Your name first. Then your stats, rising as they are counted. Then your class.
 
 The player can look around the whole time. It can be skipped. Reduced motion replaces the slices with stills. No light flashes.
@@ -536,7 +543,7 @@ The class comes from `CLASSES_AND_STATUS.md`. This scene only fixes how it feels
 | Person | Who they were | What they do in the first five minutes |
 |---|---|---|
 | **Tara Das**, runner | Discipline over everything | Laughs, starts running, and cannot stop until she is three laps round the court. Then she cries, and is furious about it |
-| **Ishan Sheikh**, recorder of stories | Films everything | Lifts the phone, then lowers it. It is the only minute in two years he does not record. **[SECRET DECLINED]** Later he regrets it, and it starts his search |
+| **Ishan Sheikh**, recorder of stories | Films everything | Lifts the phone, then lowers it. It is the only minute in two years he does not record. At night he asks everybody he knows for theirs. In four of them the marks on the board behind the class go dark, all thirteen at once |
 | **Mira Sen**, planner | Counts the cost of things | Reads her window twice, folds her hands and says: *"All right. What does it cost to run?"* She has a plan by lunch |
 | **Arup Ghosh**, the nervous one | Always at the back | His slip will not stop printing, and the printer calls for a supervisor. The room turns to him. It is the strongest reading in the school. He asks the player, very quietly, to stay close |
 | **Rudrani Bagchi**, the rival, from another school | Expected to be first in the city | Her reading is excellent and her class is not the one she trained for. She walks out into the rain, and comes to find the player that night. **Why** depends on the life: because you beat her once; because you lost to her and came back every week; or, for a player who never fought, because you are the only one on Hall Day who asked whether her hand was hurt |
@@ -547,127 +554,119 @@ Friends who are a few months too young are there too. Their window will open nex
 
 ### 4.5 The hook at the end of the day
 
-**[SECRET DECLINED]** The green door only means something with the declined secret behind it. A new secret needs its own hook in this place.
+**At 18:00, in the window of the hundredth floor, where no human being has ever been, somebody puts a lamp.**
 
-At 10:00:00, for one frame, **every practice hall in India showed the same door.** A plain green school door with a brass handle. No hall was running. No design contains it. The engineers call it a fault. Ishan has a still picture, sent by a cousin in another city, and by evening he has four hundred.
+One small, warm, steady light, very high over the eastern roofs. The highest human floor is 21. Everybody in Kolkata can see it, from the lane, the bridge and the hospital windows, and people in Seoul, Lagos and Lyon see it on their own skyline. It is on every channel in the world before supper. No nation claims it. It does not go out that night, or the next. Those who saw the window light up for a minute two years ago are suddenly right.
+
+It costs one small light on the far model of the Tower, and it asks the question the next years answer: *who is up there, and for whom did they light it?*
 
 ---
 
 ## 5. The spine of the story
 
-All **[PROPOSAL]**. This section contains every secret. Nothing in 5.2 may appear in public text, tooltips or the player guide.
+The idea of the realms is **[OWNER]**. How it is told is **[PROPOSAL]**. This section contains every secret. Nothing in 5.2, 5.5 or 5.6 may appear in public text, tooltips or the player guide.
 
-**The owner did not accept the secret of copied people (29 December 2026) and asked for other ideas. What depends on it:**
-
-| Part | State |
-|---|---|
-| 5.1 What everyone believes | Free of the secret, except the last three sentences about who built the Tower |
-| 5.2 What is true | **[SECRET DECLINED]** whole section, "A special year" included |
-| 5.3 The people | People stay. Marked parts of Kabir, Jishnu and Mallik depend on it |
-| 5.4 A threat that grows | **[SECRET DECLINED]** the sign "a Gate with no fault", stages 2, 4 and 5, and the reason given in stage 1. Free: the night of 15 June, and a boss in the rail yard |
-| 5.5 Five twists, 5.6 Three late directions | **[SECRET DECLINED]** both whole |
-| 5.7, the limits at the end of 5.4, the "fourth life" in 5.6 | Free |
-
-This document does not propose a new secret. That is separate work.
+**This section is the short form. [FOURTEEN_REALMS.md](FOURTEEN_REALMS.md) owns the realms, the acts and the endings,** and wins if the two differ.
 
 ### 5.1 What everyone believes
 
-In 2024 the first Gates opened. From 2026, some young people began to awaken, mostly around eighteen: at random, alone, sometimes badly. In 2036 India began one Awakening Day for everyone, so that it would be safe and fair. The nations say they built the Tower together in those early years, from what they had learned inside Gates. School halls and the examination use safe copies of its rooms. It is called endless because nobody has photographed the top. **[SECRET DECLINED]** **Half the country does not believe that anybody built it.** There are jokes about it, songs, and a yearly question in parliament.
+In 2024 the first Gates opened. From 2026, some young people began to awaken, mostly around eighteen: at random, alone, sometimes badly. In 2036 India began one Awakening Day for everyone, so that it would be safe and fair. **Nobody claims to have built the Tower.** The first of its doors was found in 2026, all fifty by 2031, and national crews have climbed in earnest since January 2032. School halls and the examination use imitations of its rooms. It is called endless because nobody has photographed the top. The thirteen lit marks on every record board are "calibration marks", say the officials. Half the country does not believe a word of that. The skipping rhyme of the fourteen boats has been sung since August 2024, in every country, and nobody knows who made it. There are jokes about it, songs, sweets in thirteen colours, and a yearly question in parliament.
 
 ### 5.2 What is true
 
-**[SECRET DECLINED]** The whole of 5.2.
+**Fourteen worlds are tied to one Tower, like boats to a post. There are only thirteen rings, and the world that hangs loose is ours.** The full answer to every question stands in `FOURTEEN_REALMS.md` section 2. In short:
 
-1. **Something behind the Gates learns by copying.** People will call it **the Copyist**. It first copied streets. It gets the shape right and the reason wrong, which is why every Gate dungeon has exactly one fault in it.
-2. **It copies people too.** It follows a growing person, and **the copy closes when that person stops growing, usually near eighteen, whatever year it began.** Then the person can feel the other end of it. That is awakening.
-   - People who had already stopped growing when the Gates opened in 2024 were never copied. That is why most parents have no window.
-   - Those who awakened between 2026 and 2035 were copied only from part of the way. **Their copies are torn**, which is why it was lonely and sometimes went badly.
-   - The same is true of anybody awakened before they are grown. That is the truth behind the accusation against one nation in 2043, and behind the *early year* of the old saves (section 6.4).
-   - The status window is the person's own sense, as everyone is taught. What it reads, without anybody knowing, is the first page of the copy.
-3. **The Tower was found, not built.** People guess that. What governments really hide is the next sentence: **it grows because we awaken.** It is where the Copyist keeps what it does not understand yet. Every person who awakens adds a floor. Twenty million people a year means it rises faster than anybody can climb. That is why it has no top. The safe copies in schools **listen too**, though they cannot answer. That is how practice floor 10 remembers how students fight.
-4. **The Tower knows you by your copy.** You really are inside it, body and all. It can catch you when you fall, because it holds a complete record of you and lets go of nobody it knows. The brass plumb each climber carries is only the handle. This is why nobody under eighteen may enter: their copy is not closed, and the Tower might not catch them. It is also why a real Gate, which knows nobody, can hurt you.
-5. **Why it makes you strong:** each floor is a question. A monster is its guess at what you cannot pass. A boss is a rule it has got wrong. Beat it, and your copy is corrected, and the correction comes back to you as real strength.
-6. **And why that is dangerous:** every correct answer also teaches the Copyist.
-
-This does not scold the player for climbing. It makes the climb matter: the strongest climbers are the only people it listens to.
-
-**[SECRET DECLINED]** **A special year.** The player's year is the first in which every member was conceived after the Gates opened. The earliest of them was conceived about 10 September 2024 [CALC, from an average pregnancy]; the first Gates opened some weeks earlier. They are the first who were followed from the very beginning: the first whole copies. The whole year reads higher. The player is not a chosen one; the player is one of twenty million, and must earn the rest.
+1. **A world hangs on a line, and the line is made of its people.** It is knotted at the highest floor they have beaten, and a ring on floor 100 keeps it from swinging. On 1 August 2024 our ring was opened and our line ran out. Since then our world is **loose**: still tied, but swinging, and it knocks against its neighbours. Those knocks are the Gates.
+2. **Every growing person takes up one strand of the line.** It can bear weight when the body has finished growing, at about eighteen. That is awakening. Most parents had finished growing in 2024, so they have none.
+3. **Pulled together, it is safe.** A strand that takes weight alone is jerked, and so the bad years were bad. That is the reason for one shared minute.
+4. **The Tower puts weight on people, and strands grow under weight.** Monsters and bosses are that weight on legs. They are not people or spirits.
+5. **A fallen climber is caught by everybody at home.** The jerk costs levels, tears off gear, and the strand has to rest. A real Gate has no line in it, so there you can be hurt.
+6. **Why the record stood at 21:** those who climbed before were already alive in 2024 and took up the line late. The year of 2044 is the first of whole ones. The player is not chosen: they are one of twenty million. The rules reach the same record without this reason (`ENDLESS_TOWER.md` 3.8), and nobody is worth less for a late line.
+7. **Every seven years the places are settled anew,** on the night of 1 August. Since 2024 one world too many hangs there, and in 2031, 2038 and 2045 it was us. The next is **1 August 2052**.
+8. **A loose world climbs fastest.** So humanity can catch up at all, and so whoever loses comes back.
 
 ### 5.3 The people
 
 | Person | Role in the story |
 |---|---|
-| **Ishan Sheikh** | Finds things out. Brave past good sense. Sooner or later the player must choose whether he publishes. What he finds is **[SECRET DECLINED]** |
-| **Mira Sen** | Builds the thing that pays for everything: gear, a crew, a company. Loyal, unsentimental |
+| **Ishan Sheikh** | Finds things out. Brave past good sense. On results day he lays the climbers' years of birth in a row, and later the four worst Gate nights. Sooner or later the player must choose whether he publishes |
+| **Mira Sen** | Builds the thing that pays for everything: gear, a crew, a company. Loyal, unsentimental. The first person on Earth to trade with another world, one tin of sweets for one spoon |
 | **Tara Das** | Climbs beside the player, or against them. The friend who tells the truth |
 | **Arup Ghosh** | Enormous power and no wish to use it. The story never punishes him for that |
 | **Rudrani Bagchi** (new) | **First rival.** Better trained, colder, fair. Becomes the best ally the player can have, if they keep turning up |
-| **Kabir Sandhu** (new) | **National rival**, Delhi. Charming, sponsored, always a few floors higher. **[SECRET DECLINED]** He has been told something about the Tower and is not saying what |
-| **Jishnu Maity** (new) | Eighteen, night worker at a cold store. Not on any register. He awakened alone on 15 June 2044 because nobody counted him. His part in twist 2 is **[SECRET DECLINED]** |
+| **Kabir Sandhu** (new) | **National rival**, Delhi, first reserve of India's crew. Charming, sponsored, often a few floors higher. Floor 20 within eleven months of his awakening in 2043, before there was a Route Book. He half knows that it is not only talent, and does not say so |
+| **Jishnu Maity** (new) | Eighteen, night worker at a cold store. Not on any register. He awakened alone on 15 June 2044 because nobody counted him, and heard a voice at the other end say *sorry* |
+| **Devika Thampi** and **Iravati Deshmukh** (new) | Captain and coach of India's national crew. People others would like to be. They gave their youth to a wall that was never in their power to pass, and they are told so |
+| **Tessim Oru** (new, of Luvorra) | Lit the lamp, at sixteen, as a visitor who carried meals up. Falls into Kolkata on 1 September 2046, at eighteen, and lives there until the hall opens. Cheerful, stubborn, bad at secrets, so by that winter the whole world knows about the rings and the night. Keeps one thing back |
+| **Sava Oru** (new, of Luvorra) | The elder sister, captain of a crew. Stands at the slit on floor 31. The most careful climber of a careful people, and the one across the floor on the last night |
+| **Corrin Vey** (new, of Havrenna) | The rival above floor 100. Joyful, unbearable, very fast |
+| **Ilvane Sorr** and **Jorun Pell** (new, of Saldrenne) | The strongest voice against us: *"Your ring broke the thing that kept fourteen worlds safe."* And her own teacher, who answers: *"One unknown hand is not a people."* The game does not say who is right |
+| **Adaeze Nwankpa** (new) | Welder from Lagos, captain of the crew that rises beside yours. The human rival from another nation the player meets most often |
 | **Amit Roy**, **Dr Ananya Chatterjee**, **Ms Basu** | The honest adults inside imperfect systems. Each knows one piece |
-| **Ranajit Mallik** (new) | **[SECRET DECLINED]** **The antagonist.** He ran the first survey of the Tower. His river town, **Kherapar** (invented), was lost in 2026, and he has spent his life feeding its every detail to the Copyist so that it can be made again, perfectly. He is kind, patient, and he is going to put it back where people now live |
+| **Subimal Kanungo** (new) | **The antagonist.** A bridge engineer from **Kherapar** (invented), a river town lost to a Gate in 2026. He carried his neighbours out on his back, and not all of them. He runs the Tower programme of Ananta Industries. He is kind, patient, and always tells the player the truth except once. He means to keep a neighbouring people off the last ring by the rules of the entry ban, so that the children of this city sleep safely. A decent person can agree with him |
 
-Mallik works through Ananta Industries' Tower programme. **[SECRET DECLINED]** The Silent Order, already in the world bible, knows the truth in part and argues about it in public essays nobody reads. No faith is blamed for the Gates and none explains them.
+Every person here is invented. Two earlier names of the antagonist are dropped (`FOURTEEN_REALMS.md` 8.3). The Silent Order, already in the world bible, knows no secret: it guesses in public essays that nobody reads, and one of its guesses is right. No faith is blamed for the Gates and none explains them.
 
 ### 5.4 A threat that grows
 
-**[SECRET DECLINED]** The danger has a simple sign the player learns early: **a Gate with a fault is safe enough. A Gate with no fault is not**, because a perfect copy no longer needs a Gate. It can take the place of the original.
+**A loose world swings, and the nearer the night of the Tying, the harder it knocks.** The player learns the signs early: the neighbour's law rubs off on the street before a Gate opens.
 
-| Stage | About when | What the player sees | The big fight |
+| Stage | When | What the player sees | The big fight |
 |---|---|---|---|
-| **1. Learning** | June 2044 | The canal ward Gate opens. **[SECRET DECLINED]** The things that come out move the way students move in practice halls: they bait, they flank, they wait for a guard to drop. They look like nothing in any examination | **Behind the cordon.** See below the table. The full fight for that road comes after 20 June, with a crew |
-| **[SECRET DECLINED]** **2. Clean** | 2046 | The Goods Shed Gate loses its fault overnight. Inside, every clock is right | The first dungeon with nothing wrong in it, and it is horrible |
-| **3. Walking** | 2048 | A Tower boss steps out into Howrah rail yard, in daylight | **A boss as tall as a signal bridge, on open tracks, with trains still moving.** The Tower document suggests **Span**, the 14-metre guardian of floor 10: every climber has beaten it once, and never out here |
-| **[SECRET DECLINED]** **4. Replacing** | 2051 | One morning Kherapar is back: lamps lit, tea hot, nobody in it, and the real river bank gone | A whole town as a battlefield, against Mallik's crew |
-| **[SECRET DECLINED]** **5. The question** | 2054 on | Every awakened person hears the same sentence from the Tower | The highest floor anyone has reached, with the player's name on the door |
+| **1. The knock** | Wed 15 June 2044 | The canal ward Gate opens. What comes out is rubble and iron with weight in it, and among the bricks lies a reed cape, dry, though it is raining | **Behind the cordon.** See below the table. The full fight for that road comes after 20 June, with a crew |
+| **2. The bad night** | **Tue 1 Aug 2045** | The worst Gate night since 2038. Nobody knows why. Ishan writes four dates under one another: 2024, 2031, 2038, 2045. Behind the Wall of the Tower somebody answers when a climber knocks | The Goods Shed Gate, on the night when two neighbours' laws hold at once |
+| **3. Somebody falls through** | **Sat 1 Sept 2046** | **Span,** the 14-metre guardian of floor 10, steps out into Howrah rail yard in daylight, and a young stranger from another world falls out of the same tear | **A boss as tall as a signal bridge, on open tracks, with trains still moving.** Every climber has beaten it once, and never out here. Two peoples fight it side by side |
+| **4. The race** | Aug 2047 to 2051 | A quieter time at home. The other thirteen have names, faces and rent to pay. They want what we want | **Four years** of races, sieges and duels above floor 100, and Hall Games for everybody |
+| **5. The Tying** | Winter 2051 to **Thu 1 Aug 2052** | The Gates grow wild again. One night decides who drifts for seven years | The Ring Hall, with fourteen crews in it, and the storm coming through the hole |
+
+How often Gates open follows one rule: up with the swing before a Tying, down with our height (`FOURTEEN_REALMS.md` 4.7).
 
 **The night of 15 June, five days after awakening.** The rules of `GATE_DUNGEONS.md` stand: no licence, no crew, no Gate. So the licensed crew holds the road, and the newly awakened who volunteer work behind the barrier: carrying people out, bracing a wall, keeping a lamp line lit, with powers they have had for five days. Then **one creature comes over the barrier**, and for ninety seconds there is nobody else near enough. An officer is beside the player and calls the moves. It can be fought, held or led back. It is the first real thing they have ever faced. **Nothing that happens that night can touch the examination:** at worst a strain with a sling, which today's rules already keep away from study and examinations. Those who stay away run the relief hall, and that has its own night.
 
-Dates are world time. They come whether or not the player is ready. If the player is a shopkeeper in 2048, Howrah still happens, others fight it, and the player's street feels it: prices, a cousin in hospital, an empty desk. Preparation by anybody lowers the cost. The world never ends in a game-over.
+Dates are world time. They come whether or not the player is ready. If the player is a shopkeeper in 2046, Howrah still happens, others fight it, and the player's street feels it: prices, a cousin in hospital, an empty desk, and a stranger with long shins who is too tall for the tea stall. Preparation by anybody lowers the cost. The world never ends in a game-over.
 
-The usual limits hold for every one of these scenes: no Gate, fight or damage at a place of worship, a grave, a hospital, a school or an active military site; no fighting on the Maidan; no crowds used as scenery in combat; no gore.
+The usual limits hold for every one of these scenes: no Gate, fight or damage at a place of worship, a grave, a hospital, a school or an active military site; no fighting on the Maidan; no crowds used as scenery in combat; no gore. Nobody dies in the Tower, and no people of any realm is ever an enemy as a people.
 
-### 5.5 Five twists
-
-**[SECRET DECLINED]** All five.
+### 5.5 Eight twists
 
 | # | Twist | When | How it is found |
 |--:|---|---|---|
-| 1 | **They hid it because we feed it.** That the Tower was found, half the country guessed. The survey also found what makes it rise: a floor for every person who awakens. Fifty governments knew when they made the shared day | Results summer, 2044 | Ishan's photographs of the green door. The same door is on a survey drawing from 2031, with a count of floors beside it, and the count is the number of people awakened so far |
-| 2 | **The shared minute is a dam.** Before 2036 every lonely awakening could open a Gate. Fairness was true, and it was also the cover story | Autumn 2044 | Jishnu. The canal ward Gate opened where he was standing. He did nothing wrong; he was simply not on a list |
-| 3 | **It has been learning from us.** A boss uses the player's own favourite move | First year of university | The player recognises it. The game keeps a small record of their real habits |
-| 4 | **Mallik is right that it can be done.** Kherapar is perfect, down to a child's drawing on a wall. That is what makes him dangerous | 2051 | He shows the player round himself |
-| 5 | **It is not invading.** It cannot tell which of the two worlds is the original, and it is asking | Late game | The floor with the player's name. The boss there fights exactly as the player does |
+| 1 | **It was never talent.** Everyone who ever stopped at the Wall was alive before the first Gate opened. Nobody in this room was | Results day, 27 June 2044 | Ishan's row of birth years. The older climbers hear it in the same room. The border is soft, somewhere in the spring of 2025, and nobody is ever sorted by a birthday |
+| 2 | **The knocking has a face.** They are people, and one of them is lying between the rails | 1 September 2046 | Howrah. *"Tram?"* |
+| 3 | **There are thirteen rings, and the loose world is ours.** It is why the Gates opened, and one night in 2052 it is decided again | Winter 2046 | Tessim tells it at the kitchen table, with spoons, and then to fifty governments |
+| 4 | **We are not new here.** Our world was tied highest of all, its ring was opened, and it tore | When floor 100 is first beaten, 10 August 2047 at the latest | Our own mark, beside the hole |
+| 5 | **The next world above us is Tessim's,** and that is the one thing Tessim never said | Winter 2048 | Marro Tull does the sum aloud |
+| 6 | **Howrah was made at home.** Kanungo's people wedged the wall between the stairs, to save us, before anybody knew who was behind it | 2051 | He tells the player himself, when asked the right question |
+| 7 | **Our ring was opened from the inside, with a tool, by a human hand** | Spring 2052 | Anwe looks at the clasp and knows the marks: her own hammer, which she once lent to somebody |
+| 8 | **The rhyme is an instruction,** and it has a last verse | The last weeks | Children in the lane, and children in Ennoa |
 
-### 5.6 Three late directions
+### 5.6 Three endings, and life after them
 
-**[SECRET DECLINED]** The question, the three answers and their fights. The "fourth life" at the end is free of it.
+All three happen on the night of 1 August 2052. Each has a great fight, a way to do it without a blow, a cost, and a playable life after it. In full: `FOURTEEN_REALMS.md` section 7.
 
-At the last door the Copyist asks: *which one is real?* There are three answers. Each has a great fight, a way to do it without one, a cost, and a playable world after it.
-
-| | **Shut the book** | **Teach it** | **Go and see** |
+| | **Hold our ring** | **Cast the fourteenth** | **Let go** |
 |---|---|---|---|
-| The answer | "We are. Stop." | "Both. Let me show you how to do it properly." | "Neither of us knows. Take me to where you come from." |
-| What you do | Lead every nation's best in one climb and close the way in | Become the one who writes floors. Mend Gates from the inside into places people can use | Go through Kherapar into the country behind the Tower |
-| Final fight | The Copyist's guard: every boss you ever beat, together | Mallik, who wants to hold the pen himself | Something the Copyist is itself afraid of |
-| The cost | No one after you will awaken. Your own power stays | You belong to both worlds and can never wholly come home | You leave. Years pass in Kolkata |
-| The world after | Gates close one by one. Old floors remain, and the Tower is still taller than any life | New trades, new medicine, new dangers. Children ask you what it was like before | A new frontier, and expeditions home |
-| The Tower | Still endless to climb: it already holds hundreds of millions of floors | Still growing, and some floors are yours | Still growing, and now it has another side |
+| In one line | We win, fairly, and Tessim's world drifts for seven years | We mend what was broken, and everybody pays: Gates in all fourteen worlds until 2059 | We untie, awake and together, and find out what is out there. Nobody awakens after that **[OPEN, D5i]** |
+| The Tower after | Endless | Endless, with fourteen names on one ring | Endless. We climb as guests of our friends |
 
-**And the fourth life:** say nothing, stay a teacher, raise a family, run the shop. The story is then finished by Rudrani, Arup or Kabir, shaped by whatever the player taught, sold, healed or said to them. It is a full life with its own ending. Freedom never to fight stands.
+Who opened our ring is **not** answered in the first release. If humanity simply loses the night, we stay loose for seven years more, with better maps and better friends, and 2059 is coming. **After a victory or a defeat the race goes on:** a Tying every seven years, and on paper no world wins or loses them all (`FOURTEEN_REALMS.md` 4.8).
+
+**And the fourth life:** stay a teacher, raise a family, run the shop. The night is decided by the line as well as by the record, and the line is everybody (`FOURTEEN_REALMS.md` section 5). Such a life can close the whole gap without one floor climbed. If the player takes no side at all, Rudrani, Kabir, Devika and Tessim finish it, shaped by whatever the player taught, sold, healed or said to them. It is a full life with its own ending. Freedom never to fight stands.
 
 ### 5.7 Why it stays exciting
 
-- Something to fight a quarter of an hour after New Game, a boss a few minutes later, and borrowed power within the first two hours, or the first hour on the quick road.
+- Something to fight a quarter of an hour after New Game, a boss a few minutes later, somebody unseen who knocks back a minute after that, and borrowed power within the first two hours, or the first hour on the quick road.
 - A visible goal from the second week.
 - Every season has a named opponent, and the strongest ones come back. The hall's mock-ups grow with every season.
 - **A defeat in the Tower hurts:** days, levels and gear (`ENDLESS_TOWER.md` 2.4). So winning means something.
-- Real growth: the player who dodged a Chalk Runner in 2042 throws a tram shed's worth of iron at a giant in 2048.
+- **The whole world stands before the same wall.** Five nations are stuck at floors 20 and 21 when the player begins. An average climber gets there in the first year and beats it after one to one and a half years, about 55 to 60 real hours into the game. A climber who gives everything has then a real chance at floor 22, the first new human record in four years: between one in nine and one in six on paper, three in four with gifted hands [CALC].
+- **Thirteen other peoples climb the same Tower.** First a rhyme, then a lamp, a voice behind the Wall, a spoon through a slit, a friend who falls out of the sky into Howrah, and from floor 100 on the greatest race there is. Everybody meets them by 2046, climber or not, and every serious climber stands above floor 100 years before the night that decides it.
+- Real growth: the player who dodged a Chalk Runner in 2042 throws a tram shed's worth of iron at a giant in 2046. By the rules of the Tower that is two years after the door, about floor 36 to 60 for an average climber, and more than ten thousand times the strength of the first day [CALC, class script].
 - Rules of the Tower for *how much* growth are in `ENDLESS_TOWER.md`. The story asks only that a serious climber feels unmistakably powerful.
 
 ### 5.8 Held to be original
 
-The names, creatures, places and plot above were invented for this game from its existing canon (places with one fault, the awakening floor, the canal ward Gate). An endless tower, ranks and classes are common in the genre, so the names, the look and the story must carry the difference. I did not search for look-alikes; that is order SP-0, and it comes before any dialogue. Someone should check "mock-up", "First Light", **[SECRET DECLINED]** "Copyist" and "Kherapar" only if they return, and the five new personal names before they are recorded in dialogue.
+The people, creatures and plot above were invented for this game from its existing canon and the owner's idea. An endless tower, many peoples in one tower, ranks and classes are common in the genre, so the names, the look and the story must carry the difference. What was searched, which likenesses were found, and how the living tradition of the fourteen lokas is respected stand in `FOURTEEN_REALMS.md` section 8. A proper look-alike and name search is order SP-0 with RL-0, and it comes before any dialogue: "mock-up", "First Light", "Kherapar" and every new personal name.
 
 ---
 
@@ -725,6 +724,7 @@ Counted in this worktree today: **49 source files and 41 test files** mention th
 | New `world.diary` | Marked days, days lived, last headline seen. Together with practice |
 | New `world.examination.power` | The frozen class record and one line for each power task. Only on the 2044 timeline |
 | Class and status fields | Owned by `CLASSES_AND_STATUS.md` |
+| New `world.realms` | Lines of the fourteen, the human record, the slip, standing, treaties. Takes the next free save number when RL-2 has passed its tests; **not in schema 15** |
 | **Versions** | World save is at **schema 14, hash 10**. **Schema 15 and hash 11: the timeline and Phase 6 only.** Practice, classes, climb, transport and Gates each take the next free number when their rules have passed their tests. The Phase 6 contract itself is not approved yet and lives on branch `docs/p601-contract`. If it is delayed, the timeline ships in 15 alone and Phase 6 takes the next. Creation save stays at 5 |
 
 **Content**
@@ -740,6 +740,7 @@ Counted in this worktree today: **49 source files and 41 test files** mention th
 | Board examinations | New and small: a pass mark from attendance and marks already kept, saved as one number for each subject, plus the extra subjects and scholarships it opens. No board paper is played in the first version | M |
 | `tower_scenario` (15) | **Not touched.** They stay for old lives | none |
 | New examination set for 2044: nine routes with power tasks, and the practice paper | New IDs, about 18 scenarios | L |
+| New types `realm`, `realm_crew`, `record_board`, `treaty` | Owned by `FOURTEEN_REALMS.md` and `ENDLESS_TOWER.md` 8.2. The first slice needs only the record board as fixed data | M |
 | New lived-day plans, outings, jobs, festival days, rival scenes | About 70 for the normal road, plus plain days | XL |
 | `npc_schedule` (18) | Mira and the school staff need a summer and a Class XII version | M |
 | `education_stage`: gate academy starts at 17 | Becomes 18 | S |
@@ -822,7 +823,7 @@ A2, A3, A8 and most of A7 can run side by side because they touch different file
 
 **The move is allowed only if** the clock is before 23 January 2043 09:00, nothing is granted, the tutorial has not started, there is no countdown, and no examination choice is stored.
 
-**In the story**, an old life is not a mistake. **[SECRET DECLINED]** The reason below needs a new one; that the door waits until eighteen stays. It belongs to *the early year*: the one time the country awakened a class before it was grown, and argued about it ever after. Their copies were closed too soon, which is why the Tower's door waits for them until they are eighteen, as for everybody. That fits the early-awakening dispute already in `GLOBAL_WORLD.md`.
+**In the story**, an old life is not a mistake. It belongs to *the early year*: the one time the country awakened a class before it was grown, and argued about it ever after. Their strands were put under weight before they had finished growing, which is why the Tower's door waits for them until they are eighteen, as for everybody. Nothing else is different for them. That fits the early-awakening dispute already in `GLOBAL_WORLD.md`.
 
 ---
 
@@ -832,7 +833,7 @@ Settled on 29 December 2026 while the four documents were made to agree. Each ru
 
 | Topic | Settled as | Written in |
 |---|---|---|
-| Dates, register, calendar, pace, practice hall, tools, examination, secret (open) | this document | here |
+| Dates, register, calendar, pace, practice hall, tools, examination | this document | here |
 | Class offer, wish, level, experience, mastery, window, slip | A class exists only from the grant at 10:00. The wish of 9 June is always on the table | `CLASSES_AND_STATUS.md` |
 | Conduct | The school year and the tutorial dungeon each give an equal, bounded share **[OWNER, 9 December 2026]**. The practice hall writes none | `CLASSES_AND_STATUS.md` 3.1 |
 | How an already awakened old life gets a class | A late reading at a National Gate Authority office | `CLASSES_AND_STATUS.md` 7.2 |
@@ -840,7 +841,9 @@ Settled on 29 December 2026 while the four documents were made to agree. Each ru
 | The door | Tuesday 21 June 2044, only 18 and over; shut for a deferred candidate until their sitting is over | `ENDLESS_TOWER.md` 2.3 |
 | The examination | **Full class powers count [OWNER].** Level and own gear do not. Best and worst class within 1.5% | here, 2.6a |
 | What a defeat in the Tower costs | Ban, levels, gear [OWNER] | `ENDLESS_TOWER.md` 2.4 |
-| Public text about the Tower | The official version says the nations built it. **[SECRET DECLINED]** Characters may doubt that aloud. Why it rises is secret until the first twist | here, 5 |
+| **The realms, the race above floor 100, acts and endings** | The owner's idea **[OWNER]**, worked out as a proposal | `FOURTEEN_REALMS.md` |
+| Public text about the Tower | Nobody built it; the doors were found from 2026. The marks are "calibration marks". Nothing of 5.2 in public | here, 5.1 |
+| **Humanity's record, the Wall, how fast people climb** | Record **[OWNER]**, rules proposed | `ENDLESS_TOWER.md` 3.7 and 3.8 |
 | The hall as a room, seats, sessions of forty | Two lanes, 32 places to watch, two ways out | `SCHOOL_AND_TRANSPORT_3D.md` 3.4 |
 | School states | Ordinary, crowded, quiet summer | `SCHOOL_AND_TRANSPORT_3D.md` |
 
@@ -852,7 +855,7 @@ Settled on 29 December 2026 while the four documents were made to agree. Each ru
 - **Moon** by a standard short astronomical formula. It gives the new moons of 14 October 2042, 13 November 2042 and 10 February 2043 that the existing calendar uses (that file says 9 February for the last, which falls at 02:36 on the 10th in India). Festival dates still need the almanac.
 - **Code** by reading and searching this worktree at `c7151ee`. Nothing was built, run or tested, and no code was changed.
 - **Changed after two reviews on the same day:** the pace, the solo first day, the hall sessions, the rule behind the secret, the night of 15 June, the slip in place of visible windows, the save step, and the promise not to edit old content. Nobody has reviewed the changes.
-- **Changed on 30 December 2026** after the owner's answers: pace and lived days, ten-day training, the examination with class powers, and the marks on the declined secret. Sums of the pace table by script. Nobody has reviewed these changes, and no bot has played the examination.
+- **Changed on 30 December 2026** after the owner's answers: pace and lived days, ten-day training, the examination with class powers, and the fourteen realms in place of every earlier secret. Sums of the pace table by script. Nobody has reviewed these changes, and no bot has played the examination.
 - **Not checked:** play times, file growth, the national number of eighteen-year-olds, the monsoon date, name clashes, cultural review.
 
 **Found on the way, not fixed:**
@@ -864,12 +867,12 @@ Settled on 29 December 2026 while the four documents were made to agree. Each ru
 
 ## 9. Questions for the owner
 
-The ones that block work are in `STORY_POWERS_ORDERS.md`: **the central secret.** Dates and pace are answered. The rest go ahead as recommended unless the owner says otherwise:
+The central idea, dates and pace are answered. Open questions about the realms are in `FOURTEEN_REALMS.md` section 9. The rest go ahead as recommended unless the owner says otherwise:
 
 | # | Question | What I suggest |
 |--:|---|---|
 | 1 | May students of 16 fight **mock-up monsters and bosses** in the school hall from the first day, padded and without blood? | Yes. It is what makes the start exciting |
-| 2 | **[SECRET DECLINED]** Which of the three endings should be built first? | No question until there is a new secret |
+| 2 | Which of the endings in `FOURTEEN_REALMS.md` section 7 should be built first? | No answer needed before floor 100 exists |
 | 3 | Old saves that have not awakened: offer to move them to the new calendar? | Yes, ask once and keep a copy |
 | 4 | University entry: does the examination alone give the rank, with board results as a pass mark? | Yes |
 | 5 | Do people who were already adults when the system began have powers? | A few do. Most parents do not |

@@ -1,6 +1,10 @@
-# Three central secrets to choose from
+# CLOSED: three central secrets that were not chosen
 
-**Proposal, 2026-12-29. Nothing here is canon or built until the owner picks one.** The owner did not accept the secret of copied people and asked for other ideas (`GAME_PLAN.md` section 10, answers of 29 December 2026, point 4). None of these three is about copying a person or a world.
+**Status: closed on 30 December 2026. Nothing on this page is open, canon or to be built.** The owner gave the central idea of the story himself: the Tower joins fourteen realms (`GAME_PLAN.md` section 10; worked out in [FOURTEEN_REALMS.md](FOURTEEN_REALMS.md)). All three options, their villains, clues and endings are dropped. The questions at the end of section 4 need no answer. The antagonist named here must not be used: the name is too near to that of a real film actor. The page is kept only as a record, in its old words, from here on.
+
+---
+
+**Old text of 2026-12-29.** The owner did not accept the secret of copied people and asked for other ideas (`GAME_PLAN.md` section 10, answers of 29 December 2026, point 4). None of these three is about copying a person or a world.
 
 **This page contains spoilers for all three.** None of it may appear in public text, tooltips or the player guide.
 

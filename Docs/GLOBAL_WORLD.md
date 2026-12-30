@@ -1,6 +1,6 @@
 # The global world: fifty nations
 
-**Document status:** core design, 2026-09-20. Authoritative on nations, country level, rankings, the competition calendar and global tension. Answers to `VISION.md`. Nothing here is implemented.
+**Document status:** core design, 2026-09-20. Authoritative on nations, country level, rankings, the competition calendar and global tension. Answers to `VISION.md`. Nothing here is implemented. *Added 30 December 2026: the Tower record and the fourteen realms (sections 2, 3, 5, 6 and 7). The record is the owner's decision; the rest follows `FOURTEEN_REALMS.md` and is a proposal. The same day the examination was moved to June for eighteen-year-olds, as the owner decided, and the realms to 2046 and 2047.*
 
 *National fiction, owner decision 2026-09-25 (`GAME_PLAN.md` §12 question B).* **Fifty real countries exist as alternate-world versions of themselves, with real cities and places. People are invented, or inspired by real roles and archetypes, never real. Institutions, organisations, companies, power blocs and incidents are fictional, and no real-world conflict is depicted directly.** The count was thirty until that date. The roster and the full rules are in §8.
 
@@ -55,6 +55,12 @@ Additional modifiers applied to the composite, not to any single path:
 | **Institutional stability** | Positive | Ratings reward states that function |
 | **Compact compliance** | Positive | International obligations met |
 
+### The Tower record stands beside it, not inside it
+
+Every nation also has one more public number: **the highest Tower floor its people have beaten.** When the game begins the United States stands at 21, and India, China, France and Russia at 20, in that order **(owner decision, 30 December 2026)**. The other forty-five stand lower, most between 10 and 19. The record brings pride, trainees and standing in talks: whoever leads is asked first, and gets no better terms for it. **The first five are invented results in an invented world, given with respect. Every nation on the board has people worth knowing,** and the game shows ten of them by name (`FOURTEEN_REALMS.md` 4.2). **It is not an input to Country Level,** so the ten paths keep their equal tenths and no single climber can carry a nation.
+
+Above the fifty nations on the same board hang the lines of **fourteen worlds**. There all fifty share one line. That is the first thing in this world's history that they win or lose together.
+
 ### What Country Level actually does to your life
 
 This must be concrete or it is a number on a screen.
@@ -65,7 +71,7 @@ This must be concrete or it is a number on a screen.
 | **70–84** | Established | Most travel rights. Reciprocal recognition with peers. Stable prices |
 | **50–69** | Developing | Visa friction. Qualifications need bridging exams abroad. Insurance premiums noticeably higher. **India starts here** |
 | **30–49** | Strained | Restricted travel. Equipment import dependency. Emigration pressure. Foreign aid missions |
-| **1–29** | Crisis | Containment assistance from abroad, with the political humiliation that carries |
+| **1–29** | Crisis | Containment assistance from abroad. Some politicians there call it a humiliation, others a debt between neighbours. The people in it are shown as capable, never as pitiable |
 
 **Concretely, as India's level moves:**
 
@@ -80,11 +86,13 @@ One year, repeating, with the World Convergence as its spine.
 
 | Period | Level | Events |
 |---|---|---|
-| **Jan–Mar** | School & district | School championships, district qualifiers, the **National Unified Examination** (tower climb) for the year's sixteen-year-olds |
-| **Apr–Jun** | University & open | University championships in all ten disciplines; open national qualifiers; junior national championships |
+| **Jan–Mar** | School & district | School championships, district qualifiers |
+| **Apr–Jun** | University & open | University championships in all ten disciplines; open national qualifiers; junior national championships. **In June the National Unified Examination** for the year's eighteen-year-olds, ten days after their awakening (2044: 10 and 20 June). Lives begun under the older rules keep January and February |
 | **Jul–Sep** | National | **National Championships** — junior, university and open divisions in each of the ten disciplines. National team selection |
 | **Oct** | Continental | Regional meetings. Asia, Europe, Africa, Americas, Oceania circuits |
 | **Nov–Dec** | World | **The World Convergence.** Ten world finals, eighty entries each: one guaranteed representative per nation plus thirty merit qualifiers, capped at three per nation |
+
+**Crew trials for the Tower** stand outside the ten disciplines: Kolkata crews every quarter from September 2044, the eastern trial in December, India's reserves in March (`FOURTEEN_REALMS.md` 4.3).
 
 **Every discipline has the same shape**, so a researcher's year and a hunter's year have identical rhythm and identical prestige. This is the calendar-level expression of "no path is the lesser path."
 
@@ -92,8 +100,8 @@ One year, repeating, with the World Convergence as its spine.
 
 A 19-year-old university researcher in Kolkata:
 
-- **February** — helps at the school examination as an alumnus invigilator. Sees the projection terminal from the other side.
 - **April** — university championship. Places 4th nationally in the Unknown Law Challenge. Qualifies for open.
+- **June** — helps at the national examination as an alumnus invigilator. Sees the projection terminal from the other side.
 - **July** — national championship. 2nd. Selected as India's guaranteed representative.
 - **October** — Asia circuit in Singapore. **First time leaving the country.** This is a playable scene because the story requires their body there.
 - **November** — World Convergence. 31st of 80. The commentary mentions her name once.
@@ -131,7 +139,7 @@ Country Level as in section 2. Published quarterly. **Arguing about the methodol
 
 Per nation, per season, the simulation updates:
 
-- **Tier 0 named figures** — 3–8 per nation. World-ranked individuals in a few disciplines. Full records.
+- **Tier 0 named figures** — 3–8 per nation. World-ranked individuals in a few disciplines. Full records. The five leading nations have their four national climbers among them, all invented (`FOURTEEN_REALMS.md` 4.2).
 - **Tier 1 significant** — ~20 per nation. Rising contenders, officials, institution heads.
 - **Tier 2 cohorts** — statistical distributions per discipline, per age band. An individual crystallises at their **first consequential reference**, which in this layer is usually being named in a published result table or a news story, not meeting the player (see `ALTERNATE_WORLD.md` §7). A name that appears in a Brazilian championship result is a permanent person from that moment on.
 - **Tier 3 aggregates** — population, economy, casualties, sentiment, migration flows.
@@ -140,7 +148,7 @@ Per nation, per season, the simulation updates:
 
 **Cost:** fifty nations × ~28 tracked individuals = ~1,400 records on a seasonal update, plus distribution maths. This runs in milliseconds and saves in kilobytes.
 
-## 6. Five global tensions
+## 6. Five global tensions, and one more
 
 Fictionalised power blocs. Each is a slow thread the player experiences from Kolkata, and each can be moved.
 
@@ -154,6 +162,10 @@ Fictionalised power blocs. Each is a slow thread the player experiences from Kol
 
 **5. Frontier Gates.** A handful of Gates nobody has cleared, in contested or international territory. Whoever clears one first gains enormous standing. *Reaches Kolkata as:* the decade's biggest news story, a national obsession, and the moment the game's timeline pivots.
 
+The race to floor 100 is the greatest of these frontiers. Whoever opens the hall there is the first human the others hear, and finds out that this is a duty more than a prize.
+
+**6. Ours first, or all fourteen?** *(Proposal.)* From the winter of 2046 everybody knows that thirteen other peoples share the Tower, that there are thirteen rings for fourteen worlds, and that somebody drifts. Should humanity win its ring, share the work of casting one more, or let go? **The question cuts through every nation, party and family. No nation or bloc is the villain in it.** *Reaches Kolkata as:* a guest at the tram depot, a petition at the tea stall, a vote, a shelf of warm clay from another world.
+
 ### Escalation
 
 Tensions escalate on the world timeline regardless of the player. Each has authored states, and transitions fire on scheduled dates or when world conditions cross thresholds — a containment failure above a casualty count, a Country Level crossing a band, a frontier Gate cleared.
@@ -166,10 +178,10 @@ Mapped to `ALTERNATE_WORLD.md` §9. Each layer is globally-flavoured from the st
 
 | Layer | Global content | How global it feels |
 |---|---|---|
-| **1** | News feed, Country Level displayed, other nations named in broadcasts | You know India is 58th-percentile and that a Korean team won. You have never left Nabapara |
+| **1** | News feed, **the record board with five nations and thirteen nameless marks,** Country Level displayed, other nations named in broadcasts | You know India is 58th-percentile and that a Korean team won. You have never left Nabapara |
 | **2** | The examination is explicitly national and simultaneous worldwide | Your climb is one of millions happening at the same hour |
 | **3** | Rankings visible, Convergence watched annually, price and migration effects live | The world visibly moves past you, and you feel it in your rent |
-| **4** | Full fifty-nation simulation, competition calendar, the five tensions escalating | A living planet that argues about itself |
+| **4** | Full fifty-nation simulation, competition calendar, the six tensions escalating, the other thirteen realms in the news from September 2046 and on the board by name from autumn 2047 | A living planet that argues about itself |
 | **5** | First international travel; one or two foreign locations as playable space | You finally stand somewhere else, and it has been real to you for years |
 
 **Layer 1 already feels global** — through a news feed and one number. That is the proof the principle works.
