@@ -20,6 +20,9 @@
 #include "RHIStats.h"
 #include "RenderTimer.h"
 #include "Tasks/Task.h"
+#if WITH_EDITOR
+#include "AssetCompilingManager.h"
+#endif
 
 namespace
 {
@@ -29,11 +32,21 @@ using PWAcceptance::FStepRuntime;
 
 constexpr double CaPointToleranceCm = 60.0;
 constexpr double CaLegSeconds = 420.0;     // 1.05 km at 4 m/s is 265 s in all
-constexpr double CaSettleSeconds = 300.0;  // the first load, also on a cold disk beside other work
+constexpr double CaSettleSeconds = 1500.0;  // the first load, also on a cold disk beside other work
 constexpr double CaSampleSeconds = 5.0;
 const TCHAR* const CaGhat = TEXT("Batala Ghat");
 /** The tour of city_four_tiles: the tiles of the first measurement, whatever else is installed. */
 constexpr PWCity::FTileKey CaTour[] = {{29, 15}, {30, 15}, {29, 16}, {30, 16}};
+
+/** An uncooked game first builds textures, meshes and shaders in the background and shows black or empty surfaces until then. */
+bool CaArtBuilt()
+{
+#if WITH_EDITOR
+    return FAssetCompilingManager::Get().GetNumRemainingAssets() == 0;
+#else
+    return true;
+#endif
+}
 
 // ------------------------------------------------------------------ measuring
 
@@ -147,7 +160,7 @@ FStepDef CaCityReady()
     {
         const PWCity::FCityStreamer& Streamer = *City.GetStreamer();
         Rt.Note = CaStreamText(Streamer.GetStats());
-        if (Rt.Elapsed < 0.5 || !Streamer.IsSettled(City.GetViewer(), City.GetFeet()))
+        if (Rt.Elapsed < 0.5 || !CaArtBuilt() || !Streamer.IsSettled(City.GetViewer(), City.GetFeet()))
         {
             return FStepOutcome::Wait();
         }
@@ -425,7 +438,7 @@ void CaView(TArray<FStepDef>& Out, const FCaRunRef& Run, const FCaView& View, co
     Out.Add(CaStep(Name + TEXT("_view"), CaSettleSeconds, [Run, View, Name, Still](UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt, UPWCitySubsystem& City)
     {
         PWCity::FCityStreamer& Streamer = *City.GetStreamer();
-        const bool bReady = Rt.InPhase() > 0.5 && Streamer.IsSettled(City.GetViewer(), City.GetFeet());
+        const bool bReady = Rt.InPhase() > 0.5 && CaArtBuilt() && Streamer.IsSettled(City.GetViewer(), City.GetFeet());
         Rt.Note = CaStreamText(Streamer.GetStats());
         if (Rt.Phase < 2)
         {

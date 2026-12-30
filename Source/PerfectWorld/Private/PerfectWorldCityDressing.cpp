@@ -991,21 +991,26 @@ void FCdPlanner::Streets()
             continue;
         }
         const uint32 Seed = static_cast<uint32>(Street.Way) ^ static_cast<uint32>(Street.Way >> 32) ^ static_cast<uint32>(Street.Points[0].X * 31 + Street.Points[0].Y);
-        const bool bLit = !Street.FootOnly && Street.WidthCm >= 450 && Street.Class != CityPackRoadClass::Service && Street.Class != CityPackRoadClass::Track;
+        const bool bLit = !Street.FootOnly && Street.WidthCm >= 300 && Street.Class != CityPackRoadClass::Service && Street.Class != CityPackRoadClass::Track;
         const double Edge = Street.WidthCm * 0.5 + (Street.FootpathCm >= 80 ? 38.0 : 28.0);
         const double First = CdRandom(Seed, 1) < 0.5 ? 1.0 : -1.0;
         if (bLit)
         {
             CdWalk(Street, 400.0 + 1200.0 * CdRandom(Seed, 2), 2800.0, [&](const int32 Number, const FVector2D& At, const FVector2D& Way)
             {
-                const double Side = Number % 2 == 0 ? First : -First;
-                const FVector2D Out = FVector2D(-Way.Y, Way.X) * Side;
-                const FVector2D Foot = At + Out * Edge;
-                double Z = 0.0;
-                if (FindStand(Foot, 25.0, Z))
+                // Lamps stand on alternate sides. Where a door, a stall or a crossing is in the way, the next free place within a few steps takes the lamp.
+                for (int32 Try = 0; Try < 6; ++Try)
                 {
-                    // Its front, mesh +Y, leans over the street.
-                    Put(EDress::LampPost, FVector(Foot.X, Foot.Y, Z), FQuat(FVector::UpVector, FMath::Atan2(Out.X, -Out.Y)));
+                    const double Side = (Number + Try) % 2 == 0 ? First : -First;
+                    const FVector2D Out = FVector2D(-Way.Y, Way.X) * Side;
+                    const FVector2D Foot = At + Way * (Try / 2 * 260.0) + Out * Edge;
+                    double Z = 0.0;
+                    if (FindStand(Foot, 25.0, Z))
+                    {
+                        // Its front, mesh +Y, leans over the street.
+                        Put(EDress::LampPost, FVector(Foot.X, Foot.Y, Z), FQuat(FVector::UpVector, FMath::Atan2(Out.X, -Out.Y)));
+                        break;
+                    }
                 }
             });
         }

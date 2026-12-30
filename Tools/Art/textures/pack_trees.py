@@ -45,8 +45,8 @@ class Canvas:
         self.polygon([a - side * wide_a, b - side * wide_b, b, a], colour, (-0.5 * side[0], -0.5 * side[1]), shade)
         self.polygon([a, b, b + side * wide_b, a + side * wide_a], colour, (0.5 * side[0], 0.5 * side[1]), shade)
 
-    def leaf(self, foot, angle, length, width, colour, shade=1.0, tip=0.0, rib=0.0, wave=0.0):
-        """A leaf from its stalk end, in two halves that tilt apart. tip: how long the drawn-out point is."""
+    def leaf(self, foot, angle, length, width, colour, shade=1.0, tip=0.0, rib=0.0, wave=0.0, blunt=False):
+        """A leaf from its stalk end, in two halves that tilt apart. tip: how long the drawn-out point is; blunt: a round-ended oval."""
         ca, sa = math.cos(angle), math.sin(angle)
         steps = 5 if width * self.scale < 9 else 11
         half = []
@@ -54,6 +54,7 @@ class Canvas:
             t = i / steps
             w = math.sin(math.pi * min(1.0, t / (1 - tip * 0.6)) ** 0.8) if t < 1 - tip * 0.6 else 0.0
             w = max(w, 0.10 * tip * (1 - t) / max(tip * 0.6, 1e-3) if t >= 1 - tip * 0.6 else 0.0)
+            w = max(4 * t * (1 - t), 0.0) ** 0.62 if blunt else w
             half.append((t * length, w * width * 0.5 * (1 + wave * math.sin(t * 19))))
 
         def put(x, y):
@@ -137,18 +138,18 @@ def krishna_flowers(c, at, size, shade):
 def banyan_spray(c, foot, angle, size, shade):
     # Ficus benghalensis: large leathery ovals with pale ribs on a stout twig
     x, y, a = foot[0], foot[1], angle
-    count = 9
+    count = 12
     for i in range(count):
-        step = size * 0.085
+        step = size * 0.068
         nx, ny = x + math.cos(a) * step, y + math.sin(a) * step
         c.stalk((x, y), (nx, ny), size * 0.011 * (1 - i / count * 0.6), size * 0.010 * (1 - i / count * 0.6), (0.12, 0.10, 0.07), shade)
         x, y, a = nx, ny, a + c.rng.normal(0, 0.07)
         sign = 1 if i % 2 else -1
         young = c.rng.random() < 0.10
-        base = (0.10, 0.15, 0.03) if young else (0.034, 0.072, 0.016)
-        long = size * c.rng.uniform(0.27, 0.36)
-        c.leaf((x, y), a + sign * c.rng.uniform(0.55, 1.15), long, long * 0.60, vary(c.rng, base), shade * c.rng.uniform(0.85, 1.0), tip=0.12, rib=size * 0.0035)
-    c.leaf((x, y), a, size * 0.30, size * 0.17, vary(c.rng, (0.05, 0.10, 0.02)), shade, tip=0.12, rib=size * 0.0035)
+        base = (0.085, 0.120, 0.030) if young else (0.034, 0.062, 0.018)
+        long = size * c.rng.uniform(0.21, 0.29)
+        c.leaf((x, y), a + sign * c.rng.uniform(0.55, 1.15), long, long * 0.60, vary(c.rng, base), shade * c.rng.uniform(0.85, 1.0), rib=size * 0.0030, blunt=True)
+    c.leaf((x, y), a, size * 0.24, size * 0.14, vary(c.rng, (0.045, 0.080, 0.020)), shade, rib=size * 0.0030, blunt=True)
 
 
 def clump(c, spray, count, size, spread, flowers=0):

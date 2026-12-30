@@ -15,6 +15,7 @@ Ground, roofs, bridges, water (FGroundUv):
 One Custom node returns one value, so the nodes of one material repeat a common beginning; the shader compiler joins equal work again.
 Usage without Unreal: python city_shaders.py <work folder>
 """
+import math
 import os
 import sys
 
@@ -220,13 +221,24 @@ float3 Steel = R3 < 0.35 ? float3(0.16, 0.17, 0.17) : R3 < 0.6 ? float3(0.03, 0.
 float Rolled = saturate(1.6 - Step.y * 20.0);
 Steel *= lerp(0.80, 0.55 + 0.5 * Slats, Rolled) * (0.65 + 0.5 * NA) * (1.0 - 0.5 * saturate(0.5 - Q.y) * NB);
 float2 Shelf = Q + Slide * 1.6;
-float2 Rack = float2(Shelf.x / lerp(0.11, 0.26, R4), Shelf.y / lerp(0.30, 0.42, R3));
+float2 Rack = float2(Shelf.x / lerp(0.085, 0.17, R4), Shelf.y / lerp(0.30, 0.42, R3));
 float Goods = frac(sin(dot(floor(Rack), float2(12.9898, 78.233)) + R * 40.0) * 43758.5453);
 float Heap = frac(sin(dot(floor(Rack * float2(0.25, 1.0)), float2(39.35, 11.13)) + R * 9.0) * 24634.6345);
-float3 Hue = 0.5 + 0.5 * cos(6.2831 * (Heap * 0.75 + Goods * 0.10 + float3(0.0, 0.10, 0.24)));
-float3 Wares = lerp(float3(0.10, 0.085, 0.060), Hue * 0.16, 0.65) * lerp(0.45, 1.25, Goods);
-Wares *= step(0.14, frac(Rack.y)) * step(frac(Rack.y), 0.55 + 0.38 * Heap) * step(0.10, frac(Rack.x)) * step(0.22, Heap);
-float3 Inside = lerp(float3(0.045, 0.040, 0.032), Wares + 0.010, Mid * 0.85) * saturate(0.30 + Shelf.y * 0.28);
+// Jars, tins and packets stand on the boards: rounded, narrower at the neck, a whole length of shelf of one kind. A counter stands before them.
+float3 Hue = 0.5 + 0.5 * cos(6.2831 * (Heap * 0.75 + Goods * 0.06 + float3(0.0, 0.10, 0.24)));
+float2 Jar = float2(frac(Rack.x) - 0.5, frac(Rack.y));
+float JarTop = 0.42 + 0.40 * Heap;
+float Body = step(abs(Jar.x), lerp(0.44, 0.44 - 0.30 * step(0.5, frac(Heap * 7.0)), smoothstep(0.72, 0.86, Jar.y / JarTop))) * step(Jar.y, JarTop) * step(0.16, Heap);
+float3 Wares = lerp(float3(0.11, 0.095, 0.070), Hue * 0.17, 0.55) * lerp(0.75, 1.15, Goods) * (1.15 - 2.6 * Jar.x * Jar.x);
+float Fine = saturate(1.6 - Step.x * 14.0);
+float3 Rear = lerp(float3(0.050, 0.047, 0.040), float3(0.028, 0.042, 0.045), step(0.5, R2 * 1.9));
+Wares = lerp(Rear, Wares, Body);
+Wares = lerp(Wares, float3(0.13, 0.105, 0.075), step(0.93, Jar.y));
+float3 Inside = lerp(float3(0.060, 0.053, 0.042), Wares, Mid * Fine) * saturate(0.30 + Shelf.y * 0.28);
+float2 Desk = Q + Slide * 0.45;
+float Counter = step(Desk.y, 0.94) * step(R4, 0.8);
+float3 Desktop = (R3 < 0.5 ? float3(0.105, 0.062, 0.034) : float3(0.040, 0.085, 0.095)) * lerp(0.75, 1.0, step(0.03, abs(frac(Desk.x / 0.7) - 0.5) * 0.7 - 0.31 + 0.03));
+Inside = lerp(Inside, lerp(Desktop * saturate(0.35 + Desk.y * 0.45), float3(0.20, 0.17, 0.13), step(0.885, Desk.y)), Counter);
 Behind = lerp(Behind, lerp(Steel, Inside, ShopOpen), Shop);
 Clear = lerp(Clear, ShopOpen, Shop);
 BackRough = lerp(BackRough, lerp(0.48, 0.75, ShopOpen), Shop);
@@ -279,16 +291,16 @@ return normalize(lerp(W, SideN, Flat * Side * (1.0 - Front) * Mid));
 # x roughness, y ambient occlusion, z specular.
 FACADE_SURFACE = FACADE + "return float3(clamp(Rough, 0.05, 1.0), saturate(Occ), lerp(0.42, 0.55, Glass));"
 
-# Lamps after dark, in candela a square metre: a lit room is 6 to 30, an open shop up to 45. Day is 0 at midnight and 0.5 at noon.
+# Lamps after dark, in candela a square metre: a lit room is 2 to 9, an open shop 1 to 12: more would only be white in the eye of a night street. Day is 0 at midnight and 0.5 at noon.
 FACADE_LIGHT = FACADE + """
 float Dusk = smoothstep(0.235, 0.285, abs(Day - 0.5));
 float Late = saturate((abs(Day - 0.5) - 0.43) / 0.05);
 float Share = lerp(lerp(0.58, 0.16, Late), lerp(0.40, 0.03, Late), Office);
 float3 Lamp = R4 < 0.45 ? float3(1.0, 0.60, 0.27) : R4 < 0.85 ? float3(0.80, 0.90, 1.0) : float3(1.0, 0.80, 0.52);
-float Bright = lerp(6.0, 28.0, R3 * R3) * step(R, Share);
+float Bright = lerp(2.0, 9.0, R3 * R3) * step(R, Share);
 float Fall = saturate(0.45 + 0.35 * (Q.y - Sill));
 float3 Rooms = Lamp * Bright * Fall * lerp(float3(1.0, 1.0, 1.0), Cloth * 2.2, Curtain) * (1.0 - Shop);
-float3 Shops = lerp(float3(1.0, 0.90, 0.75), float3(0.85, 0.94, 1.0), step(0.5, R4)) * (2.5 + 900.0 * min(dot(Inside, float3(0.33, 0.34, 0.33)), 0.05)) * lerp(float3(1.0, 1.0, 1.0), Inside / max(dot(Inside, float3(0.33, 0.34, 0.33)), 0.004), 0.55) * Shop;
+float3 Shops = lerp(float3(1.0, 0.90, 0.75), float3(0.85, 0.94, 1.0), step(0.5, R4)) * (0.8 + 220.0 * min(dot(Inside, float3(0.33, 0.34, 0.33)), 0.05)) * lerp(float3(1.0, 1.0, 1.0), Inside / max(dot(Inside, float3(0.33, 0.34, 0.33)), 0.004), 0.85) * Shop;
 return (Rooms + Shops) * Lit * Dusk;
 """
 
@@ -311,11 +323,19 @@ float3 C = Base * lerp(float3(1.0, 1.0, 1.0), Pattern, 0.9 - 0.65 * Grass - 0.40
 float Rough = 0.93, Bump = 1.0;
 
 // Bare earth: trodden pale ways, damp dark hollows, weeds where nobody walks, specks of brick and leaf.
-float Weeds = saturate((NA * 0.6 + NC * 0.5 - 0.47) * 5.0) * Soil;
-C *= lerp(1.0, 0.44, Soil) * lerp(1.0, 0.78, saturate(Walk + Kerb));
+float Weeds = saturate((NA * 0.6 + NC * 0.5 - 0.62) * 4.0) * Soil;
+C = lerp(C, dot(C, float3(0.3, 0.6, 0.1)) * float3(1.06, 0.99, 0.90), Soil * 0.45);
+C *= lerp(1.0, 0.66, Soil) * lerp(1.0, 0.78, saturate(Walk + Kerb));
 C = lerp(C, C * float3(0.58, 0.55, 0.52), Soil * saturate((0.42 - NB) * 3.5));
-float3 Green = lerp(float3(0.030, 0.045, 0.016), float3(0.050, 0.068, 0.020), NC) * (0.62 + 0.5 * NB);
-C = lerp(C, Green, Weeds * 0.85);
+float3 Green = lerp(float3(0.034, 0.044, 0.018), float3(0.056, 0.066, 0.028), NC) * (0.70 + 0.5 * NB);
+C = lerp(C, Green, Weeds * 0.60);
+// Between houses and streets people have laid cement and brick for generations: worn slabs with ragged edges, joints and dust, never a whole floor.
+float Laid = saturate((NA * 0.75 + NB * 0.25 - 0.50) * 7.0) * Soil * step(0.9, abs(N.z)) * step(50.0, Water);
+float2 Slab = frac(P.xy * 0.01 / float2(1.9, 2.3)) - 0.5;
+float Seam = saturate((0.012 - (0.5 - max(abs(Slab.x), abs(Slab.y)))) / max(Px * 0.5, 0.004) + 0.5) * Near;
+float3 Cement = float3(0.132, 0.125, 0.112) * (0.74 + 0.42 * NC) * lerp(1.0, 0.72, saturate(NB * 1.8 - 0.8)) * lerp(float3(1.0, 1.0, 1.0), Pattern, 0.22);
+C = lerp(C, lerp(Cement, Cement * 0.45, Seam), Laid * 0.88);
+Bump *= lerp(1.0, 0.45, Laid);
 // Grass: tufts, yellow where dry, earth where worn through.
 float Worn = saturate((0.40 - (NA * 0.5 + NB * 0.5)) * 7.0) * Grass;
 float2 Tuft = P.xy * 0.11;
@@ -399,37 +419,46 @@ return normalize(TT * Relief.x + BB * Relief.y + N);
 # ------------------------------------------------------------------ water
 
 # The Hooghly and the canal. Waves of many lengths drift with the stream; each fades out before it is smaller than a pixel and what is lost
-# goes into the roughness, so far water stays a soft mirror of the sky instead of sparkling. Depth is 0 at the shore.
+# goes into the roughness, so far water stays a soft mirror of the sky instead of sparkling. Depth is 0 at the shore. The lines of the waves
+# are bent by slow curves, never by the noise texture: its grain would tear them into spots. Gusts leave broad ruffled and smooth lanes.
 WATER = f"""
 float2 Q = P.xy * 0.01;
 float Px = max(length(fwidth(Q)), 0.002);
 float NA = {spread("Noise.x")}, NB = {spread("Noise.y")};
-float2 Warp = Q + (float2(NA, NB) - 0.5) * 3.0;
+float2 Warp = Q + float2(sin(Q.y * 0.21 + Time * 0.10) + 0.45 * sin(Q.y * 0.83 + Q.x * 0.31), sin(Q.x * 0.17 - Time * 0.08) + 0.45 * sin(Q.x * 0.71 - Q.y * 0.43)) * 0.55;
 float Shore = saturate(Depth / 0.9);
+float Gust = 0.5 + 0.5 * sin(Q.x * 0.043 + 1.7 * sin(Q.y * 0.027 + Time * 0.02)) * sin(Q.y * 0.061 - 1.3 * sin(Q.x * 0.019));
 float2 G = float2(0.0, 0.0);
 float Lost = 0.0, Keep = 0.0;
 """
-for angle, size, height, speed in ((-1.45, 11.0, 0.018, 0.9), (-1.05, 5.3, 0.024, 1.3), (-2.05, 3.1, 0.026, 1.7), (-0.35, 1.7, 0.028, 2.2), (-2.6, 0.93, 0.030, 2.9), (-1.3, 0.47, 0.034, 3.8), (0.4, 0.26, 0.034, 4.9)):
-    import math
+WAVES = ((-1.45, 11.0, 0.020, 0.9), (-1.05, 5.3, 0.030, 1.3), (-2.05, 3.1, 0.036, 1.7), (-0.75, 2.2, 0.038, 2.0), (-1.75, 1.55, 0.042, 2.3), (-0.35, 1.07, 0.044, 2.7),
+         (-2.6, 0.73, 0.046, 3.1), (-1.25, 0.49, 0.048, 3.8), (0.4, 0.33, 0.044, 4.6), (-1.95, 0.21, 0.040, 5.6))
+for angle, size, height, speed in WAVES:
     x, y, k = math.cos(angle), math.sin(angle), 6.28318 / size
     WATER += (f"Keep = saturate({size * 0.42:.3f} / Px - 1.0);\nG += float2({x:.4f}, {y:.4f}) * cos(dot(Warp, float2({x:.4f}, {y:.4f})) * {k:.4f} - Time * {speed}) * {height} * Keep;\n"
               f"Lost += {height ** 2 * 0.5:.6f} * (1.0 - Keep * Keep);\n")
 WATER += """
-float Calm = lerp(0.35, 1.0, Shore) * lerp(0.55, 1.25, NA);
+float Calm = lerp(0.30, 1.0, Shore) * lerp(0.50, 1.20, Gust) * lerp(0.90, 1.10, NA);
 G *= Calm;
+Lost *= Calm * Calm;
 """
 
 WATER_NORMAL = WATER + "return normalize(float3(-G, 1.0));"
-# Silt-brown; paler and warmer over the shallows; a thin broken line of foam and scum where it touches the bank; streaks of the stream.
+# Silt-brown; paler and warmer over the shallows; a thin broken line of foam and scum where it touches the bank.
 WATER_COLOUR = WATER + """
-float Streak = saturate((NB - 0.55) * 3.0);
-float3 C = lerp(float3(0.062, 0.049, 0.030), float3(0.088, 0.069, 0.042), NA);
+float3 C = lerp(float3(0.058, 0.047, 0.029), float3(0.080, 0.064, 0.039), saturate(Gust * 0.8 + NA * 0.2));
 C = lerp(C, float3(0.120, 0.095, 0.062), (1.0 - Shore) * 0.7);
 float Lap = 0.05 + 0.03 * sin(Time * 0.9 + NA * 9.0);
 float Foam = saturate(1.0 - abs(Depth - Lap) / (0.045 + Px * 0.3)) * saturate(NB * 1.8 - 0.25) * saturate(1.5 - Px * 2.0);
-return lerp(C, float3(0.40, 0.37, 0.30), Foam * 0.34) * (1.0 + 0.10 * Streak);
+return lerp(C, float3(0.40, 0.37, 0.30), Foam * 0.34);
 """
-WATER_ROUGH = WATER + "return clamp(sqrt(0.055 * 0.055 + Lost * 1.4) + 0.05 * (1.0 - Shore), 0.05, 0.34);"
+WATER_ROUGH = WATER + "return clamp(pow(0.00001 + Lost, 0.25) + 0.05 * (1.0 - Shore), 0.05, 0.36);"
+
+
+# ------------------------------------------------------------------ leaves
+
+# No two trees of a street are the same green: some are dusty, some freshly in leaf.
+LEAF_TINT = "return Colour * lerp(float3(0.92, 0.80, 0.84), float3(1.02, 1.05, 0.88), frac(Own * 7.31)) * lerp(0.78, 1.08, Own);"
 
 
 def build_nodes():
@@ -447,6 +476,10 @@ def build_nodes():
         "FacadeLight": (FACADE_LIGHT, 3, wall),
         "Project": pw_shaders.NODES["Project"],
         "PlaneUv": ("return (P.xy + P.z * float2(0.83, 0.61)) * 0.01 / Metres;", 2, dict(P=3, Metres=1)),
+        "PropColour": pw_shaders.NODES["PropColour"],
+        "PropRoughness": pw_shaders.NODES["PropRoughness"],
+        "LeafGlow": pw_shaders.NODES["LeafGlow"],
+        "LeafTint": (LEAF_TINT, 3, dict(Colour=3, Own=1)),
         "Join3": ("return float3(A, B, C);", 3, dict(A=1, B=1, C=1)),
         "Join2": ("return float2(A, B);", 2, dict(A=1, B=1)),
         "GroundColour": (GROUND_COLOUR, 3, ground),

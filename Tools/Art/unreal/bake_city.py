@@ -4,6 +4,7 @@
   M_PW_CityGround      soil, grass, asphalt, footpath, concrete with scanned textures: MI_city_{soil,road,footpath,concrete}
   M_PW_CityGroundFar   the same ground without textures, for everything beyond the near tiles
   M_PW_CityWater       the river, the canal and the ponds
+  M_PW_CityFoliage     leaves of the trees; MI_trees_*_leaf of bake_kit.py move from M_PW_Foliage to it
 
 Runs inside Unreal's Python, in a commandlet that can compile shaders (one line; the project path is the worktree's):
   UnrealEditor-Cmd.exe "<project>.uproject" -run=pythonscript -script="<repo>/Tools/Art/unreal/bake_city.py" -AllowCommandletRendering
@@ -154,11 +155,50 @@ def water(g):
     g.to(g.scalar("Specular", 0.255, -500, 800), "", MP.MP_SPECULAR)  # water reflects 2 % straight on
 
 
-def build(name, graph):
+# In small mips the gaps between leaves close, and a card would show as one giant leaf. A sharper mip and an edge that changes from frame to
+# frame let the picture's temporal filter find the gaps again. Not in city_shaders.NODES: it needs Unreal's own view and pixel.
+LEAF_MASK = ("float Turn = frac(52.9829189 * frac(dot(floor(Parameters.SvPosition.xy) + 5.588238 * float(View.StateFrameIndexMod8), float2(0.06711056, 0.00583715))));\n"
+             "return A + (Turn - 0.5) * 0.62;")
+LEAVES = ("trees_rain_leaf", "trees_krishna_leaf", "trees_banyan_leaf", "trees_palm_leaf")
+
+
+def foliage(g):
+    mpc = pm.build_weather_collection()
+    maps = {s: texture("prop_trees_rain", s) for s in ("BC", "N", "ORMH")}
+    bc = g.texture("BaseColour", maps["BC"], ST.SAMPLERTYPE_COLOR, -1500, -300)
+    no = g.texture("Normal", maps["N"], ST.SAMPLERTYPE_NORMAL, -1500, 0)
+    orm = g.texture("ORMH", maps["ORMH"], ST.SAMPLERTYPE_LINEAR_COLOR, -1500, 300)
+    for n in (bc, no):
+        n.set_editor_properties(dict(mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_BIAS, const_mip_value=-1))
+    wet = g.times(g.weather(mpc, "Wetness", -1500, 640), g.scalar("WetResponse", 1.0, -1500, 760, "Weather"), -1150, 640)
+    colour = g.custom("PropColour", {
+        "BC": (bc, "RGBA"), "Tint": (g.vector("Tint", (1.0, 1.0, 1.0, 1.0), -1500, -520), ""), "Rough": (orm, "G"),
+        "Metal": (orm, "B"), "Wet": (wet, "")}, -900, -300)
+    own = g.node(unreal.MaterialExpressionPerInstanceRandom, -900, -420)
+    g.to(g.custom("LeafTint", {"Colour": (colour, ""), "Own": (own, "")}, -500, -300), "", MP.MP_BASE_COLOR)
+    g.to(no, "RGB", MP.MP_NORMAL)
+    g.to(g.custom("PropRoughness", {
+        "Rough": (orm, "G"), "Bias": (g.scalar("RoughnessBias", 0.0, -1500, 540, lo=-0.5, hi=0.5), ""), "Wet": (wet, "")}, -700, 300), "", MP.MP_ROUGHNESS)
+    g.to(orm, "R", MP.MP_AMBIENT_OCCLUSION)
+    g.to(g.scalar("Specular", 0.18, -500, 420), "", MP.MP_SPECULAR)  # a whole card lies in one plane: with more it would flash like a sheet
+    pin = unreal.CustomInput()
+    pin.set_editor_property("input_name", "A")
+    mask = g.node(unreal.MaterialExpressionCustom, -700, 760, description="LeafMask", code=LEAF_MASK, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+    mask.set_editor_property("inputs", [pin])
+    g.wire(bc, "A", mask, "A")
+    g.to(mask, "", MP.MP_OPACITY_MASK)
+    glow = g.custom("LeafGlow", {"BC": (bc, "RGBA"), "Amount": (g.scalar("Translucency", 0.45, -1500, 880), "")}, -700, 560)
+    g.to(g.custom("LeafTint", {"Colour": (glow, ""), "Own": (own, "")}, -500, 560), "", MP.MP_SUBSURFACE_COLOR)
+
+
+def build(name, graph, leaves=False):
     m = pm.ensure(name, f"{pm.ROOT}/Materials", unreal.Material, unreal.MaterialFactoryNew())
     pm.MEL.delete_all_material_expressions(m)
     m.set_editor_properties(dict(tangent_space_normal=False, shading_model=unreal.MaterialShadingModel.MSM_DEFAULT_LIT,
                                  blend_mode=unreal.BlendMode.BLEND_OPAQUE, two_sided=False))
+    if leaves:
+        m.set_editor_properties(dict(tangent_space_normal=True, shading_model=unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE, two_sided=True, opacity_mask_clip_value=0.4,
+                                     blend_mode=unreal.BlendMode.BLEND_MASKED, used_with_instanced_static_meshes=True, used_with_nanite=True))
     graph(pm.Graph(m))
     errors = list(pm.MEL.recompile_material(m) or [])
     if errors:
@@ -174,6 +214,17 @@ def main():
     master = build("M_PW_CityGround", ground(True))
     build("M_PW_CityGroundFar", ground(False))
     build("M_PW_CityWater", water)
+    leaves = build("M_PW_CityFoliage", foliage, True)
+    for ident in LEAVES:
+        path = f"{pm.ROOT}/Surfaces/MI_{ident}"
+        mi = unreal.EditorAssetLibrary.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+        if mi is None:
+            raise RuntimeError(f"{path} is missing: run bake_kit.py for the family trees first")
+        pm.MEL.set_material_instance_parent(mi, leaves)  # its textures and values stay
+        pm.MEL.set_material_instance_scalar_parameter_value(mi, "Translucency", 0.45)
+        pm.MEL.update_material_instance(mi)
+        pm.save(mi)
+        pm.log("city leaves", ident)
     for ident, (name, metres) in GROUND.items():
         wanted = {"set": "", "scalars": {"TileMetres": metres}, "vectors": {"Mean": city_shaders.MEANS[name]}}
         pm.build_instance(ident, wanted, master, {})
