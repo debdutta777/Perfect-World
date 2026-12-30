@@ -10,14 +10,18 @@
 | **[C]** | Computed by `Tools/Classes/class_growth_check.py`, which can be run again |
 | **canon** | An existing document or the present code says it |
 
+**Revised 2026-12-30** after the owner's answers: classes count fully in the entrance examination, and a defeat in the Tower costs days, levels and gear. **Revised again the same day** to fit the owner's record, floor 21 as the highest human floor when the player begins: floors ask for more levels, work has a ceiling, and grade S comes later. The same day the fourteen realms of [FOURTEEN_REALMS.md](FOURTEEN_REALMS.md) were worked in: 4.3, 4.6, 6.1, 6.2, 6.4 and 7.2. **A last revision that day** made the climb above the Wall about twice as quick, so 4.3 to 4.5 were computed again, and took back what the paper check of the examination had promised too much (4.2a).
+
 ## 1. In short
 
 - **[O]** At 18, on one day, the whole nation awakens. Each person receives a **class** and a **status window**. The endless Tower is the main way to grow strongly.
 - **24 starting classes in six families.** Seven are mage-engineers. The others are fighters, healers, scouts, scholars and leaders. Each has a real job outside the Tower.
 - The awakening offers **three classes that fit the life you lived, plus the one you wished for**. You choose. Any of the 24 can always be chosen, and none is a bad result.
+- **[O] Full class powers count in the entrance examination,** so all classes have to be equal in it (section 4.2a).
+- **[O] A defeat in the Tower takes levels and drops gear,** more the higher you fall. Both can be won back (section 4.7a).
 - **Your level has no upper limit, and it belongs to you, not to one class.** Levels raise the six power dimensions the game already has. The grades F to S and their ten stages stay as the certified scale.
-- **New power comes early and often:** a technique on floor 1, the first road on floor 10, a fourth skill on floor 20, the third skill's great form on floor 50.
-- A dedicated climber reaches grade S in about a year and a half of game time, a person who never enters the Tower in about three years, and somebody who only trains, as in the old rules, in more than seven [C].
+- **New power comes early and often:** a technique on floor 1, the first road on floor 10, a fourth skill on floor 20, a great step for beating the Wall at 21, the third skill's great form on floor 30.
+- With the price of defeat counted, a dedicated average climber reaches grade S in about two years of game time and one with a job or studies in not quite three, both at about level 103. Somebody who never enters the Tower needs nearly seven, and somebody who only trains, as in the old rules, more than seven [C]. **On the player's first day the best crews on Earth stand at about level 32 [C].**
 - The status window is **your own new sense, drawn as a stitched cloth-bound page**. It never speaks, gives orders or hands out quests. Other people cannot see yours.
 
 ## 2. Classes
@@ -55,8 +59,8 @@ Families have no rank. Each has its own edge stitch in the window (section 6.3),
 
 | Road | 1 | 2 | 3 | 4 | 5 |
 |---|---:|---:|---:|---:|---:|
-| Opens with this boss floor | 10 | 20 | 50 | 80 | 150 |
-| or, if it comes first, at this level reached in any way | 10 | 15 | 30 | 45 | 80 |
+| Opens with this boss floor | 10 | 20 | 30 | 40 | 60 |
+| or, if it comes first, at this level reached in any way | 10 | 30 | 60 | 80 | 120 |
 
 #### Karigar: seven kinds of mage-engineer
 
@@ -292,6 +296,7 @@ Four rules make this work, and `ENDLESS_TOWER.md` section 5.1 uses the same ones
 2. **A boss cannot be frozen.** Stopping effects do not stop a boss. They fill its balance bar. When the bar is full, the boss staggers for 60 ticks and then cannot be stopped for 500 ticks. That is at most 10.7% of a fight, for any team [C]. Attacks that may be interrupted are marked in the boss's data.
 3. **Boss bulk counts skills.** Bosses take 80 thousandths of raw damage once classes exist. The first test build has no classes and uses 150.
 4. **The limits:** every class alone between 150 and 300 seconds, and the slowest at most 1.6 times the quickest. Today's paper: 173 to 232 seconds, 1.34 times [C]. The script fails if a change breaks this.
+5. **Long reach is paid for in time, not in safety.** The table gives every class the same 35% of striking time. Really a class that stands far off strikes more often. With 30% at one or two metres and 45% from ten metres on, the times run from 167 s (Tirandaz) to 235 s (Splintwright), 1.40 times, still inside the limits [C]. The shares are guesses. So the tests of SP-6a, SP-13 and ET-5 measure two things more for each class: **how much of the fight it really strikes, and how much damage it takes.** A far class that takes less than two thirds of what a close one takes gets a boss move that reaches it, not less damage.
 
 ### 2.4b Three first classes that must not feel alike
 
@@ -386,7 +391,7 @@ Each level gives **36 points fixed by the class and 12 placed by the player**. T
 | **Monsoon Runner** | `class.deed.monsoon_runner` | Bring medicine or people through on three flood days | Speed on water, carrying others, lightning at the heels |
 | **Open Hand** | `class.deed.open_hand` | Still ten Tower bosses at your height, breaking none of them | Turns the enemy's own force back; never needs a weapon |
 | **Chhayamiti** (CHHAH-yah-mi-ti, shadow measure) | `class.deed.chhayamiti` | Measure one place's shadow at noon on four dates spread over a year | Fights with shadows cast by a sun only you control |
-| **Second Morning** | `class.deed.second_morning` | Lose to the same boss at your height on seven different days, then beat it | Rises once in each fight, stronger |
+| **Second Morning** | `class.deed.second_morning` | Lose to the same boss at your height three times, pay the full price each time, then beat it | Rises once in each fight, stronger |
 | **Hundred Trades** | `class.deed.hundred_trades` | Reach full mastery in five classes (section 3.5: twenty blocks of real work in each) | Two borrowed signature skills, changed at each landing |
 | **Unwritten** | `class.deed.unwritten` | Reach level 40 without ever choosing a class | Builds its own three skills from parts |
 
@@ -444,7 +449,7 @@ The lives are invented by the script and are not measured players. **The same ch
 | 450 to 599 | **Within reach** | Signature skill 1 starts at rank 2 |
 | below 450 | **New ground** | Rank 1, and 10% more experience until level 10 |
 
-That is the whole effect of fit.
+That is the whole effect of fit. In the ten days before the examination everybody can train all three signature skills to rank 3 (`STORY_AND_AWAKENING.md` 2.5). Ranks earned there cost no skill points and stay. So a close fit saves two evenings and buys no marks.
 
 **The first act.** At the reveal every class does one small, harmless thing at once: Bastukar steadies a rocking bench, Ispatkar straightens a bent key, Tanabana makes a thread stand up, Sluicewright stops a dripping tap, Taritkar lights a dead lamp, Splintwright eases a stiff wrist, Gatikar spins a still wheel, Lathi Hand catches a falling pole, Dhalbahak holds a slammed door, Kushtigir lifts a full steel desk, Ribbonblade writes a name in the air with a paper strip, Pulsekeeper hears the heart of the person beside them, Bheshajbid names a leaf by its smell, Krishibid wakes a dry seed, Tirandaz throws a cap onto a far hook, Nakshabid points north with closed eyes, Roofrunner lands without a sound, Ganitbid knows where a rolling ball will stop, Rasayanbid turns tea clear and back, Meghbid moves the curtain, Alokbid bends a sunbeam round a corner, Taalkar brings forty tapping feet into one beat, Sanchalak clears a crowded door with one hand, Madhyastha makes a loud room easy to talk in.
 
@@ -465,7 +470,7 @@ The one ability the awakening grants today (Steady Hold, Fine Heat and the other
 | **Trial** | Change freely until level 5, or until seven days after the Tower first opened to you, whichever comes later. The ten days before the examination therefore never use up the trial |
 | **Turning** | Later, at a Tower landing or a National Gate Authority office: two hours, no fee, at most once in 30 days |
 | **New class** | Same level, same strength, new skills. Its sheet has all the points of your level at once |
-| **Mastery** | One step for every two two-hour blocks, spent on Tower floors at your height (repeats count) or in assessed work of that class. Skill ranks cannot pass the step reached, and the roads you have already opened come back at steps 2, 4, 6, 8 and 10 |
+| **Mastery** | One step for every two two-hour blocks, spent on Tower floors at your height (repeats count for mastery, never for experience) or in assessed work of that class. Skill ranks cannot pass the step reached, and the roads you have already opened come back at steps 2, 4, 6, 8 and 10 |
 | **How long** | 20 blocks: about 2 weeks for somebody who climbs or works all week, 4 weeks at half that [C] |
 | **First class** | Never waits for mastery. Only the level counts |
 | **Old class** | Sleeps with its mastery, ranks and roads. Turning back costs nothing to relearn |
@@ -483,7 +488,7 @@ So a wrong choice costs some evenings, never a life. *(The first draft started a
 |---|---|---|---|
 | **Life** (canon) | six attributes 10 to 100: Body, Agility, Intelligence, Perception, Willpower, Charisma; ten skills | ordinary life | as today |
 | **Practice** (canon) | six power dimensions, trained rating 0 to 1000 | training | daily and weekly ceilings as today |
-| **Level** (new) | one level for each person, kept through every change of class and also with "Class open" | Tower, assessed works, commissions | none |
+| **Level** (new) | one level for each person, kept through every change of class and also with "Class open". **Lost in part by a defeat in the Tower [O]** | Tower, assessed works, commissions | none |
 | **Class sheet** (new) | mastery, skill ranks, dimension points, roads | the level, and use of that class | mastery ends at ten steps |
 | **Grade** (canon) | F to S, ten stages | rating **and** an assessment | S is the top grade; the level goes on |
 
@@ -511,36 +516,66 @@ So a wrong choice costs some evenings, never a life. *(The first draft started a
 - **Life counts.** Each skill names one attribute, which adds up to 10%: `(attribute - 10) * 100 / 90` thousandths.
 - **Tattva affinity changes cost, never strength:** charge cost x (1000 - 4 x affinity%), at most 20% off. Canon says affinity changes the method and never the ceiling.
 - Whole numbers only, 64-bit in between, rounded down once at the end.
-- **None of this enters the examination.** It keeps today's `Tower.*` rules: the hall's standard tools and strikes, the same for everybody. Class, level, skills, fit and gear change nothing there, so no reveal can decide a once-in-a-life result. The class shows only in the picture: the colour of a spark, the way the hands move. What does count is the **preparation of the ten days**, which today gives a starting reserve from 4 to 10 and is open to every origin and every class. **[?]** The owner may prefer that classes count; what that would need is in `STORY_POWERS_ORDERS.md`.
+- **In the entrance examination full class powers count [O],** with everybody at level 1. See 4.2a.
 - **The ten days between awakening and examination give no experience to anybody.** People learn to use what they have. This keeps the owner's fair chance, and the Tower's door is shut until the morning after, as the other two documents propose.
 
+### 4.2a The class in the entrance examination
+
+**[O]** Full class powers count. The whole rule stands in `STORY_AND_AWAKENING.md` section 2.6a. What a class designer has to know:
+
+- **What sits:** basic attack, passive, three signature skills at rank 1 to 3, First Gift, the plain first tool. No level, no own gear, no fit, no roads or techniques.
+- **Force, shelter and hold count the same.** They are the three number columns of section 2.4: damage, protection, control. *Returned force* (2.4a) is only for fights against a boss; in the examination a healer's shelter counts as shelter.
+- **Enough is enough.** A task needs 240,000 of useful work in 45 seconds. With four openings in ten used, the 24 classes do 451,000 (Tirandaz) to 490,000 (Gatikar) [C]. More gives no more marks. **This shows only that there is room for everybody.** It says nothing about whether two classes earn the same, because it counts every kind of work alike. Only the bots can show that.
+- **The limit:** at equal play the best and the worst class lie within **1.5% of the score**, each class reaches the top score on at least two of three routes a floor, and without a blow. **Those two are named to the candidate before the floor starts;** on the third a class may lose up to 5%. Bots of five levels of play prove it, 1,000 whole examinations for each class and level, before anybody may sit with that class.
+- **Every class needs an answer to all three kinds of task.** On paper: Tirandaz shelters by pinning a rope line and holding the danger away; Pulsekeeper uses force by breaking a rhythm; Dhalbahak holds by standing where nobody can pass. A class that can only do one kind well fails the bot test and is changed, not the test.
+- **A change to a skill's numbers after release runs the examination test again** as well as the boss test.
+
 ### 4.3 Experience
+
+In the story a level is **one more turn in the strand** that ties you to your world, laid by the weight the Tower puts on you. A fall pulls out the newest turns; they are laid again more quickly, because the fibre remembers. The numbers need no story:
 
 | | Formula |
 |---|---|
 | Needed from level L to L + 1 | `150 + 46 L` |
-| Level a Tower floor is made for | `par(n) = (n + 1) / 2`, two floors a level |
-| First clear of floor n, each person | `80 + 21 par(n)`; a tier boss (every tenth floor) pays three times |
-| Mastery mark | a tenth of the floor, once |
+| Level a Tower floor is made for, `par(n)` | floors 1 to 10: `n`. Floors 11 to 20: `2n - 10`. **Floor 21 and up: `2n`**, so 42 at the Wall and 200 at floor 100 |
+| The yardstick of a floor's pay, `D(n)`: about what lies between this floor and the next | `150 + 46 par(n)`, once on floors 1 to 10, twice from floor 11. A round sum for setting pay, not the exact need |
+| First clear of a floor's boss, each person | 50% of `D(n)`; 40% from floor 21. A tier boss (every tenth floor) pays twice, **the Wall three times** |
+| First clear of a side way, each person | 20%, 17% or 14% of `D(n)` on floors 1 to 10, 11 to 20 and 21, where there are 3, 5 and 6 of them. **From floor 22: two, each 70%** |
+| First try on a floor no human has beaten | one scouting visit, which pays nothing (`ENDLESS_TOWER.md` 3.6) |
+| More than four people | They share what four would get (`ENDLESS_TOWER.md` 2.3) |
+| Mastery mark | a tenth of the boss, once |
 | Floor above your level | +5% for each level, at most +50% |
 | Floor below your level | full pay for the first level below, then -10% for each level, at least 10% remains |
-| Repeating a cleared floor | a fifth, three times for one floor, then nothing |
-| Failed attempt | nothing gained, nothing taken |
-| Assessed work, two hours | `10 + 3 L / 2`, at most eight a week |
+| Repeating a cleared floor or way | nothing |
+| **Defeat in the Tower [O]** | nothing gained; levels lost by the table in `ENDLESS_TOWER.md` 2.4, and all progress inside the present level. The third fall in a row takes no level, if the two before it did |
+| **While below your highest level** | one cleared floor or way, made for at most ten levels below you, or four assessed work blocks, give **one lost level back**. A way or floor new to you also pays its experience. Work pays experience again at your highest level |
+| Bonus for a floor above your level | reckoned from your highest level, so falling never pays |
+| Assessed work, two hours | `10 + 3 L / 2`, at most eight a week, **up to twenty levels, ten floors, behind the world's height** and always up to level 30. The world's height is the floor that five nations hold (`ENDLESS_TOWER.md` 3.8). Winning lost levels back is not held by it |
 
 **Experience is paid for the floor, equally to everybody in the party who took part.** Nothing is paid for a kill. A healer who kept people standing, a mediator who ended a fight and an engineer who opened the way get the same as the one who struck last. Farming weak monsters pays nothing.
 
-| Level | Needed | Two floors pay, with their share of the boss bonus | Rating from class points at even play |
-|---:|---:|---:|---:|
-| 1 | 196 | 242 | 60 |
-| 10 | 610 | 696 | 141 |
-| 25 | 1,300 | 1,452 | 276 |
-| 50 | 2,450 | 2,712 | 501 |
-| 85 | 4,060 | 4,476 | 816 |
-| 100 | 4,750 | 5,232 | 951 |
-| 300 | 13,950 | 15,312 | 2,751 |
+| Floor | Made for level | Boss pays | Each side way | All of it together | Yardstick `D(n)` | Exactly needed to the next floor's level |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 98 | 39 | 215 | 196 | 196 |
+| 10 | 10 | 610 | 122 | 976 | 610 | **1,266** |
+| 15 | 20 | 1,070 | 363 | 2,885 | 2,140 | 2,186 |
+| 20 | 30 | 3,060 | 520 | 5,660 | 3,060 | **21,396**, the Wall |
+| **21** | 42 | 4,995 | 582 | 8,487 | 4,164 | 4,210 |
+| 25 | 50 | 1,960 | 3,430 | 8,820 | 4,900 | 4,946 |
+| 30 | 60 | 4,656 | 4,074 | 12,804 | 5,820 | 5,866 |
+| 50 | 100 | 7,600 | 6,650 | 20,900 | 9,500 | 9,546 |
+| 100 | 200 | 14,960 | 13,090 | 41,140 | 18,700 | 18,746 |
 
-All [C]. Two floors pay 10 to 23% more than a level needs. **So a climber who simply goes up runs ahead of the Tower:** in the model two to three levels ahead for an all-in climber and three to four for a mixed life, from floor 20 on [C]. Two levels ahead means hitting about a third harder than the floor expects. That is on purpose. The first draft kept climbers one level behind at every door, which is a treadmill and not a power fantasy. The class split alone moves the rating by 6% between classes at level 10 and 10% at level 100.
+| Level | Needed for the next | Rating from class points at even play |
+|---:|---:|---:|
+| 1 | 196 | 60 |
+| 10 | 610 | 141 |
+| 25 | 1,300 | 276 |
+| 50 | 2,450 | 501 |
+| 100 | 4,750 | 951 |
+| 300 | 13,950 | 2,751 |
+
+All [C]. The model climbs by the exact need, level by level. Up to floor 20 an ordinary floor walked in full pays 1.1 to 1.35 times the yardstick; floor 10 pays about three quarters of the step to 11, and nothing pays for the step to the Wall. From floor 22 on the boss and one side way pay 1.1 times, both ways 1.8 times. **So careful climbers stand level with each new boss and nobody runs far ahead for nothing.** The strength of a climber is felt behind them, not in front: five floors down, a boss that took four minutes falls in one. Only at the Wall is every climber too weak at first, by about ten levels. The class split alone moves the rating by 6% between classes at level 10 and 10% at level 100.
 
 ### 4.4 Grades and stages
 
@@ -548,16 +583,20 @@ The thresholds, the average of the four best dimensions, the minimum for every d
 
 | Grade | Rating | Every dimension at least | Tower route: this boss floor, witnessed | Work route: assessed two-hour blocks first | Work route: then this, in your own field |
 |---|---:|---:|---:|---:|---|
-| E | 150 | 60 | 20 | 20 | a supervised work |
-| D | 300 | 120 | 60 | 120 | a commission of your own |
-| C | 450 | 180 | 90 | 280 | three kinds of work |
-| B | 600 | 250 | 120 | 500 | leading an audited project |
-| A | 750 | 330 | 160 | 800 | three hazard or work families |
-| S | 900 | 420 | 190 | 1,200 | a great work, judged internationally |
+| E | 150 | 60 | 10 | 20 | a supervised work |
+| D | 300 | 120 | 20 | 160 | a commission of your own |
+| C | 450 | 180 | 25 | 440 | three kinds of work |
+| B | 600 | 250 | 30 | 960 | leading an audited project |
+| A | 750 | 330 | 40 | 1,760 | three hazard or work families |
+| S | 900 | 420 | 50 | 2,800 | a great work, judged internationally |
 
 Both routes also ask for the withdrawal and rescue test of the National Gate Authority, because a licence is about other people's safety. Both also need 20 hours of practice or Tower time before E. The boss floors are those of `ENDLESS_TOWER.md` section 3.6.
 
-**Either route gives the same letter, and the licence says in which field:** "S, structures" or "S, field operations". This matters, because the same letter can stand for very different strength: in the model a person outside the Tower reaches S at about level 46 and a climber at about level 99 [C]. **Leading or fighting in a Gate asks for the field licence and for a level** (`ENDLESS_TOWER.md` section 9.6). Nobody is sent to die for a letter, and nobody's letter is worth less.
+**The work route now asks for about twice as many blocks at the top.** Climbing became slower, and with the old numbers a workshop would have given the letter S before the Tower did. **Assessed Gate service counts as work.** That is how the members of the national crews hold A and S today although no human being has beaten floor 25.
+
+**Either route gives the same letter, and the licence says in which field:** "S, structures" or "S, field operations". This matters, because the same letter can stand for very different strength: in the model a climber reaches S at about level 103, and a person outside the Tower at about level 86, most of it only after the world's height has risen [C]. **Leading or fighting in a Gate asks for the field licence and for a level** (`ENDLESS_TOWER.md` section 9.6). Nobody is sent to die for a letter, and nobody's letter is worth less.
+
+**A lost level never takes a letter away.** The certificate says what was once shown. But fighting or leading in a Gate also asks for a level, and that is read on the day. A climber who has just fallen may have to wait.
 
 Grade S is competence, not fame (canon). Above it the public number is the **level**: "S, level 143".
 
@@ -567,20 +606,22 @@ Grade S is competence, not fame (canon). Above it the public number is the **lev
 
 | Way of living | E | D | C | B | A | S | After 14 years |
 |---|---|---|---|---|---|---|---|
-| **All in:** eight two-hour blocks in the Tower, two of work | 4 **6** 8 | 16 **19** 24 | 25 **30** 38 | 36 **44** 54 | 54 **63** 76 | 67 **78** 94 | level 774, floor 1,542 |
-| **Mixed:** four and four | 5 **6** 7 | 27 **30** 30 | 44 **49** 57 | 65 **71** 83 | 96 **105** 119 | 121 **131** 147 | level 460, floor 911 |
-| **Never enters the Tower:** eight blocks of work | 8 **10** 11 | 25 **25** 27 | 44 **46** 48 | 70 **71** 72 | 103 **103** 105 | 150 **150** 151 | level 201 |
-| **Old rules:** training only | 17 **19** 21 | 49 **51** 53 | 92 **94** 96 | 151 **153** 155 | 244 **246** 249 | 383 **387** 391 | level 1 |
+| **All in:** eight two-hour blocks in the Tower, two of work | 6 **7** 8 | 25 **32** 43 | 49 **62** 88 | 56 **70** 96 | 70 **84** 115 | 83 **98** 131 | level 346, floor 173 |
+| **Mixed:** four and four | 5 **7** 8 | 35 **37** 39 | 73 **89** 99 | 84 **102** 128 | 104 **122** 153 | 121 **144** 178 | level 286, floor 142 |
+| **Never enters the Tower:** eight blocks of work | 9 **10** 11 | 25 **26** 27 | 55 **55** 56 | 120 **120** 121 | 220 **220** 221 | 350 **350** 351 | level 201 |
+| **Old rules:** training only | 17 **19** 20 | 49 **51** 53 | 92 **94** 96 | 151 **153** 155 | 244 **247** 249 | 383 **387** 391 | level 1 |
 
-- All in, S comes at about level 99 and floor 190. The Tower document's separate estimate for the same life is 77 weeks.
-- **The Tower is the way of massive gain, as the owner asked:** five times faster to S than the old rules. Above S the gap widens: after 14 years an all-in climber stands at level 774 and a worker at 201.
-- **Falls count.** A lost visit costs its hours and, as in the Tower's rule, two nights without the Tower. A floor more than ten levels above a climber cannot be won at all. The first draft had neither.
-- **No repeats needed:** the simulated climbers were allowed new floors only, and all 200 of each kind reached S.
-- **Weak players too:** a separate run of 60 lives gave a climber who wins only one attempt in four at an even level. That climber still never fell behind, and reached S after about 244 weeks. The number that tells whether this is fun is not in the model.
-- S is therefore **common among people who keep at it for years**. Real players stop, and the model holds nobody back at the assessments beyond an 85% chance to pass. **[?] 3**
+- The two climbing rows are **average climbers** in a crew of four, with every ban, lost level and dropped piece counted. Careful and reckless ones, real hours, and the times to floors 5, 10, 21, 50 and 100 stand in `ENDLESS_TOWER.md` 2.4 and 3.7. Careful climbers need 90 and 136 weeks to S, reckless ones 304 and 218: all in, recklessness costs the most.
+- **Two quicker and two slower versions were tried before this one.** The owner's record sets the Wall; his wish that the realms are part of the game sets the pace above it (`ENDLESS_TOWER.md` 11.1).
+- **The Tower is still the way of massive gain, as the owner asked:** level 225 after five years all in, against 76 by work alone. Each tier from the Wall on makes a climber sixteen times as strong.
+- **The third row leans on a guess:** that five nations have beaten the Wall in about September 2045 and that work may then follow ten floors behind them, whether the player climbs or not.
+- **Falls count in full.** A lost visit costs its hours, then the ban, the levels and the gear. A floor more than ten levels above a climber cannot be won at all.
+- **Repeats only after a fall:** the simulated climbers went back to old floors only to win lost levels back.
+- **Weak players too:** a separate run of 200 lives gave a mixed climber who wins 45 of 100 even fights. They reach floor 14 in one year, 50 in about five and 100 in not quite ten, and wait at most 153 weeks for a new floor. The number that tells whether this is fun is not in the model.
+- S is therefore **reachable for everybody who keeps at it for years, and rare on the first day**. Real players stop, and the model holds nobody back at the assessments beyond an 85% chance to pass. **[?] 3**
 - **Equal worth is not equal level.** A person outside the Tower levels more slowly and reaches the same grades and class skills, and full standing in money, rankings, story and endings. The ten paths keep their equal tenth of the Country Level (canon).
 - **These are paper estimates.** They are to be thrown away and measured again as soon as floor 1 has been played by people.
-- What the model leaves out: school weeks, injuries, stories, the exact floors, player skill beyond one number, gear, and boredom. Times are for tuning, not promises.
+- What the model leaves out: school weeks, injuries, stories, the exact floors, player skill beyond one number, learning in the Echo Room, team mates, the bonus of good gear (only its loss is counted), and boredom. Times are for tuning, not promises.
 
 ### 4.6 Skill points, techniques and great steps
 
@@ -588,9 +629,10 @@ Grade S is competence, not fame (canon). Above it the public number is the **lev
 - A rank adds 2% to the skill's effect, 18% at rank 10, so that levels stay the measure of strength. Ranks 3, 5, 7 and 10 also open something you can see: a wider arc, a second pier, a longer line.
 - Five skills and a passive at rank 10 take 84 points, about level 85. Later points go to the skills of the road not taken. Every class sheet has the full points of your level.
 - "Suggest for me" places both kinds of points sensibly.
-- **What each floor boss gives is one table, `ENDLESS_TOWER.md` section 3.6.** In short: a technique on floors 1, 4 and 7, then on the fifth floor of every later tier, twelve by floor 100. The tier boss always gives a road or a great step.
+- **What each floor boss gives is one table, `ENDLESS_TOWER.md` section 3.6.** In short: a technique on floors 1, 4 and 7, then on the fifth floor of every later tier, twelve by floor 100. The tier boss always gives a road or a great step, and so does the Wall. Every side way gives something small.
 - **Techniques** are real moves or real changes to one: a pull, a dash, a counter, a second weapon mode, a small turret. Each offer is one of three. A skill holds two, exchanged freely at a landing.
 - **How many must be written.** Twelve offers of three need 14 techniques that a class can use: 6 for everybody, 4 for its family and 4 of its own. That is **30 for the first three classes, 54 for six and 126 for all 24.** The first draft's shared pool of 60 would have run dry after about seven floors. After the pool is used up, the fifth floor offers a second step of a technique already held.
+- **Guest techniques, above floor 100.** Each of the thirteen other realms can teach one technique, when its trust in the player is complete (`FOURTEEN_REALMS.md` 4.6). They stand outside the 14 above, take one of the two places a skill has, and never replace a class. A person who reaches that trust at a table, a stove or a workbench is taught as well. The other realms' own class styles are theirs: the player cannot choose them as a class.
 - **Great steps** make one skill larger in scale: from one foe, to a ring, to a wall, to a whole wave. The size grows, not the damage in the table. People on the work route take the same roads by level (section 2.3) and the same great steps through great works.
 
 ### 4.7 Equipment
@@ -604,11 +646,23 @@ Grade S is competence, not fame (canon). Above it the public number is the **lev
 | Two fittings | valve, spindle, lens, spring, gear | one small rule change each |
 | Field kit | three kinds of supplies | use in a floor |
 
+**The first tool.** On Awakening Day everybody gets the plain first tool of their class, grade F. It can never drop, be sold or be taken, and the examination lends its twin. It is why a climber who lost everything can still fight.
+
 - Gear has a grade F to S and a finish 0 to 10. **It counts as up to two extra levels** in the Tower, in Gates and in the Deep Realm, always inside the limit for that place, and nowhere else: not in the examination, on the Open Floor or in sport. One at finish 5, two at finish 10, averaged over main tool and coat and rounded down. One grade too low for you gives one level less, never under zero.
 - Gear works fully only up to one tier above the best floor you have cleared.
 - **Sources:** boss floors, makers' commissions, shops up to one grade below the best of the floor you have cleared, and gifts. The best finishes come only from **makers**, player or not. So makers matter to every climber.
 - **No real money buys gear, levels, points, classes, charge or chances.** There are no random boxes. In-game money buys ordinary goods only, up to the limit above.
 - Everyday clothes keep their look; gear looks can be hidden behind them. No sacred objects as gear.
+
+### 4.7a When gear drops, and when levels do
+
+**[O]** Equipment drops and levels are lost when a climber is defeated in the Tower. The table, what never drops and every way back stand in **`ENDLESS_TOWER.md` section 2.4 and nowhere else**. For the character sheet it means:
+
+- **Points sleep, they are not deleted.** A lost level puts its 12 free points, its 36 class points and its skill point to sleep, last placed first. They wake in the same places when the level returns. The window shows them in grey with a small knot.
+- **What was opened stays open:** roads, fourth skill, great steps, techniques, mastery, First Gift.
+- **Gear that hangs in the Tower** is shown on the Equipment page with its floor and the day the net crew brings it down.
+- **Makers matter more.** After every fall somebody needs a spare and a repaired finish. A climber who is also a maker can do both during the ban, and that work wins levels back.
+- **Nothing else in the game takes levels or gear:** not the practice hall, the examination, the Open Floor, sport, work, or a Gate.
 
 ### 4.8 Which old limits give way
 
@@ -622,7 +676,8 @@ Grade S is competence, not fame (canon). Above it the public number is the **lev
 | Retake after 30 days | `AWAKENED_GRADES.md` 4 | 7 days for all grades |
 | 20 supervised hours before E | same | Tower time on supervised floors counts |
 | Field assessments for grades | same | A witnessed boss floor **or** an assessed work, plus the withdrawal and rescue test |
-| Fades after 90 days without practice | same, 6 | Stays for practice. Class levels never fade |
+| Fades after 90 days without practice | same, 6 | Stays for practice. Class levels never fade with time. They can be lost by a defeat in the Tower **[O]** |
+| The examination knows no class (first draft of this document) | here, 4.2 | **Gives way [O].** Full class powers count, level and own gear do not |
 | Conduct read in the tutorial dungeon only | first draft of this document | Year and dungeon, equal bounded shares, as the owner decided on 9 December 2026 |
 | Exactly one ability for life | `Awakening.h` | The first gift stays single. Class skills are added |
 | Awakening at 16, in Class XI | many | 18, by the story document **[O]** |
@@ -641,13 +696,11 @@ Grade S is competence, not fame (canon). Above it the public number is the **lev
 
 In the game people call it the **Parichay** (পরিচয়, POH-ri-choy, "introduction, who one is") or simply "my window".
 
-This is what people in the game believe and teach. The hidden truth is in the story document and must not appear here.
+This is what people in the game believe and teach. It is complete without any secret. The realms do not change it: the sense reads the player's own strand and nothing else.
 
 After awakening, the body has a new sense for the five Tattvas in itself and close by. Raw, it feels like a hum with no words. On Awakening Day every student looks at the same printed **calibration page** while the sense wakes, and the mind learns to draw what it feels in that form. This is why everybody's window has the same layout, in the language they read best, and why the nation does it together. The Astra Research Institute designed the page; National Gate Authority instruments can print the same reading on paper; on Awakening Day everybody is handed such a slip.
 
-So the window is **a skill of reading oneself**. It has no voice, will, plan or owner. It never gives quests, orders, punishments or prizes, and it knows only what the person's own senses and records could know. What nobody can explain is why it already knows your name. The story uses that question.
-
-**How this fits the story's secret:** the sense is the person's own, and the page was designed by people. Both are true. What the sense is reading is the secret, and only `STORY_AND_AWAKENING.md` section 5.2 says it.
+So the window is **a skill of reading oneself**. It has no voice, will, plan or owner. It never gives quests, orders, punishments or prizes, and it knows only what the person's own senses and records could know. It knows your name because it is your own sense.
 
 A blind person's window comes as speech or touch. The game offers the same: every page can be read aloud.
 
@@ -655,13 +708,13 @@ A blind person's window comes as speech or touch. The game offers the same: ever
 
 | Page | Contents |
 |---|---|
-| **Status** | name, class, level and experience, grade and stage, Resolve, stamina, charge, six dimensions with practised and class parts, free points, best Tower floor, falls left today and the plumb |
+| **Status** | name, class, level and experience, grade and stage, Resolve, stamina, charge, six dimensions with practised and class parts, free points, best Tower floor, whether the Tower is open to you or until when it is shut, levels to win back, and the plumb |
 | **Class** | the class's words, passive, branches taken and to come, works, other classes, turning |
 | **Skills** | signature skills, First Gift, ranks, costs, times, slots |
-| **Equipment** | slots, comparison in plain words, looks |
+| **Equipment** | slots, comparison in plain words, looks, and what still hangs in the Tower and where |
 | **Party** | members' shared cards, roles, range, agreements |
 | **Life** | the six attributes and ten ordinary skills, in the same size and place of honour as the powers |
-| **Record** | how the awakening was decided and why, works, floors, deeds, licences |
+| **Record** | how the awakening was decided and why, works, floors, deeds, licences. **The board:** your nation's highest floor and our world's line among the fourteen. From the opening of floor 100, by autumn 2047, also standing with each realm in words, treaties with their dates, and guests |
 
 ### 6.3 Look
 
@@ -678,7 +731,7 @@ A blind person's window comes as speech or touch. The game offers the same: ever
 - **Full window:** a hold opens the complete page and **pauses the game**, like the phone. In a fight, only the glance opens, unless the pause menu is used.
 - The page unrolls in 200 ms. With reduced motion it simply appears. It never covers the centre 40% of the screen in the glance form and never moves the camera.
 - In third person the page is the same. Bystanders see only a person looking at an empty palm. At school this is a small joke and a small rudeness, like looking at a phone during talk.
-- **Over a Tower being** a small label shows name, level and state only while it is looked at. Over people nothing is ever shown.
+- **Over a Tower being** a small label shows name, level and state only while it is looked at. Over people nothing is ever shown, whichever world they come from.
 
 ### 6.5 Privacy
 
@@ -745,9 +798,9 @@ Sample person, invented: Class Bastukar, level 24. Rating 259 is grade E, stage 
 |                          | Perception   44 + 125 =  169 |                         |
 | Grade E, stage 8         | Coordination 50 + 340 =  390 | [!] 12 points to place  |
 | Rating 259 of 300 for D  |                              |                         |
-|                          |  shape of the six, drawn as  | Tower: best floor 46    |
-| First Gift: Shoring      |  a six-sided outline         | falls left today: 3     |
-|                          |                              | D: +41, boss 60 or work |
+|                          |  shape of the six, drawn as  | Tower: best floor 16    |
+| First Gift: Shoring      |  a six-sided outline         | open to you today       |
+|                          |                              | D: +41, boss 20 or work |
 +--------------------------+------------------------------+-------------------------+
 | Enter Place points    C Explain a number    R Read aloud    E Next    Esc Close   |
 +-----------------------------------------------------------------------------------+
@@ -778,9 +831,28 @@ Sample person, invented: Class Bastukar, level 24. Rating 259 is grade E, stage 
 | Resolve  ########.|
 | Stamina  ######...|
 | Charge   ####.....|
-| Falls left: 3     |
+| Tower: open       |
 | [!] points waiting|
 +-------------------+
+```
+
+**After a defeat, the right-hand column of the Status page**
+
+```
++-------------------------+
+| TOWER                   |
+| Shut until Thu, 06:00   |
+| You fell on floor 17    |
+|                         |
+| Level 24, highest 26    |
+| 2 levels to win back:   |
+|  one floor each, or     |
+|  four work blocks each  |
+|  work done: 1 of 4      |
+|                         |
+| Hangs on floor 17:      |
+|  Canvas Jacket          |
++-------------------------+
 ```
 
 **Class**
@@ -790,12 +862,12 @@ Sample person, invented: Class Bastukar, level 24. Rating 259 is grade E, stage 
 |  Status  [Class]  Skills   Equipment   Party   Life   Record                      |
 +--------------------------------------+--------------------------------------------+
 | BASTUKAR   builder                   | YOUR ROADS, by boss floor                  |
-| "What stands, stands because         | 10 *------ 20 *------ 50 o   80 o   150 o  |
-|  somebody understood the load."      |  Wall Hand  Safe Room   ?                  |
+| "What stands, stands because         | 10 *------ 20 o   30 o   40 o   60 o       |
+|  somebody understood the load."      |  Wall Hand     ?                           |
 |                                      |                                            |
-| Passive: Sound Footing               | At floor 50, or level 30, one of:          |
-|  Stand half a second: pushes move    |  [ Walking Ward ]  the dome moves with you |
-|  you half as far.                    |  [ Bursting Ward ] it throws the force back|
+| Passive: Sound Footing               | At floor 20, or level 30, one of:          |
+|  Stand half a second: pushes move    |  [ Falling Arch ]  drop a vault on a spot  |
+|  you half as far.                    |  [ Safe Room ]  a door nothing hostile uses|
 |                                      |                                            |
 | Works: 3 finished                    | OTHER CLASSES                              |
 |  School stair, Canal wall, ...       |  Taalkar, mastery 4, sleeping [Turn]       |
@@ -810,12 +882,12 @@ Sample person, invented: Class Bastukar, level 24. Rating 259 is grade E, stage 
 
 ```
 +-----------------------------------------------------------------------------------+
-|  Status   Class  [Skills]  Equipment   Party   Life   Record        9 points left |
+|  Status   Class  [Skills]  Equipment   Party   Life   Record       11 points left |
 +-----------------------------+-----------------------------------------------------+
 | 1  Raise Buttress    rank 5 | LOAD LINE                                rank 3 > 4 |
 | 2 >Load Line         rank 3 | Snap a chalk line. Whatever crosses it is dragged   |
 | 3  Keystone Ward     rank 4 | down by its own weight.                             |
-| 4  Safe Room         rank 3 |                                                     |
+| 4  opens at floor 20        |                                                     |
 | F  Shoring     First Gift   | Damage   28,500 > 29,000    Holds 1.2 s > 1.3 s     |
 |                             | Charge 25,000   Every 15 s   Reach 10 m             |
 | P  Sound Footing     rank 4 | Starts in 0.36 s, can be dodged out of at the end   |
@@ -851,7 +923,7 @@ Sample person, invented: Class Bastukar, level 24. Rating 259 is grade E, stage 
 +-----------------------------------------------------------------------------------+
 |  Status   Class   Skills   Equipment  [Party]  Life   Record                      |
 +--------------------------------------------------+--------------------------------+
-| Name      Class        Grade  Resolve   Charge   | FLOOR 47, landing              |
+| Name      Class        Grade  Resolve   Charge   | FLOOR 17, landing              |
 | You       Bastukar     E      ########  ######   | Made for level 24              |
 | Rehana    Ispatkar     E      #######.  ####..   |                                |
 | Joseph    Pulsekeeper  D      ########  ###...   | Together you have              |
@@ -906,14 +978,18 @@ A validator checks: dimension points sum 36 and lie between 4 and 8; signals sum
 struct ClassSheet {                 // one per class ever taken; at most 40
     std::string ClassId;
     std::int32_t MasteryBlocks = 0; // 0..20, ten steps of two; the first class starts at 20
-    std::array<std::int64_t, 6> FreePoints{};          // sum at most 12 * (Level - 1)
-    std::vector<SkillRank> Ranks;   // ascending by skill ID; at most 16; points at most Level - 1
+    std::vector<PointRun> FreePoints;                  // dimension and count, in the order placed; sum at most 12 * (HighestLevel - 1);
+                                                       // those beyond 12 * (Level - 1) sleep; neighbours of one dimension fold together
+    std::vector<RankStep> Ranks;    // in the order bought; points at most HighestLevel - 1, those beyond Level - 1 sleep;
+                                    // trained ranks of the ten days are marked free and never sleep
     std::array<std::string, 5> Roads;                  // empty = not chosen or not open
     std::array<std::string, 5> Slots;
     std::vector<TechniqueSlot> Placed;                 // technique ID and skill ID; at most 12
 };
 struct ClassState {                 // the person
-    std::int32_t Level = 1;         // also counts with no class chosen
+    std::int32_t Level = 1;         // also counts with no class chosen; a Tower defeat lowers it
+    std::int32_t HighestLevel = 1;  // never below Level; bonus experience and winning back are reckoned from it
+    std::int32_t WinBackBlocks = 0; // 0..3 work blocks towards the next lost level
     std::int64_t Xp = 0;            // inside the present level
     std::vector<std::string> Offered;   // in order, kept for the record; at most 4
     std::string WishId, ActiveId, SecondId;            // empty = open
@@ -928,12 +1004,13 @@ struct ClassState {                 // the person
 };
 ```
 
-- **Floors cleared, repeats of a floor, marks and falls belong to `ClimbState`** in `ENDLESS_TOWER.md` section 8.2. They are not stored twice; a floor's experience is credited by the same command that records the clear.
+- **Standing with the realms, treaties and guest techniques offered belong to `RealmState`** (`ENDLESS_TOWER.md` 8.2). A guest technique once learnt is stored here like any other. Realm IDs are `realm.luvorra` and so on.
+- **Floors and side ways cleared, marks, falls, bans and gear hanging in the Tower belong to `ClimbState`** in `ENDLESS_TOWER.md` section 8.2. They are not stored twice; a floor's experience is credited by the same command that records the clear.
 - Every limit above is checked on load, and a file that breaks one is refused.
 - `AwakenedProfile` is not changed. The rating used for grades is `profile.Rating[d] + 100 * classPoints[d]` of the active sheet, because the present unit is a hundredth of a point.
-- Commands: `class.wish`, `class.choose`, `class.turn`, `class.place_point`, `class.rank_skill`, `class.branch`, `class.equip`, `class.card_share`. All pass through the one reducer. Tower and works send `class.credit{source, id, floor or block}` and the core computes the amount; no caller sends an amount. Each source ID is credited once, and the list of credited sources is saved. **Every command has a test:** do it, save, load, compare the hash, do it again and see it refused.
+- Commands: `class.wish`, `class.choose`, `class.turn`, `class.place_point`, `class.rank_skill`, `class.branch`, `class.equip`, `class.card_share`. All pass through the one reducer. Tower and works send `class.credit{source, id, floor or block}` and the core computes the amount; no caller sends an amount. `climb.fall` lowers the level through the same core function, and a level is won back only by `class.credit`. Each source ID is credited once, and the list of credited sources is saved. **Every command has a test:** do it, save, load, compare the hash, do it again and see it refused.
 - **Save version:** the present save schema is 14 and hash 10. Schema 15 and hash 11 belong to the timeline and Phase 6. **Classes take the next free number when their rules have passed their tests,** and not before. Freezing these fields early would mean a second change soon after.
-- **Old saves load unchanged.** A life that is already awakened keeps its Tattvas, ratings, grade, ability and history, has "Class open", and is invited to a **late reading** at a National Gate Authority office. The offer is computed from the input that the save already keeps (`AwakeningGrant.Input`). No past experience is invented. The window and class work at once; the Tower still opens at 18 for them. Which date a not yet awakened old life follows is in `STORY_AND_AWAKENING.md` section 6.4.
+- **Old saves load unchanged.** A life that is already awakened keeps its Tattvas, ratings, grade, ability and history, has "Class open", and is invited to a **late reading** at a National Gate Authority office. The offer is computed from the input that the save already keeps (`AwakeningGrant.Input`). No past experience is invented. The window and class work at once; the Tower still opens at 18 for them. Loaded fields that are missing mean: highest level equals level, nothing asleep, no ban, no gear lost. Which date a not yet awakened old life follows is in `STORY_AND_AWAKENING.md` section 6.4.
 
 ### 7.3 One complete class file
 
@@ -999,14 +1076,14 @@ struct ClassState {                 // the person
     { "road": "road1", "bossFloor": 10, "orLevel": 10, "choices": [
       { "id": "class_branch.bastukar.road1.bridge_hand", "name": "Bridge Hand", "changes": "class_skill.bastukar.raise_buttress", "text": "The buttress leans over and becomes a ramp." },
       { "id": "class_branch.bastukar.road1.wall_hand", "name": "Wall Hand", "changes": "class_skill.bastukar.raise_buttress", "text": "Two smaller piers rise side by side." } ] },
-    { "road": "road2", "bossFloor": 20, "orLevel": 15, "choices": [
+    { "road": "road2", "bossFloor": 20, "orLevel": 30, "choices": [
       { "id": "class_branch.bastukar.road2.falling_arch", "name": "Falling Arch", "adds": "class_skill.bastukar.falling_arch", "text": "Drop a vault on a marked spot." },
       { "id": "class_branch.bastukar.road2.safe_room", "name": "Safe Room", "adds": "class_skill.bastukar.safe_room", "text": "A doorway that nothing hostile can cross for six seconds." } ] },
-    { "road": "road3", "bossFloor": 50, "orLevel": 30, "choices": [
+    { "road": "road3", "bossFloor": 30, "orLevel": 60, "choices": [
       { "id": "class_branch.bastukar.road3.walking_ward", "name": "Walking Ward", "changes": "class_skill.bastukar.keystone_ward", "text": "The dome moves with you." },
       { "id": "class_branch.bastukar.road3.bursting_ward", "name": "Bursting Ward", "changes": "class_skill.bastukar.keystone_ward", "text": "The dome throws back what it has taken." } ] }
   ],
-  "roadsNotTaken": [ { "road": "road2", "bossFloor": 80, "orLevel": 45 }, { "road": "road3", "bossFloor": 150, "orLevel": 80 } ],
+  "roadsNotTaken": [ { "road": "road2", "bossFloor": 40, "orLevel": 80 }, { "road": "road3", "bossFloor": 60, "orLevel": 120 } ],
   "branchSkills": [
     {
       "id": "class_skill.bastukar.falling_arch", "slot": 4, "name": "Falling Arch",
@@ -1040,19 +1117,21 @@ The joint order for all four documents is [STORY_POWERS_ORDERS.md](STORY_POWERS_
 
 | Order there | Contents | Done when |
 |---|---|---|
-| SP-5 | Rules for level, sheet, mastery, points, offer | Tests pass; the numbers equal `class_growth_check.py`; offers checked with the real `ResolveAwakening` |
+| SP-5 | Rules for level, highest level, losing and winning back, sleeping points, sheet, mastery, points, offer | Tests pass; the numbers equal `class_growth_check.py`; offers checked with the real `ResolveAwakening` |
 | SP-6 | **Three classes fully playable: Taritkar, Lathi Hand, Pulsekeeper**, with 30 techniques | The gate in section 2.4b |
 | SP-7 | Offer and choice at awakening, save step, late reading, status window with Status, Class and Skills | Old saves of every version load; readable at both sizes, by keyboard and by gamepad |
-| SP-13 | Tirandaz, Ganitbid, Taalkar: one class for each family | Same gate |
+| SP-19 | The examination with class powers, and its bots | The limits of `STORY_AND_AWAKENING` 2.6a for every class that exists |
+| SP-13 | Tirandaz, Ganitbid, Taalkar: one class for each family | Same gate, and the examination limits against the first three |
 | Later, only if the owner wants more | The other 18, equipment, party page, works | Each played on ten floors |
 | Last | Deed classes, second calling | Every deed can be done |
 
 ## 9. Checks and limits
 
+- Run and passed on 30 December 2026: `class_growth_check.py`, now with side ways, the Wall, the world's height, scouting, bans, lost levels and dropped gear for careful, average and reckless climbers (200 lives each, all in and mixed), for gifted, weak and lone climbers, for 2,000 national crews from 2032 to 2044, and with the paper room of every class in the examination.
 - Run and passed on 29 December 2026: `class_growth_check.py` (24 classes, 72 skills, 24 basic attacks, paper budgets, solo boss times, the limit on stopping a boss, offers for five groups of lives, class change, growth over 200 seeds with falls). The example file was read as JSON and compared with the script's table.
 - **The script tests its own assumptions, not a game.** The basic attacks, the 35% and 70% shares and the 60% returned force were chosen so that the limits hold.
 - Not checked: nothing was built in C++ or Unreal; no person has played or read this; no name has legal clearance; balance is on paper only.
-- The biggest risks: 24 classes are at least 72 animated skills, plus branches and 126 techniques. At an estimated 14 to 20 hours for each class that is 336 to 480 hours for all of them, so only three are planned now. And a one-and-a-half-year road to S may feel too short or too long in play.
+- The biggest risks: 24 classes are at least 72 animated skills, plus branches and 126 techniques. At an estimated 14 to 20 hours for each class that is 336 to 480 hours for all of them, so only three are planned now. Balance now matters twice, for bosses and for a once-in-a-life examination, so each further class also costs a round of bot tests. And a road of four to seven years to S, with bans in it, may feel too long in play; the levels, floors and roads on the way have to carry it.
 
 ## 10. How this fits the other documents
 
@@ -1064,11 +1143,14 @@ Settled on 29 December 2026 while the four documents were made to agree.
 | Before awakening | No class, level or window. The practice hall lends simulated power in Borrowed Hours; it gives nothing that lasts | `STORY_AND_AWAKENING` 3.10 |
 | The wish | Written on the evening of 9 June | `STORY_AND_AWAKENING` 4.1 |
 | The ten days | No experience for anybody | here, 4.2 |
-| Examination | Today's rules, no class power, level or gear | here, 4.2, and `ENDLESS_TOWER` 7 |
+| Examination | **Full class powers [O]**; no level, no own gear; classes within 1.5% | `STORY_AND_AWAKENING` 2.6a, short form here, 4.2a |
+| Defeat in the Tower | **Ban, levels, gear [O]** | `ENDLESS_TOWER` 2.4, sheet side here, 4.7a |
 | Strength, with the limit for each place | One table | `ENDLESS_TOWER` 3.5 |
 | What each floor gives | One table | `ENDLESS_TOWER` 3.6 |
 | Level, experience, mastery, grades | One set of rules | here, 3.5 and 4 |
-| Floors, repeats, falls | Saved by the climb | `ENDLESS_TOWER` 8.2 |
+| Floors, side ways, falls, bans, hanging gear | Saved by the climb | `ENDLESS_TOWER` 8.2 |
+| Humanity's record, the Wall, the world's height | Record **[O]**, rules proposed | `ENDLESS_TOWER` 3.8 |
+| The other realms, their class styles, guest techniques | One technique from each; standing saved apart from the class | `FOURTEEN_REALMS` 3 and 4.6 |
 | Practice tools | Six weapons and six tools; at least one suits each class family | `STORY_AND_AWAKENING` 3.2 |
 | Places for civic work | A depot bay, a control room and a workshop, as a later order | `SCHOOL_AND_TRANSPORT_3D` ST-14 |
 
@@ -1078,6 +1160,6 @@ The ones that block work are in `STORY_POWERS_ORDERS.md`. From this document the
 
 1. **Names:** mixed Bengali and English, always with the short meaning shown.
 2. **[?] Changing class:** your level stays, the handling is relearned in two to four weeks. Recommended: yes.
-3. **[?] How rare is S?** An all-in climber gets there in about 78 weeks, somebody outside the Tower in about 150. Recommended: keep the speed until people have played, and make the boss of floor 190 and the great work truly hard.
+3. **[?] How rare is S?** (This moves with question D12, the pace above the Wall.) An average all-in climber gets there in about 98 weeks, a mixed one in about 144, somebody outside the Tower in about 350. On the first day nobody has shown it in the Tower. That is quicker than before, and an S climber is by then no longer one of the best on Earth, only one of the first few thousand. Recommended: keep it so until people have played, and make the boss of floor 50 and the great work truly hard.
 4. **Blades and arrows** against Tower beings, shown with light and dust and never blood. This belongs to the age rating question.
 5. **Bengali and Hindi readers** for the 24 names: still to be found.
