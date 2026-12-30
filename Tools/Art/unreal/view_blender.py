@@ -41,7 +41,8 @@ def repaint(mat, row, tex):
             else:
                 pin.default_value = value
         return n.outputs["Vector"]
-    colour, share = paint.outputs["Color"], paint.outputs["Alpha"]
+    colour, share = paint.outputs["Color"], 1.0 if wanted["scalars"].get("TintWhole") else paint.outputs["Alpha"]
+    share = sum_of("ADD", (share,) * 3 if isinstance(share, float) else share, (0, 0, 0))
     own = sum_of("MULTIPLY", wanted["vectors"].get("Own", [0, 0, 0]), sum_of("SUBTRACT", (1, 1, 1), share))
     part = sum_of("MINIMUM", sum_of("MAXIMUM", sum_of("SUBTRACT", colour, own), (0, 0, 0)), sum_of("MULTIPLY", share, (1.2, 1.2, 1.2)))
     tint = [a * b for a, b in zip(wanted["vectors"]["Tint"], wanted["vectors"]["TintNorm"])]
@@ -74,10 +75,10 @@ def low_wear(nt, bsdf, colour, scalars, tex, sum_of):
     noise = []
     for metres in (1.9, 0.37):  # the height channel of the noise set, as pw_materials reads it
         image = nt.nodes.new("ShaderNodeTexImage")
-        image.image = bpy.data.images.load(os.path.join(tex, "T_cement_render_ORMH.png"), check_existing=True)
+        image.image = bpy.data.images.load(os.path.join(tex, "T_weather_noise_ORMH.png"), check_existing=True)
         image.image.colorspace_settings.name, image.image.alpha_mode = "Non-Color", "CHANNEL_PACKED"
         nt.links.new(sum_of("MULTIPLY", nt.nodes.new("ShaderNodeUVMap").outputs[0], (1 / metres,) * 3), image.inputs["Vector"])
-        noise.append(calc("ADD", calc("MULTIPLY", calc("SUBTRACT", image.outputs["Alpha"], 0.533), 3.0), 0.5, clamp=True))
+        noise.append(image.outputs["Alpha"])
     height = calc("MULTIPLY", calc("SUBTRACT", z_of("ShaderNodeNewGeometry", "Position"), z_of("ShaderNodeObjectInfo", "Location")), 100.0)
     low = calc("SUBTRACT", 1.0, calc("DIVIDE", calc("SUBTRACT", height, scalars["LowWearBase"]), max(scalars["LowWearSpan"], 1.0)), clamp=True)
     gate = calc("SUBTRACT", 1.02, calc("MULTIPLY", 0.5 * scalars["LowWear"], calc("POWER", low, 1.5)))

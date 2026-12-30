@@ -118,7 +118,7 @@ FITS = dict(fan=("window_half_louvre_fan", 0.55), window=("window_broken_mended"
 MIX = dict(tall=("window_louvred_tall_closed", "window_louvred_tall", "window_louvred_tall_open", "window_louvred_tall_slats_lost"), window=("window_broken_mended", "window_broken_mended_b"))
 BALCONIES = ("balcony_plain_slab", "balcony_cast_iron", "balcony_masonry", "balcony_rusted_repaired")
 RAIL = dict(balcony_plain_slab=(-0.955, 0.998), balcony_cast_iron=(-0.945, 1.0), balcony_rusted_repaired=(-0.95, 0.978))
-COUNT, SHOPS = [0], [0]
+COUNT, SHOPS, BILLS = [0], [0], [0]
 # What hangs over a shop, dealt out in turn: a tarpaulin, an old tin hood, or canvas that has seen some summers. Never the same twice running.
 SHADES = [("canopy_tarp_240", {}), ("kit.facade.shop_canopy_tin_260", {"facade_galvanised": "riverside_tin_rust"}), ("kit.facade.awning_canvas_220", {"cloth_red": "home_cover_olive", "cloth": "shop_cloth_khaki"}),
           ("canopy_tarp_240", {"riverside_tarp_blue": "vehicle_canvas_black"}), ("kit.facade.shop_canopy_tin_260", {}), (None, {}), ("kit.facade.awning_canvas_220", {"cloth_red": "home_cotton_madder", "cloth": "home_cotton"})]
@@ -154,8 +154,9 @@ def terrace(x0, y0, yaw, z0, rows, skin, ground, top="cornice_chajja_200", parap
         else:
             at("kit.facade." + kind, x, 0, 0.05, swap=LEAVES[SHOPS[0] % len(LEAVES)])
             for side in (-1, 1):
-                if dice.random() < 0.75:
-                    at(dice.choice(("handbills_a", "handbills_b")), x + side * 0.86, 0, dice.uniform(1.45, 1.85))
+                if dice.random() < 0.75 and not (i == by_pipe and side == (-1 if wet == "l" else 1)):       # clear of the door case and of the rain pipe
+                    BILLS[0] += 1
+                    at("handbills_" + "abcbac"[BILLS[0] % 6], x + side * 0.955, 0, dice.uniform(1.45, 1.80), swap=({}, {"street_paper_pink": "shop_paper_blue", "street_paper_yellow": "street_paper_white", "shop_book_red": "shop_book_green"}, {"street_paper_white": "shop_paper_yellow", "shop_book_blue": "shop_book_red"})[BILLS[0] % 3])
         for j, row in enumerate(rows):
             name, z = row[i], z0 + 3.35 * j
             COUNT[0] += 1
@@ -240,7 +241,7 @@ def ground_and_wires():
     slab(-40, 1.12, -1.12, 0.5)
     kerb(-40, 1.12, -1.12)
     slab(-1.15, 14, -1.00, 0.3, turn=105, top=-0.004)
-    kerb(-1.20, 14, -1.00, turn=105)
+    kerb(-0.90, 14, -1.00, turn=105)
     p.cylinder((1.14, -0.97, -0.3), (1.14, -0.97, 0.012), 0.30, "concrete_stained", sides=40, bevel=0.012)          # the corner stone, worn round by cart wheels
     slab(5.05, 45, -0.95, 0.6)                                # across the side street
     kerb(5.05, 45, -0.95)
@@ -342,11 +343,11 @@ def build(blend, listing, cache, again=()):
 
 VIEWS = {                                                     # camera, target, lens
     "eye": ((3.05, -5.75, 1.60), (-1.75, 0.0, 5.0), 18.0),
-    "hero": ((5.5, -9.6, 1.60), (-2.9, 0.4, 7.3), 24.0),
+    "hero": ((5.5, -9.6, 1.60), (-2.9, 0.4, 7.4), 20.0),
     "arcade": ((-2.6, -5.4, 1.60), (-4.6, 0.6, 2.35), 24.0),
     "close": ((1.0, -2.9, 1.60), (-1.55, 0.0, 1.95), 26.0),
     "side": ((4.9, -0.6, 1.60), (0.0, 2.7, 3.6), 18.0),
-    "file": ((9.0, -13.5, 1.75), (-2.9, 1.0, 6.1), 25.0),
+    "file": ((9.0, -13.5, 1.75), (-2.9, 1.0, 7.2), 19.0),
     "far": ((21.0, -31.0, 1.60), (-2.6, 1.0, 7.0), 42.0),
     "roof": ((7.5, -10.5, 20.0), (-2.9, 2.0, 13.4), 34.0),
     "up": ((-0.2, -3.6, 1.60), (-3.3, 0.0, 7.6), 24.0),

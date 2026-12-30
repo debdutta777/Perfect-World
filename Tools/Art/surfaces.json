@@ -1011,8 +1011,8 @@
   },
   {
    "id": "steel_worn_grey",
-   "set": "steel_worn",
-   "tile_m": 2.0,
+   "set": "steel_weathered",
+   "tile_m": 3.0,
    "tint": [
     122,
     136,
@@ -1027,8 +1027,8 @@
   },
   {
    "id": "steel_worn_green",
-   "set": "steel_worn",
-   "tile_m": 2.0,
+   "set": "steel_weathered",
+   "tile_m": 3.0,
    "tint": [
     56,
     78,
@@ -1043,8 +1043,8 @@
   },
   {
    "id": "steel_worn_blue",
-   "set": "steel_worn",
-   "tile_m": 2.0,
+   "set": "steel_weathered",
+   "tile_m": 3.0,
    "tint": [
     72,
     112,

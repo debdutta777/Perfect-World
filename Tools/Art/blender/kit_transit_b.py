@@ -71,7 +71,7 @@ def bus(p, m):
         compact(p)
         for i, (a, b) in enumerate(m.left if s > 0 else m.right):
             lo, hi = c.span(a, b, s)
-            c.skin(lo, hi, split, m.belt, RUST if not m.electric and s < 0 and i == 3 else m.lower)  # one waist panel is new sheet, still in primer
+            c.skin(lo, hi, split, m.belt, "transit_coat_mini_patch" if not m.electric and s < 0 and i == 3 else m.lower)  # one waist panel is new sheet, painted from another tin
             if not m.electric:
                 for zz in (split + 0.02, m.belt - 0.025, split - 0.02):
                     c.rivet((lo + 0.02, zz - z0), (hi - 0.02, zz - z0), max(5, int((hi - lo) / 0.075)), m.lower)

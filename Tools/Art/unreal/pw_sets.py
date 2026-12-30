@@ -5,8 +5,8 @@
 
 Needs numpy and OpenCV (D:\\TOOLS\\venvs\\render). The tools, the file names and the channels are those of ../textures/pw_surfaces.py.
 
-set_colours.json holds, for each set whose tint mask is not all white, the mean linear colour of what lies under the mask (rust, wood,
-mortar). The material needs it: a texel that is half paint and half rust, as every small mip has round every chip, must tint only its
+set_colours.json holds, for each set whose tint mask is not all white, the share of the mask, the mean linear colour of the paint and that of
+what lies under the mask (rust, wood, mortar). The material needs it: a texel that is half paint and half rust, as every small mip has round every chip, must tint only its
 paint half. Without it the pale, untinted paint shows as a light ring round each chip.
 """
 import argparse
@@ -98,10 +98,36 @@ def rust_bare(k):
     return finish(k, colour, np.ones((n, n), np.float32), height, 0.86 + 0.10 * (grain - 0.5) - 0.06 * scale, depth_mm=0.8, tile_m=tile_m)
 
 
-SETS = {"steel_weathered": steel_weathered, "rust_bare": rust_bare}
+def cement_calm(k):
+    """Plain grey cement and concrete, for everything that is tinted: faint clouds from the float, fine sand grain, a few pin holes and
+    thin water marks, nothing coloured. cement_render has green algae in it, and dividing by its mean colour turns that into a white and
+    green camouflage. Tile 3 m."""
+    cloud, lumps, grain = k.warp(k.fbm(2, 24, 1.5), 0.03), k.fbm(18, 120, 1.1), k.fbm(200, 1000, 0.45)
+    float_marks = k.warp(k.fbm(8, 160, 1.1, aspect=0.25), 0.02)
+    water = smooth(0.50, 0.85, k.warp(k.fbm(3, 60, 1.35), 0.03))
+    pins = smooth(0.78, 0.86, k.fbm(170, 520, 0.4))
+    tone = 0.92 + 0.13 * (cloud - 0.5) + 0.10 * (lumps - 0.5) + 0.12 * (grain - 0.5) + 0.05 * (float_marks - 0.5) - 0.10 * water - 0.16 * pins
+    colour = flat(k, rgb(176, 173, 167)) * tone[..., None]
+    height = 0.56 + 0.14 * (float_marks - 0.5) + 0.12 * (lumps - 0.5) + 0.09 * (grain - 0.5) - 0.20 * pins
+    return finish(k, colour, 1.0, height, 0.86 + 0.08 * (grain - 0.5) - 0.05 * water, depth_mm=3.0, tile_m=3.0)
+
+
+def weather_noise(k):
+    """The slow noise behind all weathering: only its height channel is read, stretched over 0.4 to 17 m. Clouds at many sizes with a mean
+    of 0.5 and a deviation of 0.21, and no pits: the pits of cement_render, which did this job first, stood on every steel sheet and wall
+    as evenly spread dots of 1 to 4 cm."""
+    clouds = k.warp(k.fbm(2, 220, 1.25), 0.012, 3, 30)
+    clouds = np.clip(0.5 + (clouds - clouds.mean()) * 0.21 / clouds.std(), 0, 1)
+    out = finish(k, flat(k, rgb(128, 128, 128)), 1.0, clouds, 0.8, depth_mm=0.5, tile_m=3.0)
+    return dict(out, h=clouds)
+
+
+SETS = {"steel_weathered": steel_weathered, "rust_bare": rust_bare, "cement_calm": cement_calm, "weather_noise": weather_noise}
 
 
 def measure(folder):
+    """share: how much of the set takes the tint. own: mean colour under the mask. paint: mean colour of what takes the tint, worked out as
+    COLOUR in pw_shaders.py does it, so that paint x tint / paint is exactly the tint. bytes: size of the picture that was measured."""
     out = {}
     for path in sorted(glob.glob(os.path.join(folder, "T_*_BC.png"))):
         name = os.path.basename(path)[2:-7]
@@ -109,16 +135,19 @@ def measure(folder):
         if image.ndim != 3 or image.shape[2] != 4 or name.startswith("prop_"):  # a prop's alpha is opacity
             continue
         image = cv2.resize(image, (1024, 1024), interpolation=cv2.INTER_NEAREST).astype(np.float32) / 255.0
-        own, c = 1.0 - image[..., 3], image[..., 2::-1]
+        share, c = image[..., 3], image[..., 2::-1]
+        own = 1.0 - share
         if own.mean() < 0.0005:
             continue
         linear = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
         sure = own * (own > 0.9)      # the middle of the bare places, not their mixed edges
         weight = sure if sure.sum() > 200 else own
-        out[name] = [round(float(v), 4) for v in (linear * weight[..., None]).sum((0, 1)) / weight.sum()]
+        under = (linear * weight[..., None]).sum((0, 1)) / weight.sum()
+        paint = np.clip(linear - under * own[..., None], 0, share[..., None] * 1.2).sum((0, 1)) / max(float(share.sum()), 1e-6)
+        out[name] = dict(share=round(float(share.mean()), 4), own=[round(float(v), 4) for v in under], paint=[round(float(v), 4) for v in paint], bytes=os.path.getsize(path))
     with open(COLOURS, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("{\n" + ",\n".join(f' "{k}": {json.dumps(v)}' for k, v in out.items()) + "\n}\n")
-    print("MEASURED", len(out), "sets with bare parts")
+    print("MEASURED", len(out), "sets with bare parts;", sum(v["share"] < 0.35 for v in out.values()), "have an empty mask")
 
 
 def main():

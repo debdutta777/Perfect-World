@@ -53,8 +53,8 @@
   {"id": "gatetower_hall_wall", "set": "scan_plastered_wall_04", "tile_m": 2.5, "tint": [226, 220, 196], "scalars": {"Streaks": 0.45, "GroundSplash": 0.7, "MacroVariation": 0.12}},
   {"id": "gatetower_paving", "set": "scan_dirty_concrete", "tile_m": 2.6, "tint": [176, 168, 152], "scalars": {"Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.16}},
   {"id": "gatetower_paving_red", "set": "scan_dirty_concrete", "tile_m": 2.6, "tint": [172, 104, 82], "scalars": {"Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.16}},
-  {"id": "gatetower_oxide_steel", "set": "steel_worn", "tile_m": 2.0, "tint": [136, 70, 54], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.1}},
-  {"id": "gatetower_grey_steel", "set": "steel_worn", "tile_m": 2.0, "tint": [112, 118, 118], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "gatetower_oxide_steel", "set": "steel_weathered", "tile_m": 3.0, "tint": [136, 70, 54], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.1}},
+  {"id": "gatetower_grey_steel", "set": "steel_weathered", "tile_m": 3.0, "tint": [112, 118, 118], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "gatetower_galvanised", "set": "steel_painted", "tile_m": 1.5, "tint": [160, 164, 164], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.06}},
   {"id": "gatetower_seal_clearcoat", "set": "steel_painted", "tile_m": 1.5, "tint": [38, 39, 44], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.06}},
   {"id": "gatetower_forged", "kind": "plain", "tint": [70, 64, 60], "roughness": 0.5, "metallic": 0.9},
@@ -85,6 +85,6 @@
   {"id": "gatetower_canopy", "set": "scan_rough_linen", "tile_m": 0.25, "tint": [86, 118, 150], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.12}},
   {"id": "gatetower_sandbag", "set": "scan_hessian_230", "tile_m": 0.4, "tint": [186, 166, 128], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.3, "MacroVariation": 0.14}},
   {"id": "gatetower_precast", "set": "scan_dirty_concrete", "tile_m": 3.1, "tint": [178, 184, 186], "scalars": {"Streaks": 0.35, "GroundSplash": 0.4, "MacroVariation": 0.16}},
-  {"id": "gatetower_soil", "set": "scan_brown_mud_leaves_01", "tile_m": 1.6, "tint": [150, 142, 130], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.12}}
+  {"id": "gatetower_soil", "set": "scan_brown_mud_leaves_01", "tile_m": 1.6, "tint": [150, 142, 130], "tint_whole": true, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.12}}
  ]
 }

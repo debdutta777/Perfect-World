@@ -3,7 +3,7 @@ of the open shop (a helper for house_shell_rest). Imported by kit_northfacade.py
 
   canopy_tarp_240   pivot as kit.facade.awning_*: wall face, footpath level, centred. Its two props stand on the footpath 105 out; the
                     cloth leaves the wall at 2.78 and its hem hangs no lower than 2.02.
-  handbills_a, _b   pivot: middle of the patch on the wall face. Blank paper; no words."""
+  handbills_a to _c pivot: middle of the patch on the wall face. Blank paper; no words."""
 import math
 
 from mathutils import Matrix, Vector, noise
@@ -114,6 +114,19 @@ def _(p):
     sheet_of_paper(p, 0.17, -0.02, 0.22, 0.31, -0.0050, "street_paper_yellow", -1.5, torn=0.95)
 
 
+@piece("kit.northfacade.handbills_c", replaces="none: add-on, paper on a street wall")
+def _(p):
+    """One bill pasted four times by a man in a hurry: two by two, never square, the lower ones picked at by passing hands."""
+    sheet_of_paper(p, 0.02, -0.03, 0.40, 0.62, -0.0012, "home_newsprint", 1.0, torn=0.6)
+    for i, (x, z, lean, torn) in enumerate(((-0.140, 0.190, 1.2, 0.05), (0.135, 0.175, -1.6, 0.10), (-0.128, -0.185, -0.8, 0.55), (0.142, -0.205, 2.0, 0.85))):
+        a = sheet_of_paper(p, x, z, 0.262, 0.355, -0.0030 - 0.0014 * i, "street_paper_white", lean, torn=torn, lift=0.022 if i == 1 else 0.008)
+        printed(p, a, 0.10, 0.90, 0.80, 0.92, "shop_book_blue")
+        if torn < 0.5:
+            printed(p, a, 0.12, 0.48, 0.42, 0.72, "school_print")
+            for k in range(4):
+                printed(p, a, 0.54, 0.88 - 0.08 * (k % 2), 0.45 + 0.07 * k, 0.475 + 0.07 * k, "school_print")
+
+
 # ------------------------------------------------------------ the open shop
 TINS = ("shop_tin_red", "shop_tin_blue", "shop_book_green", "shop_tin_worn", "shop_book_yellow", "shop_book_brown", "shop_aluminium")
 CARTONS = ("shop_kraft", "shop_paper", "shop_book_red", "shop_book_blue", "shop_paper_yellow", "northfacade_board", "shop_book_green")
@@ -206,4 +219,4 @@ def shop_fittings(p, x0, x1, y0, y1, floor):
     p.tube([(x0 + 0.02, y0 + 0.10, z + 0.03), *[(x0 + (x1 - x0) * t, y0 + 0.10, z + 0.03 - 0.05 * 4 * t * (1 - t)) for t in (0.2, 0.4, 0.6, 0.8)], (x1 - 0.02, y0 + 0.10, z + 0.03)], 0.002, "wire_black", sides=6)
     for i in range(11):
         t = (i + 0.6) / 12.5
-        sachets(p, x0 + (x1 - x0) * t, y0 + 0.094, z + 0.028 - 0.2 * t * (1 - t), p.rng.randint(4, 8), mats[i % 7])
+        sachets(p, x0 + (x1 - x0) * t, y0 + 0.0985, z + 0.031 - 0.2 * t * (1 - t), p.rng.randint(4, 8), mats[i % 7])

@@ -372,8 +372,8 @@
   },
   {
    "id": "riverside_tin",
-   "set": "steel_worn",
-   "tile_m": 2.0,
+   "set": "steel_weathered",
+   "tile_m": 3.0,
    "tint": [
     138,
     140,
@@ -388,8 +388,8 @@
   },
   {
    "id": "riverside_tin_rust",
-   "set": "steel_worn",
-   "tile_m": 2.0,
+   "set": "steel_weathered",
+   "tile_m": 3.0,
    "tint": [
     128,
     78,
@@ -404,8 +404,8 @@
   },
   {
    "id": "riverside_iron_rust",
-   "set": "steel_worn",
-   "tile_m": 1.5,
+   "set": "rust_bare",
+   "tile_m": 0.6,
    "tint": [
     98,
     64,
@@ -420,8 +420,8 @@
   },
   {
    "id": "riverside_iron_green",
-   "set": "steel_worn",
-   "tile_m": 1.5,
+   "set": "steel_weathered",
+   "tile_m": 3.0,
    "tint": [
     58,
     84,
@@ -436,8 +436,8 @@
   },
   {
    "id": "riverside_iron_tar",
-   "set": "steel_worn",
-   "tile_m": 1.5,
+   "set": "steel_weathered",
+   "tile_m": 3.0,
    "tint": [
     42,
     41,
@@ -452,8 +452,8 @@
   },
   {
    "id": "riverside_crane_paint",
-   "set": "steel_worn",
-   "tile_m": 1.5,
+   "set": "steel_weathered",
+   "tile_m": 3.0,
    "tint": [
     92,
     104,
@@ -479,8 +479,8 @@
   },
   {
    "id": "riverside_ferry_bottom",
-   "set": "steel_worn",
-   "tile_m": 2.0,
+   "set": "steel_weathered",
+   "tile_m": 3.0,
    "tint": [
     112,
     46,

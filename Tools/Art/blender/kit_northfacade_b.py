@@ -294,7 +294,7 @@ def bush(p, x, y, z, r):
         p.tube([(x, y, z), ((x + tip[0]) / 2, (y + tip[1]) / 2, z + h * 0.6), tip], 0.0022, "leaf_dark", sides=6)
         for k in range(6):
             t, b = 0.35 + 0.13 * k, a + k * 2.4
-            c = (x + (tip[0] - x) * t, y + (tip[1] - y) * t, z + h * t)
+            c = (x + (tip[0] - x) * t, y + (tip[1] - y) * t, z + h * (1.2 * t if t < 0.5 else 0.6 + 0.8 * (t - 0.5)))         # on the bent stem
             ln, cb, sb = r * 0.38, math.cos(b), math.sin(b)
             p.sheet(lambda u, v, c=c, ln=ln, cb=cb, sb=sb: (c[0] + cb * ln * v - sb * ln * 0.28 * (u * 2 - 1) * math.sin(math.pi * min(1, v * 0.92 + 0.06)), c[1] + sb * ln * v + cb * ln * 0.28 * (u * 2 - 1) * math.sin(math.pi * min(1, v * 0.92 + 0.06)), c[2] + ln * (0.35 * v - 0.6 * v * v) + 0.1 * ln * abs(u * 2 - 1)),
                     2, 5, "leaf_light" if k % 3 == 0 else "leaf_dark", (ln, ln), thickness=0.0012)
@@ -341,8 +341,8 @@ def _(p):
         p.tube([(x - 0.012, y - 0.016, z), (x + 0.012, y - 0.017, z + 0.004), (x + 0.012, y + 0.028, z), (x - 0.012, y + 0.028, z - 0.004)], 0.0016, "steel_bare", sides=6, closed=True)
     for q in ((0.20, 0.232), (0.232, 0.20)):                  # angle-iron prop to the wall
         w1, w2 = (0.032, 0.004) if q[0] < q[1] else (0.004, 0.032)
-        nf.bar(p, (0.20 if w1 > 0.01 else 0.216, -D + 0.12, -0.118), (0.20 if w1 > 0.01 else 0.216, -0.004, -0.80), w1, w2, "steel_worn_grey")
-    p.box((0.14, -0.008, -0.86), (0.27, 0.02, -0.74), "steel_worn_grey", bevel=0.002)
+        nf.bar(p, (0.20 if w1 > 0.01 else 0.216, -D + 0.12, -0.118), (0.20 if w1 > 0.01 else 0.216, -0.004, -0.575), w1, w2, "steel_worn_grey")
+    p.box((0.14, -0.008, -0.635), (0.27, 0.02, -0.515), "steel_worn_grey", bevel=0.002)
 
 
 # ------------------------------------------------------------ arcade
@@ -550,6 +550,11 @@ def quoin(p, angle, kind="a"):
         grey = kind == "b" and i == 0
         ob = nf.sweep(p, way(a, b), [(-0.03, z + 0.004), (0.018, z + 0.004), (0.036, z + 0.022), (0.036, z + 0.278), (0.018, z + 0.296), (-0.03, z + 0.296)],
                       "northfacade_stucco_grey" if grey else "northfacade_dado" if kind == "d" and i else STUCCO, wear=0.0030 if grey else 0.0045, fade=False, smooth=25, bevel=0.004, step=0.05)
+        if grey:                                              # its concrete shows board joints 75 cm apart: slide the block between two of them
+            uv = ob.data.uv_layers.active.data
+            low = min(q.uv[1] for q in uv)
+            for q in uv:
+                q.uv = (q.uv[0], q.uv[1] - low + 1.915)
         edge = [q * 0.034 / math.cos(d / 2) for q in (math.cos(d / 2 - math.pi / 2), math.sin(d / 2 - math.pi / 2))]      # on the arris
         lumps = []
         if kind == "a":
@@ -568,6 +573,7 @@ def quoin(p, angle, kind="a"):
             core = nf.sweep(p, way(a - 0.012, b - 0.012), [(-0.03, z + 0.006), (0.011, z + 0.006), (0.011, z + 0.294), (-0.03, z + 0.294)], "northfacade_brick_wall", wear=0.003, fade=False, bevel=0.003, smooth=30, step=0.04)
             for q in core.data.uv_layers.active.data:         # the sweep runs V along the path; courses need it upright
                 q.uv = (q.uv[1], q.uv[0])
+            wear.cut(p, core, [wear.lump(p.rng, (-a + p.rng.uniform(-0.02, 0.035), -0.011, z + 0.03 + 0.048 * k), p.rng.uniform(0.030, 0.052)) for k in range(6)], "northfacade_mortar", least=0.6)      # no straight end where it meets the plaster
 
 
 for _angle in (90, 75):

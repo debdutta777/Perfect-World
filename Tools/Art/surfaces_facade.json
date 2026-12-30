@@ -1,14 +1,18 @@
 {
- "about": "Facade family: painted roller-shutter colours the base list lacks (the game's shutters are mostly blue and red) and galvanised sheet. 'slots' swaps a surface on this family's meshes: old doors are dark with oil and soot.",
- "slots": {"teak": "facade_teak_door"},
+ "about": "Facade family: painted roller-shutter colours the base list lacks (the game's shutters are mostly blue and red) and galvanised sheet. 'slots' swaps a surface on this family's meshes: old doors are dark with oil and soot. Vary gives every shutter and door its own marks and shade; only for things that stay in place.",
+ "slots": {"teak": "facade_teak_door", "steel_green": "facade_steel_green", "paint_shutter": "facade_paint_shutter"},
  "surfaces": [
   {"id": "facade_steel_blue", "set": "steel_weathered", "tile_m": 3.0, "tint": [62, 90, 126],
-   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05, "LowWear": 0.8, "LowWearBase": 0, "LowWearSpan": 32}},
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05, "LowWear": 0.8, "LowWearBase": 0, "LowWearSpan": 32, "Vary": 1.0}},
   {"id": "facade_steel_red", "set": "steel_weathered", "tile_m": 3.0, "tint": [132, 54, 46],
-   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05, "LowWear": 0.8, "LowWearBase": 0, "LowWearSpan": 32}},
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05, "LowWear": 0.8, "LowWearBase": 0, "LowWearSpan": 32, "Vary": 1.0}},
   {"id": "facade_galvanised", "set": "steel_painted", "tile_m": 1.5, "tint": [168, 174, 176],
-   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.08, "Vary": 1.0}},
   {"id": "facade_teak_door", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [98, 56, 37],
-   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04, "RoughnessBias": 0.08}}
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04, "RoughnessBias": 0.08, "Vary": 1.0}},
+  {"id": "facade_steel_green", "set": "steel_weathered", "tile_m": 3.0, "tint": [54, 78, 64],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05, "LowWear": 0.8, "LowWearBase": 0, "LowWearSpan": 32, "Vary": 1.0}},
+  {"id": "facade_paint_shutter", "set": "shutter_paint", "tile_m": 1.0, "tint": [44, 90, 66],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05, "Vary": 1.0}}
  ]
 }

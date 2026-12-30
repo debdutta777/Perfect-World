@@ -164,6 +164,9 @@ def main():
             continue
         instance, wishes[ident] = plan.surface_plan(row, args.tex)
         surfaces[ident] = (instance, row)
+        wrong = plan.mask_problem(row, args.tex)
+        if wrong:
+            problems.append(f"surface {ident}: {wrong}")
     source = os.path.join(args.art, "..", "..", "Source", "PerfectWorld", "Private")
     problems += box_problems(args.art, source, surfaces)
     boxes, round_walls = plan.box_surfaces(args.art), []
@@ -198,7 +201,7 @@ def main():
                 problems += [f"{family}/{name}: places {a}, which has no FBX file" for a in gone]
                 print(f"PLACEMENT {family}/{name}: {sum(pieces.values())} rows, {len(pieces)} pieces, {len(gone)} without a file")
         print(f"FAMILY {family}: {len(files)} files, {len(rows)} listed, {triangles} triangles, {bad_here} with problems, {time.time() - started:.0f} s")
-    sets = {surfaces[s][0]["set"] for s in set(used) | boxes if s in surfaces and surfaces[s][0]["set"]} | {"limewash_aged", "cement_render"}
+    sets = {surfaces[s][0]["set"] for s in set(used) | boxes if s in surfaces and surfaces[s][0]["set"]} | {"limewash_aged", "weather_noise"}
     all_sets = {i["set"] for i, _ in surfaces.values() if i["set"]}
     for name in sorted(sets):
         for path in plan.texture_files(args.tex, name):

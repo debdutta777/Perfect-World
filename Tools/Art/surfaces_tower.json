@@ -9,7 +9,7 @@
   {"id": "tower_laterite_pale", "set": "scan_white_plaster_rough_01", "tile_m": 1.6, "tint": [208, 146, 104], "scalars": {"MacroVariation": 0.14}},
   {"id": "tower_laterite_wet", "set": "scan_white_plaster_rough_01", "tile_m": 1.6, "tint": [116, 70, 56], "scalars": {"MacroVariation": 0.12, "Wetness": 0.8}},
   {"id": "tower_laterite_pore", "kind": "plain", "tint": [62, 32, 24], "roughness": 0.95, "metallic": 0.0},
-  {"id": "tower_iron", "set": "steel_worn", "tile_m": 1.6, "tint": [86, 86, 88]},
+  {"id": "tower_iron", "set": "steel_weathered", "tile_m": 3.0, "tint": [86, 86, 88]},
   {"id": "tower_ceramic", "kind": "plain", "tint": [208, 203, 190], "roughness": 0.30, "metallic": 0.0},
   {"id": "tower_inlay", "kind": "plain", "tint": [214, 206, 186], "roughness": 0.55, "metallic": 0.0},
   {"id": "tower_ink", "kind": "plain", "tint": [38, 40, 43], "roughness": 0.6, "metallic": 0.0},

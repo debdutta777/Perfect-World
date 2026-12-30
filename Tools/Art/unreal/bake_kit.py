@@ -29,7 +29,7 @@ SAVED = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_di
 CONTENT = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir())
 STATE = plan.State(os.path.join(SAVED, "PWArt", "bake_state.json"), CONTENT)
 FORCE = os.environ.get("PW_FORCE") == "1"
-DEFAULT_SET, NOISE_SET = "limewash_aged", "cement_render"
+DEFAULT_SET, NOISE_SET = "limewash_aged", "weather_noise"
 MASTER_SOURCES = [os.path.join(ART, "unreal", n) for n in ("pw_materials.py", "pw_shaders.py")]
 
 
@@ -73,6 +73,7 @@ def bake_surfaces(folders):
     rows, tidy = plan.surface_rows(ART), Tidy(9)
     ids, problems = wanted_surfaces(rows, folders)
     plans = {i: plan.surface_plan(rows[i], TEX)[0] for i in ids}
+    problems += [f"surface {i}: {wrong}" for i in ids for wrong in [plan.mask_problem(rows[i], TEX)] if wrong]
 
     def maps(name):
         out = {}
@@ -80,8 +81,10 @@ def bake_surfaces(folders):
             stem = os.path.splitext(os.path.basename(path))[0]
             asset = f"{plan.ROOT}/Textures/{stem}"
             mark = plan.stamp("texture", plan.file_hash(path), plan.MAX_TEXTURE)
+            if suffix == "ORMH":  # its roughness mips are made from the normal map
+                mark = plan.stamp("rough mips", mark, plan.file_hash(plan.texture_files(TEX, name)[1]))
             if not fresh(asset, mark):
-                pm.import_texture(path, f"{plan.ROOT}/Textures")
+                pm.import_texture(path, f"{plan.ROOT}/Textures", out.get("N") if suffix == "ORMH" else None)
                 STATE.finish(asset, mark)
                 tidy.step()
             out[suffix] = asset

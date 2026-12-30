@@ -61,7 +61,7 @@ def chajja(p, path, wear=0.004, worn=()):
     old(p, nf.sweep(p, path, CHAJJA, "concrete_stained", wear=wear, smooth=30), worn)
     for x, r in worn:                                         # bare rusted bars where the lip fell off
         for y in (-0.555, -0.500):
-            p.tube([(x - r * 1.9, y + 0.02, 0.095), (x - r, y - 0.004, 0.090), (x + r, y - 0.008, 0.088), (x + r * 1.9, y + 0.02, 0.096)], 0.005, RUST, sides=8)
+            p.tube([(x - r * 3.4, y + 0.045, 0.100), (x - r * 1.7, y + 0.010, 0.094), (x - r, y - 0.004, 0.090), (x + r, y - 0.008, 0.088), (x + r * 1.7, y + 0.010, 0.094), (x + r * 3.4, y + 0.045, 0.100)], 0.005, RUST, sides=8)      # both ends deep in the sound slab
 
 
 BASE = [(-0.20, 0.0), (0.012, 0.0), (0.020, 0.010), (0.020, 0.095), (0.0, 0.115), (-0.20, 0.115)]
@@ -250,11 +250,11 @@ def _(p):
         x = -1.28 + i * 0.836
         tin(p, x, x + 0.912, -b - 0.30, b + 0.22, 1.885 + 0.004 * (i % 2), 2.215 + 0.004 * (i % 2), m)
     for x, y in ((-0.9, -0.6), (0.15, 0.55), (0.95, -0.45), (-0.4, 0.75)):   # bricks and a tyre hold it down
-        z = 1.885 + (y + b + 0.30) / 2.36 * 0.33 + 0.012
+        z = 1.885 + (y + b + 0.30) / 2.36 * 0.33 + 0.004
         p.box((x - 0.12, y - 0.056, z), (x + 0.12, y + 0.056, z + 0.072), "northfacade_brick_unit", bevel=0.006, rot=(8, 0, p.rng.uniform(-40, 40)))
     first = len(p.objects)
     p.lathe([(0.19, -0.05), (0.27, -0.06), (0.305, -0.035), (0.31, 0.0), (0.305, 0.035), (0.27, 0.06), (0.19, 0.05), (0.205, 0.0), (0.19, -0.05)], "rubber", sides=36)
-    nf.turn(p, p.objects[first:], Matrix.Translation((0.45, 0.0, 2.165)) @ Matrix.Rotation(math.radians(8), 4, "X"))
+    nf.turn(p, p.objects[first:], Matrix.Translation((0.45, 0.0, 2.127)) @ Matrix.Rotation(math.radians(8), 4, "X"))
 
 
 # ------------------------------------------------------------ water tanks
@@ -333,7 +333,7 @@ def _(p):
 def _(p):
     """Pressed steel plates, 122 cube, flanged and bolted, on rolled joists. Two plates dented, three replaced by other sheets."""
     mat, s, z0 = "steel_worn_grey", 0.61, 0.42
-    stand(p, 0.42, 0.62, 0.22)
+    stand(p, 0.42, 0.62, 0.2245)                              # the joists bed a few millimetres into the mortar
     for y in (-0.45, 0.0, 0.45):
         nf.sweep(p, [(-0.72, y), (0.72, y)], [(-0.045, 0.22), (0.045, 0.22), (0.045, 0.230), (0.004, 0.234), (0.004, 0.406), (0.045, 0.410), (0.045, 0.42), (-0.045, 0.42), (-0.045, 0.410), (-0.004, 0.406), (-0.004, 0.234), (-0.045, 0.230)], RUST, smooth=30)
 
@@ -401,7 +401,7 @@ def _(p):
     for i in range(3):                                        # loose cover sheets, one skewed
         p.box((-0.66 + i * 0.435, -0.65, top + 0.002 + 0.003 * i), (-0.66 + i * 0.435 + 0.46, 0.65, top + 0.0045 + 0.003 * i), "sheet_rusted" if i == 1 else mat, bevel=0.0008, rot=(0, 0, (0, 1.2, -3.0)[i]), grain="y")
     for x, y in ((-0.35, 0.3), (0.4, -0.3)):
-        p.box((x - 0.115, y - 0.055, top + 0.013), (x + 0.115, y + 0.055, top + 0.085), "northfacade_brick_unit", bevel=0.006, rot=(0, 0, 20))
+        p.box((x - 0.115, y - 0.055, top + 0.0095), (x + 0.115, y + 0.055, top + 0.0815), "northfacade_brick_unit", bevel=0.006, rot=(0, 0, 20))
     p.tube([(0.30, -0.60, z0 + 0.10), (0.30, -0.74, z0 + 0.10), (0.30, -0.74, 0.05), (0.72, -0.74, 0.05), (0.742, -0.74, 0.043), (0.75, -0.74, 0.022), (0.75, -0.74, 0.001)], 0.0215, "steel_worn_grey", sides=14)
     into_roof(p, 0.75, -0.74)
     p.cylinder((0.30, -0.615, z0 + 0.10), (0.30, -0.645, z0 + 0.10), 0.045, RUST, sides=8, bevel=0.003)
@@ -470,7 +470,7 @@ def _(p):
             x0, x1 = -1.22 - p.rng.uniform(0, 0.10), 1.22 + p.rng.uniform(0, 0.10)
             half = arc(0, 0, 0.036, 180, 0, 7) + arc(0, 0, 0.028, 0, 180, 7)
             w = p.rng.uniform(-0.006, 0.006)
-            nf.sweep(p, [(x0, y + w), (x1, y - w)], [(a, b + z + 0.112) for a, b in half], "northfacade_bamboo", wear=0.006, fade=False, step=0.2, smooth=50)
+            nf.sweep(p, [(x0, y + w), (x1, y - w)], [(a, b + z + 0.103) for a, b in half], "northfacade_bamboo", wear=0.006, fade=False, step=0.2, smooth=50)
     bamboo(p, (-1.36, yo + 0.075, 2.72), (1.36, yo + 0.078, 2.75), 0.034, 0.028, 0.02)
     for x in (-1.2, 0.0):
         lash(p, (x, yo + 0.038, 2.735), (1, 0, 0), (0, 0, 1), (0, 1, 0), 0.055, 0.074)

@@ -40,8 +40,9 @@ def save(asset):
 
 
 # ------------------------------------------------------------------ textures
-def import_texture(file, dest):
-    """BC and ORMH are BC7, normals BC5; mips stream; no virtual textures (see pw_plan)."""
+def import_texture(file, dest, normal_map=None):
+    """BC and ORMH are BC7, normals BC5; mips stream; no virtual textures (see pw_plan). With normal_map, the roughness in green grows in the
+    small mips by what the bumps lose there: a grained surface stays dull far away and does not turn into a glittering mirror."""
     stem = os.path.splitext(os.path.basename(file))[0]
     suffix = stem.rsplit("_", 1)[1]
     task = unreal.AssetImportTask()
@@ -58,6 +59,9 @@ def import_texture(file, dest):
     settings = dict(compression_settings=unreal.TextureCompressionSettings.TC_NORMALMAP if normal else unreal.TextureCompressionSettings.TC_BC7,
                     srgb=suffix == "BC", virtual_texture_streaming=False, max_texture_size=plan.MAX_TEXTURE,
                     lod_group=unreal.TextureGroup.TEXTUREGROUP_WORLD_NORMAL_MAP if normal else unreal.TextureGroup.TEXTUREGROUP_WORLD)
+    if normal_map:
+        tex.set_editor_property("composite_texture", EAL.load_asset(normal_map))  # alone: the engine checks for it when the next one changes
+        settings.update(composite_texture_mode=unreal.CompositeTextureMode.CTM_NORMAL_ROUGHNESS_TO_GREEN, composite_power=1.0)
     tex.set_editor_properties(settings)
     save(tex)
     return tex
@@ -157,6 +161,11 @@ def surface_graph(maps, noise, coat, worn):
         uv0 = g.node(unreal.MaterialExpressionTextureCoordinate, -2600, 300)
         use = g.scalar("UseMeshUV", 0.0, -2600, 420)
         tile = g.scalar("TileMetres", 3.0, -2600, 520, lo=0.1, hi=8.0)
+        pivot = g.node(unreal.MaterialExpressionTransformPosition, -3000, 620, transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE,
+                       transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD)
+        g.wire(g.node(unreal.MaterialExpressionConstant3Vector, -3200, 620, constant=unreal.LinearColor(0, 0, 0, 0)), "", pivot, "")
+        shift = g.custom("ObjectShift", {"Pivot": (pivot, ""), "Vary": (g.scalar("Vary", 0.0, -3000, 760), "")}, -2800, 620)
+        uv0 = g.custom("ShiftUV", {"UV": (uv0, ""), "Shift": (shift, "")}, -2450, 300)
         uv = g.custom("Project", {"P": (pos, ""), "N": (nrm, ""), "MeshUV": (uv0, ""), "UseMesh": (use, ""), "Tile": (tile, "")}, -2200, 100)
         bc = g.texture("BaseColour", maps["BC"], ST.SAMPLERTYPE_COLOR, -1800, -300)
         no = g.texture("Normal", maps["N"], ST.SAMPLERTYPE_NORMAL, -1800, 0)
@@ -197,10 +206,11 @@ def surface_graph(maps, noise, coat, worn):
         # An instance can carry its own colour in custom data 0..2 (all zero means "use the material's tint").
         inst = g.node(unreal.MaterialExpressionPerInstanceCustomData3Vector, -1400, -700, data_index=0,
                       const_default_value=unreal.LinearColor(0, 0, 0, 0))
-        pick = g.custom("InstanceTint", {"I": (inst, ""), "T": (g.vector("Tint", (1.0, 1.0, 1.0, 1.0), -1400, -520), "")}, -1100, -620)
+        pick = g.custom("InstanceTint", {"I": (inst, ""), "T": (g.vector("Tint", (1.0, 1.0, 1.0, 1.0), -1400, -520), ""), "Shift": (shift, "")}, -1100, -620)
         colour = g.custom("Colour", {
             "BC": (bc, "RGBA"), "Tint": (pick, ""), "TintNorm": (g.vector("TintNorm", (1.0, 1.0, 1.0, 1.0), -1400, -420), ""),
             "Own": (g.vector("Own", (0.0, 0.0, 0.0, 1.0), -1400, -240), ""), "TintAmount": (g.scalar("TintAmount", 0.0, -1400, -340), ""),
+            "Whole": (g.scalar("TintWhole", 0.0, -1400, -140), ""),
             "W": (weather, ""), "Wet": (wet, ""), "Rough": (orm, "G"), "Rust": (rust, "")}, -600, -300)
         rough = g.custom("Roughness", {
             "ORMH": (orm, "RGBA"), "W": (weather, ""), "Wet": (wet, ""),
@@ -234,41 +244,42 @@ def plain_graph(coat):
 def emissive_graph(g):
     tint = g.vector("Tint", (1, 0.8, 0.55, 1), -700, 0)
     g.to(g.times(tint, g.scalar("Strength", 4.0, -700, 200, hi=50.0), -400, 50), "", MP.MP_EMISSIVE_COLOR)
-    g.to(tint, "", MP.MP_BASE_COLOR)
+    g.to(g.custom("LampGlass", {"Tint": (tint, "")}, -400, 250), "", MP.MP_BASE_COLOR)  # switched off, a lamp is milky glass and not a yellow sweet
     g.to(g.scalar("Roughness", 0.35, -500, 320), "", MP.MP_ROUGHNESS)
 
 
 def glass_graph(g):
-    """Window glass is opaque: reflections in front, an imagined room behind. Lamplight inside is one parameter; Pane colours the glass."""
+    """Window glass is opaque: the sky in front, an imagined room behind. Lit is the lamplight inside, DayFill the share of the light outside
+    that the room gives back, Pane the colour of the glass. Both faces of a pane reflect, which makes 8 %: Specular 1."""
     pos, nrm, cam = (g.node(unreal.MaterialExpressionWorldPosition, -1500, 0), g.node(unreal.MaterialExpressionVertexNormalWS, -1500, 150),
                      g.node(unreal.MaterialExpressionCameraPositionWS, -1500, 300))
     room = g.custom("Room", {"P": (pos, ""), "N": (nrm, ""), "Cam": (cam, "")}, -1100, 80)
-    glow = g.custom("Glow", {
-        "Room": (room, ""), "Pane": (g.vector("Pane", (1, 1, 1, 1), -1100, 200), ""), "Lamp": (g.vector("Tint", (1.0, 0.72, 0.40, 1), -1100, 300), ""),
-        "Lit": (g.scalar("Lit", 0.0, -1100, 460, hi=20.0), ""), "Day": (g.scalar("DayFill", 0.10, -1100, 560), "")}, -700, 150)
+    pane = g.vector("Pane", (1, 1, 1, 1), -1100, 200)
+    glow = g.custom("Glow", {"Room": (room, ""), "Pane": (pane, ""), "Lamp": (g.vector("Tint", (1.0, 0.72, 0.40, 1), -1100, 300), ""),
+                             "Lit": (g.scalar("Lit", 0.0, -1100, 460, hi=20.0), "")}, -700, 150)
+    day = g.custom("DayRoom", {"Room": (room, ""), "Pane": (pane, ""), "Day": (g.scalar("DayFill", 0.16, -1100, 560), "")}, -700, -100)
+    wavy = g.custom("OldPane", {"P": (pos, ""), "N": (nrm, ""), "Amount": (g.scalar("Wave", 0.006, -1100, 660, hi=0.05), "")}, -700, 620)
     g.to(glow, "", MP.MP_EMISSIVE_COLOR)
-    dark = g.node(unreal.MaterialExpressionConstant3Vector, -500, -100, constant=unreal.LinearColor(0.012, 0.014, 0.015, 1))
-    g.to(dark, "", MP.MP_BASE_COLOR)
-    g.to(g.scalar("Roughness", 0.07, -500, 380), "", MP.MP_ROUGHNESS)
-    g.to(g.scalar("Specular", 0.55, -500, 480), "", MP.MP_SPECULAR)
+    g.to(day, "", MP.MP_BASE_COLOR)
+    g.to(wavy, "", MP.MP_NORMAL)
+    g.to(g.scalar("Roughness", 0.05, -500, 380), "", MP.MP_ROUGHNESS)
+    g.to(g.scalar("Specular", 1.0, -500, 480), "", MP.MP_SPECULAR)
 
 
 def clear_glass_graph(noise):
     """Glass one looks through: vehicle windows, jars, shelter panes. Reflection and tint come from thin-translucent shading, and Opacity is
     only the dust on it. Nanite cannot draw it, so pw_plan switches Nanite off for the meshes that carry it."""
     def graph(g):
-        uv0 = g.node(unreal.MaterialExpressionTextureCoordinate, -1500, 300)
+        uv0 = g.node(unreal.MaterialExpressionTextureCoordinate, -1500, 300, u_tiling=0.4, v_tiling=0.4)
         sample = g.node(unreal.MaterialExpressionTextureSample, -1200, 300, texture=noise, sampler_type=ST.SAMPLERTYPE_LINEAR_COLOR)
         g.wire(uv0, "", sample, "UVs")
-        dust = g.custom("Dust", {
-            "NoiseA": (sample, "A"), "N": (g.node(unreal.MaterialExpressionVertexNormalWS, -1500, 100), ""),
-            "V": (g.node(unreal.MaterialExpressionCameraVectorWS, -1500, 200), ""), "Amount": (g.scalar("Dust", 0.07, -1200, 560), "")}, -700, 300)
+        dust = g.custom("Dust", {"NoiseA": (sample, "A"), "Amount": (g.scalar("Dust", 0.025, -1200, 560), "")}, -700, 300)
         g.to(dust, "", MP.MP_OPACITY)
-        g.to(g.node(unreal.MaterialExpressionConstant3Vector, -500, -100, constant=unreal.LinearColor(0.30, 0.27, 0.22, 1)), "", MP.MP_BASE_COLOR)
-        g.to(g.scalar("Roughness", 0.06, -500, 480), "", MP.MP_ROUGHNESS)
-        g.to(g.scalar("Specular", 0.5, -500, 580), "", MP.MP_SPECULAR)
+        g.to(g.node(unreal.MaterialExpressionConstant3Vector, -500, -100, constant=unreal.LinearColor(0.34, 0.33, 0.30, 1)), "", MP.MP_BASE_COLOR)
+        g.to(g.scalar("Roughness", 0.03, -500, 480), "", MP.MP_ROUGHNESS)
+        g.to(g.scalar("Specular", 1.0, -500, 580), "", MP.MP_SPECULAR)
         out = g.node(unreal.MaterialExpressionThinTranslucentMaterialOutput, -300, 700)
-        g.wire(g.vector("Tint", (0.62, 0.73, 0.69, 1), -700, 700), "", out, "TransmittanceColor")
+        g.wire(g.vector("Tint", (0.78, 0.84, 0.81, 1), -700, 700), "", out, "TransmittanceColor")
     return graph
 
 
@@ -313,7 +324,8 @@ def build_master(name, maps, noise):
     m = ensure(name, f"{ROOT}/Materials", unreal.Material, unreal.MaterialFactoryNew())
     MEL.delete_all_material_expressions(m)
     m.set_editor_properties(dict(
-        used_with_instanced_static_meshes=True, used_with_nanite=not clear, tangent_space_normal=not name.startswith("M_PW_Surface"),
+        used_with_instanced_static_meshes=True, used_with_nanite=not clear, tangent_space_normal=not name.startswith("M_PW_Surface") and name != "M_PW_Glass",
+        normal_curvature_to_roughness=not clear,  # small round edges glitter when they are thinner than a pixel; they become duller instead
         shading_model=models.MSM_CLEAR_COAT if coat else models.MSM_TWO_SIDED_FOLIAGE if foliage else models.MSM_THIN_TRANSLUCENT if clear else models.MSM_DEFAULT_LIT,
         blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT if clear else unreal.BlendMode.BLEND_MASKED if masked else unreal.BlendMode.BLEND_OPAQUE, two_sided=masked, opacity_mask_clip_value=0.4 if masked else 0.3333))
     if clear:  # lit like a solid surface, so that sun, lamps and Lumen show in it

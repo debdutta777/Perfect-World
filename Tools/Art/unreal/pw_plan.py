@@ -16,21 +16,22 @@ SMALL_CM = 100.0        # a piece smaller than this in every direction gets no d
 MAX_TEXTURE = 2048      # 13 scans are 4096: at 2 to 3 m a tile, 2048 is already about 1 to 1.5 mm a texel
 
 SURFACE_SCALARS = {"UseMeshUV", "TileMetres", "TintAmount", "NormalStrength", "RoughnessBias", "WetResponse", "Streaks", "GroundSplash",
-                   "MacroVariation"}
+                   "MacroVariation", "Vary", "TintWhole"}
 WORN_SCALARS = {"LowWear", "LowWearBase", "LowWearSpan"}
 SCALARS = {
     "M_PW_Surface": SURFACE_SCALARS, "M_PW_SurfaceCoat": SURFACE_SCALARS | {"ClearCoat", "ClearCoatRoughness"},
     "M_PW_SurfaceWorn": SURFACE_SCALARS | WORN_SCALARS, "M_PW_SurfaceWornCoat": SURFACE_SCALARS | WORN_SCALARS | {"ClearCoat", "ClearCoatRoughness"},
     "M_PW_GlassClear": {"Dust", "Roughness", "Specular"},
     "M_PW_Plain": {"Roughness", "Metallic"}, "M_PW_PlainCoat": {"Roughness", "Metallic", "ClearCoat", "ClearCoatRoughness"},
-    "M_PW_Emissive": {"Strength", "Roughness"}, "M_PW_Glass": {"Lit", "DayFill", "Roughness", "Specular"},
+    "M_PW_Emissive": {"Strength", "Roughness"}, "M_PW_Glass": {"Lit", "DayFill", "Wave", "Roughness", "Specular"},
     "M_PW_Prop": {"WetResponse", "RoughnessBias"}, "M_PW_PropMasked": {"WetResponse", "RoughnessBias"},
     "M_PW_Foliage": {"WetResponse", "RoughnessBias", "Translucency"}}
 MOVING = ("surfaces_transit.json", "surfaces_vehicle.json")  # a world-mapped texture would swim over anything that drives
 BENT = ("corrugated_iron", "sheet_rusted")  # the wall frame turns in steps, so its texture jumps at every rib; these sheets carry a continuous UV
 COAT = (1.0, 0.12)  # strength and roughness for rows that only say "clearcoat"
 KNOWN_KEYS = {"id", "set", "tile_m", "kind", "tint", "scalars", "roughness", "metallic", "strength", "masked", "foliage", "two_sided",
-              "treat", "clear_coat", "clear_coat_roughness", "see_through", "displace"}
+              "treat", "clear_coat", "clear_coat_roughness", "see_through", "displace", "tint_whole"}
+EMPTY_MASK = 0.35       # a tint mask with less than this share of the picture is no paint at all: the maker of the set left it black
 
 
 ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -109,7 +110,8 @@ def slot_rules():
 
 @functools.lru_cache(None)
 def own_colours():
-    """set -> mean linear colour under the tint mask, measured by pw_sets.py --measure."""
+    """set -> share of the tint mask, mean linear colours of the paint and of what is under it, measured by pw_sets.py --measure. A set that
+    is not in it has a full mask."""
     return read_json(os.path.join(ART, "unreal", "set_colours.json"))
 
 
@@ -118,6 +120,20 @@ def box_surfaces(art):
     on a box whose surface is missing, so a part of them would show textured and painted boxes side by side. check_kit.py compares this
     file with the table in PerfectWorldArt.cpp."""
     return {i for i in read_json(os.path.join(art, "colour_surfaces.json")).values() if i}
+
+
+def mask_problem(row, tex):
+    """What is wrong with the tint mask of a surface that asks for a tint, or None. Such a surface shows a colour nobody asked for, and
+    nothing else would say so."""
+    if "tint" not in row or not row.get("set") or row.get("kind", "surface") != "surface":
+        return None
+    seen = own_colours().get(row["set"])
+    if seen and seen["bytes"] != os.path.getsize(texture_files(tex, row["set"])[0]):
+        return f"set {row['set']} was made again after its tint mask was measured; run pw_sets.py --measure"
+    if seen and seen["share"] < EMPTY_MASK and not row.get("tint_whole"):
+        return (f"the tint mask of {row['set']} is empty (share {seen['share']:.2f}), so the tint {row['tint']} would hardly show; "
+                "choose another set, drop the tint, or tint the whole picture with \"tint_whole\": true")
+    return None
 
 
 def texture_files(tex, name):
@@ -141,12 +157,16 @@ def surface_plan(row, tex):
         scalars["TileMetres"] = float(row["tile_m"])
         if row["file"] in MOVING or row["id"] in BENT:
             scalars["UseMeshUV"] = 1.0
-        if tint:  # the texture's own mean colour is divided out, so a tinted surface averages exactly the colour asked for
-            mean = read_json(os.path.join(tex, f"T_{row['set']}.json"))["mean_linear"]
+        if tint:  # the paint's own mean colour is divided out, so the painted part averages exactly the colour asked for
+            seen = own_colours().get(row["set"])
+            if seen and not row.get("tint_whole") and seen["share"] >= EMPTY_MASK:
+                mean, vectors["Own"] = seen["paint"], seen["own"]
+            else:
+                mean = read_json(os.path.join(tex, f"T_{row['set']}.json"))["mean_linear"]
+                if seen:
+                    scalars["TintWhole"] = 1.0
             vectors["TintNorm"] = [1.0 / max(c, 0.02) for c in mean]
             scalars["TintAmount"] = 1.0
-            if row["set"] in own_colours():
-                vectors["Own"] = own_colours()[row["set"]]
     elif kind == "plain":
         master = "M_PW_PlainCoat" if coat else "M_PW_Plain"
         scalars.update(Roughness=float(row["roughness"]), Metallic=float(row["metallic"]))

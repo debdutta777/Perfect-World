@@ -243,11 +243,15 @@ def _(p):
         p.sheet(lambda u, v: Vector(f(u0 + (u1 - u0) * u, v0 + 0.022 * v)) + Vector((0, -0.0024, 0)), 36, 2, mat, (0.42, 0.02), thickness=0.0010)
 
     def sleeve(u, v):
-        """Falls from the rail beside the body, flat at the cuff."""
+        """Over the rail beside the body and down, flat at the cuff."""
+        if v < 0.08:                                          # the bend over the rail
+            k = v / 0.08 * math.pi / 2
+            return 0.565 + 0.15 * (u - 0.5), 0.004 - 0.052 * math.sin(k), -0.014 + 0.026 * math.cos(k)
+        v = (v - 0.08) / 0.92
         w = 0.15 - 0.045 * v
         x = 0.565 + 0.012 * math.sin(3 * v) - 0.03 * v + w * (u - 0.5)
         turn = 0.016 * math.sin(math.pi * u) * (1 - 0.4 * v)
-        return x, -0.056 - 0.030 * min(1.0, v / 0.2) - turn - 0.010 * noise.noise((u * 3, v * 4, 9)), 0.016 - 0.43 * v - 0.055 * (1 - v) ** 3 * abs(2 * u - 1)
+        return x, -0.048 - 0.034 * min(1.0, v / 0.25) - turn * min(1.0, v / 0.2) - 0.010 * min(1.0, v / 0.2) * noise.noise((u * 3, v * 4, 9)), -0.014 - 0.42 * v
     p.sheet(sleeve, 14, 26, mat, (0.15, 0.43), thickness=0.007)
     p.sheet(lambda u, v: Vector(sleeve(0.02 + 0.96 * u, 0.88 + 0.115 * v)) + Vector((0, -0.0050, 0)), 12, 4, mat, (0.10, 0.05), thickness=0.0022)
 

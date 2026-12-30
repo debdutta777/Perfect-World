@@ -5,6 +5,9 @@ Started by Scripts/pipeline/import_art.ps1 in the full editor (not a commandlet:
 /Game/_Staging/PWArtTest/L_PWArtTest: git ignores that folder and, unlike /Game/PW, it is not in the always-cook list. Environment:
   PW_ART, PW_FBX     as for bake_kit.py          PW_SHOTS   folder for the pictures      PW_REPORT  where to write the JSON report
   PW_CAMERAS         comma list of cameras of pw_scene.py (default: all)
+  PW_SCENE           "review" for the scene of pw_review.py instead            PW_BIG     size of the pictures, 2 for 3840 x 2160 (default 1)
+  PW_LOOKS           JSON file {name: {part: {property: value}}} to try light settings; the parts are those of find_parts, and console. Each camera is
+                     then taken once for every look, as <camera>@<name>.png
   PW_LEVEL           "build" (default) or "keep" to photograph the level as it is        PW_SETTLE  seconds to wait at each camera
 The pictures are 1920 x 1080. Their middle 1512 x 1080 pixels frame what make_view_files.py shows in 1400 x 1000.
 Light and fog are those of PerfectWorldSky.cpp by day, and so is the exposure but for its upper limit; see EXPOSURE. The last line is SHOTS_OK or SHOTS_BAD.
@@ -21,8 +24,13 @@ sys.path.insert(0, os.path.join(os.environ["PW_ART"], "unreal"))
 import pw_plan as plan  # noqa: E402
 import pw_scene as scene  # noqa: E402
 
+if os.environ.get("PW_SCENE") == "review":
+    import pw_review  # noqa: E402
+    pw_review.install()
 FBX, SHOTS = os.environ["PW_FBX"], os.environ["PW_SHOTS"].replace("\\", "/")
-LEVEL = "/Game/_Staging/PWArtTest/L_PWArtTest"
+LEVEL = "/Game/_Staging/PWArtTest/" + ("L_PWArtReview" if os.environ.get("PW_SCENE") == "review" else "L_PWArtTest")
+BIG = int(os.environ.get("PW_BIG", "1"))
+LOOKS = plan.read_json(os.environ["PW_LOOKS"]) if os.environ.get("PW_LOOKS") else {}
 SETTLE = float(os.environ.get("PW_SETTLE", "12"))
 NO_VIEWPORT = 120.0  # seconds to wait for the editor to open its viewport
 LONGEST = 1500.0  # seconds for one picture; the first one waits for every shader
@@ -60,7 +68,39 @@ class Builder:
     def __init__(self):
         self.actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
         self.levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
-        self.loaded, self.absent = {}, {}
+        self.loaded, self.absent, self.parts, self.plain = {}, {}, {}, {}
+
+    def find_parts(self):
+        """The pieces of the light that a look may change, and what they were before."""
+        for name, kind, part in (("sun", unreal.DirectionalLight, unreal.DirectionalLightComponent), ("sky", unreal.SkyLight, unreal.SkyLightComponent),
+                                 ("air", unreal.SkyAtmosphere, unreal.SkyAtmosphereComponent), ("fog", unreal.ExponentialHeightFog, unreal.ExponentialHeightFogComponent),
+                                 ("clouds", unreal.VolumetricCloud, unreal.VolumetricCloudComponent), ("grade", unreal.PostProcessVolume, None)):
+            actor = next(a for a in self.actors.get_all_level_actors() if isinstance(a, kind))
+            self.parts[name] = actor if part is None else actor.get_component_by_class(part)
+
+    def look(self, name):
+        for part, values in [*self.plain.items(), *LOOKS.get(name, {}).items()]:
+            self.change(part, values, part not in self.plain or values is not self.plain[part])
+
+    def change(self, part, values, remember=False):
+        if part == "console":  # {"r.Some.Setting": number}
+            for key, value in values.items():
+                if remember:
+                    self.plain.setdefault(part, {}).setdefault(key, unreal.SystemLibrary.get_console_variable_float_value(key))
+                unreal.SystemLibrary.execute_console_command(None, f"{key} {value}")
+            return
+        target = self.parts[part]
+        look = target.get_editor_property("settings").copy() if part == "grade" else target
+        for key, value in values.items():
+            if remember:
+                self.plain.setdefault(part, {}).setdefault(key, look.get_editor_property(key))
+            if isinstance(value, list):
+                value = unreal.LinearColor(*value)
+            if part == "grade":
+                look.set_editor_property("override_" + key, True)
+            look.set_editor_property(key, value)
+        if part == "grade":
+            target.set_editor_property("settings", look)
 
     def spawn(self, cls, label, at=(0, 0, 0), turn=None):
         actor = self.actors.spawn_actor_from_class(cls, vector(at), turn or unreal.Rotator(0, 0, 0))
@@ -171,6 +211,8 @@ class Builder:
         self.dressing()
         facts = self.pieces()
         self.cameras()
+        weather = self.asset(f"{plan.ROOT}/Materials/MPC_PW_Weather")  # the game's street lies at -200 cm, this one at 0: dirt splashes up from here
+        unreal.MaterialLibrary.set_scalar_parameter_value(unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(), weather, "GroundZ", 100.0 * scene.GROUND_Z)
         for name, paths in self.absent.items():
             problem(f"{name}: {len(paths)} of its assets are not in the project, so they are missing from the pictures (first: {paths[0]})")
         if not self.levels.save_current_level():
@@ -186,11 +228,12 @@ class Photographer:
         self.builder, self.facts, self.started = builder, facts, time.time()
         self.cameras = {a.get_actor_label(): a for a in builder.actors.get_all_level_actors() if isinstance(a, unreal.CameraActor)}
         only = [x for x in os.environ.get("PW_CAMERAS", "").split(",") if x]
-        self.jobs = [(name, real) for name in (only or scene.CAMERAS) for real in (False, True)]
+        self.jobs = [(f"{name}@{look}" if look else name, real) for name in (only or scene.CAMERAS) for look in (LOOKS or [""]) for real in (False, True)]
+        builder.find_parts()
         self.task = self.file = None
         self.since = self.not_before = time.time()
         self.done = []
-        self.viewport, self.blind = False, None  # blind: since when the editor has had no viewport
+        self.blind = None  # blind: since when the editor has had no viewport
         # A high-resolution picture is a new view: give it 64 frames (default 4) for temporal smoothing, Lumen and virtual shadows.
         # The editor draws its viewport below full size and lets textures stream in later: both make a picture coarser than the game. The first
         # pictures had the paint in low mips, which is half of why its chips looked like large soft spots.
@@ -198,7 +241,17 @@ class Photographer:
                      "r.Editor.Viewport.ScreenPercentage 100", "r.Editor.Viewport.MinRenderingResolution 1080", "r.ScreenPercentage 100",
                      "r.Streaming.FullyLoadUsedTextures 1", "r.Streaming.PoolSize 3000"):
             unreal.SystemLibrary.execute_console_command(None, line)
+        self.keep_moving()
         self.handle = unreal.register_slate_post_tick_callback(self.tick)
+
+    def keep_moving(self):
+        """In a remote desktop session the editor holds every viewport still, and a still viewport gets plain edge blur (FXAA) in place of
+        temporal smoothing, however long the picture waits: slats, seams and rails turned into dashes. editor_set_viewport_realtime(True) only
+        takes back an earlier False. import_art.ps1 switches that habit off, and an open level sequence (empty, never saved) makes the
+        viewport move in any case. The game needs none of this: its picture always moves."""
+        self.sequence = unreal.AssetToolsHelpers.get_asset_tools().create_asset("LS_KeepMoving", "/Game/_Staging/PWArtTest", unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+        if not self.sequence or not unreal.LevelSequenceEditorBlueprintLibrary.open_level_sequence(self.sequence):
+            problem("the viewport stands still: the pictures have jagged edges (no temporal smoothing)")
 
     def finish(self):
         unreal.unregister_slate_post_tick_callback(self.handle)
@@ -243,15 +296,14 @@ class Photographer:
                 self.finish()
             return
         self.blind = None
-        if not self.viewport:
-            self.viewport = True
-            self.builder.levels.editor_set_viewport_realtime(True)
         name, real = self.jobs[0]
         self.file = f"{SHOTS}/{name if real else 'warm_up_' + name}.png"
         if os.path.exists(self.file):
             os.remove(self.file)
         self.since = now
-        self.task = unreal.AutomationLibrary.take_high_res_screenshot(scene.WIDTH, scene.HEIGHT, self.file, self.cameras[f"Shot_{name}"])
+        if not real:
+            self.builder.look(name.partition("@")[2])
+        self.task = unreal.AutomationLibrary.take_high_res_screenshot(BIG * scene.WIDTH, BIG * scene.HEIGHT, self.file, self.cameras[f"Shot_{name.partition('@')[0]}"])
         if not self.task.is_valid_task():
             raise RuntimeError("the picture was refused: the LevelEditor module is not loaded or the picture is too large for this renderer")
 

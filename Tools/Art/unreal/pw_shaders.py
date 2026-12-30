@@ -55,16 +55,11 @@ return normalize(lerp(W, MeshN, UseMesh));
 """
 
 # Rain streaks fall from the top of a wall, dirt splashes up from the ground, and everything varies slowly over metres. The noise is the
-# height channel of the noise texture (mean 0.533, deviation 0.071), spread out to a mean of 0.5 and a deviation of about 0.21. Its red and
-# green channels are occlusion and roughness: nearly constant (0.97 and 0.89), so they would only brighten and stain a whole wall evenly.
-def spread(name):
-    return f"saturate(({name} - 0.533) * 3.0 + 0.5)"
-
-
-WEATHER = f"""
+# height channel of the set weather_noise: clouds of all sizes with a mean of 0.5 and a deviation of 0.21.
+WEATHER = """
 float Wall = 1.0 - saturate((abs(N.z) - 0.35) * 4.0);
-float Slow = {spread("Noise0")} * 0.6 + {spread("Noise1")} * 0.4;
-float Streak = saturate(({spread("StreakTex")} - 0.42) * 2.4) * Wall * Streaks;
+float Slow = Noise0 * 0.6 + Noise1 * 0.4;
+float Streak = saturate((StreakTex - 0.42) * 2.4) * Wall * Streaks;
 float Up = saturate(1.0 - (P.z - GroundZ) / 75.0);
 float Splash = Wall * Splashes * saturate(Up * 1.5 - 0.5 + (Slow - 0.5) * 1.4);
 float Macro = 1.0 + (Slow - 0.5) * 2.0 * MacroAmount;
@@ -73,9 +68,10 @@ return float4(Macro, Streak, Splash, Wall);
 
 # BC alpha is the share of paint in a texel. In a small mip a texel beside a chip is part paint and part rust; Own, the mean colour of what
 # lies under the paint, tells the two apart, so that the tint reaches all of the paint and nothing else. Without this step the pale
-# paint of the texture shows untinted round every chip. Rust is rust in low places (LowWear): x how much, y stain round it, z its tone.
+# paint of the texture shows untinted round every chip. Whole is 1 for a texture whose mask is empty: all of it takes the tint. Rust is rust in low places (LowWear): x how much, y stain round it, z its tone.
 COLOUR = """
-float3 Paint = clamp(BC.rgb - Own * (1.0 - BC.a), 0.0, BC.a * 1.2);
+float Share = max(BC.a, Whole);
+float3 Paint = clamp(BC.rgb - Own * (1.0 - Share), 0.0, Share * 1.2);
 float3 C = lerp(BC.rgb, Paint * Tint * TintNorm + (BC.rgb - Paint), TintAmount);
 C *= W.x;
 C = lerp(C, C * float3(0.55, 0.42, 0.34), Rust.y * 0.8);
@@ -98,25 +94,37 @@ return lerp(lerp(R, R * 0.55, Wet), 0.06, Puddle);
 # the piece. At Base an Amount of 0.55 eats an eighth of the sheet and 0.9 over a third; it thins out over Span and ends in single spots.
 # Two noises mixed vary less than one (deviation 0.11), so the mix is spread out again: without that hardly a spot appeared. The noise lies in the
 # mesh's own UV, in metres, so it does not swim over anything that moves.
-LOW_WEAR = f"""
+LOW_WEAR = """
 float Low = saturate(1.0 - (Height - Base) / max(Span, 1.0));
-float N = ({spread("NoiseA")} * 0.55 + {spread("NoiseB")} * 0.45 - 0.5) * 1.9 + 0.5;
+float N = (NoiseA * 0.55 + NoiseB * 0.45 - 0.5) * 1.9 + 0.5;
 float Gate = 1.02 - 0.50 * Amount * Low * sqrt(Low);
 float Eaten = smoothstep(Gate, Gate + 0.05, N);
-return float3(Eaten, smoothstep(Gate - 0.16, Gate, N) * (1.0 - Eaten), {spread("NoiseB")}) * step(0.001, Amount * Low);
+return float3(Eaten, smoothstep(Gate - 0.16, Gate, N) * (1.0 - Eaten), NoiseB) * step(0.001, Amount * Low);
 """
 
 NO_WEAR = "return float3(0.0, 0.0, 0.0) * Zero;"
 
-# Real glass for things one looks through. Thin-translucent shading does the reflection and the tint; what is left is dust: a thin film
-# that is thicker in the lower corners of the noise and hardly there face on. Returns how much of the pane is covered.
-DUST = f"""
-float Film = saturate({spread("NoiseA")} * 1.6 - 0.35);
-float Edge = 1.0 - saturate(abs(dot(normalize(N), normalize(V))));
-return saturate(Amount * (0.35 + 1.3 * Film) * (1.0 + 2.0 * Edge * Edge));
+# Two doors of one kind must not carry the same marks in the same places. The pivot of a piece picks another part of its texture (x, y, in
+# metres) and a slightly lighter or darker coat (z). Pivots are rounded to 10 cm, off the grid lines on which pieces usually stand. Only
+# for things that stay where they are: on a moving thing the texture would crawl.
+OBJECT_SHIFT = """
+float3 Cell = floor(Pivot * 0.1 + float3(0.37, 0.41, 0.43));
+float3 Hash = frac(sin(float3(dot(Cell, float3(12.9898, 78.233, 37.719)), dot(Cell, float3(39.346, 11.135, 83.155)), dot(Cell, float3(73.156, 52.235, 9.151)))) * 43758.5453);
+return float3(Hash.xy * 7.3, (Hash.z - 0.5) * 0.30) * Vary;
 """
 
-PICK_TINT = "return dot(I, float3(1.0, 1.0, 1.0)) > 0.001 ? I : T;"
+# Real glass for things one looks through. Thin-translucent shading does the reflection and the tint; what is left is dust: an even, hardly
+# visible film. It is lit like any surface, so in full sun 3 % of a pale colour is already as bright as the dark inside of a bus; more
+# than that, or blotches, or more towards the edge of vision, makes the pane look smeared with mud.
+DUST = "return saturate(Amount * (0.7 + 0.6 * NoiseA));"
+
+PICK_TINT = "return (dot(I, float3(1.0, 1.0, 1.0)) > 0.001 ? I : T) * (1.0 + Shift.z);"
+
+# Old panes are rolled or drawn: never quite flat, so the sky in them bends a little from pane to pane. Slope of about half a degree.
+OLD_PANE = """
+float3 Slope = float3(sin(P.y * 0.071 + P.z * 0.043) + 0.6 * sin(P.z * 0.127 + P.x * 0.031), sin(P.x * 0.067 - P.z * 0.052) + 0.6 * sin(P.z * 0.113 - P.y * 0.029), 0.8 * sin((P.x + P.y) * 0.083));
+return normalize(N + (Slope - N * dot(Slope, N)) * Amount);
+"""
 
 # Looks through the pane into an imagined room: intersects the view ray with a box behind the glass, then shades its
 # walls, floor and ceiling. Costs a few instructions, needs no geometry, and gives every window depth and parallax.
@@ -145,7 +153,11 @@ float Fall = saturate(1.15 - 0.75 * Hit.z);
 return lerp(C * Fall, Cloth, Curtain * step(0.35, frac(R * 3.0)));
 """
 
-GLOW = "return Room * Pane * (Lamp * Lit + Day);"
+GLOW = "return Room * Pane * Lamp * Lit;"
+
+# The room by day. It is part of the base colour, so it is as bright as a share Day of whatever light falls on the window: it follows sun,
+# cloud and evening by itself. As a glow it would need the daylight in candela: the 0.1 it once had is a hundred thousand times too little.
+DAY_ROOM = "return Room * Pane * Day + float3(0.012, 0.014, 0.015);"
 
 # A prop's texture set is unwrapped for that prop, so it is read straight through UV0 with no tiling, no world projection and
 # no streaks or splash. It still gets wet with everything else. BC alpha is opacity here, not a tint mask.
@@ -169,15 +181,20 @@ NODES = {
     "Bend": (BEND, 3, dict(S=3, Strength=1)),
     "WorldNormal": (TO_WORLD, 3, dict(S=3, N=3, MeshN=3, UseMesh=1)),
     "Weather": (WEATHER, 4, dict(P=3, N=3, Noise0=1, Noise1=1, StreakTex=1, Streaks=1, Splashes=1, MacroAmount=1, GroundZ=1)),
+    "ObjectShift": (OBJECT_SHIFT, 3, dict(Pivot=3, Vary=1)),
+    "ShiftUV": ("return UV + Shift.xy;", 2, dict(UV=2, Shift=3)),
     "LowWear": (LOW_WEAR, 3, dict(Height=1, NoiseA=1, NoiseB=1, Amount=1, Base=1, Span=1)),
     "NoWear": (NO_WEAR, 3, dict(Zero=1)),
-    "Dust": (DUST, 1, dict(NoiseA=1, N=3, V=3, Amount=1)),
-    "Colour": (COLOUR, 3, dict(BC=4, Tint=3, TintNorm=3, Own=3, TintAmount=1, W=4, Wet=1, Rough=1, Rust=3)),
+    "Dust": (DUST, 1, dict(NoiseA=1, Amount=1)),
+    "OldPane": (OLD_PANE, 3, dict(P=3, N=3, Amount=1)),
+    "Colour": (COLOUR, 3, dict(BC=4, Tint=3, TintNorm=3, Own=3, TintAmount=1, Whole=1, W=4, Wet=1, Rough=1, Rust=3)),
     "Roughness": (ROUGH, 1, dict(ORMH=4, W=4, Wet=1, Bias=1, Rust=3)),
     "RustedCoat": ("return Coat * (1.0 - saturate(Rust.x + Rust.y * 0.6));", 1, dict(Coat=1, Rust=3)),
-    "InstanceTint": (PICK_TINT, 3, dict(I=3, T=3)),
+    "InstanceTint": (PICK_TINT, 3, dict(I=3, T=3, Shift=3)),
     "Room": (ROOM, 3, dict(P=3, N=3, Cam=3)),
-    "Glow": (GLOW, 3, dict(Room=3, Pane=3, Lamp=3, Lit=1, Day=1)),
+    "Glow": (GLOW, 3, dict(Room=3, Pane=3, Lamp=3, Lit=1)),
+    "DayRoom": (DAY_ROOM, 3, dict(Room=3, Pane=3, Day=1)),
+    "LampGlass": ("return lerp(Tint, float3(1.0, 1.0, 1.0), 0.75) * 0.62;", 3, dict(Tint=3)),
     "PropColour": (PROP_COLOUR, 3, dict(BC=4, Tint=3, Rough=1, Metal=1, Wet=1)),
     "PropRoughness": (PROP_ROUGH, 1, dict(Rough=1, Bias=1, Wet=1)),
     "LeafGlow": (LEAF_GLOW, 3, dict(BC=4, Amount=1)),

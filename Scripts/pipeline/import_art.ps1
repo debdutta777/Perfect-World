@@ -5,6 +5,11 @@ param(
     [switch]$AllSurfaces,             # every surface of every table; the default is those in use and all of the game's own boxes
     [switch]$KeepLevel,               # photograph the test level as it is
     [switch]$ShowWindow,              # a visible editor for the pictures, if the off-screen one gives none
+    [string]$Scene = '',              # 'review': the bridge, the river bank, vehicles and street goods from 2 m (pw_review.py)
+    [string]$Only = '',               # comma list of cameras
+    [string]$Looks = '',              # JSON file with light settings to try, see pw_test_level.py
+    [int]$Big = 1,                    # 2 takes the pictures at 3840 x 2160
+    [switch]$Wait,                    # wait for another Unreal to end instead of giving up
     [int]$MaxMinutes = 180,           # for one Unreal process
     [string]$Tex = '', [string]$Fbx = '', [string]$Shots = ''
 )
@@ -92,7 +97,9 @@ if (-not $families) { Write-Output 'RESULT no family is left to import'; exit 1 
 # ---- Unreal, one process at a time
 $hold = "$($pw.workRoot)\hold_editor_tests.txt"
 while ((Test-Path $hold) -and ((Get-Date) - (Get-Item $hold).LastWriteTime).TotalMinutes -lt 50) { Start-Sleep 10 }
-$other = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'UnrealEditor*' -or $_.Name -eq 'UnrealBuildTool.exe' -or ($_.Name -eq 'dotnet.exe' -and $_.CommandLine -match 'UnrealBuildTool') })  # Build.bat runs the build tool as "dotnet UnrealBuildTool.dll"
+function Find-OtherUnreal { @(Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'UnrealEditor*' -or $_.Name -eq 'UnrealBuildTool.exe' -or ($_.Name -eq 'dotnet.exe' -and $_.CommandLine -match 'UnrealBuildTool') }) }  # Build.bat runs the build tool as "dotnet UnrealBuildTool.dll"
+while ($Wait -and (Find-OtherUnreal)) { Start-Sleep 5 }
+$other = Find-OtherUnreal
 if ($other) { Write-Output "RESULT another Unreal is running ($($other.Name -join ', ')); start this again when it has ended"; exit 3 }
 $list = $families -join ','
 $bake = "-run=pythonscript -script=`"$($scripts.Replace('\', '/'))/bake_kit.py`""
@@ -113,7 +120,8 @@ if ($go -and ('meshes' -in $stages -or 'verify' -in $stages)) {
 }
 if ($go -and 'level' -in $stages) {
     $screen = if ($ShowWindow) { '' } else { '-RenderOffscreen' }
-    $r = Invoke-Unreal 'level' "-ExecutePythonScript=`"$($scripts.Replace('\', '/'))/pw_test_level.py`" $screen" @{ PW_SHOTS = $Shots; PW_LEVEL = $(if ($KeepLevel) { 'keep' } else { 'build' }) }
+    $screen += ' -ini:EditorSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bDisableRealtimeViewportsInRemoteSessions=False,[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False'
+    $r = Invoke-Unreal 'level' "-ExecutePythonScript=`"$($scripts.Replace('\', '/'))/pw_test_level.py`" $screen" @{ PW_SHOTS = $Shots; PW_LEVEL = $(if ($KeepLevel) { 'keep' } else { 'build' }); PW_SCENE = $Scene; PW_CAMERAS = $Only; PW_LOOKS = $Looks; PW_BIG = $Big }
     Show-Result 'level' $r
     if ($r) { $r.pictures | ForEach-Object { Write-Output "  PICTURE $_" } }
 }

@@ -14,7 +14,7 @@
   {"id": "shop_tin_red", "set": "steel_painted", "tile_m": 1.5, "tint": [164, 44, 38], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},
   {"id": "shop_tin_blue", "set": "steel_painted", "tile_m": 1.5, "tint": [58, 98, 152], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},
   {"id": "shop_chalkboard", "set": "plaster_interior", "tile_m": 2.5, "tint": [40, 52, 46], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},
-  {"id": "shop_brick_soot", "set": "cement_render", "tile_m": 3.0, "tint": [66, 60, 56], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},
+  {"id": "shop_brick_soot", "set": "cement_calm", "tile_m": 3.0, "tint": [66, 60, 56], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},
   {"id": "shop_paint_red", "set": "shutter_paint", "tile_m": 1.0, "tint": [164, 62, 46], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},
   {"id": "shop_paint_blue", "set": "shutter_paint", "tile_m": 1.0, "tint": [70, 118, 150], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},
   {"id": "shop_paint_yellow", "set": "shutter_paint", "tile_m": 1.0, "tint": [222, 172, 70], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04}},

@@ -26,7 +26,7 @@ BRASS = "transit_brass_dull"         # brass is bright only where hands polish i
 # Small slots fold into a neighbour of nearly the same look: fewer materials on one mesh.
 FOLD = {"wood_pale": "teak", "vehicle_chrome": STEEL, "vehicle_reflector": STEEL, "iron_dark": BLACK, "steel_black": BLACK, "plastic_black": BLACK,
         "vehicle_vinyl_black": BLACK, "rubber": BLACK, "steel_tread": STEEL, "transit_bellows": BLACK, "steel_grey": BLACK, "plastic_white": LINING, "transit_fan_grey": LINING,
-        "vehicle_vinyl_green": "steel_green", PATCH: RUST, "jute": "wood_grey"}
+        "vehicle_vinyl_green": "steel_green", PATCH: LOWER, "jute": "wood_grey"}
 KNOCKS = {1: [(2.30, 1, 0.74, 0.16, 0.011), (-1.62, -1, 0.72, 0.20, 0.014), (3.20, -1, 0.80, 0.14, 0.009), (-0.55, 1, 1.12, 0.13, 0.006)],
           2: [(1.30, 1, 0.70, 0.18, 0.013), (-2.75, -1, 0.76, 0.17, 0.010), (2.60, -1, 0.70, 0.15, 0.011)]}
 HALF, MID = 4.1675, 4.4675          # half length of one body and the distance of its centre from the joint
@@ -126,7 +126,7 @@ def tram_car(p, tail, variant):
                 p.tube([(x0 - 0.03, s * 0.962, z), (x1 + 0.03, s * 0.962, z)], 0.0075, STEEL, sides=8)
             p.box((x0 - 0.01, s * 0.985 - 0.045, SILL - 0.030), (x1 + 0.01, s * 0.985 + 0.045, SILL - 0.004), "teak", bevel=0.005)
     compact(p, first)
-    # A repair plate in red primer, riveted over an old scrape, one per car.
+    # A repair plate in the fleet colour, riveted over an old scrape, one per car.
     a, b = c.span(0.55, -0.35, -1)
     c.skin(a, b, 0.60, 0.88, PATCH, lift=0.003, fold=0.003, gap=0)
     for zz in (0.62, 0.86):
@@ -335,7 +335,7 @@ def saloon(p, c, S, tail, variant):
     d = [u(x, 1) for x in (2.72, -2.42, -3.32)]
     c.side_lining([(d[0], fl), (d[1], fl), (d[1], t), (d[2], t), (d[2], fl), (u(-3.88, 1), fl), (u(-3.88, 1), top), (u(3.62, 1), top), (u(3.62, 1), t), (d[0], t)], 1, lin)
     c.side_lining([(u(3.62, -1), fl), (u(-3.88, -1), fl), (u(-3.88, -1), top), (u(3.62, -1), top)], -1, lin)
-    v1 = S.v_at(0.93)
+    v1 = S.v_at(0.80)  # runs on above the ceiling board: ending at its edge left a slit into the roof, whose outer skin cannot be seen from inside
     for k in (0, 1):
         panel(p, S, dense([(k * L, S.h - 0.02), ((k + 1) * L, S.h - 0.02), ((k + 1) * L, v1), (k * L, v1)], 0.10), lin, [], (0.2, 0.08), 0.0, lift=-0.035, flip=True)
     z = 2.60
@@ -351,8 +351,8 @@ def saloon(p, c, S, tail, variant):
             p.box((xa, *sorted((s * 0.55, s * 0.95))[:1], FLOOR + 0.40), (xb, sorted((s * 0.55, s * 0.95))[1], FLOOR + 0.45), "teak" if tail else "vehicle_vinyl_green", bevel=0.02)
             p.box((xa, *sorted((s * 0.945, s * 0.965))[:1], FLOOR + 0.45), (xb, sorted((s * 0.945, s * 0.965))[1], SILL + 0.13), "teak", bevel=0.005)
             for x in (xa, (xa + xb) / 2, xb):
-                p.tube([(x, s * 0.56, FLOOR), (x, s * 0.56, z)], 0.0165, BRASS, sides=6)
-            p.tube([(xa, s * 0.56, 2.30), (xb, s * 0.56, 2.30)], 0.0165, BRASS, sides=6)
+                p.tube([(x, s * 0.56, FLOOR), (x, s * 0.56, z)], 0.0165, BRASS, sides=12)
+            p.tube([(xa, s * 0.56, 2.30), (xb, s * 0.56, 2.30)], 0.0165, BRASS, sides=12)
         for x in (-3.2, -1.4, 1.0, 3.1):
             p.box((x - 0.09, 0.06, z - 0.05), (x + 0.09, 0.24, z - 0.004), "vehicle_lamp_sign", bevel=0.02)
         p.box((2.865, -0.92, FLOOR + 0.02), (2.895, -0.03, FLOOR + 0.80), "teak", bevel=0.004)

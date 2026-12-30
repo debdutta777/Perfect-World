@@ -163,8 +163,8 @@
   },
   {
    "id": "street_stone",
-   "set": "cement_render",
-   "tile_m": 1.6,
+   "set": "cement_calm",
+   "tile_m": 2.0,
    "tint": [
     128,
     120,
@@ -179,8 +179,8 @@
   },
   {
    "id": "street_clay_stove",
-   "set": "cement_render",
-   "tile_m": 1.6,
+   "set": "cement_calm",
+   "tile_m": 2.0,
    "tint": [
     138,
     104,
