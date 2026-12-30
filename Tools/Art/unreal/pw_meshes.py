@@ -66,6 +66,7 @@ def import_mesh(path, row):
         tools = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
         build = tools.get_lod_build_settings(mesh, 0)
         build.set_editor_property("max_lumen_mesh_cards", wanted["cards"])
+        build.set_editor_property("generate_distance_field_as_if_two_sided", bool(wanted.get("open_shell")))
         tools.set_lod_build_settings(mesh, 0, build)
     nanite = mesh.get_editor_property("nanite_settings").copy()  # the property itself is a live reference: an edit would rebuild
     nanite.set_editor_property("enabled", wanted["nanite"])

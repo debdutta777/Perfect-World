@@ -4,12 +4,13 @@ belongs 30 cm under the pavement (WATER)."""
 import math
 
 from kit_landmark_lib import along, lerp, op, outline
-from kit_landmark_parts import IRON, TRIM, bar_rail, lamp, make, plinth, urn
+from kit_landmark_parts import IRON, TRIM, bar_rail, lamp, make, plinth, rail, urn
 from kit_landmark_tower import lerp2
 
 STEP, COPE = "renew_sandstone_cut", "renew_granite"
 WATER = -.30
 STAGE_W = 9.0
+STAGE_NORTH = 26.0       # the broad steps before the secretariat, as in the owner's picture
 
 
 def post():
@@ -20,6 +21,11 @@ def post():
 
 
 def fence(w, x0, x1, y):
+    """The white balustrade of the owner's picture; iron_fence() is the older railing."""
+    rail(w, [(x0, y), (x1, y)], .12, 1.0, TRIM, .30, 3.4, .13)
+
+
+def iron_fence(w, x0, x1, y):
     n = max(1, round((x1 - x0) / 2.0))
     s = (x1 - x0) / n
     panel = bar_rail(round(s - .1, 1), 1.0, IRON, True, .125)
@@ -37,6 +43,7 @@ def build_tank(w):
     w.sweep(ring, steps, STEP, True)
     w.sweep(ring, [(-1.20, -.06), (-1.20, .10), (-1.225, .12), (-1.775, .12), (-1.80, .10), (-1.80, -.06)], COPE, True)
     sides = list(zip(ring, ring[1:] + ring[:1]))
+    north = max(range(4), key=lambda i: sides[i][0][1] + sides[i][1][1])
     longest = sorted(range(4), key=lambda i: -math.dist(*sides[i]))[:2]
     for i, (p, q) in enumerate(sides):
         w.section(f"side{i + 1}")
@@ -44,8 +51,9 @@ def build_tank(w):
             # the fence stands on the coping; the corners of the outline are not square, so each run stops short and a pier closes it
             a, c = 1.3, L - 1.3
             if i in longest:
-                stage(w, L / 2)
-                m0, m1 = L / 2 - STAGE_W / 2, L / 2 + STAGE_W / 2
+                wide = STAGE_NORTH if i == north else STAGE_W
+                stage(w, L / 2, wide)
+                m0, m1 = L / 2 - wide / 2, L / 2 + wide / 2
                 fence(w, a, m0 - .35, 1.5)
                 fence(w, m1 + .35, c, 1.5)
             else:
@@ -53,7 +61,7 @@ def build_tank(w):
             n = round((c - a) / 18)
             for k in range(n + 1):
                 x = lerp(a + 1.0, c - 1.0, k / n)
-                if i in longest and abs(x - L / 2) < STAGE_W / 2 + 1.2:
+                if i in longest and abs(x - L / 2) < wide / 2 + 2.6:
                     continue
                 lamp(w, x, 2.35, 0, 3.9)
     w.section("steps")
@@ -73,9 +81,9 @@ def pier(w, x, y, a):
     w.put(urn(.8), x, y, 1.40)
 
 
-def stage(w, m):
+def stage(w, m, wide=STAGE_W):
     """A landing stage: the steps run out wider and deeper between two low walls, with stone seats and a lamp on each side."""
-    h = STAGE_W / 2
+    h = wide / 2
     for k, (z, reach) in enumerate(((-.05, 1.2), (-.20, .7), (-.35, .2), (-.50, -.3), (-.65, -.8), (-.80, -1.3))):
         w.box((m - h, -2.6 + k * .02 - (.0), z - .6), (m + h, 1.25 - .5 * k, z + .012), STEP, .02, ("-z",))
     for s in (-1, 1):
@@ -88,7 +96,8 @@ def stage(w, m):
         w.put(urn(.75), x, -2.55, 1.08)
         lamp(w, m + s * (h + 1.5), 2.35, 0, 3.9)
         w.box((m + s * (h - .3) - .7 - (.35 if s > 0 else -.35), 1.65, 0), (m + s * (h - .3) + .7 - (.35 if s > 0 else -.35), 2.1, .45), "renew_oxide_floor", .03)
-    fence(w, m - 1.0, m + 1.0, 1.5)                               # one panel in the middle; the ways down are beside it
+    if wide < 12:
+        fence(w, m - 1.0, m + 1.0, 1.5)                           # one panel in the middle; the ways down are beside it
 
 
 build = build_tank

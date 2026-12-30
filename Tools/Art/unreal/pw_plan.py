@@ -12,6 +12,8 @@ ROOT = "/Game/PW"
 MAPS = ("BC", "N", "ORMH")
 RECIPE = "1"            # raise it when a setting here or in pw_meshes/pw_materials changes, so that finished assets are made again
 TOLERANCE_CM = 0.6
+LONG_CM = 1500.0        # longer pieces are open shells of a building or the ground: more Lumen cards and a two-sided distance field, or
+                        # their walls are black in reflections and black patches stand in arcades and under ledges
 SMALL_CM = 100.0        # a piece smaller than this in every direction gets no distance field
 MAX_TEXTURE = 2048      # 13 scans are 4096: at 2 to 3 m a tile, 2048 is already about 1 to 1.5 mm a texel
 
@@ -222,6 +224,8 @@ def mesh_plan(row):
         plan.update(nanite=False, lods=[[1.0, 1.0], [0.45, 0.30], [0.12, 0.10]])
         if max(size) >= SMALL_CM:
             plan.update(distance_field=2.0, cards=32)
+    elif max(size) > LONG_CM:
+        plan.update(cards=32, open_shell=True)
     return plan
 
 

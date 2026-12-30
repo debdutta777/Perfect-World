@@ -1,8 +1,8 @@
 {
  "about": "Surfaces only the landmark models need (Docs/Kolkata/RENEWED_CITY.md section 8). Everything else in those models uses renew_* rows. landmark_room_* are the cards behind windows; Unreal should switch landmark_room_lit, landmark_room_dim, landmark_clock_face and landmark_lamp_globe with the hour: strength here is the night value.",
  "surfaces": [
-  {"id": "landmark_brick_red", "set": "renew_brick", "tile_m": 1.9, "tint": [150, 58, 48], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.06, "GroundSplash": 0.04, "MacroVariation": 0.06}},
-  {"id": "landmark_dressing", "set": "renew_stucco", "tile_m": 2.0, "tint": [222, 208, 176], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "landmark_brick_red", "set": "renew_brickpaint", "tile_m": 1.9, "tint": [146, 60, 49], "scalars": {"UseMeshUV": 1.0, "NormalStrength": 0.6, "Streaks": 0.06, "GroundSplash": 0.04, "MacroVariation": 0.06}},
+  {"id": "landmark_dressing", "set": "renew_stucco", "tile_m": 2.0, "tint": [226, 219, 202], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
   {"id": "landmark_white", "set": "renew_stucco", "tile_m": 2.0, "tint": [220, 212, 194], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
   {"id": "landmark_dome", "set": "renew_lime", "tile_m": 3.0, "tint": [212, 208, 196], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.06, "RoughnessBias": -0.18}},
   {"id": "landmark_stone_red", "set": "renew_stucco", "tile_m": 2.0, "tint": [158, 92, 72], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.06, "GroundSplash": 0.0, "MacroVariation": 0.09}},
@@ -14,6 +14,7 @@
   {"id": "landmark_clock_black", "kind": "plain", "tint": [30, 30, 30], "roughness": 0.4, "metallic": 0.0},
   {"id": "landmark_clock_face", "kind": "emissive", "tint": [255, 240, 214], "strength": 1.2},
   {"id": "landmark_lamp_globe", "kind": "emissive", "tint": [255, 188, 112], "strength": 9.0},
+  {"id": "mahakaran_water", "kind": "plain", "tint": [38, 50, 40], "roughness": 0.04, "metallic": 0.0},
   {"id": "landmark_room", "kind": "plain", "tint": [44, 38, 33], "roughness": 0.9, "metallic": 0.0},
   {"id": "landmark_room_dim", "kind": "emissive", "tint": [255, 172, 92], "strength": 0.35},
   {"id": "landmark_room_lit", "kind": "emissive", "tint": [255, 184, 108], "strength": 1.6}
