@@ -40,11 +40,11 @@ function Invoke-Unreal([string]$Name, [string]$Arguments, [hashtable]$Settings) 
         Write-Output "START $Name, try $try, $(Get-Date -Format HH:mm:ss), log $log" | Out-Host
         $p = Start-Process -FilePath $editor -ArgumentList "`"$project`" $Arguments -unattended -nosplash -nosound -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities -abslog=`"$log`"" -NoNewWindow -PassThru
         $null = $p.Handle  # keeps the exit code readable
-        $peak = 0
+        [long]$peak = 0
         $end = (Get-Date).AddMinutes($MaxMinutes)
         while (-not $p.WaitForExit(5000)) {
             $p.Refresh()
-            if (-not $p.HasExited) { $peak = [Math]::Max($peak, $p.PeakPagedMemorySize64) }
+            if (-not $p.HasExited) { $peak = [Math]::Max([long]$peak, [long]$p.PeakPagedMemorySize64) }
             if ((Get-Date) -gt $end) { Write-Output "$Name ran over $MaxMinutes minutes and was stopped" | Out-Host; Stop-Process -Id $p.Id -Force; $p.WaitForExit(); break }
         }
         Write-Output "END $Name, exit $($p.ExitCode), $(Get-Date -Format HH:mm:ss), peak memory $([Math]::Round($peak / 1GB, 1)) GB (shader workers not counted)" | Out-Host
