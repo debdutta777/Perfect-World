@@ -29,9 +29,12 @@ if (Level >= 0.2)
 }
 """
 
+# Unreal's importer turns V round (1 - V) while it is still in metres. The tile must be scaled from the bottom of the picture, as Blender
+# does it, or every mesh shows another part of the texture than on its sheet: shifted by 1 - 1 / Tile of the picture.
 PROJECT = FRAME + """
-float2 UV = float2(dot(P, T), dot(P, B)) * 0.01;
-return lerp(UV, MeshUV, UseMesh) / max(Tile, 0.01);
+float2 UV = float2(dot(P, T), dot(P, B)) * 0.01 / max(Tile, 0.01);
+float2 Own = float2(MeshUV.x / max(Tile, 0.01), 1.0 - (1.0 - MeshUV.y) / max(Tile, 0.01));
+return lerp(UV, Own, UseMesh);
 """
 
 
@@ -51,20 +54,32 @@ float3 W = TT * S.x + BB * S.y + N * S.z;
 return normalize(lerp(W, MeshN, UseMesh));
 """
 
-# Rain streaks fall from the top of a wall, dirt splashes up from the ground, and everything varies slowly over metres.
-WEATHER = """
+# Rain streaks fall from the top of a wall, dirt splashes up from the ground, and everything varies slowly over metres. The noise is the
+# height channel of the noise texture (mean 0.533, deviation 0.071), spread out to a mean of 0.5 and a deviation of about 0.21. Its red and
+# green channels are occlusion and roughness: nearly constant (0.97 and 0.89), so they would only brighten and stain a whole wall evenly.
+def spread(name):
+    return f"saturate(({name} - 0.533) * 3.0 + 0.5)"
+
+
+WEATHER = f"""
 float Wall = 1.0 - saturate((abs(N.z) - 0.35) * 4.0);
-float Slow = Noise0.r * 0.6 + Noise1.r * 0.4;
-float Streak = saturate((StreakTex.g - 0.42) * 3.2) * Wall * Streaks;
+float Slow = {spread("Noise0")} * 0.6 + {spread("Noise1")} * 0.4;
+float Streak = saturate(({spread("StreakTex")} - 0.42) * 2.4) * Wall * Streaks;
 float Up = saturate(1.0 - (P.z - GroundZ) / 75.0);
 float Splash = Wall * Splashes * saturate(Up * 1.5 - 0.5 + (Slow - 0.5) * 1.4);
 float Macro = 1.0 + (Slow - 0.5) * 2.0 * MacroAmount;
 return float4(Macro, Streak, Splash, Wall);
 """
 
+# BC alpha is the share of paint in a texel. In a small mip a texel beside a chip is part paint and part rust; Own, the mean colour of what
+# lies under the paint, tells the two apart, so that the tint reaches all of the paint and nothing else. Without this step the pale
+# paint of the texture shows untinted round every chip. Rust is rust in low places (LowWear): x how much, y stain round it, z its tone.
 COLOUR = """
-float3 C = lerp(BC.rgb, BC.rgb * Tint * TintNorm, BC.a * TintAmount);
+float3 Paint = clamp(BC.rgb - Own * (1.0 - BC.a), 0.0, BC.a * 1.2);
+float3 C = lerp(BC.rgb, Paint * Tint * TintNorm + (BC.rgb - Paint), TintAmount);
 C *= W.x;
+C = lerp(C, C * float3(0.55, 0.42, 0.34), Rust.y * 0.8);
+C = lerp(C, lerp(float3(0.022, 0.013, 0.009), float3(0.155, 0.060, 0.022), Rust.z), Rust.x);
 C = lerp(C, C * float3(0.42, 0.40, 0.36), W.y * 0.75);
 C = lerp(C, C * float3(0.50, 0.46, 0.38), W.z * 0.80);
 float Porous = saturate(Rough * 1.25 - 0.2);
@@ -73,9 +88,31 @@ return C * lerp(1.0, lerp(0.92, 0.58, Porous), Wet);
 
 ROUGH = """
 float R = saturate(ORMH.g + Bias + W.y * 0.06 + W.z * 0.05);
+R = lerp(saturate(R + Rust.y * 0.12), 0.88, Rust.x);
 float Flat = 1.0 - W.w;
 float Puddle = Flat * saturate((Wet - 0.45) * 2.2) * saturate((0.52 - ORMH.a) * 6.0);
 return lerp(lerp(R, R * 0.55, Wet), 0.06, Puddle);
+"""
+
+# Rust where water stands: along the bottom of a painted sheet. Height is centimetres above the pivot, which is the ground or the foot of
+# the piece. At Base two fifths of the sheet have gone; it thins out over Span and ends in single spots. The noise lies in the
+# mesh's own UV, in metres, so it does not swim over anything that moves.
+LOW_WEAR = f"""
+float Low = saturate(1.0 - (Height - Base) / max(Span, 1.0));
+float N = {spread("NoiseA")} * 0.55 + {spread("NoiseB")} * 0.45;
+float Gate = 1.02 - 0.50 * Amount * Low * sqrt(Low);
+float Eaten = smoothstep(Gate, Gate + 0.05, N);
+return float3(Eaten, smoothstep(Gate - 0.16, Gate, N) * (1.0 - Eaten), {spread("NoiseB")}) * step(0.001, Amount * Low);
+"""
+
+NO_WEAR = "return float3(0.0, 0.0, 0.0) * Zero;"
+
+# Real glass for things one looks through. Thin-translucent shading does the reflection and the tint; what is left is dust: a thin film
+# that is thicker in the lower corners of the noise and hardly there face on. Returns how much of the pane is covered.
+DUST = f"""
+float Film = saturate({spread("NoiseA")} * 1.6 - 0.35);
+float Edge = 1.0 - saturate(abs(dot(normalize(N), normalize(V))));
+return saturate(Amount * (0.35 + 1.3 * Film) * (1.0 + 2.0 * Edge * Edge));
 """
 
 PICK_TINT = "return dot(I, float3(1.0, 1.0, 1.0)) > 0.001 ? I : T;"
@@ -130,9 +167,13 @@ NODES = {
     "NoiseStreak": (noise_uv(1.6, 17.0), 2, dict(P=3, N=3)),
     "Bend": (BEND, 3, dict(S=3, Strength=1)),
     "WorldNormal": (TO_WORLD, 3, dict(S=3, N=3, MeshN=3, UseMesh=1)),
-    "Weather": (WEATHER, 4, dict(P=3, N=3, Noise0=3, Noise1=3, StreakTex=3, Streaks=1, Splashes=1, MacroAmount=1, GroundZ=1)),
-    "Colour": (COLOUR, 3, dict(BC=4, Tint=3, TintNorm=3, TintAmount=1, W=4, Wet=1, Rough=1)),
-    "Roughness": (ROUGH, 1, dict(ORMH=4, W=4, Wet=1, Bias=1)),
+    "Weather": (WEATHER, 4, dict(P=3, N=3, Noise0=1, Noise1=1, StreakTex=1, Streaks=1, Splashes=1, MacroAmount=1, GroundZ=1)),
+    "LowWear": (LOW_WEAR, 3, dict(Height=1, NoiseA=1, NoiseB=1, Amount=1, Base=1, Span=1)),
+    "NoWear": (NO_WEAR, 3, dict(Zero=1)),
+    "Dust": (DUST, 1, dict(NoiseA=1, N=3, V=3, Amount=1)),
+    "Colour": (COLOUR, 3, dict(BC=4, Tint=3, TintNorm=3, Own=3, TintAmount=1, W=4, Wet=1, Rough=1, Rust=3)),
+    "Roughness": (ROUGH, 1, dict(ORMH=4, W=4, Wet=1, Bias=1, Rust=3)),
+    "RustedCoat": ("return Coat * (1.0 - saturate(Rust.x + Rust.y * 0.6));", 1, dict(Coat=1, Rust=3)),
     "InstanceTint": (PICK_TINT, 3, dict(I=3, T=3)),
     "Room": (ROOM, 3, dict(P=3, N=3, Cam=3)),
     "Glow": (GLOW, 3, dict(Room=3, Pane=3, Lamp=3, Lit=1, Day=1)),

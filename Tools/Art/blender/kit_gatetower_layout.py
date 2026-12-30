@@ -202,16 +202,16 @@ def plaza(t, half_x, front, back, gate=True, posts=((-1, -1), (1, 1)), z=-0.12, 
             if j * 4 + 2 == drain:
                 t.add("plaza_drain", (i * 4 + 2, j * 4 + 2, z), (0, 0, 180 if t.rng.random() < 0.5 else 0))
                 continue
-            t.add("plaza_tile_band" if band else "plaza_tile", (i * 4 + 2, j * 4 + 2, z), (0, 0, 0 if band else 90 * t.rng.randrange(4)))
+            t.add("plaza_tile_band" if band else "plaza_tile_b" if t.rng.random() < 0.18 else "plaza_tile", (i * 4 + 2, j * 4 + 2, z), (0, 0, 0 if band else 90 * t.rng.randrange(4)))
     skip = {-1, 0} if gate else set()
     turn = 2
     wall = [(i * 4 + 2, back, 180) for i in range(-nx, nx)] + [(i * 4 + 2, front, 0) for i in range(-nx, nx) if i not in skip and i != turn]
     wall += [(s * half_x, j * 4 + 2, 90 * s) for s in (-1, 1) for j in range(round(front / 4), round(back / 4))]
     for q, (x, y, deg) in enumerate(wall):
-        t.add("cordon_wall_b" if q % 5 == 2 or (x, y) == (-6, front) else "cordon_wall", (x, y, 0), (0, 0, deg))
+        t.add("cordon_wall_b" if q % 5 == 2 else "cordon_wall", (x, y, 0), (0, 0, deg))
     if gate:
         t.add("cordon_gate", (0, front, 0))
-        t.add("road_apron", (0, front - 0.55, z))
+        t.add("road_apron", (0, front - 0.55, 0))
         for x in (-4.6, 4.6):
             t.add("bollard", (x, front - 0.75, 0), (0, 0, t.rng.uniform(0, 360)))
     t.add("cordon_turnstile", (turn * 4 + 2, front, 0))
@@ -236,16 +236,41 @@ def yard(t, items):
             t.items[-1]["at"][2], t.items[-1]["ue_loc"][2] = -0.12, -12.0
 
 
+def feeder(t, gen, row, ramp, turn, pillar):
+    """A generator's cables to its pillar by the tower: south from the set, a quarter turn, east through a cable ramp on the walking line, a
+    second turn, north. gen: where the set stands (turned 90). row: y of the eastward line. ramp: x of the ramp. turn: x of the northward line."""
+    def run(a, b, deg):
+        L = math.dist(a, b)
+        n = max(1, round(L / 2.0))
+        for i in range(n):
+            q = (i + 0.5) / n
+            t.add("cable_run", (a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, 0), (0, 0, deg + 180 * t.rng.randrange(2)), (round(L / n / 2.0, 4), 1, 1))
+    t.add("generator", (*gen, 0), (0, 0, 90))
+    x0, y0 = gen[0], gen[1] - 2.1
+    assert y0 - 1 - row > 0.3 and ramp - 2.2 - x0 - 1 > 0.3 and turn - 1 - ramp - 2.2 > 0.3 and pillar - 1 - row - 1 > 0.3, (gen, row, ramp, turn, pillar)
+    run((x0, y0), (x0, row + 1), 90)
+    t.add("cable_bend", (x0, row + 1, 0), (0, 0, -90))
+    run((x0 + 1, row), (ramp - 2.2, row), 0)
+    t.add("cable_ramp", (ramp, row, 0))
+    run((ramp + 2.2, row), (turn - 1, row), 0)
+    t.add("cable_bend", (turn - 1, row, 0))
+    run((turn, row + 1), (turn, pillar - 1), 90)
+    t.add("feeder_pillar", (turn, pillar, 0))
+
+
 def services(t, tiers, kr, ks, dark=False):
     """The riser climbs one facet of the tall half, the escape stair another. kr, ks: {sides: facet}. The ladder changes lane at every collar."""
     lane = 0
     for n, first, lifts, dz in tiers:
         for i in range(lifts):
             z = (first + i) * LIFT + dz
-            deck = any(abs(z - d) < 0.05 for d in t.decks)
+            under = [z - d for d in t.decks if -0.05 < z - d < 0.45]     # a tier starts 0.4 above the deck it stands on
+            deck = bool(under)
             low = deck or first + i == 0
             lane += deck
-            t.facet("riser_" + "ab"[lane % 2] + ("_landing" if low else ""), n, kr[n], z)
+            t.facet("riser_" + "ab"[lane % 2] + ("_landing" if low else ""), n, kr[n], z - (under[0] if deck else 0.0))
+            if deck and under[0] > 0.05:
+                t.items[-1]["scale"] = [1, 1, round((LIFT + under[0]) / LIFT, 4)]
             if ks:
                 t.facet("stair_bay", n, ks[n], z, 1.42)
 
@@ -272,11 +297,12 @@ def rank_f():
     t.facet("davit", 8, 1, 16.0, 0.8)
     plaza(t, 20, -32, 12, posts=((-1, -1),), drain=-10)
     t.add("hall", (11.0, -21.0, 0))
-    t.add("rank_plate", (-5.8, -13.0, 0), (0, 0, 14))
+    t.add("rank_plate", (-10.6, -11.6, 0), (0, 0, 20))
     for j in range(3):
         t.add("walkway", (0, -8.4 - 4 * j, 0))
-    yard(t, [("generator", -16.8, -15.4, 90), ("cable_drum", -14.2, -12.2, 24), ("toolbox_pile", 10.0, -3.4, -70), ("water_point", 17.9, -12.8, -90), ("planter", 3.9, -28.6, 90), ("planter", -3.4, -21.5, 90),
-             ("cable_ramp", -9.3, -16.2, 0), ("plaza_gully", -7.3, -24.6, 12), ("sandbag_row", 12.8, -8.9, 4), ("bollard", -2.4, -6.9, 0), ("bollard", 2.4, -6.9, 0)])
+    feeder(t, (-16.8, -15.4), -19.2, -9.3, -5.2, -10.6)
+    yard(t, [("cable_drum", -14.2, -12.2, 24), ("toolbox_pile", 10.0, -3.4, -70), ("water_point", 17.9, -12.8, -90), ("planter", 3.9, -28.6, 90), ("planter", -3.6, -15.6, 90),
+             ("plaza_gully", -7.3, -24.6, 12), ("sandbag_row", 12.8, -8.9, 4), ("bollard", -2.4, -6.9, 0), ("bollard", 2.4, -6.9, 0)])
     t.stay((-3.9, 3.9, 15.4), (-13.0, 9.6, 0), 45 + 0)
     return t, 36.0
 
@@ -316,8 +342,10 @@ def rank_d():
     for j in range(4):
         t.add("walkway", (0, -13.5 - 4 * j, 0))
     t.add("hall", (15.5, -28.0, 0), (0, 0, 0))
-    yard(t, [("generator", -21.5, -24.0, 90), ("generator", -18.6, -24.4, 90), ("cable_drum", -17.0, -19.6, -30), ("cable_drum", -15.2, -20.6, 70), ("toolbox_pile", 15.5, -7.4, -50), ("water_point", 25.6, -20.0, -90),
-             ("planter", 4.2, -39.0, 90), ("planter", 4.2, -35.8, 90), ("planter", -4.2, -34.0, 90), ("cable_ramp", -11.5, -24.6, 0), ("plaza_gully", -9.0, -33.0, 8), ("plaza_gully", 9.6, -20.4, -20), ("sandbag_row", 18.0, -16.6, 2),
+    feeder(t, (-21.5, -24.0), -28.3, -11.5, -4.5, -16.4)
+    feeder(t, (-18.6, -24.0), -27.5, -12.2, -5.6, -16.4)
+    yard(t, [("cable_drum", -17.0, -19.6, -30), ("cable_drum", -15.2, -20.6, 70), ("toolbox_pile", 15.5, -7.4, -50), ("water_point", 25.6, -20.0, -90),
+             ("planter", 4.2, -39.0, 90), ("planter", 4.2, -35.8, 90), ("planter", -4.2, -34.0, 90), ("plaza_gully", -9.0, -33.0, 8), ("plaza_gully", 9.6, -20.4, -20), ("sandbag_row", 18.0, -16.6, 2),
              ("bollard", -2.4, -11.8, 0), ("bollard", 2.4, -11.8, 0), ("barricade_stack", -12.0, -14.5, 30)])
     for y in (-20.0, 20.0):
         t.stay((x12 - 6.5, math.copysign(3.9, y), 51.8), (-24.0, y, 0), 90 - math.copysign(43, y) + (180 if y > 0 else 0))
@@ -344,7 +372,7 @@ def rank_b():
     t.add("mast", (x8 - 3.8, -3.2, top))
     for k in range(0, 24):
         if k not in (0, 1, 22, 23):
-            t.vertex("buttress_dark", 24, k, 0.0, 0.05)
+            t.vertex({2: "buttress_dark_r", 21: "buttress_dark_l"}.get(k, "buttress_dark"), 24, k, 0.0, 0.05)
     services(t, tiers, kr, None, dark=True)
     for n, k, z, v in ((24, 19, 14.4, "_b"), (24, 4, 30.4, ""), (24, 8, 14.4, "_c"), (16, 13, 48.6, ""), (16, 3, 62.8, "_b"), (16, 13, 79.0, "_c"), (12, 10, 99.2, "_b"), (12, 9, 115.2, "_c"), (12, 10, 127.2, ""), (8, 6, 151.6, "_c")):
         t.facet("sensor_rack" + v, n, k, z, 0.05)
@@ -383,8 +411,10 @@ def rank_b():
     t.add("hall", (23.0, -34.0, 0))
     for i in range(6):
         t.add("barricade", (-6.0 + 2.4 * i, -24.0, 0), (0, 0, t.rng.uniform(-10, 10)))
-    yard(t, [("generator", -30.5, -30.0, 90), ("generator", -27.4, -30.3, 90), ("generator", -24.3, -29.8, 90), ("cable_drum", -21.0, -25.6, -30), ("toolbox_pile", 24.0, -22.0, -20), ("water_point", 37.6, -26.0, -90),
-             ("planter", 4.4, -42.5, 90), ("planter", -4.4, -42.5, 90), ("planter", 4.4, -39.0, 90), ("cable_ramp", -14.0, -27.0, 0), ("plaza_gully", -11.0, -36.0, 8), ("plaza_gully", 11.5, -25.5, -20), ("sandbag_row", 14.0, -20.4, 3),
+    for k, (gx, gy) in enumerate(((-30.5, -30.0), (-27.4, -30.3), (-24.3, -29.8))):
+        feeder(t, (gx, gy), -35.4 + 0.8 * k, -17.0 + 0.3 * k, -10.4 - 1.1 * k, -20.6)
+    yard(t, [("cable_drum", -21.0, -25.6, -30), ("toolbox_pile", 24.0, -22.0, -20), ("water_point", 37.6, -26.0, -90),
+             ("planter", 4.4, -42.5, 90), ("planter", -4.4, -42.5, 90), ("planter", 4.4, -39.0, 90), ("plaza_gully", -11.0, -36.0, 8), ("plaza_gully", 11.5, -25.5, -20), ("sandbag_row", 14.0, -20.4, 3),
              ("sandbag_row", 16.9, -20.3, -2), ("barricade_stack", -14.0, -31.5, 24), ("barricade_stack", 13.2, -28.5, -60)])
     for i in range(3):
         a = 135 + 45 * i

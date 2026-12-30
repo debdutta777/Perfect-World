@@ -8,6 +8,8 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector, noise
 
+from kit_northfacade_wear import knock, moss_top
+
 STUCCO, MOSSY = "northfacade_stucco", "northfacade_stucco_mossy"
 IRON, RUST = "northfacade_iron_enamel", "northfacade_iron_rust"
 DARK = "northfacade_room_dark"
@@ -84,6 +86,31 @@ def outward(p, ob, smooth=35):
         me.flip_normals()
         p._shade(ob, smooth)
     return ob
+
+
+def brick_pier(p, x0, x1, y0, y1, h, z=0.0, course=0.080):
+    """A real pier or dwarf wall: courses of single bricks, bonded, with raked mortar inside. Works for any plan of 11 cm and more."""
+    n = max(1, round(h / course))
+    c, j = h / n, 0.010
+    p.box((x0 + 0.006, y0 + 0.006, z), (x1 - 0.006, y1 - 0.006, z + h - 0.002), "northfacade_mortar", bevel=0.0)
+    long_x = x1 - x0 >= y1 - y0
+    L, W = (x1 - x0, y1 - y0) if long_x else (y1 - y0, x1 - x0)
+    for i in range(n):
+        header = i % 2 == 1 and W > 0.18
+        unit = 0.115 if header else 0.235
+        rows = [(0.0, W)] if header or W < 0.18 else [(0.0, W / 2 - j / 2), (W / 2 + j / 2, W)]
+        for k, (w0, w1) in enumerate(rows):
+            at = -(unit * 0.5 if (i // 2 + k) % 2 else 0.0)
+            while at < L - 0.02:
+                a, b = max(0.0, at), min(L, at + unit - j)
+                at += unit
+                if b - a < 0.03:
+                    continue
+                o = [p.rng.uniform(-0.003, 0.003) for _ in range(3)]
+                q0, q1 = (a, w0 + o[0], z + i * c + j * 0.4), (b, w1 + o[1], z + (i + 1) * c - j * 0.6)
+                if not long_x:
+                    q0, q1 = (q0[1], q0[0], q0[2]), (q1[1], q1[0], q1[2])
+                p.box((x0 + q0[0], y0 + q0[1], q0[2]), (x0 + q1[0], y0 + q1[1], q1[2]), "northfacade_brick_unit" if p.rng.random() < 0.75 else "northfacade_brick_unit_dark", bevel=0.005, segments=1, grain="x" if long_x else "y")
 
 
 def ribbon(p, pts, width, thick, mat, y=0.0, closed=False, taper=None):
@@ -189,17 +216,49 @@ def frame_on(p, path, mat, width=0.055, y0=RECESS, y1=REVEAL_BACK - 0.004, foot=
         p.box((min(xs) + width, y0 + 0.001, path[0][1] + 0.001), (max(xs) - width, y1 - 0.001, path[0][1] + foot), mat, bevel=0.003, grain="x")
 
 
-def room(p, w, h, z0=0.0, x=0.0, depth=0.42, back=DARK, curtain=None):
-    """A shallow dark box behind the glass, so nobody sees through the house."""
-    y0, y1, a, t = REVEAL_BACK - 0.002, REVEAL_BACK + depth, w / 2 + 0.004, 0.012
-    p.box((x - a - t, y1, z0 - t), (x + a + t, y1 + t, z0 + h + t), back, bevel=0.0)
-    p.box((x - a - t, y0, z0 - t), (x - a, y1 - 0.0005, z0 + h + t), DARK, bevel=0.0)
-    p.box((x + a, y0, z0 - t), (x + a + t, y1 - 0.0005, z0 + h + t), DARK, bevel=0.0)
-    p.box((x - a, y0, z0 + h), (x + a, y1 - 0.0005, z0 + h + t), DARK, bevel=0.0)
-    p.box((x - a, y0, z0 - t), (x + a, y1 - 0.0005, z0), DARK, bevel=0.0)
+def room(p, w, h, z0=0.0, x=0.0, depth=0.44, curtain=None, furnish="cupboard"):
+    """What is seen through an open shutter: a painted room, built narrower towards the back so that 44 cm read as a few metres.
+    northfacade_room_back and northfacade_room_lamp are slots of their own: at night the material system swaps them for lit ones."""
+    y0, y1, a = REVEAL_BACK - 0.002, REVEAL_BACK + depth, w / 2 + 0.004
+    b, lo, hi = a * 0.80, z0 + 0.055 * h, z0 + 0.875 * h
+    front, back = [(x - a, z0), (x + a, z0), (x + a, z0 + h), (x - a, z0 + h)], [(x - b, lo), (x + b, lo), (x + b, hi), (x - b, hi)]
+
+    def quad(p0, p1, p2, p3, mat):
+        p.sheet(lambda u, v: tuple((Vector(p0).lerp(Vector(p1), u)).lerp(Vector(p3).lerp(Vector(p2), u), v)), 1, 1, mat, (1, 1), thickness=0.010)
+    f3, b3 = [(u, y0, v) for u, v in front], [(u, y1, v) for u, v in back]
+    for i, mat in enumerate(("northfacade_room_floor", "northfacade_room_wall", "northfacade_room_ceiling", "northfacade_room_wall")):
+        j = (i + 1) % 4
+        quad(f3[i], f3[j], b3[j], b3[i], mat)
+    quad(*b3, "northfacade_room_back")
+    p.box((x - b, y1 - 0.016, lo + (hi - lo) * 0.94), (x + b, y1 - 0.004, lo + (hi - lo) * 0.965), "northfacade_room_ceiling", bevel=0.0)      # picture rail
+    q, u = hi - lo, 2 * b
+    if furnish == "cupboard":                                 # a two-door cupboard with a trunk on top, and a framed picture
+        cx, cw, ch = x + b * 0.42, u * 0.40, q * 0.62
+        p.box((cx - cw / 2, y1 - 0.075, lo), (cx + cw / 2, y1 - 0.006, lo + ch), "wood_dark", bevel=0.003)
+        for s in (-1, 1):
+            p.box((cx + s * cw * 0.25 - cw * 0.21, y1 - 0.081, lo + ch * 0.08), (cx + s * cw * 0.25 + cw * 0.21, y1 - 0.074, lo + ch * 0.95), "teak", bevel=0.002)
+        p.box((cx - cw * 0.40, y1 - 0.070, lo + ch), (cx + cw * 0.36, y1 - 0.012, lo + ch + q * 0.09), "steel_worn_green", bevel=0.004)
+        p.box((x - b * 0.62, y1 - 0.014, lo + q * 0.60), (x - b * 0.22, y1 - 0.004, lo + q * 0.80), "wood_dark", bevel=0.002)
+        p.box((x - b * 0.57, y1 - 0.017, lo + q * 0.625), (x - b * 0.27, y1 - 0.013, lo + q * 0.775), "home_newsprint", bevel=0.0)
+    elif furnish == "door":                                   # the door to the next room
+        cx = x - b * 0.30
+        p.box((cx - u * 0.19, y1 - 0.022, lo), (cx + u * 0.19, y1 - 0.004, lo + q * 0.80), "paint_shutter", bevel=0.002)
+        p.box((cx - u * 0.155, y1 - 0.026, lo), (cx + u * 0.155, y1 - 0.020, lo + q * 0.765), DARK, bevel=0.0)
+        p.box((cx - u * 0.155, y1 - 0.034, lo), (cx + u * 0.01, y1 - 0.025, lo + q * 0.765), "northfacade_paint_brown", bevel=0.002)
+    elif furnish == "shelf":
+        for k in (0.42, 0.60):
+            p.box((x - b * 0.7, y1 - 0.060, lo + q * k), (x + b * 0.5, y1 - 0.006, lo + q * k + 0.012), "wood_grey", bevel=0.002)
+            t = x - b * 0.62
+            while t < x + b * 0.40:
+                r = p.rng.uniform(0.016, 0.030)
+                p.box((t, y1 - 0.046, lo + q * k + 0.0125), (t + 2 * r, y1 - 0.016, lo + q * k + p.rng.uniform(0.05, 0.13)), p.rng.choice(["steel_bare", "goods_red", "northfacade_board", "goods_green", "plastic_white"]), bevel=0.002)
+                t += 2 * r + p.rng.uniform(0.004, 0.03)
+    lx, ly, lz = x + b * 0.05, (y0 + y1) / 2 + 0.06, z0 + 0.93 * h
+    p.cylinder((lx, ly, lz), (lx, ly, lz - 0.07 * h), 0.003, "wire_black", sides=6, bevel=0.0)
+    p.lathe([(0.0, -0.045), (0.013, -0.040), (0.018, -0.022), (0.012, 0.0), (0.007, 0.012), (0.0, 0.013)], "northfacade_room_lamp", sides=12, origin=(lx, ly, lz - 0.07 * h))
     if curtain:
         mat, x0, x1, top, bottom = curtain
-        drape(p, x0, x1, top, bottom, y0 + 0.10, mat)
+        drape(p, x0, x1, top, bottom, y0 + 0.055, mat)
 
 
 def drape(p, x0, x1, top, bottom, y, mat, folds=None, depth=0.028):
@@ -213,12 +272,14 @@ def drape(p, x0, x1, top, bottom, y, mat, folds=None, depth=0.028):
     p.tube([(x0 - 0.03, y, top + 0.004), (x1 + 0.03, y, top + 0.004)], 0.006, "iron_dark", sides=8)
 
 
-def sill(p, w, project=0.115, drop=0.085, mat=STUCCO, horn=0.09, wear=0.003):
+def sill(p, w, project=0.115, drop=0.085, mat=STUCCO, horn=0.09, wear=0.003, broken=2):
     """Weathered sill: falls outwards, rounded nose, drip groove below. Its top meets z = 0 at the frame."""
     a = w / 2 + horn
     prof = [(-REVEAL_BACK, -drop), (-0.002, -drop), (project - 0.045, -drop + 0.012), (project - 0.040, -drop + 0.022), (project - 0.026, -drop + 0.022), (project - 0.022, -drop + 0.012),
             (project - 0.006, -drop + 0.012), (project, -drop + 0.020), (project, -0.036), (project - 0.008, -0.026), (0.0, -0.014), (-RECESS, 0.002), (-REVEAL_BACK, 0.002)]
-    sweep(p, [(-a, 0), (a, 0)], prof, mat, wear=wear, fade=False, smooth=30, bevel=0.003)
+    ob = sweep(p, [(-a, 0), (a, 0)], prof, mat, wear=wear, fade=False, smooth=30, bevel=0.003)
+    knock(p, ob, broken, (0.014, 0.038), where=lambda v: abs(v.x) > a * 0.55 or v.x > 0)
+    return moss_top(ob)
 
 
 def architrave(p, path, mat=STUCCO, width=0.13, proud=0.055, wear=0.002):
@@ -231,10 +292,12 @@ HOOD = [(-0.03, 0.0), (0.022, 0.0), (0.026, 0.006), (0.026, 0.030), (0.034, 0.03
         (0.166, 0.112), (0.172, 0.118), (0.182, 0.132), (0.196, 0.146), (0.200, 0.158), (0.200, 0.166), (0.192, 0.172), (-0.03, 0.200)]
 
 
-def hood(p, w, z, mat=STUCCO, prof=HOOD, k=1.0):
+def hood(p, w, z, mat=STUCCO, prof=HOOD, k=1.0, broken=2):
     """A moulded shelf over the opening, with its ends returned to the wall."""
     a = w / 2
-    sweep(p, [(-a, 0.03), (-a, 0), (a, 0), (a, 0.03)], [(o * k if o > 0 else o, h * k) for o, h in prof], mat, at=z, wear=0.0022, fade=False, smooth=32)
+    ob = sweep(p, [(-a, 0.03), (-a, 0), (a, 0), (a, 0.03)], [(o * k if o > 0 else o, h * k) for o, h in prof], mat, at=z, wear=0.0022, fade=False, smooth=32)
+    knock(p, ob, broken, (0.012, 0.034), where=lambda v: v.z > z + 0.10 * k)
+    return moss_top(ob)
 
 
 def console(p, x, z, mat=STUCCO, reach=0.15, drop=0.30, width=0.09):

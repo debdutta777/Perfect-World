@@ -1,4 +1,4 @@
-"""Gate containment towers, part 2: the crown, the stays and chains, and the services bolted on over the years.
+"""Gate containment towers, part 2: the crown, the stays and chains, and the escape stair. Services are in _f.
 
 The crown is a raking steel headframe, like the winding gear over the old Bengal coal shafts: it lowers instruments and crews beside the
 rift on ropes over two spoked sheaves. Its lean and its wheels are what you recognise from far away.
@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector
 
 from kit_gatetower_lib import (BEACON, CABLE, CON, CON_D, FORGED, GALV, GREY, HAZ, OXIDE, SEAL, TREAD, angle, arc, bamboo, beacon_lamp, beams, chevrons,
                                cubes, discs, grating, handrail, hexes, ibeam, ladder, lashings, prisms, rect, ringpts, rivets, rods)
-from pwkit import piece
+from kit_gatetower_lib import piece
 
 FRONT, UP = (0, -1, 0), (0, 0, 1)
 SIDE = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
@@ -236,10 +236,10 @@ def links(p, n):
     for k in range(n):
         c = (k + 0.5) * pitch
         h = pitch / 2 + r - wdt
-        q = [(wdt * math.cos(t), h + wdt * math.sin(t)) for t in [math.pi * i / 9 for i in range(10)]] + [(wdt * math.cos(t), -h + wdt * math.sin(t)) for t in [math.pi + math.pi * i / 9 for i in range(10)]]
+        q = [(wdt * math.cos(t), h + wdt * math.sin(t)) for t in [math.pi * i / 14 for i in range(15)]] + [(wdt * math.cos(t), -h + wdt * math.sin(t)) for t in [math.pi + math.pi * i / 14 for i in range(15)]]
         f = Matrix.Rotation((0 if k % 2 else math.pi / 2) + p.rng.uniform(-0.10, 0.10), 4, "Z")
-        p.tube([tuple(f @ Vector((u, 0, c + v))) for u, v in q], r, FORGED, sides=12, closed=True)
-        rods(p, FORGED, [(f @ Vector((-wdt, 0, c)), f @ Vector((wdt, 0, c)))], r * 0.62, 10)
+        p.tube([tuple(f @ Vector((u, 0, c + v))) for u, v in q], r, FORGED, sides=20, closed=True)
+        rods(p, FORGED, [(f @ Vector((-wdt, 0, c)), f @ Vector((wdt, 0, c)))], r * 0.62, 16)
 
 
 @piece("kit.gatetower.chain")
@@ -260,10 +260,10 @@ def _(p):
     A list turns it about its own axis so that the bow points along the chain."""
     cubes(p, SEAL, [((-0.52, -0.06, -0.52), (0.52, 0.0, 0.52))], 0.012, 2)
     prisms(p, SEAL, [(Matrix.Translation((x - 0.035, 0, 0)) @ SIDE, [(-0.05, -0.36), (-0.30, -0.24), (-0.52, -0.12), (-0.52, 0.10), (-0.30, 0.20), (-0.05, 0.30)], 0.07) for x in (-0.085, 0.085)], 0.012)
-    prisms(p, SEAL, [(Matrix.Translation((x - 0.012, 0, 0)) @ SIDE, [(-0.05, -0.12), (-0.24, -0.12), (-0.05, -0.40)], 0.024) for x in (-0.34, 0.34)], 0.004)
+    prisms(p, SEAL, [(Matrix.Translation((x - 0.012, 0, 0)) @ SIDE, [(-0.05, -0.10), (-0.17, -0.10), (-0.19, -0.13), (-0.19, -0.17), (-0.10, -0.38), (-0.05, -0.38)], 0.030) for x in (-0.34, 0.34)], 0.006)
     rods(p, FORGED, [((-0.33, -0.40, 0), (0.33, -0.40, 0), 0.062), ((-0.36, -0.40, 0), (-0.29, -0.40, 0), 0.105), ((0.29, -0.40, 0), (0.33, -0.40, 0), 0.10)], 0.06, 20)
     bow = [(-0.215, -0.40, -0.02), (-0.215, -0.40, 0.10)] + [(-0.215 * math.cos(math.pi * i / 14), -0.40, 0.17 + 0.215 * math.sin(math.pi * i / 14)) for i in range(15)] + [(0.215, -0.40, 0.10), (0.215, -0.40, -0.02)]
-    p.tube(bow, 0.055, FORGED, sides=14)
+    p.tube(bow, 0.055, FORGED, sides=20)
     rods(p, FORGED, [((s * 0.165, -0.40, 0), (s * 0.265, -0.40, 0)) for s in (-1, 1)], 0.115, 20)
     hexes(p, FORGED, [((a, -0.06, b), FRONT) for a in (-0.42, 0.42) for b in (-0.40, -0.13, 0.13, 0.40)] + [((0.33, -0.40, 0), (1, 0, 0))], 0.042, 0.035)
 

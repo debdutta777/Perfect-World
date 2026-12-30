@@ -104,9 +104,9 @@ def tram_car(p, tail, variant):
             c.skin(lo, hi, Z0 + 0.004, 0.94, LOWER)
             c.skin(lo, hi, 0.94, BELT, LOWER)
             hole = rrect(lo + 0.060, hi - 0.060, SILL - Z0, HEAD - Z0, 0.035, 3)
-            c.skin(lo, hi, BELT, Z1, UPPER, [dense(hole, 0.08)], fold=0.012, hole_fold=0.047)
+            c.skin(lo, hi, BELT, Z1, UPPER, [dense(hole, 0.16)], fold=0.012, hole_fold=0.047)
             c.cuts[s].append(wider(hole))
-            ribbon(p, S, dense(hole, 0.12), 0.028, 0.008, UPPER)
+            ribbon(p, S, dense(hole, 0.4 if p.lite else 0.2), 0.028, 0.008, UPPER)
             for zz, mat in ((0.575, LOWER), (0.915, LOWER), (0.966, LOWER), (BELT - 0.05, LOWER), (Z1 - 0.09, UPPER)):
                 c.rivet((lo + 0.03, zz - Z0), (hi - 0.03, zz - Z0), 12, mat)
             for uu in (lo + 0.020, hi - 0.020):
@@ -134,7 +134,7 @@ def tram_car(p, tail, variant):
     # ---- doorways: a header, hardwood posts, two steps in a sheet-steel well, brass grab poles
     for a, b in DOORS:
         lo, hi = c.span(a, b, 1)
-        c.skin(lo, hi, 2.28, Z1, UPPER, fold=0.05, step=(0.08, 0.08))
+        c.skin(lo, hi, 2.28, Z1, UPPER, fold=0.05, step=(0.16, 0.16))
         for e, g in ((lo, 1), (hi, -1)):
             ribbon(p, S, dense([(e, 0.0), (e, 2.28 - Z0)], 0.1, False), 0.046, 0.016, "teak", closed=False, lift=-0.006)
             x, y = S.pos(e + g * 0.012, 0.6).x, S.pos(e, 0.6).y  # the hardwood jamb is as deep as the wall
@@ -144,7 +144,7 @@ def tram_car(p, tail, variant):
         x0, x1 = b + 0.022, a - 0.022
         for z, y0, y1 in ((0.40, 0.88, 1.06), (0.63, 0.80, 0.93)):
             p.box((x0, y0, z - 0.028), (x1, y1, z - 0.004), "teak", bevel=0.005, grain="x")
-            boxes(p, [((x, (y0 + y1) / 2, z - 0.002), (0.012, y1 - y0 - 0.02, 0.005)) for x in [x0 + 0.05 + 0.05 * j for j in range(int((x1 - x0 - 0.08) / 0.05) + 1)]], STEEL, 0.001)
+            boxes(p, [((x, (y0 + y1) / 2, z - 0.002), (0.012, y1 - y0 - 0.02, 0.005)) for x in [x0 + 0.05 + 0.05 * j for j in range(int((x1 - x0 - 0.08) / 0.05) + 1)]], STEEL, 0.0 if p.lite else 0.001)
             p.box((x0, y1 - 0.006, z - 0.034), (x1, y1 + 0.006, z + 0.003), BRASS, bevel=0.002)
             m = (x0 + x1) / 2  # the nosing is polished where feet land
             p.box((m - 0.24, y1 - 0.030, z - 0.020), (m + 0.21, y1 + 0.0068, z + 0.0038), HANDS, bevel=0.0035)
@@ -285,7 +285,7 @@ def body_wear(p, c, S, tail):
 
 def roof(p, c, S, tail):
     L = c.L
-    c.roof(ROOF, 0.80, (0.16, 0.07) if p.lite else (0.12, 0.06))
+    c.roof(ROOF, 0.80, (0.20, 0.08) if p.lite else (0.14, 0.06))
     pts, nn = S.path([(2 * L * k / 180, S.h - 0.004) for k in range(180)])
     sweep(p, pts, nn, [(-0.016, -0.003), (0.016, -0.003), (0.020, 0.024), (0.012, 0.026), (0.006, 0.010), (-0.016, 0.006)], UPPER, closed=True)
     for k in range(8):  # roof straps over the panel joints

@@ -188,7 +188,7 @@ def main():
             if fact:
                 facts[stem] = dict(fact, family=family, bytes=os.path.getsize(path))
                 triangles += fact["triangles"]
-                for slot in fact["slots"]:
+                for slot in rows[stem]["surfaces"] if stem in rows else fact["slots"]:
                     used[slot].add(family)
         folder = os.path.join(args.fbx, family)
         for name in sorted(os.listdir(folder)):

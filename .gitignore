@@ -22,3 +22,6 @@ Content/Characters/Mannequins/
 Content/Variant_Combat/
 Content/MetaHumans/
 Content/_Staging/
+
+# Private saves of the uncooked scenario runner (Scripts/pipeline/run_scenarios_uncooked.ps1)
+/Saved_acc_*/

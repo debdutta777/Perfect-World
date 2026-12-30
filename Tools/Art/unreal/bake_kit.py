@@ -60,10 +60,10 @@ class Tidy:
 def wanted_surfaces(rows, folders):
     if os.environ.get("PW_SURFACES") == "all":
         return sorted(rows), []
-    ids = {"concrete"} | plan.box_surfaces(ART)  # concrete is also the ground of the test level
+    ids = plan.box_surfaces(ART)  # the test level is dressed with these too
     for family in folders:
         for row in plan.manifest(FBX, family).values():
-            ids |= set(row["slots"])
+            ids |= set(row["surfaces"])
     if "northfacade" in folders:
         ids |= {p["skin"] for p in pw_scene.placements(FBX) if p["skin"]}
     return sorted(ids & set(rows)), [f"surface {i} is in no table" for i in sorted(ids - set(rows))]

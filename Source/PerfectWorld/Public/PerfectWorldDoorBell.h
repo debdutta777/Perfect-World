@@ -30,6 +30,7 @@ constexpr float PlateHeightCm = 16.0f;
 constexpr float PlateDepthCm = 2.5f;
 constexpr float ButtonSizeCm = 5.0f;
 constexpr int32 InteractionPriority = 12;     // above doors (10), below seats (15) and people (20)
+constexpr int32 OpenDoorInteractionPriority = 10; // a door's own, while that door stands open: then the one looked at wins
 constexpr float PulseSeconds = 0.35f;
 constexpr float PulseDepthCm = 1.2f;
 
@@ -103,7 +104,8 @@ public:
     // IPWInteractable
     virtual FText GetInteractionVerb(const APawn* By) const override;
     virtual FVector GetInteractionPoint() const override;
-    virtual int32 GetInteractionPriority() const override { return PWDoorBell::InteractionPriority; }
+    /** Above its door while that is shut; equal to it while it stands open, so that a leaving visitor who looks at the leaf can close it. */
+    virtual int32 GetInteractionPriority() const override;
     virtual void Interact(APawn* By) override;
 
     virtual void Tick(float DeltaSeconds) override;

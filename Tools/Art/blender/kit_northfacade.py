@@ -1,5 +1,5 @@
-"""North facade family, part A: eight recessed windows. Part B: balconies, arcade, rowak, gate, quoins. Part C: cornices, parapets, roof,
-scaffold, services. `--modules kit_northfacade` builds all of them; kit_northfacade_house.py assembles one corner house.
+"""North facade family, part A: seven recessed windows and the variants of the tall one. Part B: balconies, arcade, rowak, gate, quoins.
+Part C: cornices, parapets, roof, scaffold, services. Part D: walls. Part E: broken windows, loose cloth and pots. `--modules kit_northfacade` builds all of them; kit_northfacade_house.py assembles one corner house.
 
 Pivot of a window: bottom centre of the clear opening on the wall face (y = 0). Joinery sits 18 cm back; hoods and sills come forward.
 `opening` in the listing is the clear hole (width, height, head) in cm; make the hole in the wall 2 cm larger on each side.
@@ -22,8 +22,9 @@ import math
 from mathutils import Matrix, noise
 
 import kit_northfacade_lib as nf
+import kit_northfacade_wear as wear
 from kit_northfacade_lib import MOSSY, STUCCO, arc, opening
-from pwkit import piece
+from pwkit import PIECES, piece
 
 
 def info(w, h, kind="rect", **more):
@@ -31,24 +32,31 @@ def info(w, h, kind="rect", **more):
 
 
 # ------------------------------------------------------------ 1: louvred full height
-@piece("kit.northfacade.window_louvred_tall", replaces="AddWindow, balcony door on old floors", **info(120, 240))
-def _(p):
-    """The tall kharkhari: floor-to-head louvred leaves, one ajar. Also the door behind a balcony."""
+def tall(p, left, right, plain=False, missing=((), ()), hanging=False, curtain=True, paint="paint_shutter", furnish="cupboard", panel=False):
+    """The tall kharkhari: floor-to-head louvred leaves, `left` and `right` open by so many degrees. Also the door behind a balcony.
+    plain leaves out hood, frieze and consoles, for a door that something else covers."""
     w, h = 1.20, 2.40
     path = opening(w, h)
     nf.reveal(p, path)
-    nf.architrave(p, path)
-    nf.sill(p, w, project=0.050, drop=0.060, horn=0.13)
-    for s in (-1, 1):
-        nf.console(p, s * 0.665, h + 0.335, drop=0.33)
-        p.box((s * 0.665 - 0.065, -0.030, h + 0.128), (s * 0.665 + 0.065, 0.02, h + 0.336), STUCCO, bevel=0.004)
-    nf.hood(p, 1.52, h + 0.335)
-    p.box((-0.52, -0.022, h + 0.165), (0.52, 0.02, h + 0.300), STUCCO, bevel=0.008)          # sunk frieze
-    nf.frame_on(p, path, "paint_shutter", foot=0.045)
+    if plain:
+        nf.architrave(p, path, width=0.075, proud=0.022)
+    else:
+        nf.architrave(p, path)
+        nf.sill(p, w, project=0.050, drop=0.060, horn=0.13)
+        for s in (-1, 1):
+            nf.console(p, s * 0.665, h + 0.335, drop=0.33)
+            p.box((s * 0.665 - 0.065, -0.030, h + 0.128), (s * 0.665 + 0.065, 0.02, h + 0.336), STUCCO, bevel=0.004)
+        nf.hood(p, 1.52, h + 0.335)
+        p.box((-0.52, -0.022, h + 0.165), (0.52, 0.02, h + 0.300), STUCCO, bevel=0.008)      # sunk frieze
+    nf.frame_on(p, path, paint, foot=0.045)
     half, y = w / 2 - 0.058, nf.RECESS - 0.005
     parts = [("l", 0.85), ("l", 1.0), ("l", 0.55)]
-    nf.leaf(p, -half, y, 0.05, h - 0.060, half - 0.002, parts, "paint_shutter", yaw=-7)
-    nf.leaf(p, half, y, 0.05, h - 0.060, half - 0.002, parts, "paint_shutter", yaw=64, hinge="right")
+    torn = [("p", 0.85), ("o", 1.0), ("l", 0.55)] if panel else parts
+    nf.leaf(p, -half, y, 0.05, h - 0.060, half - 0.002, torn, paint, yaw=-left, missing=missing[0])
+    nf.leaf(p, half, y, 0.05, h - 0.060, half - 0.002, parts, paint, yaw=right, hinge="right", missing=missing[1], lean=1.3 if hanging else 0.0)
+    if panel:                                                 # the slats of one field are gone: two survivors hang across it, cloth behind
+        for z, r in ((1.18, 13), (1.52, -7)):
+            p.box((-half + 0.05, y - 0.004, z), (-0.06, y + 0.004, z + 0.048), paint, bevel=0.0018, segments=1, grain="x", rot=(24, r, 0))
     # Low iron guard across the reveal: people stand here.
     for z in (0.10, 0.86):
         p.box((-0.605, 0.050, z - 0.011), (0.605, 0.062, z + 0.011), nf.IRON, bevel=0.002)
@@ -57,7 +65,17 @@ def _(p):
         p.cylinder((x, 0.056, 0.10), (x, 0.056, 0.86), 0.0065, nf.IRON, sides=10)
     for i in range(8):
         nf.ribbon(p, nf.circle(-0.455 + i * 0.13, 0.775, 0.050, 18), 0.006, 0.012, nf.IRON, y=0.056, closed=True)
-    nf.room(p, w, h, curtain=("home_cotton_ochre", -0.56, 0.10, h - 0.05, 0.12))
+    cloth = [("home_cotton_ochre", -0.56, 0.10, h - 0.05, 0.12), ("home_cotton_indigo", -0.56, -0.05, h - 0.05, 0.60), ("home_cotton", -0.10, 0.56, h - 0.05, 0.10)][int(right) % 3]
+    nf.room(p, w, h, curtain=cloth if curtain else None, furnish=furnish)
+
+
+TALL = dict(_="AddWindow, balcony door on old floors")
+for _suffix, _how in {"": dict(left=7, right=64), "_closed": dict(left=0.6, right=1.5, curtain=False), "_open": dict(left=112, right=121, furnish="door"),
+                      "_slats_lost": dict(left=2, right=33, missing=((3, 4, 9, 36), (12, 13, 14, 31, 32, 40)), hanging=True, panel=True, furnish="shelf", paint="paint_weathered"),
+                      "_plain": dict(left=4, right=88, plain=True)}.items():
+    @piece("kit.northfacade.window_louvred_tall" + _suffix, replaces=TALL["_"], **info(120, 240))
+    def _(p, how=_how):
+        tall(p, **how)
 
 
 # ------------------------------------------------------------ 2: half louvre and a coloured fan
@@ -93,7 +111,7 @@ def _(p):
     for s, hinge in ((-1, "left"), (1, "right")):
         nf.leaf(p, s * half, y, 0.054, spring - 0.036, half - 0.002, [("l", 1.0), ("g", 1.0)], "northfacade_paint_brown", yaw=-s * p.rng.uniform(0, 1.5), hinge=hinge)
     p.tube([(0.03, y - 0.018, 0.62), (0.03, y - 0.045, 0.62), (0.03, y - 0.045, 0.73), (0.03, y - 0.018, 0.73)], 0.005, "brass", sides=8)
-    nf.room(p, w, h, curtain=("home_cotton_madder", -0.55, 0.55, 0.72, 0.05))
+    nf.room(p, w, h, curtain=("home_cotton_madder", -0.55, 0.55, 0.72, 0.05), furnish="door")
 
 
 # ------------------------------------------------------------ 3: grilled ground floor
@@ -126,7 +144,7 @@ def _(p):
     lw = (w / 2 - 0.066) / 2
     nf.leaf(p, -w / 2 + 0.066, y0, 0.060, h - 0.068, lw * 2 - 0.002, [("p", 1), ("p", 0.9)], "northfacade_paint_blue")
     nf.leaf(p, w / 2 - 0.066, y0 + 0.03, 0.060, h - 0.068, lw * 2 - 0.002, [("p", 1), ("p", 0.9)], "northfacade_paint_blue", yaw=-78, hinge="right")
-    nf.room(p, w, h, curtain=("home_cotton_indigo", 0.02, 0.56, h - 0.10, 0.10))
+    nf.room(p, w, h, curtain=("home_cotton_indigo", 0.02, 0.40, h - 0.10, 0.10), furnish="shelf")
 
 
 # ------------------------------------------------------------ 4: small stair window
@@ -154,7 +172,7 @@ def _(p):
     for x in (-0.20, -0.10, 0.0, 0.10, 0.20):
         p.cylinder((x, 0.10, -0.004), (x, 0.10, h - 0.008 - (x / 0.3) ** 2 * rise), 0.0065, nf.IRON, sides=10)
     p.box((-0.305, 0.095, 0.42), (0.305, 0.101, 0.445), nf.IRON, bevel=0.0015)
-    nf.room(p, w, h, depth=0.35)
+    nf.room(p, w, h, depth=0.35, furnish=None)
 
 
 # ------------------------------------------------------------ 5: paired arches
@@ -195,7 +213,7 @@ def _(p):
     p.objects[-1].data.transform(Matrix.Translation((0, -0.004, 1.80)) @ Matrix.Rotation(math.radians(90), 4, "X"))
     nf.sill(p, 1.66, project=0.13, horn=0.12)
     nf.hood(p, 1.94, 2.055, k=0.85)
-    nf.room(p, 1.62, 1.98, curtain=("home_cotton", -0.76, -0.2, 1.50, 0.06))
+    nf.room(p, 1.62, 1.98, curtain=("home_cotton", -0.76, -0.2, 1.50, 0.06), furnish="door")
 
 
 # ------------------------------------------------------------ 6: modern sliding
@@ -232,13 +250,7 @@ def _(p):
     for i in range(6):
         y = d + 0.004 + i * 0.024
         p.box((-X, y, 0.044), (X, y + 0.012, 0.050), iron, bevel=0.001, segments=1, grain="x")
-    p.lathe([(0.0, 0.0), (0.045, 0.0), (0.064, 0.100), (0.072, 0.100), (0.072, 0.122), (0.062, 0.122), (0.055, 0.105), (0.0, 0.100)], "terracotta", sides=28, origin=(-0.44, d + 0.075, 0.051))
-    for i in range(16):                                      # aloe-like leaves
-        a, ln = i * 2.4, p.rng.uniform(0.10, 0.19)
-        c, s, b = math.cos(a), math.sin(a), 0.012
-        p.sheet(lambda u, v, c=c, s=s, ln=ln, b=b: (-0.44 + c * ln * 0.45 * v ** 1.5 - s * b * (u - 0.5) * 2 * (1 - v ** 2), d + 0.075 + s * ln * 0.40 * v ** 1.5 + c * b * (u - 0.5) * 2 * (1 - v ** 2), 0.15 + ln * v * (1 - 0.25 * v)),
-                2, 6, "leaf_light" if i % 3 else "leaf_dark", (0.02, ln), thickness=0.003)
-    nf.room(p, w, h, curtain=("home_cotton_leaf", -0.57, -0.08, h - 0.08, 0.10))
+    nf.room(p, w, h, curtain=("home_cotton_leaf", -0.57, -0.08, h - 0.08, 0.10), furnish="shelf")
 
 
 # ------------------------------------------------------------ 7: bricked up
@@ -286,46 +298,24 @@ def _(p):
         p.box((-0.552, 0.120, z - 0.045), (-0.542, 0.150, z + 0.045), "northfacade_iron_rust", bevel=0.002)
 
 
-# ------------------------------------------------------------ 8: broken and mended
-@piece("kit.northfacade.window_broken_mended", replaces="AddWindow, neglected house", **info(120, 135))
-def _(p):
-    """Still lived in: a leaf hangs from one hinge, lost blades, a board over one pane, tin nailed across the top and wire holding it."""
-    w, h, mat = 1.20, 1.35, "paint_weathered"
-    path = opening(w, h)
-    nf.reveal(p, path, MOSSY)
-    nf.architrave(p, path, MOSSY, wear=0.005)
-    nf.sill(p, w, mat=MOSSY, wear=0.007)
-    nf.hood(p, 1.46, h + 0.125, mat=MOSSY, k=0.8)
-    nf.frame_on(p, path, mat, foot=0.05)
-    y0 = nf.RECESS
-    half = w / 2 - 0.058
-    nf.leaf(p, -half, y0 - 0.004, 0.075, h - 0.066, half - 0.006, [("l", 1.0), ("l", 0.9)], mat, yaw=-4, lean=-2.4, missing={5, 6, 11, 21, 22, 23, 28})
-    # Right: a casement, the middle pane broken to a star, the lowest boarded with packing card and tape.
-    x0, x1, y = 0.004, half, y0 + 0.030
-    for q in ((x0, x0 + 0.05), (x1 - 0.05, x1)):
-        p.box((q[0], y - 0.018, 0.054), (q[1], y + 0.018, h - 0.062), mat, bevel=0.003, grain="z")
-    zs = [0.054, 0.46, 0.86, h - 0.062]
-    for z, t in zip(zs, (0.045, 0.014, 0.014, 0.035)):
-        p.box((x0 + 0.049, y - 0.0165, max(0.054, z - t)), (x1 - 0.049, y + 0.0165, min(h - 0.062, z + t)), mat, bevel=0.003, grain="x")
-    c, cz, star = (x0 + x1) / 2 + 0.03, 0.66, []
-    for i in range(15):
-        r = (0.125 if i % 2 else 0.062) * p.rng.uniform(0.75, 1.25)
-        a = 2 * math.pi * i / 15 + p.rng.uniform(-0.1, 0.1)
-        star.append((c + r * math.cos(a), cz + r * math.sin(a)))
-    p.extrude([(x0 + 0.046, 0.462), (x1 - 0.046, 0.462), (x1 - 0.046, 0.858), (x0 + 0.046, 0.858)], 0.003, "glass_window", at=y, bevel=0.0, holes=[star])
-    p.box((x0 + 0.046, y, 0.858), (x1 - 0.046, y + 0.003, h - 0.08), "glass_window", bevel=0.0)
-    p.sheet(lambda u, v: (x0 + 0.030 + (x1 - x0 - 0.055) * u, y - 0.021 - 0.005 * math.sin(3 * u + 5 * v), 0.075 + 0.40 * v + 0.012 * u), 10, 10, "northfacade_board", (0.45, 0.4), thickness=0.005)
-    for a, b in (((x0 + 0.02, 0.44), (x0 + 0.16, 0.485)), ((x1 - 0.15, 0.50), (x1 - 0.01, 0.46)), ((c - 0.10, 0.735), (c + 0.19, 0.60)), ((c - 0.14, 0.58), (c + 0.12, 0.76))):
-        dz = 0 if a[1] > 0.55 else -0.006
-        p.sheet(lambda u, v, a=a, b=b, dz=dz: (a[0] + (b[0] - a[0]) * u, y - (0.027 if dz else 0.0012) - 0.0006 * math.sin(9 * u), a[1] + (b[1] - a[1]) * u + 0.024 * (v - 0.5)), 6, 1, "plastic_white" if dz else "home_newsprint", (0.2, 0.024), thickness=0.0006)
-    # A strip of corrugated tin nailed over the head of the frame, one corner lifted; the galvanised wire that holds the leaf.
-    p.sheet(lambda u, v: (-0.57 + 1.10 * u, y0 - 0.082 - 0.007 * math.sin(u * 1.10 / 0.076 * 2 * math.pi) - 0.05 * max(0, u - 0.7) * max(0, 0.6 - v) * 4, h - 0.30 + 0.265 * v - 0.03 * u), 110, 6, "northfacade_iron_rust", (1.1, 0.27), thickness=0.0012)
-    for x in (-0.50, -0.12, 0.28, 0.48):
-        nf.bolt(p, (x, y0 - 0.084, h - 0.085 - 0.02 * (x > 0)), 0.009, 0.004)
-    p.tube([(-0.08, y0 - 0.030, 0.60), (-0.03, y0 - 0.048, 0.63), (0.02, y0 - 0.02, 0.615), (0.03, y0 + 0.004, 0.60), (0.00, y0 - 0.032, 0.585), (-0.06, y0 - 0.034, 0.590), (-0.07, y0 - 0.055, 0.55)], 0.0016, "steel_bare", sides=6)
-    nf.room(p, w, h, curtain=("home_cotton_indigo", -0.52, 0.52, h - 0.14, 0.42))
-
-
 import kit_northfacade_b  # noqa: E402,F401
 import kit_northfacade_c  # noqa: E402,F401
 import kit_northfacade_d  # noqa: E402,F401
+import kit_northfacade_e  # noqa: E402,F401
+
+
+# Every plaster piece carries the "weather" vertex colour; the walls bring a richer one of their own.
+DIRTY = {STUCCO, MOSSY, "northfacade_stucco_grey", "northfacade_render", "concrete_stained", "northfacade_dado", "northfacade_brick_wall"}
+
+
+def dirty(fn):
+    def run(p):
+        fn(p)
+        if not any(ob.data.color_attributes.get("weather") for ob in p.objects):
+            wear.trim(p, 0.85, only=DIRTY)
+    return run
+
+
+for _id, (_fn, _facts) in list(PIECES.items()):
+    if _id.startswith("kit.northfacade."):
+        PIECES[_id] = (dirty(_fn), _facts)

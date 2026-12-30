@@ -21,8 +21,8 @@ sys.path.insert(0, HERE)
 K = "kit.riverside."
 WATER = -4.40  # about mean low water; the piers' lower caps are then well under
 VIEWS = {  # camera, target, lens; add ":x,y,z>x,y,z:lens" on the command line for a one-off
-    "water": ((-19, -46, WATER + 1.75), (1.0, 0, 1.0), 26),
-    "hero": ((-25.5, -27, WATER + 1.9), (0.5, 3.0, 1.2), 25),
+    "water": ((-21, -50, WATER + 1.75), (3.5, 0, 1.2), 25),
+    "hero": ((-23.0, -27, WATER + 2.1), (-1.0, 3.0, 1.9), 26),
     "steps_up": ((-8.9, -10.5, -3.6 + 1.6), (1.5, 6, 1.3), 24),
     "steps_down": ((-8.6, -4.9, -1.8 + 1.6), (7.0, -21, -4.0), 26),
     "far": ((-70, -190, WATER + 6), (0, 0, 1.0), 85),

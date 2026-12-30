@@ -9,6 +9,9 @@ add_library(PerfectWorldCore STATIC
     Source/PerfectWorldCore/Private/Appearance.cpp
     Source/PerfectWorldCore/Private/GameClock.cpp
     Source/PerfectWorldCore/Private/Condition.cpp
+    Source/PerfectWorldCore/Private/CombatRules.cpp
+    Source/PerfectWorldCore/Private/CombatDefs.cpp
+    Source/PerfectWorldCore/Private/CombatMotion.cpp
     Source/PerfectWorldCore/Private/CharacterCreation.cpp
     Source/PerfectWorldCore/Private/CreationPresets.cpp
     Source/PerfectWorldCore/Private/CreationEdits.cpp
@@ -140,6 +143,11 @@ else()
 endif()
 
 enable_testing()
+add_executable(PerfectWorldCombatRulesTests Tests/CombatRulesTests.cpp)
+target_link_libraries(PerfectWorldCombatRulesTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldCombatRulesTests COMMAND PerfectWorldCombatRulesTests)
+set_tests_properties(PerfectWorldCombatRulesTests PROPERTIES TIMEOUT 300)
+
 add_executable(PerfectWorldCoreTests Tests/CharacterCreationTests.cpp)
 target_link_libraries(PerfectWorldCoreTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldCoreTests COMMAND PerfectWorldCoreTests)
@@ -1089,3 +1097,9 @@ if(PERFECTWORLD_CITY_PACKS)
             ${CMAKE_SOURCE_DIR}/Data/Content/city_site/city_site.kolkata.json.draft sweep)
     endforeach()
 endif()
+
+# SP-2: the portable life timeline (2043 frozen, 2044 as the owner confirmed). Nothing else reads it yet; no save/hash format change.
+target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/LifeTimeline.cpp)
+add_executable(PerfectWorldLifeTimelineTests Tests/LifeTimelineTests.cpp)
+target_link_libraries(PerfectWorldLifeTimelineTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldLifeTimelineTests COMMAND PerfectWorldLifeTimelineTests ${CMAKE_SOURCE_DIR}/Data/Content)

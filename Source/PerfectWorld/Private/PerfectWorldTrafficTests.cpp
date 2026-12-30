@@ -302,6 +302,53 @@ bool FR72PMovingCapsuleTest::RunTest(const FString& Parameters)
     return true;
 }
 
+// The traffic_round7 failure of 2026-12-29: once the walker's eye passed the far kerb nothing of the road was in view, the traffic was
+// rebuilt at the calendar's time and the Walk signal ended with the player still on the crossing.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FR72PCrossingHoldTest, "PerfectWorld.Traffic.Round7.SignalHoldsWhileThePlayerCrosses",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FR72PCrossingHoldTest::RunTest(const FString& Parameters)
+{
+    using PerfectWorld::NeighbourhoodCrossingPhase;
+    R72PTestWorld R72PWorld;
+    if (!TestNotNull(TEXT("world"), R72PWorld.World)) return false;
+    auto* R72PBridge = PWLane::SpawnTrafficPresenter(*R72PWorld.World);
+    if (!TestNotNull(TEXT("presenter"), R72PBridge)) return false;
+    const char* R72PMain = "crossing.nabapara.main";
+    constexpr double R72PFrame = 0.05, R72PWalkSpeed = 140;
+    constexpr int64 R72PStart = 480;
+    R72PBridge->ResetTraffic(72, {R72PStart, 0});
+    // This world has no player controller, so no road is ever observed: the case of a player with the road behind them.
+    const FVector R72PWest(15175, 5200, -117.5), R72PEast(16825, 5200, -117.5);
+    bool bR72PFresh = false;
+    for (int32 I = 0; I < 2400 && !(bR72PFresh && R72PBridge->CrossingPhase(R72PMain) == NeighbourhoodCrossingPhase::Walk); ++I)
+    {
+        bR72PFresh = bR72PFresh || R72PBridge->CrossingPhase(R72PMain) == NeighbourhoodCrossingPhase::Drive;
+        R72PBridge->PresentFrame(R72PFrame, R72PWest, {});
+    }
+    if (!TestTrue(TEXT("a Walk phase seen from its start"), bR72PFresh && R72PBridge->CrossingPhase(R72PMain) == NeighbourhoodCrossingPhase::Walk)) return false;
+    double R72PSeconds = 0;
+    for (FVector R72PAt = R72PWest; R72PAt.X < R72PEast.X; R72PAt.X += R72PWalkSpeed * R72PFrame, R72PSeconds += R72PFrame)
+    {
+        // The calendar runs a minute for every real second, far ahead of the traffic.
+        const PerfectWorld::NeighbourhoodTrafficTime R72PCalendar{R72PStart + 60 + static_cast<int64>(R72PSeconds), 0};
+        if (!TestFalse(TEXT("the traffic is not rebuilt under a player on the crossing"), R72PBridge->FollowCalendar(R72PCalendar, R72PAt))) return false;
+        const std::array<PerfectWorld::NeighbourhoodPedestrianOccupancy, 1> R72PBody{{{{
+            FMath::FloorToInt(R72PAt.X - 45), 5160, FMath::CeilToInt(R72PAt.X + 45), 5240}}}};
+        R72PBridge->PresentFrame(R72PFrame, R72PAt, R72PBody);
+        if (!TestTrue(TEXT("one Walk phase lasts from footpath to footpath"), R72PBridge->CrossingPhase(R72PMain) == NeighbourhoodCrossingPhase::Walk)) return false;
+        TestTrue(TEXT("the crossing stays clear"), R72PBridge->IsCrossingClear(R72PMain));
+    }
+    TestTrue(TEXT("both footpath ends belong to the crossing"),
+        PWTraffic::IsAtCrossing(R72PBridge->GetPlan(), R72PWest) && PWTraffic::IsAtCrossing(R72PBridge->GetPlan(), R72PEast));
+    // Away from every crossing the unseen traffic still follows the calendar.
+    const FVector R72PAway(8000, 4200, -117.5);
+    TestFalse(TEXT("the middle of the para road is no crossing"), PWTraffic::IsAtCrossing(R72PBridge->GetPlan(), R72PAway));
+    TestTrue(TEXT("unseen traffic catches up elsewhere"), R72PBridge->FollowCalendar({R72PStart + 90, 0}, R72PAway));
+    TestEqual(TEXT("at the calendar's minute"), R72PBridge->GetPresentedTime().Minute, R72PStart + 90);
+    TestFalse(TEXT("two minutes apart is close enough"), R72PBridge->FollowCalendar({R72PStart + 92, 0}, R72PAway));
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FR72PReloadTest, "PerfectWorld.Traffic.Round7.ReloadAndScenario",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FR72PReloadTest::RunTest(const FString& Parameters)

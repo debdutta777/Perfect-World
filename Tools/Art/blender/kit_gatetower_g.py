@@ -1,7 +1,7 @@
 """Gate containment towers, part 7: what makes the plaza a place where people work: drain, kerb and road apron, bollards, cable ramps, generator,
-water point, a guard's corner, stacked barricades and planters.
+water point, a feeder pillar, a guard's corner, stacked barricades and planters.
 
-All sizes are estimated. Pivot: floor, centred on the footprint, front to -Y. The drain and the apron replace plaza tiles: top at Z 0.12."""
+All sizes are estimated. Pivot: floor, centred on the footprint, front to -Y. The drain replaces a plaza tile: top at Z 0.12. The apron's top is Z 0 at its back edge."""
 import math
 
 import bmesh
@@ -11,11 +11,12 @@ from kit_gatetower_f import cable
 from kit_gatetower_lib import (CON, CON_D, CON_N, FORGED, GALV, GREY, HAZ, HAZ_K, OXIDE, TREAD, angle, arc, beams, cast_slab, chevrons, cubes, discs, grating,
                                hexes, ibeam, prisms, rect, ringpts, rods)
 from kit_tower_lib import finish_raw, place
-from pwkit import piece
+from kit_gatetower_lib import piece
 
 FRONT, UP = (0, -1, 0), (0, 0, 1)
 SIDE = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 PAVE = "gatetower_paving"
+CON = "gatetower_precast"      # small castings and flatwork: no pour lines, unlike the shaft
 
 
 @piece("kit.gatetower.plaza_drain")
@@ -27,7 +28,7 @@ def _(p):
         for y0, y1 in ((-2.0, -2 + a), (-2 + a, -2 + 2 * a), (-2 + 2 * a, -0.31), (0.31, 2 - 2 * a), (2 - 2 * a, 2 - a), (2 - a, 2.0)):
             flags.append(((-2 + a * i + 0.005, y0 + 0.005, 0.02), (-2 + a * (i + 1) - 0.005, y1 - 0.005, 0.12 + p.rng.uniform(-0.004, 0.003))))
     cubes(p, PAVE, flags, 0.006, 2)
-    cubes(p, "packed_earth", [((-2, s * 1.155 - 0.845, 0), (2, s * 1.155 + 0.845, 0.098)) for s in (-1, 1)], 0)
+    cubes(p, "gatetower_soil", [((-2, s * 1.155 - 0.845, 0), (2, s * 1.155 + 0.845, 0.098)) for s in (-1, 1)], 0)
     cubes(p, CON, [((-2, s * 0.275 - 0.03, -0.35), (2, s * 0.275 + 0.03, 0.112)) for s in (-1, 1)], 0.006)
     cubes(p, "drain", [((-2, -0.246, -0.36), (2, 0.246, -0.30))], 0)
     for i in range(8):
@@ -53,7 +54,7 @@ def _(p):
 
 @piece("kit.gatetower.road_apron")
 def _(p):
-    """The way in from the road, 8.0 wide and 6.0 deep, top falling from 0.12 at the gate (back edge, y = 0) to the road at -6: ribbed concrete,
+    """The way in from the road, 8.0 wide and 6.0 deep, top falling from Z 0 at the gate (back edge, y = 0) to Z -0.13 at the road, 6 m out: ribbed concrete,
     dropped kerbs, two steel wheel strips, tyre-black, kerb returns each side."""
     def top(y):
         return 0.0 + 0.0 * y if y > -0.2 else -0.0225 * (-y - 0.2)
@@ -101,7 +102,7 @@ def _(p):
                 continue
             slabs.append(((-2 + 0.5 * i + 0.006, -1.02 + 0.5 * k + 0.006, -0.02), (-2 + 0.5 * (i + 1) - 0.006, -1.02 + 0.5 * (k + 1) - 0.006, 0.105 + p.rng.uniform(-0.012, 0.010))))
     cubes(p, PAVE, slabs, 0.007, 2)
-    cubes(p, "packed_earth", [((-2, -1.03, -0.05), (2, 0.0, 0.075))], 0)
+    cubes(p, "gatetower_soil", [((-2, -1.03, -0.05), (2, 0.0, 0.075))], 0)
 
 
 @piece("kit.gatetower.bollard")
@@ -119,6 +120,8 @@ def _(p):
 
 
 WHITE_BAND = "steel_cream"
+# The feeder: four cables side by side (offset, radius, slot). Mirrored, so that a run can be laid either way round.
+FEED = ((-0.09, 0.017, "wire_black"), (-0.03, 0.013, "goods_orange"), (0.03, 0.013, "goods_orange"), (0.09, 0.017, "wire_black"))
 
 
 @piece("kit.gatetower.cable_ramp")
@@ -132,9 +135,66 @@ def _(p):
         cubes(p, HAZ, [((x0 + 0.04 + 0.085 * k, -0.115, 0.074), (x0 + 0.075 + 0.085 * k, 0.115, 0.0785)) for k in range(10)], 0.001)
         beams(p, "rubber", [((x0 + 0.03 + 0.09 * k, s * 0.275, 0.021), (x0 + 0.03 + 0.09 * k, s * 0.155, 0.061), rect(0.03, 0.008), UP) for k in range(10) for s in (-1, 1)], 0.001)
         place(p, first, Matrix.Rotation(math.radians((i - 1) * 2.2), 4, "Z") @ Matrix.Translation((0, 0.02 * (i % 2), 0)))
-    for k, (y, r, m) in enumerate(((-0.07, 0.016, "wire_black"), (-0.02, 0.016, "wire_black"), (0.03, 0.011, "goods_orange"), (0.075, 0.020, "wire_black"))):
+    for y, r, m in FEED:
         for s in (-1, 1):
-            cable(p, [(s * 1.30, y, 0.03), (s * 1.55, y * 1.2, r), (s * 1.85, y * 2.6 + 0.10 * math.sin(k + s), r), (s * 2.2, y * 4 + 0.12 * math.sin(k * 2 + s), r)], r, m)
+            cable(p, [(s * 1.30, y * 0.8, 0.03), (s * 1.50, y * 0.8, r), (s * 1.75, y * 1.1, r), (s * 1.95, y, r), (s * 2.2, y, r)], r, m)
+
+
+def lay(p, line):
+    """The four feeder cables, seam to seam. line(t) -> (point, sideways). They wander a little and come back into file at both ends."""
+    for k, (y, r, m) in enumerate(FEED):
+        sd, pts = p.rng.uniform(0, 60), []
+        for i in range(25):
+            t = i / 24
+            at, side = line(t)
+            w = y + 0.075 * noise.noise(Vector((t * 2.6, sd, k))) * math.sin(math.pi * t) ** 2 * 1.6
+            pts.append((at[0] + side[0] * w, at[1] + side[1] * w, r + 0.0005))
+        p.tube(pts, r, m, sides=10)
+
+
+@piece("kit.gatetower.cable_run")
+def _(p):
+    """Two metres of the feeder: four loose cables along X. Both ends match the generator, the ramp, the bend and the pillar; lists stretch it to fit."""
+    lay(p, lambda t: ((2 * t - 1, 0), (0, 1)))
+
+
+@piece("kit.gatetower.cable_bend")
+def _(p):
+    """A quarter turn of the feeder, radius 1 m. It comes in along +X at the origin and leaves along +Y at (1, 1)."""
+    lay(p, lambda t: ((math.sin(t * math.pi / 2), 1 - math.cos(t * math.pi / 2)), (-math.sin(t * math.pi / 2), math.cos(t * math.pi / 2))))
+
+
+@piece("kit.gatetower.feeder_pillar")
+def _(p):
+    """The street-side power cabinet that the generators feed: folded steel on a cast plinth, two doors, louvres, a padlock. 0.95 x 0.60 x 1.62.
+    Pivot: ground, centre of the plinth. The feeder comes in at (0, -1), along +Y."""
+    m = GREY
+    for a, b in (((-0.47, -0.30, -0.05), (-0.17, 0.30, 0.26)), ((0.17, -0.30, -0.05), (0.47, 0.30, 0.26)), ((-0.172, -0.06, -0.05), (0.172, 0.30, 0.26)), ((-0.172, -0.30, 0.13), (0.172, -0.05, 0.26))):
+        cubes(p, CON, [(a, b)], 0.010, 2)
+    cubes(p, "rubber", [((-0.171, -0.075, 0.0), (0.171, -0.055, 0.135))], 0)
+    for y, r, c in FEED:
+        cable(p, [(y, -1.0, r + 0.0005), (y, -0.70, r + 0.0005), (y * 1.1, -0.40, r + 0.0005), (y * 1.1, -0.22, r + 0.010), (y, -0.06, 0.055)], r, c)
+        rods(p, "plastic_black", [((y, -0.080, 0.050), (y, -0.060, 0.055))], r * 1.7, 14)
+    cubes(p, m, [((-0.43, -0.24, 0.255), (0.43, 0.24, 1.50))], 0.012, 3)
+    prisms(p, m, [(Matrix.Translation((-0.475, 0, 0)) @ SIDE, [(-0.31, 1.495), (0.27, 1.495), (0.27, 1.535), (0.02, 1.60), (-0.02, 1.60), (-0.31, 1.525)], 0.95)], 0.006)
+    for s in (-1, 1):
+        a, b = sorted((s * 0.006, s * 0.405))
+        cubes(p, m, [((a, -0.258, 0.31), (b, -0.238, 1.46))], 0.007, 2)
+        cubes(p, "rubber", [((a - 0.006, -0.2420, 0.304), (b + 0.006, -0.2395, 1.466))], 0)
+        cubes(p, "plastic_black", [((a + 0.07, -0.2595, z0), (b - 0.07, -0.2570, z0 + 0.17)) for z0 in (0.38, 1.22)], 0)
+        beams(p, m, [((a + 0.06, -0.264, z0 + 0.012 + 0.029 * i), (b - 0.06, -0.264, z0 + 0.012 + 0.029 * i), rect(0.026, 0.0025), (0, -0.6, 0.8)) for z0 in (0.38, 1.22) for i in range(6)], 0)
+        rods(p, FORGED, [((s * 0.409, -0.262, z), (s * 0.409, -0.262, z + 0.09)) for z in (0.42, 0.84, 1.26)], 0.009, 12)
+        cubes(p, m, [((min(s * 0.4302, s * 0.434), -0.15, 1.16), (max(s * 0.4302, s * 0.434), 0.15, 1.40))], 0.001)
+        beams(p, m, [((s * 0.438, -0.14, 1.18 + 0.032 * i), (s * 0.438, 0.14, 1.18 + 0.032 * i), rect(0.028, 0.0025), (s * 0.6, 0, 0.8)) for i in range(7)], 0)
+    rods(p, GALV, [((0.045, -0.272, 0.80), (0.045, -0.272, 0.98))], 0.010, 14)
+    discs(p, GALV, [((0.045, -0.257, z), FRONT) for z in (0.80, 0.98)], 0.013, 0.020, 14)
+    cubes(p, GALV, [((-0.028, -0.268, 0.885), (0.034, -0.258, 0.915))], 0.002)
+    p.tube(arc((-0.012, -0.274, 0.880), 0.014, 0, 180, 10), 0.0035, GALV, sides=8)
+    cubes(p, "brass", [((-0.032, -0.281, 0.845), (0.008, -0.267, 0.882))], 0.003, 2)
+    cubes(p, HAZ, [((-0.30, -0.2600, 0.98), (-0.12, -0.2575, 1.13))], 0.001)
+    cubes(p, "sign_face", [((0.12, -0.2600, 1.02), (0.30, -0.2575, 1.13))], 0.001)
+    hexes(p, FORGED, [((sx * 0.450, sy * 0.262, 0.262), UP) for sx in (-1, 1) for sy in (-1, 1)], 0.010, 0.010)
+    rods(p, GALV, [((0.40, 0.262, -0.02), (0.40, 0.262, 1.30))], 0.008, 10)
 
 
 @piece("kit.gatetower.generator")
@@ -170,8 +230,9 @@ def _(p):
             p.tube(arc((sx * 0.95, sy * 0.40, 1.58), 0.045, -30, 210, 12), 0.010, FORGED, sides=8)
     # Tray with an oil stain, a jerrycan, and the outgoing cables.
     cubes(p, GALV, [((-1.0, -0.40, 0.012), (1.0, 0.40, 0.020)), ((-1.0, -0.40, 0.012), (1.0, -0.395, 0.07)), ((-1.0, 0.395, 0.012), (1.0, 0.40, 0.07))], 0)
-    for k in range(4):
-        cable(p, [(-x + 0.02, -0.18 + 0.12 * k, 0.62), (-x - 0.10, -0.18 + 0.12 * k, 0.60), (-x - 0.16, -0.2 + 0.12 * k, 0.25), (-x - 0.24 - 0.05 * k, -0.25 + 0.1 * k, 0.02), (-x - 0.8, -0.5 + 0.06 * k, 0.018)], 0.017)
+    for k, (v, r, m) in enumerate(FEED):
+        u = -0.18 + 0.12 * k
+        cable(p, [(-x + 0.02, u, 0.62), (-x - 0.10, u, 0.60), (-x - 0.16, u, 0.25), (-x - 0.20 - 0.03 * k, u * 0.9, r + 0.0005), (-x - 0.42, v * 1.2, r + 0.0005), (-x - 0.62, v, r + 0.0005), (-x - 0.80, v, r + 0.0005)], r, m)
     p.box((1.42, -0.42, 0.0), (1.60, -0.08, 0.44), "steel_green", bevel=0.035, segments=3)
     p.tube([(1.51, -0.34, 0.44), (1.51, -0.34, 0.475), (1.51, -0.17, 0.475), (1.51, -0.17, 0.44)], 0.010, "steel_green", sides=8)
     rods(p, FORGED, [((1.51, -0.39, 0.42), (1.51, -0.40, 0.475))], 0.026, 16)
@@ -286,7 +347,7 @@ def _(p):
     for a, b in (((-w, -d, 0), (w, -d + 0.09, h)), ((-w, d - 0.09, 0), (w, d, h)), ((-w, -d + 0.09, 0), (-w + 0.09, d - 0.09, h)), ((w - 0.09, -d + 0.09, 0), (w, d - 0.09, h))):
         cubes(p, CON, [(a, b)], 0.018, 3)
     cubes(p, "wall_cream", [((-w - 0.006, -d - 0.006, h - 0.13), (w + 0.006, -d + 0.03, h + 0.004)), ((-w - 0.006, d - 0.03, h - 0.13), (w + 0.006, d + 0.006, h + 0.004)), ((-w - 0.006, -d + 0.03, h - 0.13), (-w + 0.03, d - 0.03, h + 0.004)), ((w - 0.03, -d + 0.03, h - 0.13), (w + 0.006, d - 0.03, h + 0.004))], 0.010, 2)
-    p.sheet(lambda u, v: (-0.93 + 1.86 * u, -0.33 + 0.66 * v, h - 0.075 + 0.03 * noise.noise(Vector((u * 9, v * 4, 2)))), 30, 10, "packed_earth", (1.86, 0.66))
+    p.sheet(lambda u, v: (-0.93 + 1.86 * u, -0.33 + 0.66 * v, h - 0.075 + 0.03 * noise.noise(Vector((u * 9, v * 4, 2)))), 30, 10, "gatetower_soil", (1.86, 0.66))
     stems, leaves = [], {"leaf_dark": [], "leaf_light": []}
     rng = p.rng
     for i in range(17):
@@ -300,17 +361,17 @@ def _(p):
             for k in range(1, 5):
                 q.append(Vector((x + dx * k / 4 + rng.uniform(-0.015, 0.015), y + dy * k / 4 + rng.uniform(-0.015, 0.015), h - 0.08 + H * k / 4)))
             stems.append(q)
-            for _k in range(26):
+            for _k in range(34):
                 j = rng.randrange(1, 4)
                 at = q[j].lerp(q[j + 1], rng.random())
-                leaves["leaf_light" if rng.random() < 0.25 else "leaf_dark"].append((at, Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.3, 0.9))).normalized(), rng.uniform(0.028, 0.055)))
+                leaves["leaf_light" if rng.random() < 0.45 else "leaf_dark"].append((at, Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.3, 0.9))).normalized(), rng.uniform(0.045, 0.085)))
     for q in stems:
         p.tube([tuple(v) for v in q], 0.0045, "bark", sides=8)
     for mat, items in leaves.items():
         bm = bmesh.new()
         layer = bm.loops.layers.uv.new("UVMap")
         for at, d, L in items:
-            s = d.cross(Vector((0.2, 0.1, 1))).normalized() * L * 0.28
+            s = d.cross(Vector((0.2, 0.1, 1))).normalized() * L * 0.36
             n = s.cross(d).normalized() * L * 0.10
             v = [bm.verts.new(at + o) for o in (Vector(), d * L * 0.5 + s + n, d * L, d * L * 0.5 - s + n, d * L * 0.5 - n * 0.4)]
             for f in ((0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 3), (2, 1, 3)):
@@ -325,12 +386,11 @@ def _(p):
     """A half used cable drum on chocks, 1.25 across, 0.85 wide."""
     first = len(p.objects)
     for s in (-1, 1):
-        for i in range(8):
+        for i in range(8):  # boards sawn to the circle
             z = -0.625 + 0.157 * i
-            zz = z + 0.076
-            half = math.sqrt(max(0.0, 0.625 ** 2 - max(abs(z), abs(z + 0.152)) ** 2))
-            p.box((-half, s * 0.40 - 0.02, z), (half, s * 0.40 + 0.02, z + 0.152), "wood_grey", bevel=0.004, grain="x", jitter=0.002)
-            del zz
+            zs = [max(-0.6245, z) + (min(0.6245, z + 0.153) - max(-0.6245, z)) * k / 5 for k in range(6)]
+            e = [math.sqrt(0.625 ** 2 - v * v) for v in zs]
+            p.extrude([(a, v) for a, v in zip(e, zs)] + [(-a, v) for a, v in zip(e[::-1], zs[::-1])], 0.040, "wood_grey" if (i + s) % 3 else "wood_dark", at=s * 0.40 - 0.02, bevel=0.003)
         p.tube(ringpts((0, s * 0.425, 0), 0.60, 44), 0.012, FORGED, sides=8, closed=True)
     rods(p, "wood_grey", [((0, -0.40, 0), (0, 0.40, 0))], 0.24, 32)
     turns = [((0.27 + 0.045 * L) * math.cos(t), -0.35 + 0.045 * (t / math.tau) % 0.70 if L % 2 == 0 else 0.35 - 0.045 * (t / math.tau) % 0.70, (0.27 + 0.045 * L) * math.sin(t)) for L in (3,) for t in [math.tau * i / 24 for i in range(24 * 15)]]
@@ -380,6 +440,13 @@ def _(p):
             c = math.copysign(abs(math.cos(a)) ** 0.6, math.cos(a)), math.copysign(abs(math.sin(a)) ** 0.7, math.sin(a))
             k = math.sin(b) ** 0.40
             w = 1 + 0.13 * noise.noise(Vector((a * 0.8, b * 1.8, sd)))
-            return -math.cos(b) * 0.245, c[0] * k * 0.165 * w, 0.080 + c[1] * k * 0.080 * w
-        p.sheet(bag, 26, 18, "gatetower_sandbag", (0.6, 0.6), smooth=70)
+            crease = 0.006 * noise.noise(Vector((math.cos(b) * 2.2, a * 5.0, sd))) + 0.005 * noise.noise(Vector((math.cos(b) * 9, a * 3.0, sd + 7))) * abs(math.cos(b))
+            return -math.cos(b) * 0.245, c[0] * (k * 0.165 * w + crease), 0.080 + c[1] * (k * 0.078 * w + crease * 0.6 * (c[1] > 0))
+        p.sheet(bag, 26, 20, "gatetower_sandbag", (0.6, 0.6), smooth=70)
+        for s in (-1, 1):  # the sewn end: a flat gathered ear with a line of twine through it
+            def ear(u, v, s=s, sd=sd):
+                w = 0.075 + 0.045 * v
+                return s * (0.222 + 0.066 * v), (u - 0.5) * 2 * w, 0.078 - 0.020 * v * v + 0.007 * (0.4 + v) * math.sin(u * 19 + sd) + 0.012 * noise.noise(Vector((u * 3, v, sd)))
+            p.sheet(ear, 14, 3, "gatetower_sandbag", (0.24, 0.07), thickness=0.005, smooth=60)
+            p.tube([Vector(ear(k / 8, 0.45)) + Vector((0, 0, 0.006 if k % 2 else -0.002)) for k in range(9)], 0.0022, "jute", sides=4)
         place(p, first, Matrix.Translation((x, p.rng.uniform(-0.03, 0.03), 0.142 if up else 0.0)) @ Matrix.Rotation(math.radians(p.rng.uniform(-7, 7)), 4, "Z") @ Matrix.Rotation(math.radians(p.rng.uniform(-3, 3)), 4, "X"))

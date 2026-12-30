@@ -14,9 +14,9 @@ from types import SimpleNamespace
 
 from mathutils import Vector
 
-from kit_transit_lib import (BLACK, Body, GLASS, LINING, RUBBER, STEEL, arch_rubber, bench_seat, boxes, compact, dents, face, fan, grab, lamp, merge, slim, wheel, wider)
+from kit_transit_lib import (BLACK, Body, GLASS, LINING, RUBBER, STEEL, arch_rubber, bench_seat, boxes, compact, dents, face, fan, grab, lamp, merge, slim, tread, wheel, wider)
 from kit_vehicle_fit import CHROME, plate, steering_wheel, wiper
-from kit_vehicle_lib import Shell, circle, cushion, dense, ease, loft, panel, pill, place, ribbon, ring_round, rounded, rrect, sweep, tyre
+from kit_vehicle_lib import Shell, circle, cushion, dense, ease, loft, panel, pill, place, ribbon, ring_round, rounded, rrect, sweep
 from pwkit import piece
 
 FRAME, RUST, MUD = "home_aluminium", "transit_wear_rust", "transit_wear_mud"
@@ -62,7 +62,7 @@ def bus(p, m):
                 if b < cx < a:
                     low += [(cx + m.arch * math.cos(math.radians(t)), cz + m.arch * math.sin(math.radians(t))) for t in range(-20, 201, 5) if cz + m.arch * math.sin(math.radians(t)) > z0 + 0.004]
             low += [(b, z0 + 0.004), (b, split), (a, split)]
-            c.skin(0, 0, 0, 0, m.lower, notch=dense([(u(x, s), z - z0) for x, z in low], 0.05), step=(0.12, 0.09))
+            c.skin(0, 0, 0, 0, m.lower, notch=[(u(x, s), z - z0) for x, z in low], step=(0.17, 0.14))
             lo, hi = c.span(a, b, s)
             ribbon(p, S, dense([(lo + 0.01, 0.075), (hi - 0.01, 0.075)], 0.1, False), 0.030, 0.008, RUBBER, closed=False) if not m.electric and not any(b < cx < a for cx in m.axles) else None
             for cx in m.axles:
@@ -80,12 +80,12 @@ def bus(p, m):
                 c.rivet((lo + 0.02, m.z1 - 0.07 - z0), (hi - 0.02, m.z1 - 0.07 - z0), max(5, int((hi - lo) / 0.09)), m.upper)
             g = 0.030 if m.electric else 0.060
             hole = rrect(lo + g, hi - g, m.sill - z0, m.head - z0, 0.06 if m.electric else 0.045, 4)
-            c.skin(lo, hi, m.belt, m.z1, m.upper, [dense(hole, 0.07)], fold=0.012, hole_fold=DEEP)
+            c.skin(lo, hi, m.belt, m.z1, m.upper, [dense(hole, 0.16)], fold=0.012, hole_fold=DEEP)
             c.cuts[s].append(wider(hole))
             if m.electric:
                 glazing(p, c, S, lo + g, hi - g, m, i % 3)
             else:
-                c.window(lo + g, hi - g, m.sill, m.head, [0.0, 0.8, 0.35, 0.9, 0.0, 0.6][(i + (s > 0)) % 6], bars=0, frame=FRAME)
+                c.window(lo + g, hi - g, m.sill, m.head, [0.0, 0.8, 0.35, 0.9, 0.0, 0.6][(i + (s > 0)) % 6], frame=FRAME)
                 for k in range(m.bars):
                     pts, _n = S.path(dense([(lo + 0.02, m.sill - z0 + 0.10 + 0.115 * k), (hi - 0.02, m.sill - z0 + 0.10 + 0.115 * k)], 0.2, False), -0.055)
                     p.tube(pts, 0.0075, STEEL, sides=8)
@@ -126,20 +126,20 @@ def use(p, c, S, m, skirts):
             x = S.pos(q, v).x
             return all(math.hypot(x - cx, v + z0 - m.wheel) > m.arch + 0.030 for cx in m.axles)
         return ok
-    k = 0.55 if m.electric else 1.0      # the city bus is newer and washed now and then
+    k = 0.6 if m.electric else 0.8       # the city bus is newer and washed now and then
     for s in (1, -1):
         for a, b in skirts[s]:
-            c.spatter(*c.span(a, b, s), int(150 * k * (a - b)), MUD, 0.085, clear=clear(s))
+            c.spatter(*c.span(a, b, s), int(75 * k * (a - b)), MUD, 0.085, clear=clear(s))
             for cx in m.axles:
                 if b < cx < a:  # each tyre throws its own fan backward
-                    c.spatter(*c.span(cx - m.arch, max(b, cx - m.arch - 0.75), s), int(520 * k), MUD, 0.17, clear=clear(s), size=1.15)
+                    c.spatter(*c.span(cx - m.arch, max(b, cx - m.arch - 0.75), s), int(420 * k), MUD, 0.17, clear=clear(s), size=1.15)
                     c.spatter(*c.span(min(a, cx + m.arch + 0.18), cx + m.arch * 0.9, s), int(110 * k), MUD, 0.12, clear=clear(s))
                     for _n in range(3 if m.electric else 6):  # bare metal where stones and kerbs hit the lip
                         t = math.radians(r.choice((r.uniform(-8, 40), r.uniform(140, 188))))
                         q = m.arch + r.uniform(0.034, 0.050)
                         if m.wheel + q * math.sin(t) > z0 + 0.03:
                             c.chips(u(cx + q * math.cos(t), s), m.wheel + q * math.sin(t) - z0, r.uniform(0.010, 0.024), r.uniform(0.010, 0.022), 5, RUST)
-            for _n in range(int((a - b) * (0.6 if m.electric else 1.8))):
+            for _n in range(int((a - b) * (1.3 if m.electric else 1.8))):
                 x = r.uniform(b + 0.05, a - 0.05)
                 if clear(s)(u(x, s), 0.03):
                     c.chips(u(x, s), r.uniform(0.012, 0.030), r.uniform(0.02, 0.06), r.uniform(0.010, 0.020), 6, RUST)
@@ -160,6 +160,17 @@ def use(p, c, S, m, skirts):
         c.chips(mid + r.uniform(-0.05, 0.05), 0.80 - z0, 0.06, 0.030, 12, RUST)
         c.scrape(u(m.axles[0] - 1.25, s), 0.74 - z0, 0.9, 9 if not m.electric else 5, STEEL, 0.03, 0.04)
         c.scrape(u(m.axles[1] + 1.2, s), 0.62 - z0, 0.6, 7 if not m.electric else 4, STEEL, -0.04, 0.03)
+    if m.electric:
+        a, b = c.span(-4.05, -4.95, -1)  # a service flap swapped from another vehicle: near blue, not the same blue
+        c.skin(a, b, 0.42, 0.88, "transit_coat_tram_lower", lift=0.003, fold=0.003, gap=0)
+        for zz in (0.445, 0.855):
+            c.rivet((a + 0.03, zz - z0), (b - 0.03, zz - z0), 6, STEEL, 0.008)
+        for s in (1, -1):  # branches and low awnings brush the gutter; rain carries the rust down
+            for _n in range(9):
+                q = u(r.uniform(m.right[-1][1], m.right[0][0]), s)
+                c.chips(q, S.h - r.uniform(0.012, 0.03), r.uniform(0.012, 0.04), 0.010, 5, RUST)
+                c.run(q, S.h - 0.03, r.uniform(0.05, 0.16), 0.005, RUST)
+            c.scrape(u(r.uniform(-1, 2), s), S.h - 0.10, 1.2, 9, STEEL, 0.01, 0.05)
     for a, b in m.doors:  # hands, bags and boots at the door posts
         for x, g in ((a, 1), (b, -1)):
             if x < m.right[0][0] - 0.02:
@@ -171,17 +182,17 @@ def glazing(p, c, S, u0, u1, m, kind):
     """A bonded pane with a black printed border and, on two bays in three, a sliding hopper across the top."""
     z = S.z0
     lo, hi = m.sill - z, m.head - z
-    pane = dense(rrect(u0 + 0.004, u1 - 0.004, lo + 0.004, hi - 0.004, 0.056, 4), 0.10)
+    pane = dense(rrect(u0 + 0.004, u1 - 0.004, lo + 0.004, hi - 0.004, 0.056, 3), 0.25)
     split = hi - 0.30
-    border = [dense(rrect(u0 + 0.045, u1 - 0.045, lo + 0.045, (split if kind else hi) - 0.045, 0.04, 4), 0.10)]
+    border = [dense(rrect(u0 + 0.045, u1 - 0.045, lo + 0.045, (split if kind else hi) - 0.045, 0.04, 3), 0.25)]
     if kind:
-        border.append(dense(rrect(u0 + 0.045, u1 - 0.045, split + 0.02, hi - 0.03, 0.02, 3), 0.10))
-    panel(p, S, pane, "transit_dark_glass", border, 0.16, thick=0.012, lift=-0.004)
+        border.append(dense(rrect(u0 + 0.045, u1 - 0.045, split + 0.02, hi - 0.03, 0.02, 2), 0.25))
+    panel(p, S, pane, "transit_dark_glass", border, 0.30, thick=0.012, lift=-0.004)
     panel(p, S, border[0], GLASS, [], 0.25, lift=-0.006, thick=0.005)
     if kind:
         mid = (u0 + u1) / 2 + 0.05
         for a, b, d in ((u0 + 0.045, mid + 0.02, -0.008), (mid - 0.02 - 0.22 * (kind == 2), u1 - 0.045 - 0.22 * (kind == 2), -0.018)):
-            q = dense(rrect(a, b, split + 0.022, hi - 0.032, 0.01, 2), 0.08)
+            q = dense(rrect(a, b, split + 0.022, hi - 0.032, 0.01, 1), 0.25)
             panel(p, S, q, GLASS, [], 0.25, lift=d, thick=0.004)
             ribbon(p, S, q, 0.018, 0.008, BLACK, lift=d - 0.002)
 
@@ -236,9 +247,9 @@ def doorway(p, c, S, m, a, b):
     leaves = ((lo + 0.012, mid - 0.006), (mid + 0.006, hi - 0.012))
     for q0, q1 in leaves:
         if m.electric:
-            out = dense(rrect(q0, q1, 0.03, t - z0, 0.02, 2), 0.09)
-            hole = dense(rrect(q0 + 0.060, q1 - 0.060, 0.16, t - z0 - 0.07, 0.05, 4), 0.09)
-            panel(p, S, out, BLACK, [hole], (0.10, 0.10), thick=0.028, lift=-0.012)
+            out = dense(rrect(q0, q1, 0.03, t - z0, 0.02, 2), 0.25)
+            hole = dense(rrect(q0 + 0.060, q1 - 0.060, 0.16, t - z0 - 0.07, 0.05, 3), 0.25)
+            panel(p, S, out, BLACK, [hole], (0.24, 0.24), thick=0.028, lift=-0.012)
             panel(p, S, hole, GLASS, [], 0.2, lift=-0.020, thick=0.005)
             for e in (q0, q1):
                 ribbon(p, S, dense([(e, 0.04), (e, t - z0 - 0.01)], 0.1, False), 0.022, 0.010, RUBBER, closed=False, lift=-0.016)
@@ -251,10 +262,10 @@ def doorway(p, c, S, m, a, b):
     for x in (a, b):
         g = -1 if x == a else 1
         p.box((min(x + g * 0.002, x + g * 0.016), q.y - 0.075, z0 + 0.03), (max(x + g * 0.002, x + g * 0.016), q.y - 0.003, t + 0.02), BLACK, bevel=0.002)
-    p.box((b + 0.004, q.y - 0.085, t + 0.008), (a - 0.004, q.y - 0.003, t + 0.020), BLACK, bevel=0.002)
+    p.box((b + 0.004, q.y - 0.085, t - 0.012), (a - 0.004, q.y - 0.003, t + 0.020), BLACK, bevel=0.002)
     ribbon(p, S, dense([(lo, 0.02), (lo, t - z0 + 0.012), (hi, t - z0 + 0.012), (hi, 0.02)], 0.05, False), 0.022, 0.010, RUBBER, closed=False)
     x0, x1 = b + 0.03, a - 0.03
-    steps = [(0.36, 0.0), (m.floor, 0.30)] if m.electric else [(0.40, 0.0), (0.60, 0.20), (m.floor, 0.40)]
+    steps = [(0.36, 0.0), (m.floor, 0.30)] if m.electric else [(0.46, 0.0), (0.63, 0.20), (m.floor, 0.40)]
     for z, d in steps[:-1]:
         p.box((x0, m.b - 0.40 - d, z - 0.03), (x1, m.b - 0.055 - d * 0.8, z), "steel_tread", bevel=0.004)
         p.box((x0, m.b - 0.075 - d * 0.8, z - 0.034), (x1, m.b - 0.048 - d * 0.8, z + 0.004), "goods_yellow", bevel=0.003)
@@ -270,8 +281,10 @@ def mini_face(p, c, S, m):
     sill, head = m.sill + 0.02, m.head + 0.02
     ws = [dense(rounded([(sg * 0.026, sill - z0), (sg * (uf - 0.09), sill + 0.03 - z0), (sg * (uf - 0.09), head - 0.03 - z0), (sg * 0.026, head - z0)], 0.06, 6), 0.04) for sg in (-1, 1)]
     box = dense(rrect(-0.62, 0.62, 2.205 - z0, 2.385 - z0, 0.02, 4), 0.05)
-    c.skin(-uf, uf, m.belt, m.z1, m.upper, [*ws, box], step=(0.035, 0.10), hole_fold=DEEP)
+    c.skin(-uf, uf, m.belt, m.z1, m.upper, [*ws, box], step=(0.045, 0.14), hole_fold=DEEP)
     c.end_lining(-uf, uf, 1.20 - z0, m.z1 - z0, [wider(q) for q in ws], LINING, -0.050)
+    for e in (-uf, uf - 0.34):  # footwell sides
+        c.end_lining(e, e + 0.34, m.floor - 0.03 - z0, 1.21 - z0, [], LINING, -0.050)
     for q in ws:
         panel(p, S, q, GLASS, [], 0.09, lift=-0.010, thick=0.006)
         ribbon(p, S, q, 0.030, 0.010, RUBBER)
@@ -280,13 +293,13 @@ def mini_face(p, c, S, m):
     # Oval intake with upright bars inside a cream shield; the lamps sit in proud pods.
     grille = dense(rrect(-0.40, 0.40, 0.70 - z0, 1.12 - z0, 0.17, 8), 0.04)
     holes = [S.draw(circle(sg * 0.78, 0.86, 0.098, n=32), (1, 2), 1, 0.02) for sg in (-1, 1)]
-    c.skin(-uf, uf, z0 + 0.004, m.belt, m.lower, [grille, *holes], step=(0.035, 0.09), hole_fold=0.035)
+    c.skin(-uf, uf, z0 + 0.004, m.belt, m.lower, [grille, *holes], step=(0.040, 0.12), hole_fold=0.090)
     ribbon(p, S, grille, 0.040, 0.022, CHROME)
     x = S.pos(0, 0.9 - z0).x
     boxes(p, [((x - 0.030 - 0.04 * abs(-0.36 + 0.048 * k), -0.36 + 0.048 * k, 0.91), (0.030, 0.012, 0.40 - 0.5 * max(0, abs(-0.36 + 0.048 * k) - 0.22))) for k in range(16)], "steel_bare", 0.004)
-    p.box((x - 0.110, -0.52, 0.60), (x - 0.085, 0.52, 1.22), BLACK, bevel=0.004)
+    p.box((x - 0.130, -0.52, 0.60), (x - 0.105, 0.52, 1.22), BLACK, bevel=0.004)
     for y in (-0.50, 0.50):
-        p.box((x - 0.10, y - 0.01, 0.60), (x - 0.035, y + 0.01, 1.22), BLACK, bevel=0.002)
+        p.box((x - 0.12, y - 0.01, 0.60), (x - 0.042 - 0.02, y + 0.01, 1.22), BLACK, bevel=0.002)
     ribbon(p, S, dense([(-uf - 0.004, m.belt - z0 + 0.018), (uf + 0.004, m.belt - z0 + 0.018)], 0.02, False), 0.046, 0.014, m.trim, closed=False)
     shield = dense(rounded([(-0.56, 0.62 - z0, 0.12), (0.56, 0.62 - z0, 0.12), (0.66, 1.31 - z0, 0.08), (-0.66, 1.31 - z0, 0.08)], 0.1, 6), 0.04)
     panel(p, S, shield, m.upper, [dense(rrect(-0.42, 0.42, 0.68 - z0, 1.14 - z0, 0.18, 8), 0.04)], (0.05, 0.08), 0.003, 0.0, lift=0.003)
@@ -317,17 +330,17 @@ def city_face(p, c, S, m):
     screen = [(y, edge(y) - z0) for y in ys] + [(uf - 0.07, 2.18 - z0), (-uf + 0.07, 2.18 - z0)]
     screen = dense(rounded([(-uf + 0.07, edge(uf) - z0 + 0.005, 0.10), *[(y, edge(y) - z0, 0.0) for y in ys[3:-3]], (uf - 0.07, edge(uf) - z0 + 0.005, 0.10), (uf - 0.07, 2.20 - z0, 0.05), (-uf + 0.07, 2.20 - z0, 0.05)], 0.05, 6), 0.05)
     visor = dense(rrect(-uf + 0.07, uf - 0.07, 2.215 - z0, 2.52 - z0, 0.06, 6), 0.022)
-    c.skin(-uf, uf, 1.0, m.z1, m.upper, [screen, visor], step=(0.035, 0.10), hole_fold=DEEP)
+    c.skin(-uf, uf, 1.0, m.z1, m.upper, [screen, visor], step=(0.045, 0.14), hole_fold=DEEP)
     c.end_lining(-uf, uf, 0.80 - z0, m.z1 - z0, [wider(screen)], LINING, -0.050)
     panel(p, S, screen, GLASS, [], 0.09, lift=-0.005, thick=0.007)
     ribbon(p, S, screen, 0.022, 0.006, RUBBER)
-    sign = dense(rrect(-0.80, 0.80, 2.265 - z0, 2.475 - z0, 0.01, 3), 0.022)
+    sign = dense(rrect(-0.80, 0.80, 2.265 - z0, 2.475 - z0, 0.01, 2), 0.05)
     panel(p, S, visor, "transit_dark_glass", [sign], (0.022, 0.16), 0.006, 0.02, 0.002, lift=-0.004)
     panel(p, S, sign, "sign_face", [], 0.12, 0.004, lift=-0.020)
     # Nose: lower colour rises in a shallow smile; lamps are three flat bars in a dark blade with a round corner lamp.
     blade = {sg: dense(rounded([(sg * 0.52, 0.700 - z0), (sg * (uf - 0.06), 0.745 - z0), (sg * (uf - 0.06), 0.905 - z0), (sg * 0.60, 0.825 - z0)], 0.03, 5), 0.03) for sg in (-1, 1)}
     slots = [rrect(-0.46, 0.46, 0.555 - z0 + 0.045 * k, 0.578 - z0 + 0.045 * k, 0.010, 3) for k in range(4)]
-    c.skin(-uf, uf, z0 + 0.004, 1.0, m.lower, [blade[1], blade[-1], *slots], step=(0.04, 0.08), hole_fold=0.03)
+    c.skin(-uf, uf, z0 + 0.004, 1.0, m.lower, [blade[1], blade[-1], *slots], step=(0.05, 0.12), hole_fold=0.03)
     x = S.pos(0, 0.3).x
     p.box((x - 0.10, -0.52, 0.52), (x - 0.07, 0.52, 0.74), BLACK, bevel=0.004)
     line = [(-uf + 0.004 + (2 * uf - 0.008) * k / 90, 1.0 - z0) for k in range(91)]  # the side line runs on round the nose
@@ -335,7 +348,15 @@ def city_face(p, c, S, m):
     for sg in (-1, 1):
         c.scrape(sg * (uf - 0.14), 0.62 - z0, 0.30, 9, STEEL, 0.05, 0.05)
         c.chips(sg * (uf - 0.12), 0.60 - z0, 0.05, 0.025, 10, RUST)
-    c.spatter(-uf, uf, 260, MUD, 0.08)
+        c.scrape(sg * (uf - 0.10), 0.90 - z0, 0.22, 8, STEEL, 0.03, 0.03)
+        for _n in range(6):  # stone chips low on the nose, and paint lost round the lamp blade and the screen corners
+            c.chips(sg * p.rng.uniform(0.15, uf - 0.1), p.rng.uniform(0.09, 0.20), p.rng.uniform(0.004, 0.012), p.rng.uniform(0.004, 0.010), 5, RUST)
+        c.chips(sg * (uf - 0.05), 0.93 - z0, 0.022, 0.012, 9, RUST)
+        c.chips(sg * (uf - 0.035), 1.24 - z0, 0.010, 0.030, 8, RUST)
+        c.run(sg * (uf - 0.035), 1.21 - z0, 0.16, 0.007, RUST)
+        for q, h in ((uf - 0.03, 0.22), (0.62, 0.028), (0.25, 0.028)):
+            c.run(sg * q, S.h - 0.012, h, 0.006, RUST)
+    c.spatter(-uf, uf, 420, MUD, 0.10)
     c.flush_rivets()
     for sg in (-1, 1):
         panel(p, S, blade[sg], "transit_dark_glass", [], 0.05, 0.003, lift=-0.014)
@@ -383,7 +404,7 @@ def tail(p, c, S, m):
     c.skin(L - k, L + k, t0, t1, m.trim if m.electric else m.lower)
     if not m.electric:  # the waist rail runs right round the back
         ribbon(p, S, dense([(L - w - 0.004, m.belt - z0 + 0.018), (L + w + 0.004, m.belt - z0 + 0.018)], 0.04, False), 0.046, 0.014, m.trim, closed=False)
-    c.spatter(L - w, L + w, 420 if m.electric else 800, MUD, 0.16)
+    c.spatter(L - w, L + w, 300 if m.electric else 600, MUD, 0.16)
     for e in (-1, 1):
         c.scrape(L + e * 0.6 * k, 0.70 - z0, 0.5, 8, STEEL, 0.02, 0.06)
         c.run(L + e * r.uniform(0.2, 0.9) * k, m.belt - 0.03 - z0, r.uniform(0.1, 0.25), 0.007, RUST)
@@ -422,7 +443,7 @@ def top(p, c, S, m):
         for s in (-1, 1):
             for k in range(9):
                 x = b + 0.45 + k * 0.58
-                boxes(p, [((x + 0.22, s * (w * 0.977), 2.88 + 0.030 * j), (0.44, 0.030, 0.012), (s * 32, 0, 0)) for j in range(5)], BLACK, 0.002)
+                boxes(p, [((x + 0.22, s * (w * 0.977), 2.88 + 0.030 * j), (0.44, 0.030, 0.012), (s * 32, 0, 0)) for j in range(5)], BLACK, 0.0)
             p.box((b + 0.2, s * 0.80 - 0.012, h1 - 0.002), (a - 0.2, s * 0.80 + 0.012, h1 + 0.010), m.trim, bevel=0.004)
         for x in (4.3, -4.5):
             p.box((x - 0.34, -0.36, m.top - 0.03), (x + 0.34, 0.36, m.top + 0.035), "steel_black", bevel=0.02, segments=3)
@@ -456,7 +477,7 @@ def inside(p, c, S, m):
     for k in (0, 1):
         panel(p, S, dense([(k * L, S.h), ((k + 1) * L, S.h), ((k + 1) * L, v1), (k * L, v1)], 0.12), LINING, [], (0.3, 0.08), 0.0, lift=-0.040, flip=True)
     zc = S.lid(0, m.b * 0.90) - 0.05
-    p.box((rear, -m.b * 0.86, zc), (front - 0.15, m.b * 0.86, zc + 0.015), LINING, bevel=0.003)
+    p.box((rear, -m.b * 0.925, zc), (front - 0.15, m.b * 0.925, zc + 0.015), LINING, bevel=0.003)
     w, i0, r = m.b - 0.075, m.track - 0.26 - (0.10 if m.electric else 0.05), m.arch + 0.04
     pad = lambda cx, s: [(cx + r, s * w), (cx + r, s * i0), (cx - r, s * i0), (cx - r, s * w)]
     deck, yd = [(front - 0.08, -w * 0.8)], m.b - 0.42 - (0.0 if m.electric else 0.20)
@@ -507,8 +528,8 @@ def inside(p, c, S, m):
             bench_seat(p, x, s * (m.b - 0.10 - wide / 2), fl, wide, m.seat, pitch_back=98, foot=foot)
     compact(p)
     y = m.b - 0.16
-    cushion(p, (0.44, 2 * y, 0.09), m.seat, 0.03, 0.012, 0, 0, (m.back + 0.30, 0, fl + 0.36), seg=(6, 24, 3))
-    cushion(p, (0.46, 2 * y, 0.07), m.seat, 0.03, 0.010, 0, 0, (m.back + 0.10, 0, fl + 0.66), (0, -98, 0), seg=(6, 24, 3))
+    cushion(p, (0.44, 2 * y, 0.09), m.seat, 0.03, 0.012, 0, 0, (m.back + 0.30, 0, fl + 0.36), seg=(4, 14, 2))
+    cushion(p, (0.46, 2 * y, 0.07), m.seat, 0.03, 0.010, 0, 0, (m.back + 0.10, 0, fl + 0.66), (0, -98, 0), seg=(4, 14, 2))
     p.box((m.back + 0.08, -y, fl), (m.back + 0.48, y, fl + 0.36), "steel_grey", bevel=0.01)
     pole = "goods_yellow" if m.electric else STEEL
     y = m.b - 0.10 - wide - 0.03
@@ -520,7 +541,7 @@ def inside(p, c, S, m):
             x = x1 - (x1 - x0 - 0.1) * k / (n - 1)
             if s > 0 and any(b < x < a for a, b in m.doors):
                 x = [b for a, b in m.doors if b < x < a][0] - 0.02
-            p.tube([(x, s * y, fl), (x, s * y, zc)], 0.0165, pole, sides=12)
+            p.tube([(x, s * y, fl), (x, s * y, zc)], 0.0165, pole, sides=8)
         for k in range(12 if m.electric else 6):
             grab(p, x0 + 0.3 + (x1 - x0 - 0.6) * k / (11 if m.electric else 5), s * y, zc - 0.315)
     for k in range(4 if m.electric else 2):
@@ -566,7 +587,7 @@ def chassis(p, S, m):
         for s in (-1, 1):
             wheel(p, (cx, s * m.track, m.wheel), s, m.wheel, 0.260 * k)
             if i:
-                tyre(p, m.wheel, 0.270 * k, 0.24 * k, at=(cx, s * (m.track - 0.29 * k), m.wheel), side=s, lugs=16, per=2, groove=0.011 * k, ribs=1)
+                place(tread(p, m.wheel, 0.270 * k, 0.24 * k, s, ribs=False), (cx, s * (m.track - 0.29 * k), m.wheel))
             for j in range(4):
                 w = 0.52 - j * 0.10
                 p.tube([(cx - w, s * 0.55, m.wheel + 0.15 - j * 0.013), (cx, s * 0.55, m.wheel + 0.075 - j * 0.013), (cx + w, s * 0.55, m.wheel + 0.15 - j * 0.013)], 0.008, BLACK, sides=6)

@@ -103,8 +103,19 @@ public:
     /** 0 closed .. 1 fully open, from the leaf's actual angle (so a leaf stopped part-way reads between). */
     float GetOpenFraction() const { return FMath::Clamp(FMath::Abs(CurrentAngle) / PWDoor::OpenAngleDegrees, 0.0f, 1.0f); }
 
-    /** -1 or +1: the side the leaf is on while it is open at all; 0 when closed. */
-    int8 GetSwingSide() const { return PWDoor::SwingSideOf(CurrentAngle); }
+    /** -1 or +1: the side the leaf is on while it is open at all; 0 when closed. A one-way leaf's only side has the core's name (SetOneWaySide). */
+    int8 GetSwingSide() const
+    {
+        const int8 Side = PWDoor::SwingSideOf(CurrentAngle);
+        return Side != 0 && !bTwoWay && OneWaySide != 0 ? OneWaySide : Side;
+    }
+
+    /**
+     * What the core calls the only open side of a one-way leaf (DoorDef::PreferredSwingSide). For several front doors that is +1, "inwards",
+     * while the building faces the other way and the leaf's own angle is negative. Reporting the angle's sign made the core refuse the real
+     * state of the leaf, so a door stopped while closing stayed closed in the core. No effect on a two-way door.
+     */
+    void SetOneWaySide(int8 CoreSide) { OneWaySide = CoreSide; }
 
     /** The leaf's current signed angle in degrees (0 closed). */
     float GetCurrentAngleDegrees() const { return CurrentAngle; }
@@ -184,6 +195,7 @@ private:
     FName DoorId;
     float PreferredSwing = 1.0f;
     bool bTwoWay = true;
+    int8 OneWaySide = 0;         // the core's name for a one-way leaf's open side; 0 until the door is registered
     bool bOpen = false;          // target state
     bool bMoving = false;
     float OpenSign = 1.0f;       // side the leaf is on (or moving to) while open

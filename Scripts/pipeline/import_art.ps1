@@ -40,11 +40,11 @@ function Invoke-Unreal([string]$Name, [string]$Arguments, [hashtable]$Settings) 
         Write-Output "START $Name, try $try, $(Get-Date -Format HH:mm:ss), log $log" | Out-Host
         $p = Start-Process -FilePath $editor -ArgumentList "`"$project`" $Arguments -unattended -nosplash -nosound -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities -abslog=`"$log`"" -NoNewWindow -PassThru
         $null = $p.Handle  # keeps the exit code readable
-        $peak = 0
+        [long]$peak = 0
         $end = (Get-Date).AddMinutes($MaxMinutes)
         while (-not $p.WaitForExit(5000)) {
             $p.Refresh()
-            if (-not $p.HasExited) { $peak = [Math]::Max($peak, $p.PeakPagedMemorySize64) }
+            if (-not $p.HasExited) { $peak = [Math]::Max([long]$peak, [long]$p.PeakPagedMemorySize64) }
             if ((Get-Date) -gt $end) { Write-Output "$Name ran over $MaxMinutes minutes and was stopped" | Out-Host; Stop-Process -Id $p.Id -Force; $p.WaitForExit(); break }
         }
         Write-Output "END $Name, exit $($p.ExitCode), $(Get-Date -Format HH:mm:ss), peak memory $([Math]::Round($peak / 1GB, 1)) GB (shader workers not counted)" | Out-Host
@@ -92,7 +92,7 @@ if (-not $families) { Write-Output 'RESULT no family is left to import'; exit 1 
 # ---- Unreal, one process at a time
 $hold = "$($pw.workRoot)\hold_editor_tests.txt"
 while ((Test-Path $hold) -and ((Get-Date) - (Get-Item $hold).LastWriteTime).TotalMinutes -lt 50) { Start-Sleep 10 }
-$other = Get-Process -Name 'UnrealEditor*', 'UnrealBuildTool' -ErrorAction SilentlyContinue
+$other = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'UnrealEditor*' -or $_.Name -eq 'UnrealBuildTool.exe' -or ($_.Name -eq 'dotnet.exe' -and $_.CommandLine -match 'UnrealBuildTool') })  # Build.bat runs the build tool as "dotnet UnrealBuildTool.dll"
 if ($other) { Write-Output "RESULT another Unreal is running ($($other.Name -join ', ')); start this again when it has ended"; exit 3 }
 $list = $families -join ','
 $bake = "-run=pythonscript -script=`"$($scripts.Replace('\', '/'))/bake_kit.py`""

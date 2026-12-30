@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector, noise
 import pwkit
 from pwkit import slot
 from kit_vehicle_fit import round_lamp
-from kit_vehicle_lib import circle, cushion, dense, disc, loft, panel, place, raw, ribbon, rrect, spline, turn, tyre
+from kit_vehicle_lib import circle, cushion, dense, disc, loft, panel, place, raw, ribbon, rrect, spline, turn
 
 
 def borrow(name):
@@ -150,16 +150,55 @@ class Body(_coach.Coach):
         self.cuts = {1: [], -1: []}
         self.knocks = [(self.u(x, s), z - shell.z0, r) for x, s, z, r, _d in knocks]
 
-    def skin(self, u0, u1, z0, z1, mat, holes=(), step=(0.16, 0.10), fold=0.018, hole_fold=0.02, notch=None, lift=0.0, gap=None):
+    def skin(self, u0, u1, z0, z1, mat, holes=(), step=(0.22, 0.17), fold=0.018, hole_fold=0.02, notch=None, lift=0.0, gap=None):
         a, b, lo, hi = min(u0, u1), max(u0, u1), z0 - self.S.z0, z1 - self.S.z0
         if notch:
             a, b, lo, hi = min(q[0] for q in notch), max(q[0] for q in notch), min(q[1] for q in notch), max(q[1] for q in notch)
         for u, v, r in self.knocks:
             if a - r < u < b + r and lo - r < v < hi + r:
-                step = (min(step[0], r / 3.2), min(step[1], r / 3.2))
-        super().skin(u0, u1, z0, z1, mat, holes, step, fold, hole_fold, notch, lift, gap)
+                step = (min(step[0], r / 2.6), min(step[1], r / 2.6))
+        if getattr(self.p, "lite", False):
+            step = (0.34, 0.24) if min(step) >= 0.1 else (step[0] * 1.7, max(step[1], 0.2))
+        out = notch or [(a, lo), (b, lo), (b, hi), (a, hi)]
+        panel(self.p, self.S, out, mat, list(holes), step, fold, hole_fold, gap=self.seam if gap is None else gap, lift=lift)
         if mat.startswith(WORN):
             aim(self.p, self.p.objects[-1], self.tile, self.used)
+
+    def window(self, u0, u1, z0, z1, open_=0.0, frame="vehicle_rim_silver"):
+        """Aluminium-framed sliding pair behind a rubber gasket; open_ slides one pane over the other."""
+        p, S, z = self.p, self.S, self.S.z0
+        ribbon(p, S, dense(rrect(u0, u1, z0 - z, z1 - z, 0.045, 3), 0.4), 0.024, 0.007, RUBBER)
+        ribbon(p, S, dense(rrect(u0 + 0.012, u1 - 0.012, z0 - z + 0.012, z1 - z - 0.012, 0.035, 2), 0.4), 0.026, 0.014, frame, lift=-0.026)
+        mid = (u0 + u1) / 2
+        for a, b, lift in ((u0 + 0.014, mid + 0.018, -0.020), (mid - 0.018, u1 - 0.014, -0.030)):
+            if lift < -0.025:
+                a, b = a - (mid - u0 - 0.03) * open_, b - (mid - u0 - 0.03) * open_
+            panel(p, S, [(a, z0 - z + 0.018), (b, z0 - z + 0.018), (b, z1 - z - 0.018), (a, z1 - z - 0.018)], GLASS, [], 0.30, lift=lift, thick=0.004)
+            for e in (a, b):
+                ribbon(p, S, [(e, z0 - z + 0.02), (e, (z0 + z1) / 2 - z), (e, z1 - z - 0.02)], 0.020, 0.010, frame, closed=False, lift=lift - 0.003)
+
+    def roof(self, mat, rho=0.86, step=(0.20, 0.07), n=120, m=8):
+        """The cove above the gutter in two long panels, and the crown between them as one sheet."""
+        S, L = self.S, self.L
+        v1 = S.v_at(rho)
+        for s in (0, 1):
+            panel(self.p, S, dense([(s * L, S.h), ((s + 1) * L, S.h), ((s + 1) * L, v1), (s * L, v1)], 0.08), mat, [], step, 0.0)
+        rim = [S.pos(2 * L * k / n, v1) for k in range(n)]
+
+        def at(x, y, r):
+            pw, q = S.power(x, y)
+            return Vector((x, y, S.z1 + (S.top(x, y) - S.z1) * max(0.0, 1 - max(r, 1e-3) ** pw) ** (1 / q)))
+        P = [at(S.xm + (q.x - S.xm) * (1 - j / m), q.y * (1 - j / m), rho * (1 - j / m)) for j in range(m + 1) for q in rim]
+        N = []
+        for j in range(m + 1):
+            for k in range(n):
+                if j == 0:
+                    N.append(S.normal(2 * L * k / n, v1))
+                elif j == m:
+                    N.append(Vector((0, 0, 1)))
+                else:
+                    N.append((P[j * n + (k + 1) % n] - P[j * n + k - 1 + (n if k == 0 else 0)]).cross(P[(j + 1) * n + k] - P[(j - 1) * n + k]).normalized())
+        raw(self.p, P, [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(m) for k in range(n)], mat, N)
 
     def rivet(self, a, b, n, mat, r=0.006):
         """A row of domed rivet heads: six facets each, rounded by their normals."""
@@ -179,7 +218,7 @@ class Body(_coach.Coach):
             F += [(m + i, m + (i + 1) % 6, m + 6) for i in range(6)]
 
     def flush_rivets(self):
-        for mat, (v, f, n) in self._rv.items():
+        for mat, (v, f, n) in ({} if getattr(self.p, "lite", False) else self._rv).items():
             raw(self.p, v, f, mat, n)
         for mat, (v, f, n) in self._marks.items():
             raw(self.p, v, f, mat, n)
@@ -205,6 +244,7 @@ class Body(_coach.Coach):
     def chips(self, u, v, ru, rv, n, mat, main=True):
         """Paint broken away: one ragged patch and a scatter of small flakes about it."""
         rng = self.p.rng
+        n = n // 3 if getattr(self.p, "lite", False) else n
         if main:
             self.flake(u, v, ru * 0.62, rv * 0.62, mat)
         for _k in range(n):
@@ -236,14 +276,14 @@ class Body(_coach.Coach):
         rng = self.p.rng
         V, F, N = self._marks.setdefault(mat, ([], [], []))
         for _k in range(n):
-            u, v = rng.uniform(u0, u1), low + rng.expovariate(1 / fall)
+            u, v = rng.uniform(u0, u1), low + 0.012 + rng.expovariate(1 / fall)
             if v > self.S.h * 0.55 or not clear(u, v):
                 continue
             q, nn = self.S.both(u, v)
             t1 = Vector((0, 0, 1)).cross(nn).normalized()
             t2 = nn.cross(t1)
             r = min(0.011, rng.lognormvariate(math.log(0.0019), 0.55)) * size
-            m, tall, a0 = len(V), rng.uniform(1.0, 1.9), rng.uniform(0, 6)
+            m, tall, a0 = len(V), min(rng.uniform(1.0, 1.9), v / (r * 1.3)), rng.uniform(0, 6)
             for i in range(5):
                 a, k = a0 + 2 * math.pi * i / 5, r * rng.uniform(0.7, 1.2)
                 V.append(q + t1 * (k * math.cos(a)) + t2 * (k * tall * math.sin(a)) + nn * 0.0009)
@@ -286,26 +326,33 @@ def arch_rubber(p, S, u, s, cx, cz, r, z0, mat=RUBBER):
     loft(p, rings, mat, smooth=50)
 
 
+def tread(p, R, rim, width, side, mat=RUBBER, ribs=True):
+    """A ribbed bus tyre: round shoulders and two grooves running round it, so its outline is a clean circle."""
+    w, h = width / 2, R - rim
+    half = [(rim - 0.004, w * 0.72), (rim + h * 0.12, w * 0.88), (rim + h * 0.45, w), (rim + h * 0.74, w * 0.985), (R - 0.012, w * 0.91), (R - 0.002, w * 0.79)]
+    if ribs:
+        half += [(R - 0.001, w * 0.42), (R - 0.012, w * 0.40), (R - 0.012, w * 0.35), (R - 0.001, w * 0.33)]
+    return turn(p, half + [(r, -y) for r, y in reversed(half)], mat, sides=44, side=side)
+
+
 def wheel(p, at, side, R, width):
     """A steel disc wheel: ten studs, eight hand holes, deep dish and a lorry tyre. Modelled at 0.48 m radius, then scaled."""
     first = len(p.objects)
     k = R / 0.48
-    tyre(p, 0.48, 0.270, width / k, side=side, lugs=16, per=4, groove=0.008, ribs=2)
+    tread(p, 0.48, 0.270, width / k, side)
     rim, y = "vehicle_rim_silver", spline([(0.10, 0.030), (0.150, 0.032), (0.185, 0.050), (0.232, 0.085)])
     out = (0, side, 0)
     dish = [turn(p, [(0.228, 0.074), (0.240, 0.100), (0.256, 0.112), (0.272, 0.120), (0.285, 0.118), (0.287, 0.106), (0.262, 0.100)], rim, sides=44, side=side)]
     dish += disc(p, y, 0.088, 0.234, 8, lambda a: circle(a, 0.194, 0.024 / 0.194, 0.018, 12), rim, side=side, step=0.045)
     face(p, dish, out)
     face(p, [turn(p, [(0, 0.105), (0.055, 0.103), (0.078, 0.092), (0.086, 0.060), (0.092, 0.026)], BLACK, sides=24, side=side),
-             turn(p, [(0.262, 0.02), (0.20, -0.03), (0, -0.03)], BLACK, sides=20, side=side)], out)  # the hub and the drum seen through the holes
-    turn(p, [(0.285, -0.112), (0.262, -0.10), (0.262, 0.10)], BLACK, sides=32, side=side)
+             turn(p, [(0.284, 0.095), (0.235, 0.000), (0.20, -0.012), (0, -0.012)], BLACK, sides=20, side=side)], out)  # the hub and the drum seen through the holes
+    turn(p, [(0.285, -0.112), (0.262, -0.10), (0.262, 0.035)], BLACK, sides=32, side=side)
     nuts = []
     for j in range(10):
         a = 2 * math.pi * j / 10
-        nut = turn(p, [(0, 0.066), (0.0075, 0.064), (0.008, 0.052), (0.0125, 0.052), (0.0145, 0.049), (0.0145, 0.026)], STEEL, sides=6)
-        place(nut, (0.128 * math.cos(a), 0, 0.128 * math.sin(a)))
-        nuts.append(place(nut, (0, 0, 0), (0, 0, 0 if side > 0 else 180)))
-    face(p, nuts, out)
+        for r, y0, y1 in ((0.0150, 0.022, 0.049), (0.0080, 0.045, 0.063)):
+            nuts.append(p.cylinder((0.128 * math.cos(a), side * y0, 0.128 * math.sin(a)), (0.128 * math.cos(a), side * y1, 0.128 * math.sin(a)), r, STEEL, sides=6, bevel=0.0))
     for ob in p.objects[first:]:
         ob.data.transform(Matrix.Translation(Vector(at)) @ Matrix.Scale(k, 4))
         for q in ob.data.uv_layers[0].data:
@@ -361,6 +408,8 @@ def boxes(p, items, mat, bevel=0.002, segments=1, grain=None, smooth=40):
 
 def slats(p, x0, x1, y, z0, z1, mat, pitch=0.042, depth=0.030, lean=38, side=1):
     """A louvred shutter filling x0..x1, z0..z1 in the plane y: two stiles, a bottom rail and leaning slats."""
+    if getattr(p, "lite", False):
+        pitch, depth = pitch * 1.35, depth * 1.3
     n = max(1, int((z1 - z0 - 0.03) / pitch))
     items = [(((x0 + x1) / 2, y, z0 + 0.012), (x1 - x0, 0.022, 0.030))]
     for x in (x0 + 0.012, x1 - 0.012):
@@ -368,7 +417,7 @@ def slats(p, x0, x1, y, z0, z1, mat, pitch=0.042, depth=0.030, lean=38, side=1):
     for k in range(n):
         z = z0 + 0.036 + (k + 0.5) * (z1 - z0 - 0.036) / n
         items.append((((x0 + x1) / 2, y, z), (x1 - x0 - 0.040, depth, 0.005), (-side * (lean + p.rng.uniform(-3, 3)), 0, 0)))
-    return boxes(p, items, mat, 0.0012, 1, "x")
+    return boxes(p, items, mat, 0.0 if getattr(p, "lite", False) else 0.0012, 1, "x")
 
 
 def fan(p, x, y, z, side):
@@ -390,8 +439,8 @@ def fan(p, x, y, z, side):
 
 def bench_seat(p, x, y, z, w, mat, frame=STEEL, pitch_back=100, foot=lambda x, y: None):
     """A two-place bench facing +X: cushion top 0.45 above z, tubular frame, grab rail along the back."""
-    cushion(p, (0.42, w, 0.075), mat, 0.03, 0.012, 0, 0, (x, y, z + 0.365), (0, -3, 0), seg=(6, 10, 3), dent=0.008)
-    cushion(p, (0.46, w, 0.060), mat, 0.028, 0.010, 0, 0, (x - 0.20, y, z + 0.64), (0, -pitch_back, 0), seg=(6, 10, 3))
+    cushion(p, (0.42, w, 0.075), mat, 0.03, 0.012, 0, 0, (x, y, z + 0.365), (0, -3, 0), seg=(3, 6, 1), dent=0.008)
+    cushion(p, (0.46, w, 0.060), mat, 0.028, 0.010, 0, 0, (x - 0.20, y, z + 0.64), (0, -pitch_back, 0), seg=(3, 5, 1))
     for sy in (-1, 1):
         yy = y + sy * (w / 2 - 0.035)
         base = foot(x, yy)
@@ -429,4 +478,4 @@ def shift(p, first, offset, yaw=0.0):
 
 
 __all__ = ["BLACK", "Body", "GLASS", "LINING", "RUBBER", "STEEL", "arch_rubber", "bench_seat", "borrow", "boxes", "compact", "dents", "face", "fan", "flip_x", "flip_y", "grab", "lamp",
-           "merge", "rebuild", "repeat", "rrect", "shift", "slats", "slim", "wheel", "wider"]
+           "merge", "rebuild", "repeat", "rrect", "shift", "slats", "slim", "tread", "wheel", "wider"]

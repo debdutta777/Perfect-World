@@ -15,6 +15,8 @@ from kit_vehicle_lib import loft, place, rounded, sweep
 from pwkit import piece
 
 PAINT, WIRE_Z, EYE_Z = "transit_coat_shelter", 6.0, 8.20
+FOLD = {"steel_green": PAINT, "plastic_black": "iron_dark", "steel_grey": "street_galvanised", "plastic_white": "street_paper_white", "wood_grey": "teak", "street_paper_pink": "street_paper_yellow",
+        "transit_track_concrete": "floor_cement"}
 
 
 @piece("kit.transit.stop_shelter", replaces="tram and bus stop stand-ins", bench_height_cm=45, envelope_cm=[497, 179, 274])
@@ -22,6 +24,7 @@ def _(p):
     """A cast and riveted steel shelter: four posts, curved ribs, a corrugated roof, a slatted bench and an end glazing screen."""
     xs = (-2.18, -0.73, 0.73, 2.18)
     yb = 0.55
+    slim(p, 1)
     p.box((-2.42, -0.80, 0.0), (2.42, 0.80, 0.055), "floor_cement", bevel=0.010, segments=3)
     p.box((-2.42, -0.80, 0.0), (2.42, -0.735, 0.062), "transit_track_concrete", bevel=0.008)
     under = lambda y: 2.40 + 0.30 * math.cos((y + 0.10) * 1.15) - 0.05 * (y + 0.8)
@@ -137,6 +140,7 @@ def _(p):
     for x in (-0.55, 0.0, 0.55):
         p.tube([(x, -0.115, 2.61), (x, -0.112, 2.515), (x, 0.012, 2.515), (x, 0.015, 2.61)], 0.004, "steel_grey", sides=8)
     p.tube([(0.62, -0.05, 2.58), (0.74, 0.0, 2.62), (0.74, 0.50, 2.55), (0.77, 0.56, 2.30), (0.77, 0.56, 1.4)], 0.008, "plastic_black", sides=8)
+    merge(p, FOLD)
 
 
 # ------------------------------------------------------------ the wires

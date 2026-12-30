@@ -12,7 +12,7 @@ from kit_gatetower_lib import (CON, CON_D, FORGED, GREY, HAZ, OXIDE, SEAL, _soli
                                rivets, rods)
 from kit_gatetower_rift import LEAK_H, seam, strand
 from kit_tower_lib import finish_raw
-from pwkit import piece
+from kit_gatetower_lib import piece
 
 FRONT, UP = (0, -1, 0), (0, 0, 1)
 SIDE = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
@@ -188,23 +188,30 @@ def cells(pts, x0, x1, z0, z1):
     return out
 
 
+def wander(x, z):
+    """Moves a point of a crack sideways. It only depends on the place, so both sides of a crack still fit each other."""
+    k = min(1.0, max(0.0, min(1.98 - abs(x), z - 0.02, 3.98 - z) / 0.12))
+    a, b, c = Vector((x * 1.7, z * 1.7, 5)), Vector((x * 6, z * 6, 9)), Vector((x * 19, z * 19, 2))
+    return x + k * (0.15 * noise.noise(a) + 0.045 * noise.noise(b) + 0.012 * noise.noise(c)), z + k * (0.15 * noise.noise(a + Vector((40, 0, 0))) + 0.045 * noise.noise(b + Vector((40, 0, 0))) + 0.012 * noise.noise(c + Vector((40, 0, 0))))
+
+
 def block(p, poly, crack, m, thick, chips, sd):
     """One broken piece of the wall. The cast face stays flat; corners are lost, and the sides are rough fracture."""
     cx, cz = sum(a for a, _ in poly) / len(poly), sum(b for _, b in poly) / len(poly)
     ring = []
     for (ax, az), (bx, bz) in zip(poly, poly[1:] + poly[:1]):
-        k = max(1, round(math.hypot(bx - ax, bz - az) / 0.10))
+        k = max(1, round(math.hypot(bx - ax, bz - az) / 0.06))
         for i in range(k):
-            ring.append((ax + (bx - ax) * i / k, az + (bz - az) * i / k, i == 0))
+            ring.append((*wander(ax + (bx - ax) * i / k, az + (bz - az) * i / k), i == 0))
     bm = bmesh.new()
     layer = bm.loops.layers.uv.new("UVMap")
     rows, off = [], p.rng.random() * 3
-    for d, inset, rough in ((0.0, 0.010, 1.0), (0.030, 0.004, 0.55), (0.11, 0.0, 0.5), (0.20, 0.006, 0.7), (thick, 0.012, 0.5)):
+    for d, inset, rough in ((0.0, 0.0015, 1.0), (0.030, 0.001, 0.55), (0.11, 0.0, 0.5), (0.20, 0.006, 0.7), (thick, 0.012, 0.5)):
         row = []
         for x, z, corner in ring:
             q = Vector((x * 2.2 + sd, z * 2.2, sd))
             lost = chips * max(0.0, noise.noise(q) + (0.35 if corner else 0.0)) if d < 0.05 else 0.0
-            r = crack + inset + lost * rough + 0.022 * abs(noise.noise(Vector((x * 9, z * 9, d * 14 + sd)))) * (0.3 if d == 0 else 1)
+            r = crack + inset + lost * rough + min(0.022, 0.003 + chips * 0.20) * abs(noise.noise(Vector((x * 9, z * 9, d * 14 + sd)))) * (0.3 if d == 0 else 1)
             s = Vector((cx - x, cz - z))
             s = s.normalized() * min(r, s.length * 0.6)
             row.append(bm.verts.new(m @ Vector((x + s.x, d - thick, z + s.y))))
@@ -248,7 +255,7 @@ def shear(p, kind):
             continue
         tilt = f * 0.55
         m = Matrix.Translation((px, 0.30 - f, pz - f * 0.10)) @ Matrix.Rotation(rng.uniform(-tilt, tilt), 4, "X") @ Matrix.Rotation(rng.uniform(-tilt, tilt) * 0.6, 4, "Y") @ Matrix.Rotation(rng.uniform(-tilt, tilt), 4, "Z") @ Matrix.Translation((-px, 0, -pz))
-        block(p, poly, 0.002 + f * rng.uniform(0.03, 0.09), m, 0.30, 0.05 + 0.26 * f, rng.random() * 40)
+        block(p, poly, 0.0008 + f * rng.uniform(0.02, 0.07), m, 0.30, 0.010 + 0.34 * f, rng.random() * 40)
         lie.append((px, pz, f, poly, m))
     cubes(p, CON_D, [((-1.98, 0.34, 0.02), (1.98, 0.60, 3.98))], 0.004)
     # Bars: straight where the wall is whole, dragged outwards where it is not.
@@ -374,7 +381,14 @@ def burst(p, kind):
             p.sheet(plate, 16, nv, SEAL, (2.0, LEAK_H), thickness=th, smooth=35)
         edge = [Vector((lip(z, s), 0.035 - push(lip(z, s), z), z)) for z in [0.9 + (LEAK_H - 1.8) * i / 150 for i in range(151)]]
         from kit_gatetower_rift import ribbons
-        ribbons(p, "steel_bare", [strand(edge, [0.004 + 0.009 * abs(noise.noise(q * 7)) * min(1, 4 * seam(q.z, kind)[1]) for q in edge], 5)])
+        # Fresh metal shows only where the lip was dragged or folded over: short lengths, thick in the middle and gone at both ends.
+        bright, i = [], 3
+        while i < len(edge) - 12:
+            n = rng.randrange(4, 12)
+            r = rng.uniform(0.004, 0.012)
+            bright.append(strand(edge[i:i + n], [0.001 + r * math.sin(math.pi * k / (n - 1)) * (0.6 + 0.8 * abs(noise.noise(q * 9))) for k, q in enumerate(edge[i:i + n])], 5))
+            i += n + rng.randrange(5, 22)
+        ribbons(p, "steel_bare", bright)
 
     def member(pts, prof, up):
         rows = []

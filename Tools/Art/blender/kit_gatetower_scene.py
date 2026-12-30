@@ -42,8 +42,11 @@ def paint(textures):
         if r["id"] in ("gatetower_seal_clearcoat", "gatetower_hazard_yellow", "gatetower_rift_shard"):
             b.inputs["Coat Weight"].default_value = 1.0
             b.inputs["Coat Roughness"].default_value = 0.06
+        if r["id"] == "gatetower_glass_clear":
+            b.inputs["Base Color"].default_value = (0.93, 0.96, 0.95, 1)
+            b.inputs["Transmission Weight"].default_value, b.inputs["Roughness"].default_value, b.inputs["IOR"].default_value = 1.0, 0.0, 1.22
         if r["id"].startswith("gatetower_rift_"):
-            c, power, rim = {"membrane": (teal, 1.5, 0.22), "deep": (teal, 0.35, 0.05), "vein": (teal, 3.0, 0), "core": (teal, 7.0, 0), "edge": (violet, 5.0, 0),
+            c, power, rim = {"membrane": (teal, 2.4, 0.30), "deep": (teal, 0.25, 0.05), "vein": (teal, 3.0, 0), "core": (teal, 7.0, 0), "edge": (violet, 5.0, 0),
                              "shard": (violet, 0.9, 0), "fracture": (violet, 0.9, 0)}[r["id"].rsplit("_", 1)[1]]
             rift_glow(m, r, c, power, rim)
         elif r.get("kind", "surface") == "surface" and not r.get("scalars", {}).get("UseMeshUV") and r["id"].startswith(("gatetower_", "concrete")):
@@ -91,7 +94,7 @@ def world_mapped(m, row):
     mix = N("ShaderNodeMix")
     mix.data_type = "VECTOR"
     L(flat_.outputs[0], mix.inputs["Factor"])
-    a, b = [i for i in mix.inputs if i.type == "VECTOR"][:2]
+    a, b = [next(i for i in mix.inputs if i.identifier == k) for k in ("A_Vector", "B_Vector")]
     L(wall.outputs[0], a)
     L(geo.outputs["Position"], b)
     out = next(o for o in mix.outputs if o.type == "VECTOR")
@@ -135,7 +138,7 @@ def rift_glow(m, row, colour, strength, rim):
     L(k.outputs[0], add.inputs[1])
     mul.operation, mul.inputs[1].default_value = "MULTIPLY", strength
     pw = N("ShaderNodeMath")
-    pw.operation, pw.inputs[1].default_value = "POWER", 1.8
+    pw.operation, pw.inputs[1].default_value = "POWER", 2.6
     L(add.outputs[0], pw.inputs[0])
     L(pw.outputs[0], mul.inputs[0])
     b.inputs["Emission Color"].default_value = (*[lin(c) for c in colour], 1)
@@ -166,14 +169,17 @@ def box(lo, hi, mat):
 
 
 def person(x, y, z, rgb):
-    """A 1.7 m stand-in, only so that the eye has a scale."""
-    m = flat("p", rgb, 0.8)
-    for r, h, zz in ((0.20, 0.62, 1.12), (0.15, 0.82, 0.41), (0.105, 0.24, 1.58)):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(x, y, z + zz), segments=20, ring_count=12)
-        o = bpy.context.object
-        o.scale = (r, r * 0.75, h / 2 * 1.08)
-        o.data.materials.append(m)
-        bpy.ops.object.shade_smooth()
+    """A 1.7 m cut-out board like the ones on an architect's model, only so that the eye has a scale. Not an asset."""
+    half = [(0.0, 1.70), (0.06, 1.69), (0.09, 1.62), (0.085, 1.53), (0.05, 1.46), (0.06, 1.42), (0.17, 1.38), (0.22, 1.30), (0.25, 1.05), (0.26, 0.80), (0.21, 0.79), (0.19, 1.02), (0.165, 1.16),
+            (0.16, 0.95), (0.175, 0.80), (0.16, 0.45), (0.14, 0.06), (0.17, 0.0), (0.05, 0.0), (0.045, 0.45), (0.0, 0.76)]
+    ring = half + [(-u, v) for u, v in half[-2:0:-1]]
+    n = len(ring)
+    me = bpy.data.meshes.new("person")
+    me.from_pydata([(u, d, v) for d in (-0.012, 0.012) for u, v in ring], [], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)])
+    me.materials.append(flat("p", [0.12, 0.12, 0.13], 0.9))
+    ob = bpy.data.objects.new("person", me)
+    ob.location = (x, y, z)
+    bpy.context.scene.collection.objects.link(ob)
 
 
 def city(seed, near, far):
@@ -194,33 +200,41 @@ HERO, NOON, SIDE_SUN, DUSK = (56, 0, -42), (30, 0, -30), (56, 0, -10), (83, 0, 2
 # name: (eye, target, lens, sun, (width, height))
 SHOTS = {
     "f": {
-        "hero": ((-9.5, -27.0, 1.6), (0.6, 0, 13.6), 19, HERO, (1200, 1500)),
+        "hero": ((-4.4, -26.5, 1.6), (0.4, 0, 13.2), 19, HERO, (1200, 1500)),
         "plaza": ((-3.0, -29.0, 1.6), (0.5, 0, 14.4), 19, HERO, (1100, 1500)),
         "street": ((-7, -43, 1.6), (1, 0, 13), 20, HERO, (1300, 1100)),
         "gate_2m": ((2.2, -34.0, 1.6), (3.9, -32, 1.5), 22, HERO, (1300, 1100)),
         "walk_2m": ((-5.6, 3.6, 9.6), (-3.9, 4.0, 8.7), 20, (50, 0, -120), (1300, 1100)),
         "rift_2m": ((0.4, -6.2, 10.6), (0.0, -2.5, 11.6), 20, HERO, (1300, 1100)),
         "rift_eye": ((1.3, -10.5, 9.6), (0.0, 0, 12.0), 24, HERO, (1100, 1500)),
-        "hall_2m": ((7.3, -29.2, 1.6), (9.2, -24.0, 1.75), 20, HERO, (1300, 1100)),
+        "hall_2m": ((8.5, -25.7, 2.05), (7.5, -22.6, 1.62), 20, HERO, (1300, 1100)),
         "scaffold_2m": ((8.6, -0.6, 1.6), (6.6, 1.2, 2.2), 20, SIDE_SUN, (1300, 1100)),
         "sensor_2m": ((-5.2, -6.3, 17.6), (-3.9, -4.0, 17.9), 22, HERO, (1300, 1100)),
         "yard": ((-14, -16.0, 1.6), (6, -24, 1.2), 20, HERO, (1500, 1000)),
         "skyline": ((0, -2000, 26), (0, 0, 78), 170, DUSK, (1600, 900)),
     },
     "d": {
-        "plaza": ((5.8, -41.0, 1.6), (-0.5, 0, 37.2), 15, HERO, (1100, 1500)),
+        "hero": ((1.9, -40.6, 1.6), (-1.0, 0, 31.0), 17.5, HERO, (1300, 1600)),
+        "plaza": ((1.9, -40.6, 1.6), (-1.2, 0, 34.0), 16, HERO, (1100, 1500)),
         "door": ((2.6, -17.5, 1.6), (-0.6, -10, 5.2), 20, HERO, (1100, 1500)),
+        "riser_2m": ((-14.6, -0.9, 9.6), (-10.9, 3.2, 9.9), 18, (50, 0, -120), (1300, 1100)),
         "back": ((-16, 16, 1.6), (-6, 0, 14), 18, (50, 0, -120), (1300, 1100)),
         "whole": ((84, -161, 41), (0, -4, 43), 50, HERO, (1100, 1500)),
         "skyline": ((0, -2000, 26), (0, 0, 78), 170, DUSK, (1600, 900)),
     },
     "b": {
-        "plaza": ((7.0, -45.0, 1.6), (-0.5, 0, 55.8), 13, HERO, (1100, 1500)),
+        "plaza": ((1.6, -44.0, 1.6), (-0.5, 0, 50.0), 13, HERO, (1100, 1500)),
         "foot_eye": ((17.5, -17.0, 1.6), (8, -10, 7), 18, SIDE_SUN, (1300, 1100)),
         "rear_eye": ((-34, 30, 1.6), (-4, 0, 60), 17, (50, 0, -150), (1300, 1100)),
         "lug_2m": ((-8.0, -15.8, 1.6), (-9.6, -13.2, 1.5), 22, HERO, (1300, 1100)),
+        "leak_2m": ((5.3, -18.0, 15.2), (3.7, -14.4, 17.6), 20, HERO, (1100, 1400)),
+        "rakerhead_2m": ((10.6, -8.6, 91.6), (5.4, -4.2, 94.4), 26, HERO, (1300, 1100)),
         "whole": ((149, -287, 73), (0, -4, 83), 50, HERO, (1100, 1500)),
         "skyline": ((0, -2000, 26), (0, 0, 78), 170, DUSK, (1600, 900)),
+    },
+    "all": {   # the three side by side; needs a placement list that joins them, 230 m apart
+        "skyline": ((0, -2000, 26), (0, 0, 74), 118, DUSK, (1920, 1080)),
+        "family": ((-70, -470, 60), (-20, 0, 72), 34, HERO, (1920, 1080)),
     },
 }
 
@@ -299,10 +313,10 @@ def main():
         low = tilt[0] > 75
         if low:
             city(5, -900, 1200)
-        elif name in ("plaza", "hero", "yard", "street") and not people:
+        elif name == "plaza" and not people:
             people = True
-            fy = {"f": -32, "d": -44, "b": -48}[a.rank]
-            for x, y, c in ((-4.6, fy + 13.0, (0.25, 0.05, 0.04)), (-3.8, fy + 13.4, (0.05, 0.10, 0.22)), (5.0, fy + 13, (0.35, 0.28, 0.12))):
+            fy = {"f": -32, "d": -44, "b": -48, "all": 0}[a.rank]
+            for x, y, c in ((-2.6, fy + 13.0, 0), (-1.9, fy + 13.4, 0), (3.2, fy + 14, 0)):
                 person(x, y, 0, c)
         up = Euler([math.radians(v) for v in tilt], "XYZ").to_matrix() @ Vector((0, 0, 1))
         sky.sun_elevation, sky.sun_rotation = math.asin(max(0.03, up.z)), math.atan2(up.x, up.y)

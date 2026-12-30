@@ -229,7 +229,7 @@ FStepDef HmCoverageStep()
                     int32 HomeInWindow = 0;
                     for (int32 Minute = 0; Minute < 1440; ++Minute, ++Minutes)
                     {
-                        const PerfectWorld::GameInstant At = HmInstant(Day, 0, 0) + Minute;
+                        const PerfectWorld::GameInstant At = HmInstant(7 + Day, 0, 0) + Minute; // the second week, as the core's own check: the campaign starts on day 0 at 06:00, and no schedule resolves before that
                         const auto Resolved = PerfectWorld::ResolveSchedule(Schedule.Person, Schedule.Travel, At);
                         const auto Intent = PerfectWorld::ResolveNpcIntentAt(Schedule.Person, Schedule.Travel, At, false, false);
                         const FString Where = FString::Printf(TEXT("%hs day %d %02d:%02d"), Schedule.Person.PersonId.c_str(), Day, Minute / 60, Minute % 60);

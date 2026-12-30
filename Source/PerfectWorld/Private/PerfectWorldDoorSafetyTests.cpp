@@ -10,6 +10,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "PerfectWorldDoorActor.h"
+#include "PerfectWorldLaneLifeSubsystem.h"
 
 namespace PWDoorSafetyTest
 {
@@ -275,6 +276,55 @@ bool FPWDoorObstructionTest::RunTest(const FString& Parameters)
         Door->SetOpenImmediate(false);
         TestEqual(TEXT("closed side 0"), static_cast<int32>(Door->GetSwingSide()), 0);
         Door->Destroy();
+    }
+    return true;
+}
+
+// The save_restart Continue failure of 2026-12-29: the core names the open side of these one-way doors +1 (inwards), the leaves hang either
+// way round. The core refused what the leaf reported, so the two could disagree about whether the door was open at all.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPWDoorOneWaySideTest, "PerfectWorld.Doors.OneWayLeafAgreesWithTheCoreWhicheverWayItHangs",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FPWDoorOneWaySideTest::RunTest(const FString& Parameters)
+{
+    using namespace PWDoorSafetyTest;
+    for (const float Swing : {1.0f, -1.0f})
+    {
+        for (const TCHAR* Id : {TEXT("door.nabapara.home_living"), TEXT("door.nabapara.tea_row_house_front"), TEXT("door.nabapara.tall_flats_unit_b"),
+                                TEXT("door.nabapara.caretaker_flat_front"), TEXT("door.nabapara.market_stalls_a_front")})
+        {
+            FTestWorld Holder;
+            UPWLaneLifeSubsystem* Life = Holder.World != nullptr ? UPWLaneLifeSubsystem::Get(Holder.World) : nullptr;
+            APWDoorActor* Door = Life != nullptr ? Holder.World->SpawnActor<APWDoorActor>() : nullptr;
+            if (!TestNotNull(TEXT("a door in a world with a core"), Door))
+            {
+                return false;
+            }
+            Door->Configure(FName(Id), Swing, false);
+            Life->RegisterDoor(*Door);
+            const auto Agrees = [Life, Door, Id]
+            {
+                for (const PerfectWorld::DoorEntry& Entry : Life->GetWorldState().Doors.Doors)
+                {
+                    if (Entry.Id == TCHAR_TO_UTF8(Id))
+                    {
+                        return Entry.Open == Door->IsOpen() && Entry.SwingSide == Door->GetSwingSide();
+                    }
+                }
+                return false;
+            };
+            const FString Tag = FString::Printf(TEXT("%s, leaf side %.0f: "), Id, Swing);
+            TestTrue(*(Tag + TEXT("the start state agrees")), Agrees());
+            if (Door->IsOpen())
+            {
+                TestTrue(*(Tag + TEXT("closes")), Door->TryMoveTo(false, nullptr));
+                RunUntilStopped(*Door, 0.05f);
+                TestTrue(*(Tag + TEXT("closed, both agree")), !Door->IsOpen() && Agrees());
+            }
+            TestTrue(*(Tag + TEXT("opens")), Door->TryMoveTo(true, nullptr));
+            RunUntilStopped(*Door, 0.05f);
+            TestTrue(*(Tag + TEXT("open, both agree")), Door->IsOpen() && Agrees());
+            TestTrue(*(Tag + TEXT("the leaf itself still swings its own way")), Door->GetCurrentAngleDegrees() * Swing > 90.0f);
+        }
     }
     return true;
 }

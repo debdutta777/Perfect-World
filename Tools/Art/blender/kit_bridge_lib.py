@@ -11,6 +11,8 @@ CONFLICT: some pages say 71 ft INCLUDES the footways. Trusses 76 ft apart with f
   page) and that page's "30 m" width fit only 71 + 15 + 15 = 101 ft (30.8 m), which is what is built here.
 HANGER CASINGS: washable fibreglass hoods in grey and maroon at the foot of the hangers, put there against betel spit .....................
   https://gulfnews.com/world/asia/india/west-bengals-iconic-howrah-bridge-to-get-fibre-glass-casings-1.1189640 (height and shape estimated)
+PARAPET HEIGHT: estimated (1.15 m). A 2018 report says planned nets would raise the barrier "to nearly 4 feet"; not confirmed as fitted
+  https://www.millenniumpost.in/kolkata/kopt-looks-to-remove-suicide-point-status-of-howrah-bridge-314015
 NOT CONFIRMED by any page found, so built but NOT placed by default: the tall fence outside the parapet and the wind frame at the ends.
 ESTIMATED, by eye, from the small elevation drawing and the photographs on the first page: which panels exist, truss heights at each
   node, member sizes, rivet spacing, cross-girder depth, railing, lamps, bearings. Panels were then fitted to the sourced spans:

@@ -1,11 +1,14 @@
 {
- "about": "Facade family: painted roller-shutter colours the base list lacks (the game's shutters are mostly blue and red) and galvanised sheet.",
+ "about": "Facade family: painted roller-shutter colours the base list lacks (the game's shutters are mostly blue and red) and galvanised sheet. 'slots' swaps a surface on this family's meshes: old doors are dark with oil and soot.",
+ "slots": {"teak": "facade_teak_door"},
  "surfaces": [
-  {"id": "facade_steel_blue", "set": "steel_painted", "tile_m": 1.5, "tint": [58, 96, 146],
-   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
-  {"id": "facade_steel_red", "set": "steel_painted", "tile_m": 1.5, "tint": [150, 52, 44],
-   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "facade_steel_blue", "set": "steel_weathered", "tile_m": 3.0, "tint": [62, 90, 126],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05, "LowWear": 0.7, "LowWearBase": 0, "LowWearSpan": 32}},
+  {"id": "facade_steel_red", "set": "steel_weathered", "tile_m": 3.0, "tint": [132, 54, 46],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05, "LowWear": 0.7, "LowWearBase": 0, "LowWearSpan": 32}},
   {"id": "facade_galvanised", "set": "steel_painted", "tile_m": 1.5, "tint": [168, 174, 176],
-   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.08}}
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.2, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "facade_teak_door", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [98, 56, 37],
+   "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.04, "RoughnessBias": 0.08}}
  ]
 }

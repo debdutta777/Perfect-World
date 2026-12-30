@@ -10,11 +10,15 @@ class APawn;
 namespace PWTraffic
 {
 inline constexpr int32 R72PRadiusCm = 16000;
+/** How far beyond a crossing a pedestrian still counts as using it: the footpath ends of the main crossing are 125 cm past its edge. */
+inline constexpr int32 R72PCrossingMarginCm = 200;
 inline constexpr double R72PStepSeconds = PerfectWorld::NeighbourhoodTrafficStepMs / 1000.0;
 /** The core traffic service bands use midnight-based minutes; campaign zero is 06:00. */
 PerfectWorld::NeighbourhoodTrafficTime FromCampaignTime(PerfectWorld::GameInstant Now);
 FVector RoadPoint(const PerfectWorld::NeighbourhoodVehicle& Vehicle);
 FVector LaneDirection(const PerfectWorld::NeighbourhoodPlan& Plan, std::string_view LaneId);
+/** True on any zebra crossing or on the footpath at either end of it. */
+bool IsAtCrossing(const PerfectWorld::NeighbourhoodPlan& Plan, const FVector& Position);
 APWTrafficVehicle* FindVehicle(UWorld* World, std::string_view Id);
 }
 
@@ -38,6 +42,11 @@ public:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     /** Load/hidden reconciliation only. Rebuilds the seeded baseline; no traffic is saved. */
     void ResetTraffic(uint64 Seed, PerfectWorld::NeighbourhoodTrafficTime Now);
+    /**
+     * Rebuilds the traffic at the calendar's time when the two are more than two minutes apart, and returns whether it did. Never while the
+     * roads are observed, and never while the player is using a crossing: with the road behind them the signal would jump under their feet.
+     */
+    bool FollowCalendar(PerfectWorld::NeighbourhoodTrafficTime CalendarTime, const FVector& PlayerPosition);
     /** Production/test seam: occupancy must cover the entire frame, including unrendered people. */
     void PresentFrame(double DeltaSeconds, const FVector& PlayerPosition,
         std::span<const PerfectWorld::NeighbourhoodPedestrianOccupancy> Occupancy);

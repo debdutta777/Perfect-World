@@ -10,6 +10,7 @@ placement T R S becomes location 100 F T, rotation F R F and scale S. F R F is a
 import argparse
 import math
 import os
+import random
 import sys
 
 sys.dont_write_bytecode = True
@@ -20,12 +21,17 @@ import pw_plan as plan  # noqa: E402
 WIDTH, HEIGHT = 1920, 1080
 BLENDER_ASPECT, SENSOR_MM = 1.4, 36.0  # make_view_files.py renders 1400 x 1000
 SUN_TRAVEL = (-0.6, 0.6, -0.8)         # the way the light goes, Blender axes
-GROUND_Z = -0.2
+GROUND_Z = 0.0                          # street level, where the pieces' own pivots stand. make_view_files.py has its floor at -0.2, so
+#                                         in its pictures, and in the first ones from Unreal, everything on the street hangs 20 cm in the air
 # name: origin of the part in the level, eye, target (Blender metres, from the part's own origin), lens in mm. The eyes and lenses are
 # those of make_view_files.py. The parts stand 300 m apart along +X, which is behind or beside every camera.
 PARTS = {"corner_house": ((0, 0, 0), (9, -15, 4), (-2.6, 1, 6.2), 26.0),
          "gate_tower": ((300, 0, 0), (24, -52, 20), (0, 0, 15), 32.0),
          "tram": ((600, 0, 0), (13, -13, 4.5), (0, 0, 1.6), 32.0)}
+# More looks at a part, in the same terms. Only the cameras named like their part have a Blender picture to compare with.
+CLOSER = {"tram_side": ("tram", (5.2, -3.1, 1.62), (3.0, -1.0, 1.42), 22.0),    # 2 m from its side, eyes at 1.62 m
+          "tram_inside": ("tram", (6.9, 0.12, 2.42), (1.5, -0.12, 1.75), 17.0)}  # standing behind the driver, looking back
+CAMERAS = {**{name: (name, *rest) for name, (_origin, *rest) in PARTS.items()}, **CLOSER}
 
 
 def to_unreal(p):
@@ -73,11 +79,66 @@ def placements(fbx):
     return out
 
 
+def dressing():
+    """A plain street round the parts, so that they can be judged: (label, mesh, surface or None, place, yaw, scale) in Blender metres. A
+    mesh is a kit asset or "cube" / "plane" (1 m, centred). It is background: flat boxes with the kit's windows and shutters on them."""
+    out, rng = [], random.Random(5)
+    box = lambda label, surface, low, high: out.append((label, "cube", surface, [(a + b) / 2 for a, b in zip(low, high)], 0, [b - a for a, b in zip(low, high)]))
+    out.append(("Ground/plain", "plane", "packed_earth", (300, 0, GROUND_Z - 0.30), 0, (12000, 12000, 1)))
+    for name, ((x, y, _z), *_rest) in PARTS.items():
+        if name != "tram":
+            box(f"Ground/{name}", "asphalt", (x - 60, y - 60, GROUND_Z - 0.28), (x + 60, y + 60, GROUND_Z))
+    # ---- the tram street: track, road, kerbs, footpaths, a row of houses behind and one opposite
+    x, y, _z = PARTS["tram"][0]
+    for k in range(-40, 40):
+        out.append(("Street/track", "SM_transit_track_asphalt_straight", None, (x + 2.0 * k, y, 0), 0, (1, 1, 1)))
+    for side in (-1, 1):
+        far = 8.5 if side > 0 else 17.0  # the main camera stands in the wider half
+        ends = lambda a, b: (min(side * a, side * b), max(side * a, side * b))
+        a, b = ends(1.35, far)
+        box("Street/road", "asphalt", (x - 80, y + a, -0.28), (x + 80, y + b, 0.0))
+        a, b = ends(far + 0.06, far + 3.2)
+        box("Street/footpath", "footpath", (x - 80, y + a, -0.28), (x + 80, y + b, 0.15))
+        for k in range(-20, 20):
+            out.append(("Street/kerb", "SM_street_kerb_200", None, (x + 2.0 * k + 1, y + side * far, 0), 0 if side < 0 else 180, (1, 1, 1)))
+        at, yaw, wall = x - 80, 0 if side > 0 else 180, y + side * (far + 3.2)
+        while at < x + 80:
+            wide, floors = rng.choice((7.8, 10.4, 13.0)), rng.choice((2, 3, 3, 4))
+            top, colour = 0.15 + 3.4 * floors, rng.choice(("wall_ochre", "wall_cream", "wall_sage", "wall_terracotta", "wall_dusty_blue", "wall_butter"))
+            a, b = ends(far + 3.2, far + 12)
+            box("Street/house", colour, (at, y + a, 0), (at + wide, y + b, top))
+            a, b = ends(far + 3.05, far + 12.1)
+            box("Street/house", "trim_light", (at - 0.05, y + a, top), (at + wide + 0.05, y + b, top + 0.25))
+            bays = round(wide / 2.6)
+            for bay in range(bays):
+                middle = at + (bay + 0.5) * wide / bays
+                shop = rng.choice(("SM_facade_shutter_closed_a", "SM_facade_shutter_closed_b", "SM_facade_house_door_double", "SM_facade_shutter_half_open"))
+                if shop.endswith("half_open"):
+                    box("Street/shop", "shop_interior", (middle - 1.25, wall - 0.02, 0.15), (middle + 1.25, wall + 0.02, 2.4))
+                out.append(("Street/front", shop, None, (middle, wall, 0.15 if "shutter" in shop else 0.29), yaw, (1, 1, 1)))
+                for floor in range(1, floors):
+                    out.append(("Street/window", "SM_facade_window_barred" if floor == 1 else "SM_facade_window_far", None, (middle, wall, 0.15 + 3.4 * floor + 0.75), yaw, (1, 1, 1)))
+            at += wide
+        for k in range(-3, 4):
+            out.append(("Street/pole", "SM_street_pole_tram", None, (x + 22.0 * k + 9, y + side * (far + 0.7), 0.15), 0 if side > 0 else 180, (1, 1, 1)))
+    # ---- the town beyond: haze and distance do the rest
+    for part, ((px, py, _z), *_rest) in PARTS.items():
+        for _k in range(150):
+            turn, away = rng.uniform(0, 2 * math.pi), 75 + 420 * rng.random() ** 0.8
+            bx, by, wide, deep, tall = px + away * math.cos(turn), py + away * math.sin(turn), rng.uniform(9, 24), rng.uniform(9, 20), rng.uniform(6, 15)
+            if min(math.hypot(bx - q[0][0], by - q[0][1]) for q in PARTS.values()) < 74 or (abs(by) < 34 and abs(bx - x) < 96):
+                continue
+            box("Town/block", rng.choice(("wall_cream", "wall_ochre", "plinth", "concrete", "wall_sage", "wall_butter")), (bx, by, -0.3), (bx + wide, by + deep, tall))
+            box("Town/block", "trim_dark", (bx + wide * 0.3, by + deep * 0.3, tall), (bx + wide * 0.55, by + deep * 0.6, tall + 2.6))
+    return out
+
+
 def cameras():
     """name -> Unreal location, pitch, yaw, horizontal field of view. The height of the picture matches the Blender one, so the
     middle 1512 x 1080 pixels show what its 1400 x 1000 show."""
     out = {}
-    for name, (origin, eye, target, lens) in PARTS.items():
+    for name, (part, eye, target, lens) in CAMERAS.items():
+        origin = PARTS[part][0]
         eye, target = ([a + b for a, b in zip(origin, p)] for p in (eye, target))
         a, b = to_unreal(eye), to_unreal(target)
         d = [b[k] - a[k] for k in range(3)]

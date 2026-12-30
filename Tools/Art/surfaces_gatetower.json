@@ -38,14 +38,14 @@
        "gatetower_rift_fracture"
      ],
      "layer": "gate_glow",
-     "R": "emission 0..1: multiply by teal #2FD1C4 (edge slot: violet #8A4FE0) and add a fresnel rim on the membrane",
+     "R": "emission 0..1: multiply by teal #2FD1C4 (edge slot: violet #8A4FE0) ; on the membrane use pow(R + 0.30 * fresnel, 2.6) * 2.4 so that only the torn lips burn",
      "G": "depth into the fold, 0 front, 1 back: darken with it",
      "B": "flicker phase"
    },
    "net_is_modelled": "gatetower_net is real strands, so it needs no opacity mask; beyond about 40 m a masked card would be cheaper"
  },
  "surfaces": [
-  {"id": "gatetower_concrete", "set": "scan_concrete_wall_004", "tile_m": 4.0, "tint": [236, 230, 220], "scalars": {"Streaks": 0.55, "GroundSplash": 0.6, "MacroVariation": 0.22}},
+  {"id": "gatetower_concrete", "set": "scan_concrete_wall_004", "tile_m": 4.0, "tint": [226, 230, 236], "scalars": {"Streaks": 0.55, "GroundSplash": 0.6, "MacroVariation": 0.22}},
   {"id": "gatetower_concrete_dark", "set": "scan_concrete_wall_004", "tile_m": 4.0, "tint": [112, 110, 112], "scalars": {"Streaks": 0.55, "GroundSplash": 0.6, "MacroVariation": 0.22}},
   {"id": "gatetower_mortar", "set": "scan_dirty_concrete", "tile_m": 2.0, "tint": [216, 212, 202], "scalars": {"Streaks": 0.3, "GroundSplash": 0.2, "MacroVariation": 0.1}},
   {"id": "gatetower_brick", "set": "scan_white_plaster_rough_01", "tile_m": 1.1, "tint": [150, 78, 56], "scalars": {"Streaks": 0.3, "GroundSplash": 0.5, "MacroVariation": 0.16}},
@@ -61,20 +61,20 @@
   {"id": "gatetower_cable", "kind": "plain", "tint": [92, 94, 96], "roughness": 0.55, "metallic": 0.3},
   {"id": "gatetower_hazard_yellow", "set": "steel_painted", "tile_m": 1.5, "tint": [222, 166, 34], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
   {"id": "gatetower_hazard_black", "set": "steel_painted", "tile_m": 1.5, "tint": [32, 32, 34], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
-  {"id": "gatetower_bamboo", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [178, 160, 112], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "gatetower_bamboo", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [166, 158, 124], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "gatetower_net", "kind": "plain", "tint": [46, 104, 70], "roughness": 0.62, "metallic": 0.0},
   {"id": "gatetower_beacon_red", "kind": "emissive", "tint": [255, 44, 28], "strength": 5.0},
   {"id": "gatetower_lamp_amber", "kind": "emissive", "tint": [255, 158, 52], "strength": 3.5},
-  {"id": "gatetower_rift_membrane", "kind": "plain", "tint": [12, 62, 64], "roughness": 0.22, "metallic": 0.0},
-  {"id": "gatetower_rift_deep", "kind": "plain", "tint": [8, 26, 34], "roughness": 0.4, "metallic": 0.0},
+  {"id": "gatetower_rift_membrane", "kind": "plain", "tint": [5, 22, 25], "roughness": 0.15, "metallic": 0.0},
+  {"id": "gatetower_rift_deep", "kind": "plain", "tint": [3, 9, 13], "roughness": 0.35, "metallic": 0.0},
   {"id": "gatetower_rift_core", "kind": "emissive", "tint": [47, 209, 196], "strength": 5.0},
   {"id": "gatetower_rift_edge", "kind": "emissive", "tint": [138, 79, 224], "strength": 3.2},
   {"id": "gatetower_rift_shard", "kind": "plain", "tint": [24, 25, 36], "roughness": 0.09, "metallic": 0.0},
-  {"id": "gatetower_broken", "set": "scan_white_plaster_rough_01", "tile_m": 0.7, "tint": [214, 206, 196], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
-  {"id": "gatetower_aggregate", "set": "scan_granite_tile", "tile_m": 0.9, "tint": [150, 146, 140], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
-  {"id": "gatetower_stain_rust", "set": "scan_concrete_wall_004", "tile_m": 4.0, "tint": [186, 120, 78], "scalars": {"Streaks": 0.5, "GroundSplash": 0.3, "MacroVariation": 0.22}},
-  {"id": "gatetower_stain_damp", "set": "scan_concrete_wall_004", "tile_m": 4.0, "tint": [140, 138, 132], "scalars": {"Streaks": 0.5, "GroundSplash": 0.3, "MacroVariation": 0.22}},
-  {"id": "gatetower_stain_damp_dark", "set": "scan_concrete_wall_004", "tile_m": 4.0, "tint": [70, 69, 71], "scalars": {"Streaks": 0.5, "GroundSplash": 0.3, "MacroVariation": 0.22}},
+  {"id": "gatetower_broken", "set": "scan_white_plaster_rough_01", "tile_m": 0.7, "tint": [172, 172, 172], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "gatetower_aggregate", "set": "scan_granite_tile", "tile_m": 0.9, "tint": [84, 90, 102], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "gatetower_stain_rust", "set": "scan_concrete_wall_004", "tile_m": 4.0, "tint": [204, 160, 128], "scalars": {"Streaks": 0.5, "GroundSplash": 0.3, "MacroVariation": 0.22}},
+  {"id": "gatetower_stain_damp", "set": "scan_concrete_wall_004", "tile_m": 4.0, "tint": [176, 178, 180], "scalars": {"Streaks": 0.5, "GroundSplash": 0.3, "MacroVariation": 0.22}},
+  {"id": "gatetower_stain_damp_dark", "set": "scan_concrete_wall_004", "tile_m": 4.0, "tint": [88, 88, 92], "scalars": {"Streaks": 0.5, "GroundSplash": 0.3, "MacroVariation": 0.22}},
   {"id": "gatetower_rebar", "set": "scan_rusty_metal_02", "tile_m": 1.0, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "gatetower_bamboo_grey", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [136, 128, 108], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "gatetower_bamboo_dark", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [112, 92, 62], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
@@ -83,6 +83,8 @@
   {"id": "gatetower_rift_fracture", "set": "scan_granite_tile", "tile_m": 0.8, "tint": [52, 50, 64], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "gatetower_generator", "set": "steel_painted", "tile_m": 1.5, "tint": [196, 150, 52], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.2, "MacroVariation": 0.08}},
   {"id": "gatetower_canopy", "set": "scan_rough_linen", "tile_m": 0.25, "tint": [86, 118, 150], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.12}},
-  {"id": "gatetower_sandbag", "set": "scan_hessian_230", "tile_m": 0.4, "tint": [186, 166, 128], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.3, "MacroVariation": 0.14}}
+  {"id": "gatetower_sandbag", "set": "scan_hessian_230", "tile_m": 0.4, "tint": [186, 166, 128], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.3, "MacroVariation": 0.14}},
+  {"id": "gatetower_precast", "set": "scan_dirty_concrete", "tile_m": 3.1, "tint": [178, 184, 186], "scalars": {"Streaks": 0.35, "GroundSplash": 0.4, "MacroVariation": 0.16}},
+  {"id": "gatetower_soil", "set": "scan_brown_mud_leaves_01", "tile_m": 1.6, "tint": [150, 142, 130], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.12}}
  ]
 }
