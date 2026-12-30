@@ -14,10 +14,23 @@ XZ = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))          
 WAIST = (0.0, 0.26, 0.80)
 SHOULDER = (0.50, -0.46, 0.40)                                                   # in the torso
 HIPS = (0.235, 0.05, -0.115)                                                     # in the pelvis
-L_UP, L_FORE, L_THIGH, L_SHIN = 0.50, 0.80, 0.33, 0.41
-ARM_FOOT, LEG_FOOT = (-0.42, 0.012), (0.36, 0.012)                               # (y, z) where fist and foot stand
-ARM = reach((WAIST[1] + SHOULDER[1], WAIST[2] + SHOULDER[2]), ARM_FOOT, L_UP, L_FORE, forward=1)
-LEG = reach((WAIST[1] + HIPS[1], WAIST[2] + HIPS[2]), LEG_FOOT, L_THIGH, L_SHIN, forward=-1)
+L_UP, FORE_BONE, L_THIGH, SHIN_BONE = 0.50, 0.80, 0.33, 0.41                      # the lower bones reach the floor ...
+ARM_FOOT, LEG_FOOT = (-0.42, 0.007), (0.36, 0.007)                               # ... here (y, z), when it stands at rest
+ARM = reach((WAIST[1] + SHOULDER[1], WAIST[2] + SHOULDER[2]), ARM_FOOT, L_UP, FORE_BONE, forward=1)
+LEG = reach((WAIST[1] + HIPS[1], WAIST[2] + HIPS[2]), LEG_FOOT, L_THIGH, SHIN_BONE, forward=-1)
+WRIST_UP, ANKLE_UP = 0.235, 0.135                                                # but wrist and ankle turn this far above their end, so fists and feet stay flat
+L_FORE, L_SHIN = FORE_BONE - WRIST_UP, SHIN_BONE - ANKLE_UP
+
+
+def _joint_over(end, turn_, up):
+    """(sideways step from the old end to the joint, height of the joint above the floor)"""
+    a = math.radians(turn_)
+    return -math.sin(a) * up, math.cos(a) * up
+
+
+WRIST_DY, H_FIST = _joint_over(ARM_FOOT, ARM[0] + ARM[1], WRIST_UP)
+ANKLE_DY, H_FOOT = _joint_over(LEG_FOOT, LEG[0] + LEG[1], ANKLE_UP)
+FIST_AT, FOOT_AT = (ARM_FOOT[0] + WRIST_DY, ARM_FOOT[1]), (LEG_FOOT[0] + ANKLE_DY, LEG_FOOT[1])     # the floor point right under each joint
 
 
 def oct_(w, h, c=0.25, dx=0.0, dy=0.0):
@@ -103,7 +116,7 @@ def ram_head(p):
             t = i / 26
             a = math.radians(62 + 300 * t)
             r = 0.205 * (1 - 0.40 * t)
-            pts.append(Vector((s * (0.235 + 0.20 * t ** 0.8), 0.035 - r * math.cos(a), 0.080 + r * math.sin(a))))
+            pts.append(Vector((s * (0.232 + 0.165 * t ** 0.8), 0.035 - r * math.cos(a), 0.080 + r * math.sin(a))))
         strands(p, [pts], 0.016, IRON, sides=10)
         for i in range(26):
             d = pts[i + 1] - pts[i]
@@ -136,20 +149,12 @@ def ram_upper_arm(p):
         bolts(p, IRON, [(Vector((0.165, d, z)), X) for d in (-0.05, 0.05)], r=0.011, h=0.010)
 
 
-def ram_fist(p):
-    """Forearm and fist in one: it grows downwards into a block that could close a doorway. The bone ends on the floor."""
-    L = L_FORE
+def ram_forearm(p):
+    """It grows downwards to the wrist."""
+    L = FORE_BONE
     turn(p, [(0.038, -0.050), (0.074, -0.050), (0.080, -0.042), (0.080, 0.042), (0.074, 0.050), (0.038, 0.050)], IRON, axis=X, sides=26, smooth=30)
     for s in (-1, 1):
         bar(p, [(0, s * 0.055, 0.02), (0, s * 0.085, -0.22), (0, s * 0.105, -L + 0.24)], 0.090, 0.024, up=(1, 0, 0), taper=1.25)
-    g = at(0, 0, -L, -(ARM[0] + ARM[1]), 0, 0)                                    # level when it stands at rest
-    n = len(p.objects)
-    block(p, 0.40, 0.37, 0.275, at(0.012, -0.010, 0.0), leaf=0.058, bite=0.016, taper=0.10)
-    for i, x in enumerate((-0.135, -0.045, 0.045, 0.135)):                       # knuckles: slates on edge in front
-        slate(p, [(-0.05, 0.015), (0.045, 0.030), (0.055, 0.17), (0.02, 0.235), (-0.045, 0.200), (-0.062, 0.10)], 0.070, at(0.012 + x, -0.200, 0.004 + 0.004 * (i % 2), 0, 0, p.rng.uniform(-3, 3)) @ YZ, bite=0.010, flakes=1)
-    hoop(p, (0.012, -0.008, 0.215), 0.196, 0.186, 0.050, 0.012, IRON, n=36, normal=(0, 0, 1), squash=0.35)
-    bolts(p, IRON, [(Vector((0.012 + x, y, 0.215)), (0, 1 if y > 0 else -1, 0)) for x in (-0.12, 0.0, 0.12) for y in (-0.205, 0.189)], r=0.013, h=0.012)
-    place(p, n, g)
     block(p, 0.30, 0.28, 0.24, at(0.006, 0, -L + 0.270, 0, 0, 3), leaf=0.05, bite=0.014, taper=0.34)
     slate(p, [(-0.09, -0.07), (0.09, -0.08), (0.125, -0.28), (0.150, -0.50), (0.02, -0.56), (-0.13, -0.51), (-0.13, -0.26)], 0.050, at(0.125, 0, 0.0, 0, 6, 0) @ YZ, bite=0.016, flakes=2, step=0.018)
     slate(p, [(-0.07, -0.10), (0.08, -0.10), (0.120, -0.30), (0.110, -0.47), (-0.02, -0.53), (-0.12, -0.45), (-0.115, -0.28)], 0.042, at(0.0, -0.105, 0.0, -7, 0, 0) @ XZ, bite=0.015, flakes=2, step=0.018)
@@ -157,6 +162,19 @@ def ram_fist(p):
     # Chalk ground into the seams where it has hit the floor.
     for x, y in ((-0.06, 0.13), (0.09, 0.12)):
         chalk(p, (x, y, -L + 0.30), (x * 1.2, y + 0.015, -L + 0.42), 0.020, 0.012, "broken", sides=9)
+    turn(p, [(0.0, -0.105), (0.050, -0.105), (0.056, -0.096), (0.056, 0.096), (0.050, 0.105), (0.0, 0.105)], IRON, axis=X, origin=(0, 0, -L_FORE), sides=24, smooth=30)
+
+
+def ram_fist(p):
+    """The fist: a block that could close a doorway, with four slates on edge for knuckles. It hangs from the wrist and stands level."""
+    g = Matrix.Translation((0, -WRIST_DY, -H_FIST))
+    n = len(p.objects)
+    block(p, 0.40, 0.37, 0.275, at(0.012, -0.010, 0.0), leaf=0.058, bite=0.016, taper=0.10)
+    for i, x in enumerate((-0.135, -0.045, 0.045, 0.135)):                       # knuckles: slates on edge in front
+        slate(p, [(-0.05, 0.015), (0.045, 0.030), (0.055, 0.17), (0.02, 0.235), (-0.045, 0.200), (-0.062, 0.10)], 0.070, at(0.012 + x, -0.200, 0.004 + 0.004 * (i % 2), 0, 0, p.rng.uniform(-3, 3)) @ YZ, bite=0.010, flakes=1)
+    hoop(p, (0.012, -0.008, 0.215), 0.196, 0.186, 0.050, 0.012, IRON, n=36, normal=(0, 0, 1), squash=0.35)
+    bolts(p, IRON, [(Vector((0.012 + x, y, 0.215)), (0, 1 if y > 0 else -1, 0)) for x in (-0.12, 0.0, 0.12) for y in (-0.205, 0.189)], r=0.013, h=0.012)
+    place(p, n, g)
 
 
 def ram_thigh(p):
@@ -172,14 +190,19 @@ def ram_thigh(p):
 
 
 def ram_shin(p):
-    """Shin and splayed foot in one."""
-    L = L_SHIN
+    """Down to the ankle; the foot is its own part."""
+    L = SHIN_BONE
     turn(p, [(0.030, -0.034), (0.058, -0.034), (0.064, -0.026), (0.064, 0.026), (0.058, 0.034), (0.030, 0.034)], IRON, axis=X, sides=22, smooth=30)
     for s in (-1, 1):
         bar(p, [(0, s * 0.040, 0.010), (0, s * 0.052, -0.17), (0, s * 0.070, -L + 0.100)], 0.066, 0.020, up=(1, 0, 0), taper=1.2)
     block(p, 0.17, 0.17, L - 0.22, at(0, 0, -L + 0.115, 0, 0, 5), leaf=0.05, bite=0.010, taper=0.25)
     slate(p, [(-0.070, 0.045), (0.070, 0.050), (0.100, -0.08), (0.070, -0.27), (-0.06, -0.28), (-0.095, -0.09)], 0.036, at(0.004, -0.098, 0, -3, 0, 0) @ XZ, bite=0.011, flakes=2)
-    g = at(0, 0, -L, -(LEG[0] + LEG[1]), 0, 0)
+    turn(p, [(0.0, -0.085), (0.036, -0.085), (0.042, -0.078), (0.042, 0.078), (0.036, 0.085), (0.0, 0.085)], IRON, axis=X, origin=(0, 0, -L_SHIN), sides=22, smooth=30)
+
+
+def ram_foot(p):
+    """A splayed foot of three slabs on a block. It hangs from the ankle and stands level."""
+    g = Matrix.Translation((0, -ANKLE_DY, -H_FOOT))
     n = len(p.objects)
     block(p, 0.26, 0.30, 0.115, at(0.010, -0.030, 0.0), leaf=0.055, bite=0.012, taper=0.15)
     for x, yaw in ((-0.085, -14), (0.010, 0), (0.105, 14)):
@@ -197,18 +220,22 @@ RAM = {
     "waist": ("ram_torso", "pelvis", (0, 0, 0), (0, 0, 0)),
     "head": ("ram_head", "waist", (0, -0.665, 0.360), (6, 0, 0)),
     "shoulder_l": ("ram_upper_arm_l", "waist", SHOULDER, (ARM[0], 0, 0)),
-    "elbow_l": ("ram_fist_l", "shoulder_l", (0.004, 0, -L_UP), (ARM[1], 0, 0)),
+    "elbow_l": ("ram_forearm_l", "shoulder_l", (0, 0, -L_UP), (ARM[1], 0, 0)),
+    "wrist_l": ("ram_fist_l", "elbow_l", (0, 0, -L_FORE), (-(ARM[0] + ARM[1]), 0, 0)),
     "shoulder_r": ("ram_upper_arm_r", "waist", _mirror(SHOULDER), (ARM[0], 0, 0)),
-    "elbow_r": ("ram_fist_r", "shoulder_r", (-0.004, 0, -L_UP), (ARM[1], 0, 0)),
+    "elbow_r": ("ram_forearm_r", "shoulder_r", (0, 0, -L_UP), (ARM[1], 0, 0)),
+    "wrist_r": ("ram_fist_r", "elbow_r", (0, 0, -L_FORE), (-(ARM[0] + ARM[1]), 0, 0)),
     "hip_l": ("ram_thigh_l", "pelvis", HIPS, (LEG[0], 0, 0)),
     "knee_l": ("ram_shin_l", "hip_l", (0, 0, -L_THIGH), (LEG[1], 0, 0)),
+    "ankle_l": ("ram_foot_l", "knee_l", (0, 0, -L_SHIN), (-(LEG[0] + LEG[1]), 0, 0)),
     "hip_r": ("ram_thigh_r", "pelvis", _mirror(HIPS), (LEG[0], 0, 0)),
     "knee_r": ("ram_shin_r", "hip_r", (0, 0, -L_THIGH), (LEG[1], 0, 0)),
+    "ankle_r": ("ram_foot_r", "knee_r", (0, 0, -L_SHIN), (-(LEG[0] + LEG[1]), 0, 0)),
 }
 RAM_PARTS = dict(ram_pelvis=ram_pelvis, ram_torso=ram_torso, ram_head=ram_head)
 PIVOTS = {"ram_pelvis": "turntable, 80 above the floor", "ram_torso": "turntable; yaws about Z for the wide swing", "ram_head": "neck collar; nods about X"}
-for _n, _f, _w in (("ram_upper_arm", ram_upper_arm, "shoulder"), ("ram_fist", ram_fist, "elbow; the bone's end, 80 down, stands on the floor"), ("ram_thigh", ram_thigh, "hip"),
-                   ("ram_shin", ram_shin, "knee; the bone's end, 41 down, stands on the floor")):
+for _n, _f, _w in (("ram_upper_arm", ram_upper_arm, "shoulder"), ("ram_forearm", ram_forearm, "elbow"), ("ram_fist", ram_fist, "wrist; stands level on the floor"), ("ram_thigh", ram_thigh, "hip"),
+                   ("ram_shin", ram_shin, "knee"), ("ram_foot", ram_foot, "ankle; stands level on the floor")):
     RAM_PARTS[_n + "_l"], RAM_PARTS[_n + "_r"] = _f, mirrored(_f)
     PIVOTS[_n + "_l"] = PIVOTS[_n + "_r"] = _w + "; hangs to -Z, hinge X"
 for _n, _f in RAM_PARTS.items():

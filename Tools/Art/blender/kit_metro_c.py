@@ -241,7 +241,7 @@ def _(p):
     for i in range(7):
         x = K.rng.uniform(-2.8, 2.8)
         h = K.rng.uniform(0.25, 0.8)
-        K.film((x, WALL_Y - 0.0308 - 0.0001 * i, 1.0 - h / 2), (1, 0, 0), (0, 0, 1), K.rng.uniform(0.012, 0.035), h / 2, "metro_track_grime", 22, 0.7)
+        K.film((x, WALL_Y - 0.0308 - 0.0001 * i, 1.0 - h * 0.72), (1, 0, 0), (0, 0, 1), K.rng.uniform(0.012, 0.035), h / 2, "metro_track_grime", 22, 0.7)
     finish(K)
 
 
@@ -304,7 +304,7 @@ def _(p):
     finish(K)
 
 
-@piece("kit.metro.tunnel_portal", pivot="rail level, track centre, on the face of the wall; it looks toward -X and the tunnel begins behind it", inside_cm=520)
+@piece("kit.metro.tunnel_portal", pivot="rail level, track centre, on the face of the wall; it looks toward -X and the tunnel's first ring starts on the same line, so that the rails meet", inside_cm=520)
 def _(p):
     """The wall where the station box ends: a round mouth with a stone lining, a signal and a blank marker board."""
     K = Kit(p)

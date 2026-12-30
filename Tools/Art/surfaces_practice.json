@@ -1,14 +1,14 @@
 {
  "about": "Surfaces only the practice family needs: slate, chalk, iron, bamboo and padding of the mock-ups. Same row format as surfaces.json. practice_drum is an atlas (textures/pw_schoolroom.py).",
  "surfaces": [
-  {"id": "practice_slate", "set": "practice_slate", "tile_m": 1.5, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "practice_slate", "set": "practice_slate_b", "tile_m": 1.5, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "practice_slate_edge", "set": "practice_slate_edge", "tile_m": 0.8, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "practice_chalk", "set": "practice_chalk", "tile_m": 0.8, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.05}},
   {"id": "practice_drum", "set": "practice_drum", "tile_m": 4.4, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.05}},
   {"id": "practice_iron", "set": "steel_worn", "tile_m": 0.9, "tint": [62, 56, 52], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "practice_rust", "set": "scan_rusty_metal_02", "tile_m": 1.0, "tint": [104, 70, 50], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "practice_polish", "kind": "plain", "tint": [172, 168, 160], "roughness": 0.30, "metallic": 1.0},
-  {"id": "practice_brass", "kind": "plain", "tint": [186, 142, 70], "roughness": 0.30, "metallic": 1.0},
+  {"id": "practice_brass", "kind": "plain", "tint": [150, 122, 76], "roughness": 0.42, "metallic": 1.0},
   {"id": "practice_bamboo", "set": "scan_oak_veneer_01", "tile_m": 0.6, "tint": [178, 142, 86], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.05}},
   {"id": "practice_canvas", "set": "scan_rough_linen", "tile_m": 0.30, "tint": [142, 128, 100], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "practice_canvas_red", "set": "scan_rough_linen", "tile_m": 0.30, "tint": [138, 52, 40], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},

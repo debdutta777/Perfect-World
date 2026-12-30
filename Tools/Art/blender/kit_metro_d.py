@@ -126,9 +126,9 @@ def escalator(K, G):
     # steps: cast treads with cleats, curved cleated risers; level ones lie flush near the combs
     ribs = np.linspace(-w + 0.012, w - 0.012, 56)
     pattern = K.mark()
-    K.bx((-w + 0.004, 0.004, -0.030), (w - 0.004, STEP_D - 0.002, -0.0105), UNDER, 0)
+    K.bx((-w + 0.004, 0.004, -0.030), (w - 0.004, STEP_D + 0.056, -0.0105), UNDER, 0)
     K.many([((x - 0.0032, 0.004, -0.012), (x + 0.0032, STEP_D - 0.003, 0.0)) for x in ribs], "metro_step", 0)
-    riser = [(0.010, -0.012), (0.016, -0.07), (0.030, -0.15), (0.050, -0.235), (0.060, -0.235), (0.040, -0.15), (0.026, -0.07), (0.022, -0.012)]
+    riser = [(0.010, -0.012), (0.016, -0.07), (0.030, -0.15), (0.052, -0.247), (0.062, -0.247), (0.040, -0.15), (0.026, -0.07), (0.022, -0.012)]
     K.prism(np.array(riser), "x", -w + 0.004, w - 0.004, UNDER, c=0)
     for x in ribs[::2]:
         K.many([((x - 0.0035, 0.004, -0.075), (x + 0.0035, 0.018, -0.006)), ((x - 0.0035, 0.012, -0.150), (x + 0.0035, 0.032, -0.074)), ((x - 0.0035, 0.028, -0.232), (x + 0.0035, 0.050, -0.149))], "metro_step", 0)
@@ -157,6 +157,7 @@ def escalator(K, G):
     deck = [(-0.118, 0.0), (0.0, 0.028), (0.012, 0.028), (0.012, 0.018), (-0.112, -0.012)]
     K.sweep(up3(_track(0.30), w + 0.122), [(a, b) for a, b in deck], STEEL, (0, 0, 1))
     K.sweep(up3(_track(0.30), w + 0.150), [(-0.004, 0.018), (0.110, 0.022), (0.110, -0.05), (0.104, -0.05), (0.104, 0.012), (-0.004, 0.012)], STEEL, (0, 0, 1))
+    K.sweep(up3(_track(0.30), w + 0.140), [(-0.012, 0.010), (0.012, 0.010), (0.012, 0.016), (-0.012, 0.016)], RUBBER, (0, 0, 1))      # packing under the glass
     ribbon_(_track(-0.52), _track(0.32), w + 0.258, "metro_cladding", (1, 0, 0))
     K.sweep(up3(_track(-0.52), w + 0.250), [(-0.012, -0.012), (0.012, -0.012), (0.012, 0.012), (-0.012, 0.012)], STEEL, (0, 0, 1))
     # hand rail: along the top, round both newels, and back down into the newel casings
@@ -195,10 +196,21 @@ def escalator(K, G):
     for y0, z0 in ((0.0, 0.0), (ESC_LEN, RISE)):     # end plates of the truss, inside the pit
         K.bx((-w - 0.256, y0 - 0.006, z0 - 0.52), (w + 0.256, y0 + 0.006, z0 - 0.004), UNDER, 0.002)
     # closed underside
-    K.grid(np.stack([up3(_track(-0.52), -w - 0.258), up3(_track(-0.52), w + 0.258)]), UNDER, (0, 0.3, -1.0))
+    K.grid(np.stack([up3(_track(-0.52), -w - 0.258), up3(_track(-0.52), w + 0.258)]), "metro_cladding", (0, 0.3, -1.0))
+    # it is seen by everyone who walks beneath: sheets with cover strips across the joints and along the middle
+    T5 = _track(-0.522)
+    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(T5, axis=0), axis=1))])
+    for t in np.arange(1.2, run[-1] - 0.6, 1.2):
+        y, z = np.interp(t, run, T5[:, 0]), np.interp(t, run, T5[:, 1])
+        dy, dz = np.interp(t + 0.05, run, T5[:, 0]) - y, np.interp(t + 0.05, run, T5[:, 1]) - z
+        m2 = K.mark()
+        K.bx((-w - 0.250, -0.020, -0.004), (w + 0.250, 0.020, 0.004), STEEL, 0.0015)
+        for x in (-0.66, -0.22, 0.22, 0.66):
+            K.cyl((x, 0, -0.003), (x, 0, -0.007), 0.006, STEEL, 6, 0)
+        K.move(m2, at(0, y, z) @ turn("x", math.degrees(math.atan2(dz, dy))))
 
 
-@piece("kit.metro.escalator", pivot="foot of the lower floor plate, centre line; climbs toward +Y", rise_cm=600, step_width_cm=100, overall_cm=[153, round(ESC_LEN * 100)])
+@piece("kit.metro.escalator", pivot="foot of the lower floor plate, centre line; climbs toward +Y; stands 1 cm above both floors, whose slabs have no pit", rise_cm=600, step_width_cm=100, overall_cm=[153, round(ESC_LEN * 100)])
 def _(p):
     K, G = Kit(p), Kit(p)
     escalator(K, G)
@@ -249,7 +261,7 @@ def cabinet(K, x):
 def lane(clear, name):
     x = clear / 2 + CAB_W / 2
 
-    @piece(f"kit.metro.{name}", pivot="floor, middle of the clear lane; the cabinet stands on the -X side", clear_cm=round(clear * 100), pitch_cm=round((clear + CAB_W) * 100), needs="kit.metro.gate_end after the last lane, two flaps in every lane")
+    @piece(f"kit.metro.{name}", pivot="floor, middle of the clear lane; the cabinet stands on the -X side", clear_cm=round(clear * 100), pitch_cm=round((clear + CAB_W) * 100), needs="kit.metro.gate_end after the last lane, two flaps in every lane, 1 cm off the cabinet faces")
     def _(p):
         K = Kit(p)
         cabinet(K, -x)
@@ -268,13 +280,18 @@ def _(p):
 
 
 def flap(width, name):
-    @piece(f"kit.metro.{name}", pivot="floor, on the cabinet face; the pane reaches along +X and slides along X", closed_reach_cm=round(width * 100), see_through=True)
+    @piece(f"kit.metro.{name}", pivot="floor, on the cabinet face; the pane reaches along +X and swings about Z, up to 90 degrees either way", closed_reach_cm=round(width * 100), see_through=True)
     def _(p):
         K = Kit(p)
-        q = fillet([(-0.10, 0.24), (width, 0.24, 0.05), (width, 0.90, 0.12), (width * 0.55, 0.90), (-0.10, 0.90)], 0.004, 6)
+        q = fillet([(0.022, 0.24), (width, 0.24, 0.05), (width, 0.90, 0.12), (width * 0.55, 0.90), (0.022, 0.90)], 0.004, 6)
         K.prism(q, "y", -0.006, 0.006, GLASS, c=0.002)
         K.sweep(path3(np.array([(width - 0.004, 0.32), (width - 0.004, 0.76)]), "y", 0.0), fillet([(-0.010, -0.006), (0.010, -0.006), (0.010, 0.012), (-0.010, 0.012)], 0.005, 3), BRICK, (1, 0, 0))
-        K.prism(rrect(-0.095, 0.012, 0.25, 0.89, 0.004, 1), "y", -0.0085, 0.0085, STEEL, c=0.002)
+        K.prism(rrect(0.012, 0.052, 0.235, 0.905, 0.004, 1), "y", -0.0105, 0.0105, STEEL, c=0.002)
+        K.cyl((0.013, 0, 0.21), (0.013, 0, 0.93), 0.0125, STEEL, 16, 0.002)
+        for z in (0.225, 0.915):      # hinge arms that carry the post, let into the cabinet
+            K.bx((-0.012, -0.014, z - 0.012), (0.013, 0.014, z + 0.012), STEEL, 0.002)
+        for z in (0.32, 0.57, 0.82):
+            K.cyl((0.036, -0.0125, z), (0.036, 0.0125, z), 0.0055, STEEL, 8, 0.001)
         finish(K)
 
 
@@ -386,11 +403,11 @@ def _(p):
     finish(K)
 
 
-@piece("kit.metro.platform_end_wall", pivot="platform level, centre line, on the tile face; looks toward -X and closes the platform between two portals", size_cm=[640, 440])
+@piece("kit.metro.platform_end_wall", pivot="platform level, centre line, on the tile face; looks toward -X and closes the platform between two portals", size_cm=[590, 440])
 def _(p):
     """Tiled wall with a steel staff door, a hose cabinet and a clock without numerals."""
     K = Kit(p)
-    tiled(K, 6.4, CLEAR + 0.2)
+    tiled(K, 5.9, CLEAR + 0.2)      # the portals' concrete begins at 2.95
     K.prism([(-0.56, 0.0), (0.56, 0.0), (0.56, 2.20), (-0.56, 2.20)], "y", -0.022, 0.02, STEEL, [[(-0.47, 0.012), (0.47, 0.012), (0.47, 2.11), (-0.47, 2.11)]], c=0.004)
     K.bx((-0.466, -0.010, 0.015), (0.466, 0.02, 2.106), GLAZE[1], 0.004)
     K.bx((-0.36, -0.0125, 0.06), (0.36, -0.009, 0.32), STEEL, 0.001)

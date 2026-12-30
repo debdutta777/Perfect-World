@@ -11,10 +11,10 @@ import os
 
 from mathutils import Matrix, Vector
 
-from kit_practice import FOOT_LEAN, HIP, L_FOOT, L_SHIN, L_THIGH, RUNNER, TOE_Z
-from kit_practice_b import L_FORE, L_THIGH as RAM_THIGH, L_SHIN as RAM_SHIN, L_UP, RAM, ARM_FOOT, LEG_FOOT
+from kit_practice import FOOT_LEAN, HALF_HIP, HIP, L_FOOT, L_SHIN, L_THIGH, RUNNER, TOE_Z
+from kit_practice_b import FIST_AT, FOOT_AT, H_FIST, H_FOOT, L_FORE, L_THIGH as RAM_THIGH, L_SHIN as RAM_SHIN, L_UP, RAM
 from kit_practice_c import R, ROLLER
-from kit_practice_lib import reach, world
+from kit_practice_lib import reach, rot, world
 
 FPS = 30
 TAU = math.tau
@@ -40,44 +40,46 @@ def shake(t, f, decay=0.0, t0=0.0):
     return math.sin(TAU * f * (t - t0)) * math.exp(-decay * (t - t0)) if t >= t0 else 0.0
 
 
-def pitch_of(table, pose, joint):
-    """Pitch of a joint's parent frame about X in degrees (small roll and yaw ignored)."""
-    m = world(table, table[joint][1], pose).to_3x3()
-    d = m @ Vector((0, 0, 1))
-    side = (m @ Vector((1, 0, 0)))
-    flat = Vector((-side.y, side.x, 0)).normalized()                            # the body's own back direction on the floor
-    return math.degrees(math.atan2(-d.dot(flat), d.z))
+def turned(m, joint_rest):
+    """A rotation in the parent's frame as the numbers a pose holds: XYZ degrees on top of the rest rotation."""
+    e = m.to_euler("XYZ")
+    return tuple((math.degrees(a) - r + 180) % 360 - 180 for a, r in zip(e, joint_rest))
 
 
-def limb(table, pose, names, end, la, lb, forward, foot=None):
-    """Solves a two-bone limb so that its end is at a world point. foot = (joint, length, lean, toe joint or None, toe pitch)."""
+def limb(table, pose, names, end, la, lb, forward, foot=None, splay=0.0):
+    """Solves a two-bone limb so that its end is at a world point. foot = (joint, length, lean, toe joint or None, toe pitch): the foot's end
+    is at the point, and foot and toe keep their own pitch and point to -Y whatever the body does. splay turns the middle joint outwards
+    (degrees about the line from hip to foot, + away from the body)."""
     hip, knee = names
     w = world(table, table[hip][1], pose)
+    w3 = w.to_3x3()
     end = Vector(end)
     if foot:
         lean = math.radians(foot[2])
-        side = w.to_3x3() @ Vector((1, 0, 0))
-        back = Vector((-side.y, side.x, 0)).normalized()
-        end = end + back * (-math.sin(lean) * foot[1]) + Vector((0, 0, math.cos(lean) * foot[1]))
+        end = end + Vector((0, -math.sin(lean) * foot[1], math.cos(lean) * foot[1]))
     v = w.inverted() @ end - Vector(table[hip][2])
     ry = math.degrees(math.atan2(-v.x, -v.z))
     a, k = reach((0, 0), (v.y, -math.hypot(v.x, v.z)), la, lb, forward)
-    rest = table[hip][3]
-    pose[hip] = (a - rest[0], ry - rest[1], 0.0)
-    pose[knee] = (k - table[knee][3][0], 0.0, 0.0)
+    m = rot(a, ry, 0).to_3x3()
+    if splay:
+        side = 1 if table[hip][2][0] > 0 else -1
+        m = Matrix.Rotation(math.radians(splay * side * forward), 3, v.normalized()) @ m
+    pose[hip] = turned(m, table[hip][3])
+    pose[knee] = turned(rot(k, 0, 0).to_3x3(), table[knee][3])
     if foot:
-        c = foot[2] - pitch_of(table, pose, hip) - a - k
-        pose[foot[0]] = (c - table[foot[0]][3][0], 0.0, 0.0)
+        above = w3 @ m @ rot(k, 0, 0).to_3x3()
+        stand_ = rot(foot[2], 0, 0).to_3x3()
+        pose[foot[0]] = turned(above.transposed() @ stand_, table[foot[0]][3])
         if foot[3]:
-            pose[foot[3]] = (foot[4] - foot[2] - table[foot[3]][3][0], 0.0, 0.0)
+            pose[foot[3]] = turned(stand_.transposed() @ rot(foot[4], 0, 0).to_3x3(), table[foot[3]][3])
 
 
 # ------------------------------------------------------------ Chalk Runner
-STAND = {"r": (-0.170, HIP[1] - 0.03, TOE_Z), "l": (0.170, HIP[1] + 0.11, TOE_Z)}
+STAND = {"r": (-HALF_HIP, HIP[1] - 0.03, TOE_Z), "l": (HALF_HIP, HIP[1] + 0.11, TOE_Z)}
 
 
-def runner_leg(pose, s, ball, lean=FOOT_LEAN, toe=0.0):
-    limb(RUNNER, pose, (f"hip_{s}", f"knee_{s}"), ball, L_THIGH, L_SHIN, -1, (f"ankle_{s}", L_FOOT, lean, f"toe_{s}", toe))
+def runner_leg(pose, s, ball, lean=FOOT_LEAN, toe=0.0, splay=0.0):
+    limb(RUNNER, pose, (f"hip_{s}", f"knee_{s}"), ball, L_THIGH, L_SHIN, -1, (f"ankle_{s}", L_FOOT, lean, f"toe_{s}", toe), splay)
 
 
 def crest(pose, up, spread=0.0):
@@ -99,20 +101,20 @@ def runner_gait(t, T, duty, stride, bob, lean, up, reach_out):
     ground = []
     for s, ph in (("r", 0.0), ("l", 0.5)):
         g = (f + ph) % 1.0
-        x, mid = (-0.120 if s == "r" else 0.120), HIP[1] - reach_out
+        x, mid = (-0.175 if s == "r" else 0.175), HIP[1] - reach_out
         if g < duty:
             k = g / duty
             ball = (x, mid + stride * (k - 0.5), TOE_Z)
-            runner_leg(pose, s, ball, track(k, [(0, -44.0), (0.45, -30.0), (1, 26.0)]), 0.0)
+            runner_leg(pose, s, ball, track(k, [(0, -44.0), (0.45, -30.0), (1, 26.0)]), 0.0, 6.0)
             ground.append((s, ball))
         else:
             k = (g - duty) / (1 - duty)
             y = mid + stride * 0.5 + track(k, [(0, 0.0), (0.18, 0.10), (0.80, -stride * 1.04), (1, -stride)])
-            z = TOE_Z + 0.25 * math.sin(math.pi * k ** 0.75) ** 1.2 + 0.07 * math.sin(math.pi * k)
-            runner_leg(pose, s, (x, y, z), track(k, [(0, 26.0), (0.28, 78.0), (0.70, 6.0), (1, -44.0)]), track(k, [(0, 0.0), (0.25, 62.0), (0.75, 12.0), (0.92, -14.0), (1, 0.0)]))
+            z = TOE_Z + 0.21 * math.sin(math.pi * k ** 0.75) ** 1.2 + 0.07 * math.sin(math.pi * k)
+            runner_leg(pose, s, (x, y, z), track(k, [(0, 26.0), (0.28, 78.0), (0.70, 6.0), (1, -44.0)]), track(k, [(0, 0.0), (0.25, 62.0), (0.75, 12.0), (0.92, -14.0), (1, 0.0)]), 6 + 26 * math.sin(math.pi * k))
         h = -math.cos(TAU * (g - 0.05))
-        pose[f"shoulder_{s}"] = (16 * h + 8, 0, 0)
-        pose[f"blade_{s}"] = (-10 * h - 6, 0, 0)
+        pose[f"shoulder_{s}"] = (11 * h - 38, 0, 0)                               # carried forward of the knees, blades pointing ahead
+        pose[f"blade_{s}"] = (-8 * h + 14, 0, 0)
     return pose, ground
 
 
@@ -125,17 +127,17 @@ def runner_charge(t):
     pose, g = runner_gait(t, 0.36, 0.30, 0.86, 0.046, 17, 1.0, 0.03)
     for s, k in (("l", -1), ("r", 1)):
         a, b = pose[f"shoulder_{s}"], pose[f"blade_{s}"]
-        pose[f"shoulder_{s}"] = (a[0] * 0.5 - 20, k * 34, 0)
+        pose[f"shoulder_{s}"] = (a[0] - 6, k * 30, 0)
         pose[f"blade_{s}"] = (b[0] * 0.5 + 12, 0, 0)
     return pose, g
 
 
-def stand(pose, shift=None, lean=None):
+def stand(pose, shift=None, lean=None, splay=0.0):
     out = []
     for s in ("r", "l"):
         d = (shift or {}).get(s, (0, 0, 0))
         q = tuple(a + b for a, b in zip(STAND[s], d))
-        runner_leg(pose, s, q, (lean or {}).get(s, FOOT_LEAN), (lean or {}).get(s + "toe", 0.0))
+        runner_leg(pose, s, q, (lean or {}).get(s, FOOT_LEAN), (lean or {}).get(s + "toe", 0.0), splay)
         if q[2] <= TOE_Z + 1e-6:
             out.append((s, q))
     return out
@@ -176,7 +178,7 @@ def runner_skid(t):
     tail(pose, 18 * shake(t, 2.6, 2), 26 * shake(t, 2.6, 2, 0.06), track(t, [(0, -8.0), (0.18, 34.0), (0.6, 0.0)]))
     pose["shoulder_l"], pose["shoulder_r"] = (-30 * k, -24 * k, 0), (-30 * k, 24 * k, 0)
     y = track(t, [(0, 0.0), (0.12, -0.24), (0.50, -0.24), (0.86, 0.0)])
-    stand(pose, {"r": (0, y, 0.06 * math.sin(math.pi * ease((t - 0.50) / 0.36)) if t > 0.5 else 0), "l": (0, y - 0.05 * k, 0)})
+    stand(pose, {"r": (0, y, 0.06 * math.sin(math.pi * ease((t - 0.50) / 0.36)) if t > 0.5 else 0), "l": (0, y - 0.05 * k, 0)}, None, 26 * k)
     return pose, []
 
 
@@ -194,30 +196,31 @@ def runner_stagger(t):
 def runner_break(t):
     """1.00 s: the legs go, it falls on its keel, and is ready to be replaced by its pieces and dust."""
     k = track(t, [(0, 0.0), (0.42, 1.0)]) + 0.05 * abs(shake(t, 3.2, 6, 0.42))
-    pose = {"body": (2 + 10 * k, 24 * k, 5 * k), "body@": (0.06 * k, -0.05 * k, -0.030 - 0.415 * min(k, 1))}
-    pose["prow"] = (6 + 10 * k, -14 * k, 12 * k)
+    pose = {"body": (2 - 2 * k, 20 * k, 5 * k), "body@": (0.06 * k, -0.05 * k, -0.030 - 0.415 * min(k, 1))}
+    pose["prow"] = (6 - 10 * k, -12 * k, 12 * k)
     crest(pose, 0.05 - 0.35 * k)
     tail(pose, 14 * k, 20 * k, -10 * k)
-    pose["shoulder_l"], pose["shoulder_r"] = (-50 * k, -44 * k, 0), (-44 * k, 34 * k, 0)
-    pose["blade_l"], pose["blade_r"] = (-10 * k, 0, 0), (-16 * k, 0, 0)
-    stand(pose, {"r": (-0.10 * k, -0.22 * k, 0), "l": (0.14 * k, 0.16 * k, 0)}, {"r": FOOT_LEAN - 20 * k, "l": FOOT_LEAN - 34 * k})
+    pose["shoulder_l"], pose["shoulder_r"] = (-34 * k, -62 * k, 0), (-28 * k, 56 * k, 0)
+    pose["blade_l"], pose["blade_r"] = (34 * k, 0, 0), (20 * k, 0, 0)
+    stand(pose, {"r": (-0.16 * k, -0.20 * k, 0), "l": (0.20 * k, -0.02 * k, 0)}, {"r": FOOT_LEAN - 20 * k, "l": FOOT_LEAN - 24 * k}, 48 * k)
     return pose, []
 
 
 # ------------------------------------------------------------ Slate Ram
-FEET = {"arm_l": (0.50, *ARM_FOOT), "arm_r": (-0.50, *ARM_FOOT), "leg_l": (0.235, *LEG_FOOT), "leg_r": (-0.235, *LEG_FOOT)}
-CHAIN = {"arm_l": ("shoulder_l", "elbow_l", L_UP, L_FORE, 1), "arm_r": ("shoulder_r", "elbow_r", L_UP, L_FORE, 1), "leg_l": ("hip_l", "knee_l", RAM_THIGH, RAM_SHIN, -1), "leg_r": ("hip_r", "knee_r", RAM_THIGH, RAM_SHIN, -1)}
+FEET = {"arm_l": (0.50, *FIST_AT), "arm_r": (-0.50, *FIST_AT), "leg_l": (0.235, *FOOT_AT), "leg_r": (-0.235, *FOOT_AT)}
+CHAIN = {"arm_l": ("shoulder_l", "elbow_l", L_UP, L_FORE, 1, ("wrist_l", H_FIST)), "arm_r": ("shoulder_r", "elbow_r", L_UP, L_FORE, 1, ("wrist_r", H_FIST)), "leg_l": ("hip_l", "knee_l", RAM_THIGH, RAM_SHIN, -1, ("ankle_l", H_FOOT)), "leg_r": ("hip_r", "knee_r", RAM_THIGH, RAM_SHIN, -1, ("ankle_r", H_FOOT))}
 
 
-def ram_plant(pose, shifts=None, skip=()):
+def ram_plant(pose, shifts=None, skip=(), tip=None):
+    """tip: how much a fist or foot is tilted while it is in the air, in degrees."""
     out = []
     for n, q in FEET.items():
         if n in skip:
             continue
         d = (shifts or {}).get(n, (0, 0, 0))
         q = tuple(a + b for a, b in zip(q, d))
-        a, b, la, lb, fw = CHAIN[n]
-        limb(RAM, pose, (a, b), q, la, lb, fw)
+        a, b, la, lb, fw, (end, high) = CHAIN[n]
+        limb(RAM, pose, (a, b), q, la, lb, fw, (end, high, (tip or {}).get(n, 0.0), None, 0.0))
         if d[2] <= 1e-6:
             out.append((n, q))
     return out
@@ -237,7 +240,7 @@ def ram_walk(t):
     pose = {"pelvis@": (0.026 * math.sin(TAU * f + 0.6), 0, -0.055 + 0.014 * math.cos(2 * TAU * f)), "pelvis": (2 * math.sin(2 * TAU * f), 3 * math.sin(TAU * f + 0.6), 5 * math.sin(TAU * f)),
             "waist": (2.0 * math.cos(2 * TAU * f), -4 * math.sin(TAU * f + 2.0), -9 * math.sin(TAU * f + 1.4))}
     pose["head"] = (5 - 4 * math.cos(2 * TAU * f + 0.8), 0, 5 * math.sin(TAU * f + 1.4))
-    shifts, ground = {}, []
+    shifts, tip, ground = {}, {}, []
     for n, ph in (("leg_l", 0.0), ("arm_l", 0.75), ("leg_r", 0.5), ("arm_r", 0.25)):
         g = (f + ph) % 1.0
         fore = -0.02 if n[0] == "l" else 0.10
@@ -246,7 +249,8 @@ def ram_walk(t):
         else:
             k = (g - duty) / (1 - duty)
             shifts[n] = (0, fore + stride * (0.5 - ease(k)), (0.13 if n[0] == "l" else 0.17) * math.sin(math.pi * k) ** 1.3)
-    ground = ram_plant(pose, shifts)
+            tip[n] = track(k, [(0.08, 0.0), (0.45, 18.0), (0.80, 0.0)])
+    ground = ram_plant(pose, shifts, tip=tip)
     return pose, ground
 
 
@@ -271,13 +275,14 @@ def ram_tell(t):
     a, b = CHAIN["arm_r"][:2]
     g = ram_plant(pose, {"arm_l": step}, skip=("arm_r",) if t > 0.12 else ())
     if t > 0.12:
-        rest = {}
-        up = track(t, [(0.12, 0.0), (0.80, 1.0), (1.20, 1.06)])
+        up = track(t, [(0.16, 0.0), (0.85, 1.0), (1.20, 1.06)])
         m = dict(pose)
-        ram_plant(m, None, skip=("arm_l", "leg_l", "leg_r"))
+        q = ease((t - 0.12) / 0.36)                                                # first straight up off the floor, then out to the side
+        ram_plant(m, {"arm_r": (-0.08 * q, 0.06 * q, 0.34 * q)}, skip=("arm_l", "leg_l", "leg_r"))
         s0, e0 = m[a][0] + RAM[a][3][0], m[b][0] + RAM[b][3][0]
         ram_strike_arm(pose, m[a][1] * (1 - up) + 74 * up, s0 * (1 - up) + 26 * up, e0 * (1 - up) - 58 * up)
-        del rest
+        pose["shoulder_r"] = (*pose["shoulder_r"][:2], m[a][2] * (1 - up))
+        pose["wrist_r"] = tuple(c * (1 - up) for c in m["wrist_r"])
     return pose, g
 
 
@@ -288,8 +293,10 @@ def ram_swing(t):
     ram_twist(pose, y)
     pose["head"] = (track(t, [(0, 14.0), (0.2, 2.0), (0.46, 12.0)]), 0, track(t, [(0, 42.0), (0.30, -30.0), (0.46, -34.0)]))
     ram_strike_arm(pose, track(t, [(0, 78.0), (0.12, 72.0), (0.30, 58.0), (0.46, 46.0)]), track(t, [(0, 28.0), (0.12, 34.0), (0.24, -34.0), (0.46, -46.0)]), track(t, [(0, -61.0), (0.14, -40.0), (0.24, -8.0), (0.46, -22.0)]))
-    pose["shoulder_l"] = (track(t, [(0, 0.0), (0.20, 26.0), (0.46, 34.0)]) + 10, track(t, [(0, 0.0), (0.2, -22.0), (0.46, -30.0)]), 0)
-    pose["elbow_l"] = (-46 * ease(t / 0.16) - 8, 0, 0)
+    m, b = dict(pose), ease((t - 0.03) / 0.20)                                    # the left fist leaves the floor where the tell put it
+    ram_plant(m, {"arm_l": (-0.40, -0.34, 0.30 * ease(t / 0.14))}, skip=("arm_r", "leg_l", "leg_r"))
+    for n, end in (("shoulder_l", (44, -30, 0)), ("elbow_l", (-54, 0, 0)), ("wrist_l", (0, 0, 0))):
+        pose[n] = tuple(x * (1 - b) + y_ * b for x, y_ in zip(m[n], end))
     return pose, ram_plant(pose, None, skip=("arm_l", "arm_r"))
 
 
@@ -299,14 +306,18 @@ def ram_recover(t):
     pose = {"pelvis@": (0.050 * k, -0.060 * k, -0.030 - 0.042 * k), "waist": (5 * k, -6 * k, 0)}
     ram_twist(pose, 74 * k)
     pose["head"] = (4 + 8 * k, 0, -34 * k)
-    e = track(t, [(0.30, 0.0), (1.05, 1.0)])
-    m = dict(pose)
-    g = ram_plant(m)
-    for n in ("shoulder_r", "elbow_r", "shoulder_l", "elbow_l"):
+    e = track(t, [(0.26, 0.0), (0.72, 1.0)])
+    m, high = dict(pose), track(t, [(0.66, 0.34), (1.05, 0.0)])                   # both fists come round above the floor and are set down last
+    g = ram_plant(m, {"arm_l": (0, 0, high), "arm_r": (0, 0, high)})
+    for n in ("shoulder_r", "elbow_r", "wrist_r", "shoulder_l", "elbow_l", "wrist_l"):
         rest = RAM[n][3]
-        start = {"shoulder_r": (-46 - rest[0], 46, 0), "elbow_r": (-22 - rest[0], 0, 0), "shoulder_l": (44, -30, 0), "elbow_l": (-54, 0, 0)}[n]
+        start = {"shoulder_r": (-46 - rest[0], 46, 0), "elbow_r": (-22 - rest[0], 0, 0), "shoulder_l": (44, -30, 0), "elbow_l": (-54, 0, 0), "wrist_r": (0, 0, 0), "wrist_l": (0, 0, 0)}[n]
         pose[n] = tuple(a * (1 - e) + b * e for a, b in zip(start, m[n]))
-    for n in ("hip_l", "knee_l", "hip_r", "knee_r"):
+        if n.startswith("elbow"):                                              # folded on the way back, so the fist clears the floor
+            pose[n] = (pose[n][0] - 150 * e * (1 - e), *pose[n][1:])
+        if n.startswith("shoulder"):                                           # and wide of the hips
+            pose[n] = (pose[n][0], pose[n][1] + (-120 if n[-1] == "l" else 60) * e * (1 - e), pose[n][2])
+    for n in ("hip_l", "knee_l", "ankle_l", "hip_r", "knee_r", "ankle_r"):
         pose[n] = m[n]
     return pose, [q for q in g if q[0].startswith("leg")]
 
@@ -314,17 +325,17 @@ def ram_recover(t):
 def ram_stagger(t):
     """0.80 s when a guard throws the swing back, or a heavy blow lands."""
     k = track(t, [(0, 0.0), (0.12, 1.0), (0.40, 0.55), (0.80, 0.0)])
-    pose = {"pelvis@": (0, 0.070 * k, -0.030 - 0.030 * k), "pelvis": (-5 * k, 0, 0), "waist": (-15 * k, 7 * k, -14 * k)}
+    pose = {"pelvis@": (0, 0.060 * k, -0.030 - 0.050 * k), "pelvis": (-3 * k, 0, 0), "waist": (-12 * k, 7 * k, -14 * k)}
     pose["head"] = (4 - 24 * k + 3 * shake(t, 6, 5), 0, 8 * k)
     lift = lambda a, b: track(t, [(0, 0.0), (a, 1.0), (b, 0.0)])
-    return pose, ram_plant(pose, {"arm_r": (-0.06 * k, 0.05 * k, 0.24 * lift(0.14, 0.46)), "arm_l": (0.05 * k, 0.04 * k, 0.16 * lift(0.18, 0.52))})
+    return pose, ram_plant(pose, {"arm_r": tuple(c * lift(0.14, 0.46) for c in (-0.06, 0.05, 0.24)), "arm_l": tuple(c * lift(0.18, 0.52) for c in (0.05, 0.04, 0.16))})
 
 
 def ram_break(t):
     """1.30 s: knees, then fists, then the whole stack comes down on its breast slab."""
     k = track(t, [(0, 0.0), (0.30, 0.35), (0.80, 1.0)]) + 0.03 * abs(shake(t, 3, 6, 0.80))
     k1 = min(k, 1.0)
-    pose = {"pelvis@": (0, -0.02 * k, -0.030 - 0.40 * k1), "pelvis": (-2 * k, 3 * k, 0), "waist": (8 * k, -5 * k, 6 * k)}
+    pose = {"pelvis@": (0, -0.02 * k, -0.030 - 0.26 * k1), "pelvis": (-2 * k, 3 * k, 0), "waist": (8 * k, -5 * k, 6 * k)}
     pose["head"] = (4 - 26 * k, 6 * k, -10 * k)
     ram_plant(pose, {"arm_l": (0.34 * k1, -0.30 * k1, 0.03 * k1), "arm_r": (-0.30 * k1, -0.12 * k1, 0.03 * k1), "leg_l": (0.10 * k1, 0.12 * k1, 0.03 * k1), "leg_r": (-0.12 * k1, 0.16 * k1, 0.03 * k1)})
     return pose, []
@@ -371,22 +382,22 @@ def roller_brake(t):
     u = min(t, BRAKE_TIME)
     way = BRAKE_FROM * (u - u * u / 2 / BRAKE_TIME)
     k = track(t, [(0, 0.0), (0.14, 1.0), (1.00, 1.0), (1.40, 0.35)])
-    p = roller(turn_of(way), 0.004 * k * shake(t, 15), 5 * k * (1 - t / 1.4) + 0.8 * k * shake(t, 11, 1.5), 14 + 20 * k * (1 - t / 1.6), k, track(t, [(0, 10.0), (0.35, 38.0), (0.90, -12.0), (1.40, -6.0)]), track(t, [(0, 14.0), (0.42, 52.0), (1.00, -20.0), (1.40, -8.0)]))
+    p = roller(turn_of(way), 0.004 * k * shake(t, 15), 5 * k * (1 - t / 1.4) + 0.8 * k * shake(t, 11, 1.5), 14 + 20 * k * (1 - t / 1.6), k, track(t, [(0, 10.0), (0.35, 26.0), (0.90, -12.0), (1.40, -6.0)]), track(t, [(0, 14.0), (0.42, 19.0), (1.00, -20.0), (1.40, -8.0)]))
     return p, []
 
 
 def roller_blinded(t):
     """1.50 s. The lens lamp's beam: it brakes short, rears its tail before itself and swings it about."""
     k = track(t, [(0, 0.0), (0.20, 1.0), (1.15, 1.0), (1.50, 0.0)])
-    p = roller(turn_of(0.30 * ease(t / 0.35) - 0.42 * ease((t - 0.35) / 0.7)), 0.0, 6 * k * math.exp(-2 * t) - 2 * k, 30 * k, 0.35 + 0.65 * k, -6 + 34 * k + 6 * k * shake(t, 2.0), -8 + 58 * k + 10 * k * shake(t, 2.4), 1.5 * k * shake(t, 1.6), 24 * k * shake(t, 1.35))
+    p = roller(turn_of(0.30 * ease(t / 0.35) - 0.42 * ease((t - 0.35) / 0.7)), 0.0, 6 * k * math.exp(-2 * t) - 2 * k, 30 * k, 0.35 + 0.35 * k, -6 + 20 * k + 6 * k * shake(t, 2.0), -8 + 28 * k + 10 * k * shake(t, 2.4), 1.5 * k * shake(t, 1.6), 24 * k * shake(t, 1.35))
     return p, []
 
 
 def roller_wedged(t):
     """1.60 s. The drum meets the wedge: the frame pitches over it, falls back and the drum cannot turn. The longest opening."""
     k = track(t, [(0, 0.0), (0.16, 1.0), (0.46, 0.0)])
-    p = roller(turn_of(track(t, [(0, 0.0), (0.12, 0.16), (0.40, 0.0), (0.80, 0.03), (1.2, 0.0)])), 0.10 * k, 9 * k + 2.0 * shake(t, 5, 5, 0.46), 14 * k + 8 * abs(shake(t, 6, 3, 0.46)), 0.5 * ease((t - 0.3) / 0.4), track(t, [(0, 10.0), (0.20, 46.0), (0.60, -16.0), (1.1, -4.0), (1.60, -6.0)]),
-               track(t, [(0, 14.0), (0.26, 62.0), (0.70, -24.0), (1.60, -8.0)]), 0, 8 * shake(t, 2, 1.5, 0.3))
+    p = roller(turn_of(track(t, [(0, 0.0), (0.12, 0.16), (0.40, 0.0), (0.80, 0.03), (1.2, 0.0)])), 0.10 * k, 9 * k + 2.0 * shake(t, 5, 5, 0.46), 14 * k + 8 * abs(shake(t, 6, 3, 0.46)), 0.5 * ease((t - 0.3) / 0.4), track(t, [(0, 10.0), (0.20, 30.0), (0.60, -16.0), (1.1, -4.0), (1.60, -6.0)]),
+               track(t, [(0, 14.0), (0.26, 26.0), (0.70, -24.0), (1.60, -8.0)]), 0, 8 * shake(t, 2, 1.5, 0.3))
     return p, []
 
 
@@ -394,7 +405,7 @@ def roller_break(t):
     """1.40 s: the frame drops to its claws, the tail falls over the back, the jaw hangs."""
     k = track(t, [(0, 0.0), (0.50, 1.0)])
     fall = track(t, [(0.15, 0.0), (0.75, 1.0)]) + 0.05 * abs(shake(t, 3, 5, 0.75))
-    return roller(turn_of(0.12 * k), 0, -3.0 * k, 2 * (1 - k), 0.35 * (1 - k), -6 + 34 * fall, -8 + 26 * fall, 0, 5 * fall), []
+    return roller(turn_of(0.12 * k), 0, -3.0 * k, 2 * (1 - k), 0.35 * (1 - k), -6 + 34 * fall, -8 + 12 * fall, 0, 5 * fall), []
 
 
 # ------------------------------------------------------------ the list
@@ -413,7 +424,7 @@ CLIPS = {  # family: (table, {clip: (function, seconds, loop, speed m/s, marks)}
         "wedged": (roller_wedged, 1.60, False, 0.0, {"open_s": [0.46, 1.60]}), "break": (roller_break, 1.40, False, 0.0, {"burst_s": 0.80})}),
 }
 ENDS = {"runner": {"r": ("toe_r", (0, 0, 0)), "l": ("toe_l", (0, 0, 0))},
-        "ram": {"arm_l": ("elbow_l", (0, 0, -L_FORE)), "arm_r": ("elbow_r", (0, 0, -L_FORE)), "leg_l": ("knee_l", (0, 0, -RAM_SHIN)), "leg_r": ("knee_r", (0, 0, -RAM_SHIN))}}
+        "ram": {"arm_l": ("wrist_l", (0, 0, -H_FIST)), "arm_r": ("wrist_r", (0, 0, -H_FIST)), "leg_l": ("ankle_l", (0, 0, -H_FOOT)), "leg_r": ("ankle_r", (0, 0, -H_FOOT))}}
 
 
 def report():
@@ -440,6 +451,24 @@ def report():
                 gap = max(abs((x - y + 180) % 360 - 180) if not k.endswith("@") else abs(x - y) * 100 for k in a for x, y in zip(a[k], b[k]))
             lines.append(f"CLIP {fam}.{name} {sec:.2f} s speed {speed:.2f} m/s, foot misses its mark by {worst_miss * 1000:.1f} mm at most, slips {worst_slip * 100:.1f} cm/s at most, loop gap {gap:.3f}")
     return lines
+
+
+def joins():
+    """The largest jump of any joint where one clip hands over to the next: degrees and centimetres."""
+    out = []
+    for fam, a, b in (("runner", "idle", "tell"), ("runner", "tell", "charge"), ("runner", "charge", "skid"), ("runner", "skid", "idle"), ("ram", "idle", "tell_swing"), ("ram", "tell_swing", "swing"),
+                      ("ram", "swing", "recover"), ("ram", "recover", "idle"), ("roller", "idle", "tell"), ("roller", "tell", "charge"), ("roller", "charge", "brake"), ("roller", "brake", "idle")):
+        table, clips = CLIPS[fam]
+        p, q = clips[a][0](clips[a][1] - 1e-6)[0], clips[b][0](0.0)[0]
+        worst = {}
+        for n in {*p, *q}:
+            if n == "drum":
+                continue
+            u, v = p.get(n, (0, 0, 0)), q.get(n, (0, 0, 0))
+            worst[n] = max(abs(x - y) for x, y in zip(u, v)) * (100 if n.endswith("@") else 1)
+        top = sorted(worst.items(), key=lambda i: -i[1])[:3]
+        out.append(f"JOIN {fam} {a} -> {b}: " + ", ".join(f"{n} {d:.1f}{' cm' if n.endswith('@') else ' deg'}" for n, d in top))
+    return out
 
 
 def export(folder):

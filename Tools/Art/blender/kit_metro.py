@@ -163,24 +163,32 @@ def _resample(q, n):
 SHELL = _smooth([(0.022, 0.870), (0.050, 0.868), (0.062, 0.840), (0.078, 0.660), (0.086, 0.520), (0.125, 0.432), (0.250, 0.412), (0.400, 0.426), (0.470, 0.436), (0.496, 0.420), (0.494, 0.372)])
 
 
-def _bench_grid(x0, n, rows, cols, inner=None, proud=0.0, first=0.0, last=1.0):
-    """Points of the seat surface; each place is a shallow dish. inner: only the pad of place number 'inner', standing proud."""
+_ROWS = np.array([0.0, 0.085, 0.100, 0.30, 0.42, 0.485, 0.56, 0.70, 0.885, 0.905, 0.955, 1.0])   # closest where the shell bends
+_COLS = np.array([0.0, 0.055, 0.085, 0.27, 0.50, 0.73, 0.915, 0.945])      # of one place; the pad runs from the second to the last
+
+
+def _bench_grid(x0, n, pad=None, proud=0.0):
+    """Points of the seat surface; each place is a shallow dish. pad: only the cushion of that place, on grid lines of the shell,
+    so that it stays 'proud' above it everywhere; its rim is tucked under the shell's face."""
     q, _l = _resample(SHELL, 200)
-    t = np.linspace(first, last, rows)
-    prof = np.stack([np.interp(t, np.linspace(0, 1, 200), q[:, k]) for k in (0, 1)], 1)
-    d = np.gradient(prof, axis=0)
+    prof = np.stack([np.interp(_ROWS, np.linspace(0, 1, 200), q[:, k]) for k in (0, 1)], 1)
+    d = np.gradient(prof, _ROWS, axis=0)
     nn = unit(np.stack([-d[:, 1], d[:, 0]], 1))
-    xs = np.linspace(0, n * SEAT_PITCH, n * cols + 1) if inner is None else (inner + np.linspace(0.055, 0.945, cols + 1)) * SEAT_PITCH
-    dish = 0.5 - 0.5 * np.cos(2 * math.pi * xs / SEAT_PITCH)
-    low = np.clip(np.minimum((t - 0.06) / 0.18, (0.93 - t) / 0.14), 0, 1)
-    P = np.empty((rows, len(xs), 3))
-    for j in range(rows):
-        lift = -0.020 * dish * low[j]
-        if inner is not None:
-            u = np.linspace(-1, 1, len(xs)); v = (t[j] - first) / (last - first) * 2 - 1
-            edge = np.minimum(1 - np.abs(u), (1 - abs(v)) * 1.6)
-            lift = lift + np.where(edge < 0.02, -0.003, proud * np.minimum(1, 0.55 + edge * 3.0))
-        P[j, :, 0], P[j, :, 1], P[j, :, 2] = x0 + xs, prof[j, 0] + nn[j, 0] * lift, prof[j, 1] + nn[j, 1] * lift
+    xs = np.append((np.arange(n)[:, None] + _COLS[[0, 1, 4, 7]][None]).ravel(), n) if pad is None else pad + _COLS[1:]
+    dish = 0.5 - 0.5 * np.cos(2 * math.pi * xs)
+    low = np.clip(np.minimum((_ROWS - 0.06) / 0.18, (0.93 - _ROWS) / 0.14), 0, 1)
+    lift = -0.020 * dish[None] * low[:, None]
+    P = np.stack([np.broadcast_to(x0 + xs * SEAT_PITCH, lift.shape), prof[:, :1] + nn[:, :1] * lift, prof[:, 1:] + nn[:, 1:] * lift], 2)
+    if pad is None:
+        return P
+    P = P[1:10].copy()
+    up = np.stack([np.zeros(9), nn[1:10, 0], nn[1:10, 1]], 1)[:, None]
+    P[1:-1, 1:-1] += up[1:-1] * proud
+    P[[0, -1]] -= up[[0, -1]] * 0.002
+    P[1:-1, [0, -1]] -= up[1:-1] * 0.002
+    for j, k in ((0, 1), (-1, -2)):      # soft corners
+        for i, m in ((0, 1), (-1, -2)):
+            P[j, i] = 0.45 * P[j, i] + 0.55 * (P[k, m] - up[k, 0] * (proud + 0.002))
     return P
 
 
@@ -188,9 +196,9 @@ def bench(K, side, x0, n, priority=(), tidy=False):
     """A cantilevered bench for n people along the wall, starting at x0. Places in 'priority' have ochre pads."""
     m = K.mark()
     look = (0, 0.3, 1.0)
-    K.grid(_bench_grid(x0, n, 10, 4), LINING, look, 0.006)
+    K.grid(_bench_grid(x0, n), LINING, look, 0.006)
     for i in range(n):
-        K.grid(_bench_grid(x0, n, 10, 6, i, 0.013 + K.rng.random() * 0.002, 0.085, 0.905), PRIORITY if i in priority else SEAT, look)
+        K.grid(_bench_grid(x0, n, i, 0.009 + K.rng.random() * 0.0015), PRIORITY if i in priority else SEAT, look)
     side_ = np.concatenate([_resample(SHELL, 13)[0] + [[0.006, 0.006]], [(0.440, 0.330), (0.060, 0.300), (0.004, 0.300), (0.004, 0.876)]])
     for x in (x0 - 0.012, x0 + n * SEAT_PITCH):
         K.prism(side_[::-1], "x", x, x + 0.012, LINING, c=0.003)

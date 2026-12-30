@@ -15,7 +15,8 @@ from pwkit import piece
 
 HIP = (0.0, 0.10, 0.70)
 L_THIGH, L_SHIN, L_FOOT = 0.34, 0.36, 0.24
-TOE_Z = 0.040                                                                   # the ball of the foot stands this high
+HALF_HIP = 0.232                                                                 # hips stand wide, so that a lifted knee passes beside the ribs
+TOE_Z = 0.049                                                                   # the ball of the foot stands this high
 FOOT_LEAN = -32.0                                                               # the long foot leans forward this much at rest
 
 
@@ -71,12 +72,12 @@ def runner_body(p):
             pts += [q, Vector((q.x * 1.06, q.y - 0.010, q.z + 0.085 + 0.01 * (j % 2)))]
         strands(p, [pts], 0.0030, ROPE, sides=6)
     # Hip axle and shoulder pins, polished where the legs turn; a collar for the prow and a socket for the tail.
-    pin(p, 0.205, 0.024, (0, 0, 0), POLISH, IRON)
+    pin(p, HALF_HIP + 0.034, 0.024, (0, 0, 0), POLISH, IRON)
     for s in (-1, 1):
-        bar(p, [(s * 0.150, 0.0, 0.0), (s * 0.135, 0.030, 0.085), (s * 0.060, 0.060, 0.170)], 0.040, 0.018, up=(0, 1, 0))
-        bar(p, [(s * 0.150, 0.0, -0.005), (s * 0.130, 0.040, -0.085), (s * 0.040, 0.075, -0.150)], 0.036, 0.016, up=(0, 1, 0))
-        bar(p, [(s * 0.030, -0.300, 0.176), (s * 0.120, -0.310, 0.130), (s * 0.168, -0.315, 0.040)], 0.040, 0.018, up=(0, 1, 0))
-        pin(p, 0.022, 0.018, (s * 0.186, -0.315, 0.030), IRON, BRASS)
+        bar(p, [(s * 0.168, 0.0, 0.0), (s * 0.158, 0.030, 0.085), (s * 0.060, 0.060, 0.176)], 0.040, 0.018, up=(0, 1, 0))
+        bar(p, [(s * 0.168, 0.0, -0.005), (s * 0.145, 0.040, -0.085), (s * 0.040, 0.075, -0.150)], 0.036, 0.016, up=(0, 1, 0))
+        bar(p, [(s * 0.030, -0.300, 0.176), (s * 0.120, -0.325, 0.130), (s * 0.166, -0.355, 0.075), (s * 0.170, -0.392, 0.030)], 0.040, 0.018, up=(0, 1, 0))
+        pin(p, 0.022, 0.018, (s * 0.186, -0.385, 0.030), IRON, BRASS)
     turn(p, [(0.0, 0.0), (0.062, 0.0), (0.070, 0.008), (0.070, 0.034), (0.050, 0.048), (0.0, 0.048)], IRON, axis=(0, -1, 0.10), origin=(0, -0.462, 0.090), sides=10, smooth=25)
     turn(p, [(0.0, 0.0), (0.046, 0.0), (0.052, 0.006), (0.052, 0.040), (0.0, 0.040)], IRON, axis=(0, 1, 0), origin=(0, 0.405, 0.040), sides=10, smooth=25)
     lash(p, (0, 0.300, 0.108), (0, 0.390, 0.062), 0.034)
@@ -226,7 +227,7 @@ def _legs():
         ball = (HIP[1] + dy, TOE_Z)
         ankle = (ball[0] + L_FOOT * math.sin(foot), ball[1] + L_FOOT * math.cos(foot))
         a, b = reach((HIP[1], HIP[2]), ankle, L_THIGH, L_SHIN)
-        out[f"hip_{name}"] = ("runner_thigh", "body", (s * 0.170, 0, 0), (a, 0, 0))
+        out[f"hip_{name}"] = ("runner_thigh", "body", (s * HALF_HIP, 0, 0), (a, 0, 0))
         out[f"knee_{name}"] = ("runner_shin", f"hip_{name}", (0, 0, -L_THIGH), (b, 0, 0))
         out[f"ankle_{name}"] = ("runner_foot", f"knee_{name}", (0, 0, -L_SHIN), (FOOT_LEAN - a - b, 0, 0))
         out[f"toe_{name}"] = ("runner_talons", f"ankle_{name}", (0, 0, -L_FOOT), (-FOOT_LEAN, 0, 0))
@@ -240,10 +241,10 @@ RUNNER.update({
     "crest_r": ("runner_crest_r", "body", (-0.050, -0.060, 0.222), (0, -14, 0)),
     "tail_a": ("runner_tail_a", "body", (0, 0.440, 0.040), (12, 0, 0)),
     "tail_b": ("runner_tail_b", "tail_a", (0, 0.455, 0.0), (-20, 0, 0)),
-    "shoulder_l": ("runner_arm", "body", (0.222, -0.315, 0.030), (28, -10, 0)),
-    "shoulder_r": ("runner_arm", "body", (-0.222, -0.315, 0.030), (20, 10, 0)),
-    "blade_l": ("runner_blade", "shoulder_l", (0, 0, -0.23), (-78, 0, 0)),
-    "blade_r": ("runner_blade", "shoulder_r", (0, 0, -0.23), (-66, 0, 0)),
+    "shoulder_l": ("runner_arm", "body", (0.222, -0.385, 0.030), (-24, -12, 0)),
+    "shoulder_r": ("runner_arm", "body", (-0.222, -0.385, 0.030), (-30, 12, 0)),
+    "blade_l": ("runner_blade", "shoulder_l", (0, 0, -0.23), (-40, 0, 0)),
+    "blade_r": ("runner_blade", "shoulder_r", (0, 0, -0.23), (-32, 0, 0)),
 })
 RUNNER_PARTS = dict(runner_body=runner_body, runner_prow=runner_prow, runner_crest_l=runner_crest, runner_crest_r=mirrored(runner_crest), runner_tail_a=runner_tail_a, runner_tail_b=runner_tail_b,
                     runner_thigh=runner_thigh, runner_shin=runner_shin, runner_foot=runner_foot, runner_talons=runner_talons, runner_arm=runner_arm, runner_blade=runner_blade)
@@ -252,7 +253,7 @@ PIVOTS = {
     "runner_crest_l": "hinge along Y on the back, left side; +ry lies it down, -ry stands it up", "runner_crest_r": "as crest_l, mirrored",
     "runner_tail_a": "socket behind the hips; runs to +Y", "runner_tail_b": "end of tail_a; runs to +Y",
     "runner_thigh": "hip; hangs to -Z, hinge X; both sides", "runner_shin": "knee; hangs to -Z, hinge X; both sides",
-    "runner_foot": "ankle; hangs to -Z, hinge X; both sides", "runner_talons": "toe axle, 4 above the floor; hinge X; both sides", "runner_arm": "shoulder; hangs to -Z, hinge X; both sides",
+    "runner_foot": "ankle; hangs to -Z, hinge X; both sides", "runner_talons": "toe axle, 5 above the floor; hinge X; both sides", "runner_arm": "shoulder; hangs to -Z, hinge X; both sides",
     "runner_blade": "elbow; hangs to -Z, hinge X; both sides",
 }
 for _n, _f in RUNNER_PARTS.items():

@@ -94,6 +94,7 @@ def glazed(K, G, q0, q1, z0, z1, hole, mat, r=0.06):
     G.skin(nose, (hole[0] - 0.012, hole[1] + 0.012), (hole[2] - 0.012 - Z0, hole[3] + 0.012 - Z0), GLASS, out, du=0.14, dv=0.2, lift=-0.0095, thick=0.006)
     c = on(np.array([[(hole[0] + hole[1]) / 2, (hole[2] + hole[3]) / 2]]), -0.04)[0][0]
     K.loft([on(fine(d), -t)[0] for d, t in ((0.010, 0.0160), (-0.034, 0.0160), (-0.034, 0.0180))], MASK, ("off", c))      # the border baked on the glass
+    K.loft([on(fine(d), -t)[0] for d, t in ((0.0, 0.0182), (-0.034, 0.0182))], MASK, ("to", c))      # and its back, seen from the cab
     K.loft([on(fine(d), -t)[0] for d, t in ((-0.022, 0.0170), (-0.004, 0.030), (0.010, 0.062))], LINING, ("to", c))
     K.skin(nose, (q0, q1), (z0 - Z0, z1 - Z0), LINING, lambda P: -out(P), H(0.012) - np.array([[0, Z0]]), du=0.10, dv=0.25, lift=0.060, fold=0.0, hole_fold=0.004, gap=-0.0035)
 

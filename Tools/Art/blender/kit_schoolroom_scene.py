@@ -237,7 +237,12 @@ def shell(s):
         for c in range(5):
             sx, sy = (1.4 / 2.0 if c == 4 else 1.0), (0.4 / 2.0 if r == 5 else 1.0)
             x, d = (4.0 if c == 4 else -3.7 + 2.0 * c), (10.2 if r == 5 else 1.0 + 2.0 * r)
-            p(K + "ceiling_200", m=Matrix.Translation((x, -d, 3.30)) @ Matrix.Diagonal((sx, sy, 1, 1)), tag="ceiling")
+            ob = p(K + "ceiling_200", m=Matrix.Translation((x, -d, 3.30)) @ Matrix.Diagonal((sx, sy, 1, 1)), tag="ceiling")
+            ob.data = ob.data.copy()                                           # the game projects this surface from the world; do the same here
+            uv = ob.data.uv_layers.active.data
+            for loop in ob.data.loops:
+                q = ob.data.vertices[loop.vertex_index].co
+                uv[loop.index].uv = (x + q.x * sx, -d + q.y * sy)
     for d in (1.6, 5.3, 9.0):
         p(K + "beam_940", 0, -d, 3.30, tag="beam")
     for x in (-2.4, 2.4):
@@ -267,20 +272,20 @@ def furniture(s, rng):
         k = rng.random()
         top = 0.7605
         if k < 0.40:
-            p(K + "pupil_book_open", x + rng.uniform(-.02, .02), -d + 0.215 - 0.02, top, 180 + rng.uniform(-9, 9), tag="item")
+            p(K + "pupil_book_open", x + rng.uniform(-.02, .02), -d - 0.115 + rng.uniform(-.01, .01), top, 180 + rng.uniform(-7, 7), tag="item")
         elif k < 0.50:
-            p(K + "pupil_tablet", x, -d + 0.21, top, rng.uniform(-14, 14), tag="item")
+            p(K + "pupil_tablet", x, -d - 0.12, top, rng.uniform(-12, 12), tag="item")
         elif k < 0.58:
-            p(K + "pupil_tiffin", x + 0.05, -d + 0.20, top, rng.uniform(-30, 30), tag="item")
-        if rng.random() < 0.24:
-            p(K + "pupil_bottle", x + 0.17, -d + 0.13, top, rng.uniform(0, 360), tag="item")
+            p(K + "pupil_tiffin", x + 0.03, -d - 0.13, top, rng.uniform(-30, 30), tag="item")
+        if rng.random() < 0.26:
+            p(K + rng.choice(("pupil_bottle", "pupil_bottle_b", "pupil_bottle_b", "pupil_bottle_c", "pupil_bottle_d")), x + rng.uniform(0.02, 0.10), -d - 0.295, top, rng.uniform(0, 360), tag="item")
     for r, c, a in ((1, 0, 0), (3, 3, 0)):                                     # umbrellas hooked over a desk's end
         x = (-3.0, -1.6, 0.6, 2.0)[c] - 0.045
         p(K + "pupil_umbrella", x, -(0.735 + 1.5 * r) + 0.1, 0.0, 90, tag="item")
     p(K + "dais_720", 0, -9.0, 0, 180, tag="dais")
     p(K + "dais_back_720", 0, -10.05, 0, 180, tag="dais")
     p(K + "teacher_table", 0, -8.85, 0.15, 180, tag="table")
-    p(K + "teacher_chair", 0.05, -9.42, 0.15, 176, tag="chair")
+    p(K + "teacher_chair", 0.012, -9.425, 0.15, 178, tag="chair")
     p(K + "blackboard", 0, -10.4, 0.84, 180, tag="board")
     p(K + "smart_board_rail", 0, -10.4, 2.56, 180, tag="rail")
     p(K + "smart_board", -2.1, -10.4, 1.37, 180, tag="smart")
@@ -289,7 +294,7 @@ def furniture(s, rng):
     p(K + "cupboard", 4.335, -9.575, 0, 0, tag="cupboard")
     p(K + "notice_board_120", -4.7, -3.4, 1.20, 90, tag="notice")
     p(K + "chart_100", -4.7, -5.1, 1.25, 90, tag="chart")
-    p(K + "chart_100", -4.7, -6.7, 1.25, 90, tag="chart")
+    p(K + "chart_100_b", -4.7, -6.7, 1.25, 90, tag="chart")
     p(K + "switch_board", 1.05, 0, 1.25, 0, tag="switch")
     for i, (x, y) in enumerate(FANS):
         p(K + "fan_body", x, y, 3.30, tag="fan")
@@ -337,7 +342,7 @@ def check(s):
         boxes.append((Vector(map(min, *q)), Vector(map(max, *q))))
     allowed = {frozenset(q) for q in (("front", "window"), ("east", "window"), ("front", "door"), ("window", "shutter"), ("beam", "ceiling"), ("beam", "east"), ("beam", "west"), ("fan", "fan"), ("smart", "lesson"), ("smart", "rail"))}
     solid = {"front", "back", "east", "west", "floor", "ceiling"}
-    n = 0
+    n, flush = 0, set()
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
             ti, tj = s.placed[i][3], s.placed[j][3]
@@ -345,9 +350,20 @@ def check(s):
                 continue
             if all(boxes[i][0][k] < boxes[j][1][k] - 0.002 and boxes[j][0][k] < boxes[i][1][k] - 0.002 for k in range(3)):
                 hits = tree(i).overlap(tree(j))
+                walls = {"front": (1, 1), "back": (1, -1), "east": (0, 1), "west": (0, -1)}
+                w, o = (i, j) if ti in walls else (j, i)
+                wall_ = walls.get(s.placed[w][3])
+                if hits and wall_:                                              # things fixed to a wall may sit against it: how deep do they go?
+                    ax, sg = wall_
+                    face = {"front": 0.0, "back": -10.4, "east": 4.7, "west": -4.7}[s.placed[w][3]]
+                    deep = sg * ((boxes[o][1] if sg > 0 else boxes[o][0])[ax] - face)
+                    if deep < 0.004:
+                        flush.add((s.placed[o][3], round(deep * 1000, 1)))
+                        continue
                 if hits:
                     n += 1
                     print(f"TOUCH {s.placed[i][0]} ({ti}) and {s.placed[j][0]} ({tj}): {len(hits)} triangle pairs", flush=True)
+    print(f"AGAINST_THE_WALL (mm into the plaster) {sorted(flush)}", flush=True)
     print(f"TOUCH_TOTAL {n}", flush=True)
 
 
@@ -359,14 +375,26 @@ def outside():
     import random
     r = random.Random(4)
     leaf = plain("leaf", (0.045, 0.10, 0.025))
-    for i in range(46):                                                        # round, unfocused trees behind the bars; not part of the kit
+    bark, vs, fs = plain("bark", (0.09, 0.065, 0.045)), [], []
+    for i in range(40):                                                        # trees of loose leaves behind the bars; not part of the kit
         side = i % 2
         c = (r.uniform(-14, 14), r.uniform(12, 19), r.uniform(0.5, 6)) if side else (r.uniform(12, 20), r.uniform(-16, 2), r.uniform(0.2, 6))
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=r.uniform(0.8, 1.9), location=c)
-        ob = bpy.context.object
-        for v in ob.data.vertices:
-            v.co *= 1 + 0.16 * math.sin(v.co.x * 7) * math.sin(v.co.y * 9 + v.co.z * 6)
-        ob.data.materials.append(leaf)
+        big = r.uniform(0.9, 1.9)
+        slab("trunk", (c[0] - 0.09, c[1] - 0.09, -0.6), (c[0] + 0.09, c[1] + 0.09, c[2]), bark)
+        for _ in range(2600):
+            d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized()
+            lump = 1 + 0.28 * math.sin(d.x * 5 + i) * math.sin(d.y * 6 + d.z * 4)
+            q = Vector(c) + d * big * lump * r.uniform(0.62, 1.0)
+            u = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized()
+            w = u.cross(d).normalized() * r.uniform(0.03, 0.055)
+            u = u * r.uniform(0.07, 0.13)
+            n = len(vs)
+            vs += [q - u, q + w, q + u, q - w]
+            fs.append((n, n + 1, n + 2, n + 3))
+    me = bpy.data.meshes.new("leaves")
+    me.from_pydata(vs, [], fs)
+    me.materials.append(leaf)
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new("leaves", me))
 
 
 def mood(s, name):
@@ -434,7 +462,7 @@ def main():
         shoot(f"{LAB}/sheets/schoolroom_eye_{name}.png", ev)
     if a.blend:
         mood(s, "storm")
-        save_view("schoolroom", (1.0, -1.35, 1.60), (-0.6, -10.0, 1.45), 21, 1.0)
+        save_view("classroom", (1.0, -1.35, 1.60), (-0.6, -10.0, 1.45), 21, 1.0)
 
 
 if __name__ == "__main__":

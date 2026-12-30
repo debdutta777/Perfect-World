@@ -6,6 +6,7 @@ and dusters really touch. v runs up the picture and all numbers are metres.
   schoolroom_board  tile 4.8  three sheets of 2.333 x 1.58 at v 0, 1.6, 3.2; u 0 in use, u 2.4 wiped clean
   schoolroom_desk   tile 2.0  cells of 0.5 (u, across) x 1.0 (v, along): v 1..2 four desk tops, v 0..1 two bench seats, two old planks
   schoolroom_wall   tile 4.0  v 0..3.3 is the wall from floor to ceiling, with the dado to 1.0; v 3.3..4 is plain limewash
+  schoolroom_wall_b, practice_slate_b  the same places, calmer; these two are the ones the surface tables use
   schoolroom_floor  tile 4.0  four panels of 2 x 2: plain, stained, chalk dust, walked on
   practice_slate, practice_slate_edge, practice_chalk  ordinary tiles
   practice_drum     tile 4.4  v 0..1.8 the drum's skin (u once round), v 1.9..3.3 the two end discs at u 0..1.4 and 1.5..2.9
@@ -329,22 +330,32 @@ def cracks(pen, r, x, y, a, length, width, fork=0.10):
 
 @texture(4096)
 def schoolroom_wall(k: Kit):
-    """Cream limewash above a green enamel dado, as one picture of the whole height of the wall."""
+    return wall_picture(k, 0.2, 1.0, 0.0, 1.0)
+
+
+@texture(4096)
+def schoolroom_wall_b(k: Kit):
+    """The wall in use now: rounder brush marks and a dado that is chipped at desk height and by the floor, not all over."""
+    return wall_picture(k, 0.75, 0.45, 0.075, 0.6)
+
+
+def wall_picture(k: Kit, aspect, brushed, kept, spread):
+    """Cream limewash above a green enamel dado, as one picture of the whole height of the wall. kept: paint that still holds; spread: how patchy the chips are."""
     n, tile, r = k.n, 4.0, k.rng
     px = n / tile
     Z = ((1 - k.v) * tile).astype(np.float32)
-    brush, grain = k.warp(k.fbm(20, 300, 1.0, aspect=0.2), 0.004), k.fbm(200, 1500, 0.45)
+    brush, grain = k.warp(k.fbm(20, 300, 1.0, aspect=aspect), 0.004), k.fbm(200, 1500, 0.45)
     lumps, cloud = k.fbm(8, 60, 1.3), k.fbm(4, 26, 1.2)
     edge = 1.0 + 0.0022 * (k.fbm(10, 300, 0.7) - 0.5) * 4            # the painter's line wanders by a hair
     dado = smooth(-0.0012, 0.0012, edge - Z)
     colour = np.empty((n, n, 3), np.float32)
     lime, green = rgb(224, 210, 176), rgb(92, 128, 104)
     for i in range(3):
-        upper = lime[i] * (0.93 + 0.10 * brush + 0.05 * (cloud - 0.5))
-        lower = green[i] * (0.86 + 0.16 * lumps + 0.10 * (brush - 0.5))
+        upper = lime[i] * (0.93 + 0.05 * (1 - brushed) + 0.10 * brushed * brush + 0.05 * (cloud - 0.5))
+        lower = green[i] * (0.86 + 0.16 * lumps + 0.10 * brushed * (brush - 0.5))
         colour[..., i] = upper + (lower - upper) * dado
     rough = 0.90 - 0.44 * dado + 0.10 * (grain - 0.5)
-    height = 0.55 + 0.30 * (lumps - 0.5) + 0.16 * (brush - 0.5) + 0.10 * (grain - 0.5) * (1 - 0.6 * dado) + 0.05 * dado
+    height = 0.55 + 0.30 * (lumps - 0.5) + 0.16 * brushed * (brush - 0.5) + 0.10 * (grain - 0.5) * (1 - 0.6 * dado) + 0.05 * dado
     # Dark line that finishes the dado.
     line = smooth(-0.0010, 0.0010, 0.016 - np.abs(Z - 0.992))
     lay(colour, rgb(60, 84, 70), line * 0.85)
@@ -376,9 +387,9 @@ def schoolroom_wall(k: Kit):
     # The dado takes the beating: chips to the older cream and to grey plaster, shoe rubber, a mop line, and a rubbed band at desk height.
     chips = k.fbm(26, 420, 1.0)
     where = k.fbm(5, 40, 1.1) - 0.5
-    want = -0.03 + 0.13 * np.exp(-Z / 0.10) + 0.10 * np.exp(-(((Z - 0.74) / 0.05) ** 2)) + 0.05 * np.exp(-(((Z - 0.44) / 0.05) ** 2))
-    first = dado * smooth(0.0, 0.012, want - 0.10 + (chips - 0.70) * 0.55 + 0.50 * where)
-    deep = dado * smooth(0.0, 0.012, want - 0.15 + (chips - 0.76) * 0.55 + 0.50 * where)
+    want = -0.03 - kept + 0.13 * np.exp(-Z / 0.10) + 0.10 * np.exp(-(((Z - 0.74) / 0.05) ** 2)) + 0.05 * np.exp(-(((Z - 0.44) / 0.05) ** 2))
+    first = dado * smooth(0.0, 0.012, want - 0.10 + (chips - 0.70) * 0.55 + 0.50 * spread * where)
+    deep = dado * smooth(0.0, 0.012, want - 0.15 + (chips - 0.76) * 0.55 + 0.50 * spread * where)
     lay(colour, rgb(206, 196, 166), first)
     lay(colour, rgb(150, 142, 130), deep)
     rub = Pen(tile, tile, px, r)
@@ -451,13 +462,23 @@ def schoolroom_floor(k: Kit):
 # ------------------------------------------------------------ practice mock-ups
 @texture(2048)
 def practice_slate(k: Kit):
+    return slate_picture(k, 6, 0.55, 0.60, (52, 58, 66))
+
+
+@texture(2048)
+def practice_slate_b(k: Kit):
+    """The slate in use now: three broad clefts instead of many contour lines, less chalk in them, greyer stone."""
+    return slate_picture(k, 3, 0.20, 0.20, (60, 62, 65))
+
+
+def slate_picture(k: Kit, clefts, pale_rim, dusty, stone):
     """Riven roofing slate: flat clefts that step down flake by flake, chalk in every ledge and a wiped lesson on the face. Tile 1.5 m."""
     n, tile, r = k.n, 1.5, k.rng
     px = n / tile
     a, b, fine, grain = k.warp(k.fbm(1.5, 14, 2.1), 0.012, 6, 60), k.warp(k.fbm(4, 30, 2.0), 0.006, 10, 90), k.fbm(60, 500, 1.2), k.fbm(200, 1000, 0.4)
     steps = np.zeros((n, n), np.float32)
-    for i, t in enumerate(np.linspace(0.26, 0.76, 6)):
-        steps += smooth(t - 0.006, t + 0.006, a + 0.025 * (fine - 0.5)) / 6
+    for i, t in enumerate(np.linspace(0.26, 0.76, clefts) if clefts > 3 else (0.34, 0.50, 0.66)):
+        steps += smooth(t - 0.006, t + 0.006, a + 0.025 * (fine - 0.5)) / clefts
     small = np.zeros((n, n), np.float32)
     for t in (0.36, 0.64):
         small += smooth(t - 0.01, t + 0.01, b + 0.03 * (fine - 0.5)) / 2
@@ -465,9 +486,9 @@ def practice_slate(k: Kit):
     ledge = np.clip((k.blur(height, 5) - height) * 9, 0, 1)
     rim = np.clip((height - k.blur(height, 3)) * 12, 0, 1)
     colour = np.empty((n, n, 3), np.float32)
-    colour[:] = rgb(52, 58, 66)
+    colour[:] = rgb(*stone)
     colour *= (0.72 + 0.45 * a + 0.22 * (fine - 0.5))[..., None]
-    lay(colour, rgb(104, 112, 118), rim * 0.55)
+    lay(colour, rgb(104, 112, 118), rim * pale_rim)
     lay(colour, rgb(112, 78, 52), smooth(0.62, 0.8, b) * smooth(0.5, 0.7, a) * 0.35)
     pen, scr = Pen(tile, tile, px, r), Pen(tile, tile, px, r)
     for _ in range(9):
@@ -480,7 +501,7 @@ def practice_slate(k: Kit):
         x, y, t, l = r.uniform(0, 1.5), r.uniform(0, 1.5), r.normal(0.6, 0.5), r.uniform(0.02, 0.24)
         scr.stroke((x, y), (x + l * math.cos(t), y + l * math.sin(t)), r.uniform(0.0008, 0.002), r.uniform(0.2, 0.9), 0.002)
     ghost = cv2.GaussianBlur(pen.m, (0, 0), 1.4) * smooth(0.32, 0.62, a) * (0.3 + 0.8 * grain)
-    chalk = np.clip(ledge * 0.60 * (0.4 + b) + ghost * 0.62 + 0.10 * smooth(0.5, 0.8, k.fbm(2, 14, 1.2)) * (0.5 + grain), 0, 0.85)
+    chalk = np.clip(ledge * dusty * (0.4 + b) + ghost * 0.62 + 0.10 * smooth(0.5, 0.8, k.fbm(2, 14, 1.2)) * (0.5 + grain), 0, 0.85)
     lay(colour, rgb(150, 156, 158), scr.m * 0.5)
     lay(colour, rgb(222, 224, 218), chalk)
     return finish(k, colour, 0.0, np.clip(height - 0.10 * scr.m, 0, 1), np.clip(0.48 + 0.18 * fine + 0.34 * chalk + 0.10 * (1 - rim), 0.3, 0.97), depth_mm=11.0, tile_m=tile, ao_strength=1.0)

@@ -2,6 +2,7 @@
 
 Envelopes are those of the game's boxes (PerfectWorldSchoolCampusRoom.cpp). The desk tops and seats, and the blackboard, use atlases
 from textures/pw_schoolroom.py, so the wear lies where arms, sitters and the duster go. The room itself is in kit_schoolroom.py."""
+import bmesh
 import math
 
 import pwkit
@@ -82,7 +83,7 @@ def desk(p, cell, seat, new_top=False, new_seat=False, askew=0.0):
         for z in (0.48, 0.565, 0.655):
             bolt(p, (x, -0.388, z), (0, -1, 0), STEEL)
         # A hook for a bag on the aisle side.
-        pipe(p, [(s * 0.452, -0.10, 0.52), (s * 0.480, -0.10, 0.52), (s * 0.480, -0.10, 0.47), (s * 0.494, -0.10, 0.475)], 0.004, STEEL, bend=0.012, sides=8)
+        pipe(p, [(s * 0.436, -0.10, 0.548), (s * 0.468, -0.10, 0.548), (s * 0.468, -0.10, 0.495), (s * 0.484, -0.10, 0.500)], 0.004, STEEL, bend=0.012, sides=8)
     for y, z in ((-0.374, 0.15), (0.156, 0.10), (-0.036, 0.34)):
         pipe(p, [(-0.440, y, z), (0.440, y, z)], 0.0105, FRAME)
     # The front rail has lost its paint where shoes rest.
@@ -137,6 +138,15 @@ def _(p):
     for ob in p.objects:                                                       # built with the ramp at -X; in the room it belongs away from the cupboard
         ob.data.transform(pwkit.Matrix.Diagonal((-1, 1, 1, 1)))
         ob.data.flip_normals()
+        if max(ob.dimensions) < 0.02:                                          # screw heads under 1 mm high: Blender's outward test fails at this size, so do it enlarged
+            c, bm = sum((v.co for v in ob.data.vertices), pwkit.Vector()) / len(ob.data.vertices), bmesh.new()
+            bm.from_mesh(ob.data)
+            for f in (pwkit.Matrix.Scale(200, 4) @ pwkit.Matrix.Translation(-c), pwkit.Matrix.Translation(c) @ pwkit.Matrix.Scale(1 / 200, 4)):
+                bm.transform(f)
+                if f[0][0] > 1:
+                    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            bm.to_mesh(ob.data)
+            bm.free()
 
 
 @piece("kit.schoolroom.dais_back_720", pivot="floor, middle", contact="top 15", front="open: stands against the front part")
@@ -299,7 +309,7 @@ def _(p):
     # A square of green baize under glass has marked its place; a tea ring beside it.
     p.box((-0.42, -0.10, 0.7795), (0.42, 0.27, 0.7815), "school_lino", bevel=0.0008)
     p.box((-0.43, -0.11, 0.7812), (0.43, 0.28, 0.7860), "glass_window", bevel=0.001)
-    for x, yy, w, d, h, c in ((-0.95, 0.02, 0.22, 0.30, 0.030, "home_cover_navy"), (0.74, 0.02, 0.17, 0.24, 0.012, "schoolroom_cover_brown"), (0.745, 0.025, 0.17, 0.24, 0.012, "schoolroom_cover_brown")):
+    for x, yy, w, d, h, c in ((-0.95, 0.02, 0.22, 0.30, 0.026, "home_cover_navy"), (0.74, 0.02, 0.17, 0.24, 0.012, "schoolroom_cover_brown"), (0.745, 0.025, 0.17, 0.24, 0.012, "schoolroom_cover_brown")):
         book(p, x, yy, 0.7805 + (0.012 if x == 0.745 else 0.0), w, d, h, c, yaw=p.rng.uniform(-9, 9))
 
 
@@ -311,6 +321,14 @@ def _(p):
 @piece("kit.schoolroom.cupboard", front="-X", contact="70 x 135 x 180")
 def _(p):
     reuse(p, "kit.school.cupboard", {"school_enamel_grey": "steel_worn_grey"})
+    for ob in p.objects:                                                       # each side of the cupboard takes another part of the paint, or its rust would repeat
+        uv = ob.data.uv_layers.active.data
+        for poly in ob.data.polygons:
+            n = poly.normal
+            du, dv = ((0.0, 0.0), (0.53, 0.71), (1.10, 0.37))[max(range(3), key=lambda i: abs(n[i]))]
+            du, dv = (du + 0.31, dv + 0.19) if n.x + n.y > 0 else (du, dv)
+            for li in poly.loop_indices:
+                uv[li].uv = (uv[li].uv[0] + du, uv[li].uv[1] + dv)
 
 
 @piece("kit.schoolroom.clock_30", pivot="wall, middle of the face; hands at ten past ten", size_cm=[30, 5, 30])
@@ -323,23 +341,23 @@ def _(p):
     for a, l, w in ((-55, 0.070, 0.0075), (60, 0.105, 0.0055)):
         p.box((-w / 2, -0.0350, -0.016), (w / 2, -0.0338, l), "school_print", bevel=0.0004, rot=(0, a, 0), pivot=(0, -0.034, 0))
     turn(p, [(0.0, 0.0), (0.006, 0.0), (0.006, 0.006), (0.0, 0.007)], "brass", axis=ax, origin=(0, -0.032, 0), sides=16)
-    turn(p, [(0.0, 0.0375), (0.1345, 0.0375), (0.1345, 0.0390), (0.0, 0.0390)], "glass_window", axis=ax, sides=48)
+    # No glass: it was broken long ago, and the hands can be read from the last bench.
 
 
-@piece("kit.schoolroom.notice_board_120", pivot="wall, bottom centre; hang it at 120", size_cm=[120, 5, 85], front="papers")
+@piece("kit.schoolroom.notice_board_120", pivot="wall, bottom centre; hang it at 120", size_cm=[120, 3, 80], front="papers")
 def _(p):
     """The class's own wall magazine: drawings and essays pinned on cork by pupils."""
-    p.box((-0.575, -0.014, 0.025), (0.575, 0.0, 0.825), "school_cork", bevel=0.002)
-    for z in (0.0, 0.81):
+    p.box((-0.575, -0.014, 0.025), (0.575, 0.0, 0.775), "school_cork", bevel=0.002)
+    for z in (0.0, 0.76):
         p.box((-0.60, -0.028, z), (0.60, 0.0, z + 0.040), TEAK, bevel=0.004, segments=3, grain="x")
     for s in (-1, 1):
         a, b = sorted((s * 0.60, s * 0.56))
-        p.box((a, -0.0275, 0.038), (b, 0.0, 0.812), TEAK, bevel=0.004, segments=3, grain="z")
+        p.box((a, -0.0275, 0.038), (b, 0.0, 0.762), TEAK, bevel=0.004, segments=3, grain="z")
     y = -0.0145
     paper(p, -0.53, 0.44, 0.21, 0.297, y, tilt=1.5, lines=11, head=True, pins=2)
     paper(p, -0.28, 0.42, 0.297, 0.21, y, "school_paper_buff", tilt=-2.0, curl=0.006, pins=2)
     paper(p, 0.07, 0.40, 0.21, 0.297, y, "school_paper_blue", tilt=1.0, lines=13, pins=2)
-    paper(p, 0.32, 0.47, 0.20, 0.28, y, tilt=-1.2, lines=8, head=True, pins=2)
+    paper(p, 0.32, 0.455, 0.20, 0.28, y, tilt=-1.2, lines=8, head=True, pins=2)
     paper(p, -0.50, 0.09, 0.297, 0.21, y, tilt=-1.0, curl=0.006, pins=2)
     paper(p, -0.16, 0.08, 0.21, 0.27, y, "school_paper_buff", tilt=2.2, lines=10, pins=1)
     paper(p, 0.10, 0.07, 0.40, 0.28, y, tilt=0.4, curl=0.005, pins=2)
@@ -357,24 +375,52 @@ def _(p):
     strands(p, [[(0.29 + 0.022 * i, yy, 0.30 - 0.028 * (i % 3)), (0.28 + 0.022 * i, yy, 0.265 - 0.028 * (i % 3))] for i in range(8)], 0.0018, "schoolroom_crayon_blue", sides=5)
 
 
-@piece("kit.schoolroom.chart_100", pivot="wall, bottom centre; hang it at 125", size_cm=[100, 3, 75], front="picture")
-def _(p):
-    """A cloth-backed wall chart on two battens: the water cycle, as lines and shapes."""
+def chart(p):
+    """A cloth-backed wall chart on two battens. Returns where a point of the picture lies."""
     p.sheet(lambda u, v: (-0.48 + 0.96 * u, -0.010 - 0.005 * math.sin(math.pi * v) - 0.003 * math.sin(2 * math.pi * u) * (1 - v), 0.03 + 0.70 * v), 16, 12, "school_paper", (0.96, 0.70), thickness=0.0012)
     for z in (0.018, 0.735):
         p.cylinder((-0.50, -0.013, z), (0.50, -0.013, z), 0.011, NEW, sides=16)
     pipe(p, [(-0.30, -0.013, 0.742), (0.0, -0.006, 0.795), (0.30, -0.013, 0.742)], 0.0015, "school_net", bend=0.002, sides=6)
     p.cylinder((0, 0.0, 0.793), (0, -0.014, 0.795), 0.0022, IRON, sides=8)
-    f = lambda x, z: (x, -0.0185 - 0.005 * math.sin(math.pi * (z - 0.03) / 0.70) * 0 - 0.0005, z)
+    return lambda x, z: (x, -0.0185 - 0.005 * math.sin(math.pi * (z - 0.03) / 0.70) * 0 - 0.0005, z)
+
+
+@piece("kit.schoolroom.chart_100", pivot="wall, bottom centre; hang it at 125", size_cm=[100, 3, 75], front="picture")
+def _(p):
+    """The water cycle, as lines and shapes."""
+    f = chart(p)
     sea = [[f(-0.44 + 0.034 * i, 0.10 + 0.024 * j + 0.004 * math.sin(i * 1.2 + j)) for i in range(15)] for j in range(4)]
     strands(p, sea, 0.0030, "schoolroom_crayon_blue", sides=5)
-    strands(p, [[f(0.06 + 0.04 * i, 0.10 + 0.34 * (math.sin(math.pi * i / 10) ** 1.5)) for i in range(11)], [f(0.22 + 0.03 * i, 0.10 + 0.20 * math.sin(math.pi * i / 7)) for i in range(8)]], 0.0036, "schoolroom_crayon_green", sides=5)
+    strands(p, [[f(0.06 + 0.04 * i, 0.10 + 0.34 * (math.sin(math.pi * i / 10) ** 1.5)) for i in [k / 4 for k in range(41)]], [f(0.22 + 0.03 * i, 0.10 + 0.20 * math.sin(math.pi * i / 7)) for i in [k / 4 for k in range(29)]]], 0.0032, "schoolroom_crayon_green", sides=5)
     cloud = lambda cx, cz, r: [f(cx + (r + 0.25 * r * abs(math.sin(3 * t))) * math.cos(t) * 1.6, cz + (r + 0.25 * r * abs(math.sin(3 * t))) * math.sin(t) * 0.8) for t in [k * math.tau / 40 for k in range(41)]]
     strands(p, [cloud(0.20, 0.60, 0.050), cloud(-0.12, 0.62, 0.036)], 0.0026, "school_print", sides=5)
     strands(p, [[f(0.12 + 0.03 * i, 0.53), f(0.105 + 0.03 * i, 0.485)] for i in range(6)], 0.0022, "schoolroom_crayon_blue", sides=5)
     strands(p, [[f(-0.40 + 0.05 * math.cos(t), 0.62 + 0.05 * math.sin(t)) for t in [k * math.tau / 24 for k in range(25)]]], 0.0034, "schoolroom_crayon_orange", sides=5)
     for x in (-0.34, -0.24, -0.14):                                            # rising water
         strands(p, [[f(x + 0.010 * math.sin(k * 0.9), 0.22 + 0.026 * k) for k in range(10)], [f(x - 0.016, 0.43), f(x, 0.462), f(x + 0.018, 0.432)]], 0.0022, "schoolroom_crayon_orange", sides=5)
+
+
+@piece("kit.schoolroom.chart_100_b", pivot="wall, bottom centre; hang it at 125", size_cm=[100, 3, 75], front="picture")
+def _(p):
+    """Four solids with their hidden edges dashed: cube, cylinder, cone and ball."""
+    f = chart(p)
+    ring = lambda cx, cz, a, b, t0=0.0, t1=math.tau: [f(cx + a * math.cos(t0 + (t1 - t0) * k / 40), cz + b * math.sin(t0 + (t1 - t0) * k / 40)) for k in range(41)]
+
+    def dashed(q):
+        return [q[i:i + 3] for i in range(0, len(q) - 2, 4)]
+    line = lambda *q: [f(q[0][0] + (q[1][0] - q[0][0]) * k / 24, q[0][1] + (q[1][1] - q[0][1]) * k / 24) for k in range(25)]
+    c = [(-0.40, 0.42), (-0.20, 0.42), (-0.20, 0.62), (-0.40, 0.62)]
+    d = [(x + 0.075, z + 0.055) for x, z in c]
+    solid = [line(c[i], c[(i + 1) % 4]) for i in range(4)] + [line(d[1], d[2]), line(d[2], d[3])] + [line(c[i], d[i]) for i in (1, 2, 3)]
+    hidden = [line(d[0], d[1]), line(d[3], d[0]), line(c[0], d[0])]
+    strands(p, solid, 0.0028, "schoolroom_crayon_blue", sides=5)
+    strands(p, [q for h in hidden for q in dashed(h)], 0.0018, "schoolroom_crayon_blue", sides=5)
+    strands(p, [ring(0.22, 0.655, 0.105, 0.026), ring(0.22, 0.43, 0.105, 0.026, math.pi, math.tau), line((0.115, 0.43), (0.115, 0.655)), line((0.325, 0.43), (0.325, 0.655))], 0.0028, "schoolroom_crayon_green", sides=5)
+    strands(p, dashed(ring(0.22, 0.43, 0.105, 0.026, 0, math.pi)) + dashed(line((0.22, 0.43), (0.22, 0.655))), 0.0018, "schoolroom_crayon_green", sides=5)
+    strands(p, [ring(-0.26, 0.11, 0.115, 0.028, math.pi, math.tau), line((-0.375, 0.11), (-0.26, 0.335)), line((-0.145, 0.11), (-0.26, 0.335))], 0.0028, "schoolroom_crayon_orange", sides=5)
+    strands(p, dashed(ring(-0.26, 0.11, 0.115, 0.028, 0, math.pi)) + dashed(line((-0.26, 0.11), (-0.26, 0.335))), 0.0018, "schoolroom_crayon_orange", sides=5)
+    strands(p, [ring(0.22, 0.215, 0.115, 0.115), ring(0.22, 0.215, 0.115, 0.030, math.pi, math.tau)], 0.0028, "school_print", sides=5)
+    strands(p, dashed(ring(0.22, 0.215, 0.115, 0.030, 0, math.pi)) + dashed(line((0.22, 0.215), (0.335, 0.215))), 0.0018, "school_print", sides=5)
 
 
 # ------------------------------------------------------------ ceiling and wall fittings
@@ -452,12 +498,20 @@ def _(p):
 
 
 # ------------------------------------------------------------ what pupils bring
-@piece("kit.schoolroom.pupil_bottle", pivot="base, middle", size_cm=[7.4, 7.4, 25])
-def _(p):
-    p.lathe([(0.0, 0.0), (0.033, 0.0), (0.0365, 0.004), (0.037, 0.012), (0.037, 0.165), (0.0345, 0.185), (0.026, 0.200), (0.0215, 0.206), (0.0, 0.206)], STEEL, sides=48, smooth=50)
-    p.lathe([(0.0372, 0.040), (0.0374, 0.042), (0.0374, 0.120), (0.0372, 0.122)], "schoolroom_plastic_teal", sides=48)
-    p.lathe([(0.0, 0.203), (0.0235, 0.203), (0.0245, 0.206), (0.0245, 0.236), (0.022, 0.241), (0.0, 0.242)], "plastic_black", sides=36)
-    pipe(p, [(-0.022, 0, 0.228), (-0.024, 0, 0.250), (0.024, 0, 0.250), (0.022, 0, 0.228)], 0.0032, "plastic_black", bend=0.014, sides=8)
+def bottle(name, body, band, cap):
+    @piece(f"kit.schoolroom.{name}", pivot="base, middle", size_cm=[7.4, 7.4, 25])
+    def _(p):
+        p.lathe([(0.0, 0.0), (0.033, 0.0), (0.0365, 0.004), (0.037, 0.012), (0.037, 0.165), (0.0345, 0.185), (0.026, 0.200), (0.0215, 0.206), (0.0, 0.206)], body, sides=48, smooth=50)
+        if band:
+            p.lathe([(0.0372, 0.040), (0.0374, 0.042), (0.0374, 0.120), (0.0372, 0.122)], band, sides=48)
+        p.lathe([(0.0, 0.203), (0.0235, 0.203), (0.0245, 0.206), (0.0245, 0.236), (0.022, 0.241), (0.0, 0.242)], cap, sides=36)
+        pipe(p, [(-0.022, 0, 0.228), (-0.024, 0, 0.250), (0.024, 0, 0.250), (0.022, 0, 0.228)], 0.0032, cap, bend=0.014, sides=8)
+
+
+bottle("pupil_bottle", STEEL, "schoolroom_plastic_teal", "plastic_black")
+bottle("pupil_bottle_b", STEEL, None, "plastic_black")
+bottle("pupil_bottle_c", "schoolroom_plastic_blue", None, "plastic_white")
+bottle("pupil_bottle_d", "schoolroom_plastic_red", "schoolroom_plastic_red", "plastic_black")
 
 
 @piece("kit.schoolroom.pupil_tiffin", pivot="base, middle", size_cm=[17, 11.5, 5.6])
