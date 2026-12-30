@@ -218,8 +218,10 @@ def _(p):
 def _(p):
     """A thick stitched quilt, folded once."""
     hang(p, 0.95, 0.52, 0.45, "home_cotton_indigo", 5.0, folds=1, thick=0.016)
-    hang(p, 0.90, 0.40, 0.30, "home_cotton_ochre", 5.3, folds=1, thick=0.006)
-    p.move(p.objects[-1], (0.01, 0.0, 0.022))
+    hang(p, 0.90, 0.31, 0.24, "home_cotton", 5.0, folds=1, thick=0.005)
+    for v in p.objects[-1].data.vertices:                     # its thin cover lies on top: same folds, one quilt's thickness further out
+        v.co.z += 0.017 * max(0.0, 1 + v.co.z / 0.06) if v.co.z > -0.06 else 0.0
+        v.co.y += 0.017 * max(-1.0, min(1.0, v.co.y / 0.012))
 
 
 @piece("kit.northfacade.balcony_cloth_small", replaces="none: add-on, small washing on a rail")

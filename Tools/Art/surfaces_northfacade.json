@@ -38,6 +38,7 @@
   {"id": "northfacade_lime_green", "set": "scan_blue_plaster_weathered", "tile_m": 3.0, "tint": [106, 122, 92], "treat": "displacement", "scalars": {"UseMeshUV": 0.0, "Streaks": 0.6, "GroundSplash": 0.7, "MacroVariation": 0.18}},
   {"id": "northfacade_lime_rose", "set": "scan_red_plaster_weathered", "tile_m": 3.0, "tint": [150, 102, 92], "treat": "displacement", "scalars": {"UseMeshUV": 0.0, "Streaks": 0.6, "GroundSplash": 0.7, "MacroVariation": 0.18}},
   {"id": "northfacade_lime_cream", "set": "scan_yellow_plaster", "tile_m": 3.0, "tint": [170, 156, 120], "treat": "displacement", "scalars": {"UseMeshUV": 0.0, "Streaks": 0.6, "GroundSplash": 0.7, "MacroVariation": 0.18}},
+  {"id": "northfacade_lime_bare", "set": "scan_worn_mossy_plasterwall", "tile_m": 3.4, "tint": [150, 140, 122], "treat": "displacement", "scalars": {"UseMeshUV": 0.0, "Streaks": 0.6, "GroundSplash": 0.7, "MacroVariation": 0.18}},
   {"id": "northfacade_trim_ochre", "set": "scan_yellow_plaster", "tile_m": 1.7, "tint": [166, 130, 84], "treat": "displacement", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.55, "GroundSplash": 0, "MacroVariation": 0.14}},
   {"id": "northfacade_trim_white", "set": "scan_white_plaster_rough_01", "tile_m": 1.7, "tint": [178, 172, 156], "treat": "displacement", "scalars": {"UseMeshUV": 1.0, "Streaks": 0.55, "GroundSplash": 0, "MacroVariation": 0.14}}
  ]

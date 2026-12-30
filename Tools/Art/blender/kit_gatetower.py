@@ -425,8 +425,9 @@ for _a, _b in ((24, 16), (16, 12), (12, 8), (8, 0)):
 
 
 # ------------------------------------------------------------ the foot
-def buttress(p, mat):
-    """A raking fin against a rib: 6.85 m high, so that it ends under the first collar, 3.4 m out at the ground. Pivot on the polygon corner."""
+def buttress(p, mat, bare=0):
+    """A raking fin against a rib: 6.85 m high, so that it ends under the first collar, 3.4 m out at the ground. Pivot on the polygon corner.
+    bare: the flank (-1 or 1) where a chain's padeye plate covers the ends of the two lower tie rods, so they get no lugs of their own."""
     side = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
     outline = [(0.10, 0.0), (-3.05, 0.0), (-3.05, 0.65), (-2.62, 0.90), (-0.62, 6.05), (-0.62, 6.55), (0.10, 6.85)]
     prisms(p, mat, [(Matrix.Translation((-0.52, 0, 0)) @ side, outline, 1.04)], 0.035, jitter=0.012)
@@ -438,8 +439,18 @@ def buttress(p, mat):
         c = Vector((0, -2.62, 0.90)) + d * 5.52 * t
         beams(p, OXIDE, [(c + d * -0.35 + nrm * 0.02, c + d * 0.35 + nrm * 0.02, rect(0.86, 0.03), nrm)], 0.004)
         beams(p, OXIDE, [(c + d * s * 0.2 + nrm * 0.10 + Vector((-0.60, 0, 0)), c + d * s * 0.2 + nrm * 0.10 + Vector((0.60, 0, 0)), rect(0.10, 0.14), nrm) for s in (-1, 1)], 0.005)
-        rods(p, FORGED, [(c + d * s * 0.2 + nrm * 0.10 + Vector((x * 0.56, 0, 0)), c + d * s * 0.2 - nrm * 0.9 + Vector((x * 0.56, 0, 0))) for s in (-1, 1) for x in (-1, 1)], 0.018, 10)
+        rods(p, FORGED, [(c + d * s * 0.2 + nrm * 0.10 + Vector((x * 0.56, 0, 0)), c + d * s * 0.2 - nrm * 0.9 + Vector((x * (0.538 if x == bare and t < 0.5 else 0.56), 0, 0))) for s in (-1, 1) for x in (-1, 1)], 0.018, 10)
         hexes(p, FORGED, [(c + d * s * 0.2 + nrm * 0.17 + Vector((x * 0.56, 0, 0)), nrm) for s in (-1, 1) for x in (-1, 1)], 0.034, 0.03)
+        # Each tie rod runs down the flank into a lug: a plate bolted to the concrete, a block the rod passes through, and its nut.
+        for s in (-1, 1):
+            for x in (-1, 1):
+                if x == bare and t < 0.5:
+                    continue
+                e = c + d * s * 0.2 - nrm * 0.86 + Vector((x * 0.56, 0, 0))
+                a, b = e - nrm * 0.02 + Vector((x * -0.026, 0, 0)), e + nrm * 0.16 + Vector((x * -0.026, 0, 0))
+                beams(p, OXIDE, [(a - nrm * 0.14, b + nrm * 0.12, rect(0.022, 0.20), Vector((x, 0, 0)).cross(nrm)), (e + nrm * 0.01, e + nrm * 0.13, rect(0.085, 0.085), d)], 0.004)
+                hexes(p, FORGED, [(e + nrm * 0.012, -nrm)], 0.034, 0.03)
+                hexes(p, FORGED, [(e + nrm * h + d * g + Vector((x * -0.016, 0, 0)), (x, 0, 0)) for h in (-0.10, 0.22) for g in (-0.06, 0.06)], 0.020, 0.018)
     rods(p, GALV, [((0.30, -2.55, 0.55), (0.30, -3.16, 0.52))], 0.04, 14)
 
 
@@ -451,6 +462,18 @@ def _(p):
 @piece("kit.gatetower.buttress_dark")
 def _(p):
     buttress(p, CON_D)
+
+
+@piece("kit.gatetower.buttress_dark_r")
+def _(p):
+    """Right of the sealed slot: a chain ends on its -X flank."""
+    buttress(p, CON_D, -1)
+
+
+@piece("kit.gatetower.buttress_dark_l")
+def _(p):
+    """Left of the sealed slot: a chain ends on its +X flank."""
+    buttress(p, CON_D, 1)
 
 
 @piece("kit.gatetower.portal")

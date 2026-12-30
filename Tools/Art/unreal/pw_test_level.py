@@ -1,11 +1,13 @@
-"""Builds one test level from the corner house, the rank F gate tower and the tram, and photographs it from three fixed cameras.
+"""Builds one test level from the corner house, the rank F gate tower and the tram on its track in a plain street, and photographs it
+from the cameras of pw_scene.py: one for each part, as in Blender, one 2 m from the tram and one inside it.
 
 Started by Scripts/pipeline/import_art.ps1 in the full editor (not a commandlet: pictures need a viewport). The level is
 /Game/_Staging/PWArtTest/L_PWArtTest: git ignores that folder and, unlike /Game/PW, it is not in the always-cook list. Environment:
   PW_ART, PW_FBX     as for bake_kit.py          PW_SHOTS   folder for the pictures      PW_REPORT  where to write the JSON report
+  PW_CAMERAS         comma list of cameras of pw_scene.py (default: all)
   PW_LEVEL           "build" (default) or "keep" to photograph the level as it is        PW_SETTLE  seconds to wait at each camera
 The pictures are 1920 x 1080. Their middle 1512 x 1080 pixels frame what make_view_files.py shows in 1400 x 1000.
-Light, fog and exposure are those of PerfectWorldSky.cpp by day. The last line is SHOTS_OK or SHOTS_BAD.
+Light and fog are those of PerfectWorldSky.cpp by day, and so is the exposure but for its upper limit; see EXPOSURE. The last line is SHOTS_OK or SHOTS_BAD.
 """
 import os
 import sys
@@ -24,6 +26,9 @@ LEVEL = "/Game/_Staging/PWArtTest/L_PWArtTest"
 SETTLE = float(os.environ.get("PW_SETTLE", "12"))
 NO_VIEWPORT = 120.0  # seconds to wait for the editor to open its viewport
 LONGEST = 1500.0  # seconds for one picture; the first one waits for every shader
+# The game's upper limit by day is EV 14.5, with Unreal's own +1 of compensation on top. A sunlit street under 105 000 lux needs about 16,
+# so in the game everything in the sun is over-exposed by more than a stop: bright, flat and, for reds and oranges, glaring.
+EXPOSURE = dict(auto_exposure_min_brightness=7.0, auto_exposure_max_brightness=16.5, auto_exposure_bias=0.4)
 EAL = unreal.EditorAssetLibrary
 PROBLEMS = []
 
@@ -82,21 +87,31 @@ class Builder:
         grade = self.spawn(unreal.PostProcessVolume, "Exposure")
         grade.set_editor_property("unbound", True)
         look = grade.get_editor_property("settings").copy()
-        for name, value in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_min_brightness=7.0,
-                                auto_exposure_max_brightness=14.5, auto_exposure_speed_up=3.0, auto_exposure_speed_down=1.6,
+        for name, value in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_speed_up=20.0, auto_exposure_speed_down=20.0,
+                                lumen_front_layer_translucency_reflections=True, **EXPOSURE,
                                 local_exposure_highlight_contrast_scale=0.75, local_exposure_shadow_contrast_scale=0.80,
                                 bloom_intensity=0.30, vignette_intensity=0.18, motion_blur_amount=0.0).items():
             look.set_editor_property("override_" + name, True)
             look.set_editor_property(name, value)
         grade.set_editor_property("settings", look)
 
-    def ground(self):
-        for name, (origin, *_rest) in scene.PARTS.items():
-            actor = self.spawn(unreal.StaticMeshActor, f"Ground_{name}", scene.to_unreal((origin[0], origin[1], scene.GROUND_Z)))
-            shape = actor.get_component_by_class(unreal.StaticMeshComponent)
-            shape.set_static_mesh(self.asset("/Engine/BasicShapes/Plane"))
-            shape.set_material(0, self.asset(f"{plan.ROOT}/Surfaces/MI_concrete"))
-            actor.set_actor_scale3d(unreal.Vector(300.0, 300.0, 1.0))
+    def dressing(self):
+        """The street and the town of pw_scene.dressing(): same axis rule as the pieces, F p."""
+        shapes = {"cube": "/Engine/BasicShapes/Cube", "plane": "/Engine/BasicShapes/Plane"}
+        rows = scene.dressing()
+        for number, (label, mesh, surface, at, yaw, scale) in enumerate(rows):
+            shape = self.asset(shapes.get(mesh) or f"{plan.ROOT}/Kit/{mesh}")
+            if shape is None:
+                continue
+            actor = self.spawn(unreal.StaticMeshActor, f"{label.split('/')[1]}_{number:04d}", scene.to_unreal(at), rotator(0.0, -yaw))
+            actor.set_actor_scale3d(vector(scale))
+            part = actor.get_component_by_class(unreal.StaticMeshComponent)
+            part.set_static_mesh(shape)
+            part.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+            if surface:
+                part.set_material(0, self.asset(f"{plan.ROOT}/Surfaces/MI_{surface}"))
+            actor.set_folder_path("Dressing/" + label.split("/")[0])
+        log("DRESSED", len(rows), "background pieces")
 
     def pieces(self):
         """Places every piece, then compares the bounds Unreal reports with the ones worked out from the Blender listing."""
@@ -145,7 +160,7 @@ class Builder:
         if not self.levels.new_level(LEVEL):
             raise RuntimeError(f"cannot make {LEVEL}")
         self.light()
-        self.ground()
+        self.dressing()
         facts = self.pieces()
         self.cameras()
         if not self.levels.save_current_level():
@@ -160,13 +175,19 @@ class Photographer:
     def __init__(self, builder, facts):
         self.builder, self.facts, self.started = builder, facts, time.time()
         self.cameras = {a.get_actor_label(): a for a in builder.actors.get_all_level_actors() if isinstance(a, unreal.CameraActor)}
-        self.jobs = [(name, real) for name in scene.PARTS for real in (False, True)]
+        only = [x for x in os.environ.get("PW_CAMERAS", "").split(",") if x]
+        self.jobs = [(name, real) for name in (only or scene.CAMERAS) for real in (False, True)]
         self.task = self.file = None
         self.since = self.not_before = time.time()
         self.done = []
         self.viewport, self.blind = False, None  # blind: since when the editor has had no viewport
         # A high-resolution picture is a new view: give it 64 frames (default 4) for temporal smoothing, Lumen and virtual shadows.
-        unreal.SystemLibrary.execute_console_command(None, "r.HighResScreenshotDelay 64")
+        # The editor draws its viewport below full size and lets textures stream in later: both make a picture coarser than the game. The first
+        # pictures had the paint in low mips, which is half of why its chips looked like large soft spots.
+        for line in ("r.HighResScreenshotDelay 64", "r.Editor.Viewport.ScreenPercentageMode.RealTime 0", "r.Editor.Viewport.ScreenPercentageMode.NonRealTime 0",
+                     "r.Editor.Viewport.ScreenPercentage 100", "r.Editor.Viewport.MinRenderingResolution 1080", "r.ScreenPercentage 100",
+                     "r.Streaming.FullyLoadUsedTextures 1", "r.Streaming.PoolSize 3000"):
+            unreal.SystemLibrary.execute_console_command(None, line)
         self.handle = unreal.register_slate_post_tick_callback(self.tick)
 
     def finish(self):

@@ -559,10 +559,17 @@ def dish(p, post):
     p.cylinder(tip + aim * 0.029, tip + aim * 0.058, 0.0290, "plastic_white", sides=28, bevel=0.004)
     p.cylinder(tip - aim * 0.02, tip + aim * 0.012, 0.0265, grey, sides=24)
     p.cylinder(tip - aim * 0.075, tip - aim * 0.092, 0.0055, "brass", sides=8)
-    nf.turn(p, p.objects[first:], Matrix.Translation((0, -0.32, 0.26)) @ Matrix.Rotation(math.radians(-32), 4, "Z") @ Matrix.Rotation(math.radians(-28), 4, "X"))
+    aimed = Matrix.Translation((0, -0.32, 0.26)) @ Matrix.Rotation(math.radians(-32), 4, "Z") @ Matrix.Rotation(math.radians(-28), 4, "X")
+    nf.turn(p, p.objects[first:], aimed)
     for z in (0.215, 0.295):
         p.tube([(-0.045, -0.295, z), (-0.026, -0.240, z), (0.0, -0.226, z), (0.026, -0.240, z), (0.045, -0.295, z)], 0.0045, "steel_bare", sides=8)
-    feed = [(-0.17, -0.63, 0.20), (-0.11, -0.50, 0.02), (0.0, -0.30, -0.01), (0.014, -0.18, -0.028)]
+    # The cable screws on behind the feed, turns down in a small loop and is strapped along the side of the arm.
+    end, side = tip - aim * 0.088, b + 0.045
+    path = [end, end - aim * 0.030, end - aim * 0.045 + Vector((0.006, 0.004, -0.022)), (0.012, -0.425, -0.262), (0.0145, -0.375, -0.232), (0.0145, -0.24, -0.300), (0.0145, -0.105, -side), (0.0145, -0.035, -side + 0.012)]
+    feed = [*[tuple(aimed @ Vector(q)) for q in path], (-0.02, -0.30, -0.055), (0.026, -0.18, -0.040)]
+    for t in (0.25, 0.75):
+        p.box((-0.0125, -0.006, -0.0125), (0.0195, 0.006, 0.0125), "plastic_black", bevel=0.002)
+        nf.turn(p, p.objects[-1], aimed @ Matrix.Translation((0, -0.375 + 0.27 * t, -0.2275 - 0.1395 * t)) @ Matrix.Rotation(math.radians(-27.3), 4, "X"))
     if post:                                                  # cable taped to the arm, then wound down the post
         c, r = post + 0.004, post + 0.004
         turns = [(math.sin(t) * r, c - math.cos(t) * r, -0.12 - 0.030 * t) for t in [i * 0.45 for i in range(22)]]

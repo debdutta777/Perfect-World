@@ -347,7 +347,7 @@ def rank_b():
     t.add("mast", (x8 - 3.8, -3.2, top))
     for k in range(0, 24):
         if k not in (0, 1, 22, 23):
-            t.vertex("buttress_dark", 24, k, 0.0, 0.05)
+            t.vertex({2: "buttress_dark_r", 21: "buttress_dark_l"}.get(k, "buttress_dark"), 24, k, 0.0, 0.05)
     services(t, tiers, kr, None, dark=True)
     for n, k, z, v in ((24, 19, 14.4, "_b"), (24, 4, 30.4, ""), (24, 8, 14.4, "_c"), (16, 13, 48.6, ""), (16, 3, 62.8, "_b"), (16, 13, 79.0, "_c"), (12, 10, 99.2, "_b"), (12, 9, 115.2, "_c"), (12, 10, 127.2, ""), (8, 6, 151.6, "_c")):
         t.facet("sensor_rack" + v, n, k, z, 0.05)

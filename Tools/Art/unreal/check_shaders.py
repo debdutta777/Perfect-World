@@ -93,7 +93,7 @@ int main()
     // Both spellings of the direction -X give one texture.
     float2 a = Project(P, {-1, 1e-7f, 0}, {0, 0}, 0, 1), b = Project(P, {-1, -1e-7f, 0}, {0, 0}, 0, 1);
     expect(std::fabs(a.x - b.x) < 1e-3, "seam at -X", a.x, b.x);
-    float2 m = Project(P, {1, 0, 0}, {3, 4}, 1, 2); expect(m.x == 1.5f && m.y == 2.0f, "mesh UV", m.x, m.y);
+    float2 m = Project(P, {1, 0, 0}, {3, 4}, 1, 2); expect(m.x == 1.5f && m.y == 2.5f, "mesh UV", m.x, m.y);  // V = 1 - (1 - 4) / 2
     std::printf("walls at 361 angles: worst U stretch %.4f %%, V %.4f %%; with slopes %.3f %%; plain normal error %.6f; %d bad\n",
                 worst * 100, worstV * 100, cross * 100, worstN, bad);
     return bad ? 1 : 0;

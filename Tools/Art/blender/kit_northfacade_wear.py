@@ -114,6 +114,10 @@ def loss(rng, x, z, rx, rz, clip=None, grain=0.018):
     s = Vector((rng.uniform(0, 90), rng.uniform(0, 90), 0))
     n = max(16, int(math.pi * (rx + rz) / grain))
     inner, outer = [], []
+    snake = 0.22 * rx + 0.30 * min(rx, max(0.0, rz - rx))        # tall losses wander sideways like the water that caused them
+    def bend(v):
+        return snake * (1.5 * noise.noise((v * 2.6, s.x, 4.0)) + 0.6 * noise.noise((v * 8.0, s.y, 6.0)))
+    mid = bend(z)
     def far(c, e):
         reach = [99.0]
         if clip and abs(c) > 1e-6:
@@ -133,8 +137,12 @@ def loss(rng, x, z, rx, rz, clip=None, grain=0.018):
         for q, reach in ((inner, length), (outer, length + ring)):
             reach = min(reach, most)
             for _try in range(200):                           # walk back along the ray until the point is under the sloping top
-                u, v = x + d.x * reach, z + d.y * reach
+                v = z + d.y * reach
+                u = x + d.x * reach + bend(v) - mid
                 over = max(0.0, clip[4] + 0.03 - u, u - clip[5] + 0.03) if clip and len(clip) > 4 else 0.0
+                if clip and not clip[0] <= u <= clip[1]:
+                    reach *= 0.985
+                    continue
                 if not over or v <= clip[3] - 0.75 * over - 0.05 * abs(noise.noise((u * 9, s.x, 0))) - 0.012:
                     break
                 reach *= 0.985

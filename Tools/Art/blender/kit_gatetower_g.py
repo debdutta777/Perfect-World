@@ -380,6 +380,13 @@ def _(p):
             c = math.copysign(abs(math.cos(a)) ** 0.6, math.cos(a)), math.copysign(abs(math.sin(a)) ** 0.7, math.sin(a))
             k = math.sin(b) ** 0.40
             w = 1 + 0.13 * noise.noise(Vector((a * 0.8, b * 1.8, sd)))
-            return -math.cos(b) * 0.245, c[0] * k * 0.165 * w, 0.080 + c[1] * k * 0.080 * w
-        p.sheet(bag, 26, 18, "gatetower_sandbag", (0.6, 0.6), smooth=70)
+            crease = 0.006 * noise.noise(Vector((math.cos(b) * 2.2, a * 5.0, sd))) + 0.005 * noise.noise(Vector((math.cos(b) * 9, a * 3.0, sd + 7))) * abs(math.cos(b))
+            return -math.cos(b) * 0.245, c[0] * (k * 0.165 * w + crease), 0.080 + c[1] * (k * 0.078 * w + crease * 0.6 * (c[1] > 0))
+        p.sheet(bag, 26, 20, "gatetower_sandbag", (0.6, 0.6), smooth=70)
+        for s in (-1, 1):  # the sewn end: a flat gathered ear with a line of twine through it
+            def ear(u, v, s=s, sd=sd):
+                w = 0.075 + 0.045 * v
+                return s * (0.222 + 0.066 * v), (u - 0.5) * 2 * w, 0.078 - 0.020 * v * v + 0.007 * (0.4 + v) * math.sin(u * 19 + sd) + 0.012 * noise.noise(Vector((u * 3, v, sd)))
+            p.sheet(ear, 14, 3, "gatetower_sandbag", (0.24, 0.07), thickness=0.005, smooth=60)
+            p.tube([Vector(ear(k / 8, 0.45)) + Vector((0, 0, 0.006 if k % 2 else -0.002)) for k in range(9)], 0.0022, "jute", sides=4)
         place(p, first, Matrix.Translation((x, p.rng.uniform(-0.03, 0.03), 0.142 if up else 0.0)) @ Matrix.Rotation(math.radians(p.rng.uniform(-7, 7)), 4, "Z") @ Matrix.Rotation(math.radians(p.rng.uniform(-3, 3)), 4, "X"))

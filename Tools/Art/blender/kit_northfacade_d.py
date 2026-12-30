@@ -163,14 +163,16 @@ BAYS = {
     "stair": (0.90, lambda z: [hole(0.60, 0.90, "segment", 0.10, z=z)]),
     "blank": (None, lambda z: []),
 }
-# Losses start somewhere: under the end of a sill, at the edge of the bay where the next house's pipe runs, at the head of an opening.
+# Brick shows only where water did it. Plain bays have lost no more than flakes of paint; "_worn" is for the bay with the rain pipe at its left
+# edge, "_worn_b" for one with the pipe at its right edge or a leaking cornice above. Lay them by damp, never in a fixed rhythm.
+SILL_L, SILL_R = (-1.17, 0.10, 0.05, 0.705, -0.69, 0.69), (-0.15, 1.17, 0.05, 0.705, -0.69, 0.69)
 LOSS = {
-    "window": ([(-0.46, 0.56, 0.20, 0.24, (-1.17, 1.17, 0.05, 0.705, -0.69, 0.69))], [(0.52, 0.52, 0.36, 0.26, (-1.17, 1.17, 0.05, 0.705, -0.69, 0.69)), (-1.0, 2.55, 0.17, 0.42, (-1.185, 1.17, 0.1, 3.2))]),
-    "fan": ([(0.92, 0.75, 0.17, 0.36, (0.80, 1.185, 0.03, 2.4))], [(-0.98, 1.75, 0.17, 0.55, (-1.185, 1.17, 0.1, 3.2)), (-0.25, 0.36, 0.30, 0.16, (-1.17, 1.17, 0.05, 0.505, -0.69, 0.69))]),
-    "paired": ([(-0.55, 0.30, 0.28, 0.14, (-1.17, 1.17, 0.03, 0.455, -0.95, 0.95))], [(1.02, 2.75, 0.14, 0.40, (-1.17, 1.185, 0.1, 3.3))]),
-    "stair": ([(0.05, 0.62, 0.17, 0.30, (-1.17, 1.17, 0.05, 0.855, -0.37, 0.37))], [(-0.85, 2.2, 0.26, 0.62, (-1.185, 1.17, 0.05, 3.3)), (0.75, 0.5, 0.2, 0.17, (0.4, 1.17, 0.05, 0.8))]),
-    "tall": ([(-0.98, 0.42, 0.17, 0.36, (-1.185, 1.17, 0.02, 3.3))], [(1.0, 1.55, 0.15, 0.62, (-1.17, 1.185, 0.02, 3.3))]),
-    "blank": ([(-0.75, 0.55, 0.40, 0.42, (-1.185, 1.17, 0.02, 3.3))], [(0.55, 2.45, 0.48, 0.30, (-1.17, 1.17, 1.9, 3.2)), (-0.98, 1.35, 0.15, 0.50, (-1.185, 1.17, 0.02, 3.3))]),
+    "window": ([], [(-0.99, 2.25, 0.20, 0.80, (-1.185, -0.74, 1.05, 3.28)), (0.48, 0.50, 0.42, 0.27, SILL_R)], [(0.66, 2.90, 0.46, 0.27, (-0.10, 1.185, 2.56, 3.29))]),
+    "fan": ([], [(-1.00, 0.95, 0.20, 0.72, (-1.185, -0.76, 0.05, 2.7))], [(0.99, 2.10, 0.20, 0.78, (0.78, 1.185, 0.75, 3.28)), (-0.30, 0.33, 0.34, 0.17, (-1.17, 0.45, 0.04, 0.505, -0.69, 0.69))]),
+    "paired": ([], [(-1.02, 2.55, 0.16, 0.62, (-1.185, -0.86, 1.6, 3.29))], [(0.22, 0.24, 0.62, 0.17, (-0.75, 1.17, 0.03, 0.455, -0.95, 0.95))]),
+    "stair": ([], [(-0.84, 2.0, 0.30, 0.80, (-1.185, -0.46, 0.05, 3.25))], [(0.78, 1.05, 0.34, 0.62, (0.46, 1.185, 0.05, 2.35)), (-0.55, 2.95, 0.42, 0.22, (-1.17, 0.2, 2.62, 3.29))]),
+    "tall": ([], [(-1.00, 1.10, 0.19, 0.95, (-1.185, -0.80, 0.03, 3.0))], [(1.00, 2.45, 0.19, 0.62, (0.80, 1.185, 1.2, 3.29))]),
+    "blank": ([], [(-0.80, 0.75, 0.42, 0.62, (-1.185, 0.1, 0.02, 2.2)), (0.62, 2.75, 0.50, 0.30, (-0.1, 1.17, 2.3, 3.29))], [(0.45, 1.25, 0.60, 0.78, (-0.60, 1.185, 0.05, 2.7))]),
 }
 
 
@@ -181,7 +183,7 @@ def bay(p, name, worn):
     if sill:
         a = {"stair": 0.37, "paired": 0.95}.get(name, 0.69)
         sheds.append((-a, a, sill - 0.08, 1.1, 0.95))
-    losses, small = LOSS[name][worn], 9 if not worn else 26
+    losses, small = LOSS[name][worn], 13 if not worn else 28
     if name == "tall":                                        # the hole reaches the floor: a notch, not a hole
         q = holes[0]
         out = [(-1.2, 0.0), (q[0][0], 0.0), (q[0][0], q[1][1]), (q[2][0], q[1][1]), (q[2][0], 0.0), (1.2, 0.0), (1.2, WALL_H), (-1.2, WALL_H)]
@@ -191,16 +193,22 @@ def bay(p, name, worn):
 
 
 for _name, (_sill, _make) in BAYS.items():
-    for _worn in (0, 1):
-        @piece(f"kit.northfacade.wall_bay_240_{_name}" + ("_worn" if _worn else ""), replaces="none: wall panel", tile_x=240, tile_z=335, sill_cm=None if _sill is None else round(_sill * 100))
+    for _worn in (0, 1, 2):
+        @piece(f"kit.northfacade.wall_bay_240_{_name}" + ("", "_worn", "_worn_b")[_worn], replaces="none: wall panel", tile_x=240, tile_z=335, sill_cm=None if _sill is None else round(_sill * 100))
         def _(p, name=_name, worn=_worn):
             bay(p, name, worn)
 
 
-@piece("kit.northfacade.wall_bay_240_ground", replaces="none: wall panel that stands on the footpath", tile_x=240, tile_z=335)
-def _(p):
-    """A blind ground-floor bay with rising damp over its full width."""
-    wall(p, rect(-1.2, 1.2, 0.0, WALL_H), [], [(-0.55, 0.32, 0.30, 0.17), (0.85, 2.2, 0.30, 0.42, (-1.17, 1.185, 1.3, 3.3))], "wall_cream", damp=0.95, sheds=[(-1.35, 1.35, WALL_H - 0.02, 0.9, 0.6)], flakes=22)
+GROUND = {                                                    # tail: (height of the damp zone, losses)
+    "": (0.95, [(-0.98, 0.30, 0.20, 0.24, (-1.185, -0.62, 0.04, 0.62)), (0.86, 2.2, 0.28, 0.55, (0.45, 1.185, 1.3, 3.25))]),
+    "_b": (0.88, [(-0.92, 2.55, 0.26, 0.52, (-1.185, -0.45, 1.5, 3.29))]),
+    "_c": (1.06, [(0.90, 0.38, 0.27, 0.30, (0.52, 1.185, 0.04, 0.74))]),
+}
+for _tail, (_damp, _lost) in GROUND.items():
+    @piece("kit.northfacade.wall_bay_240_ground" + _tail, replaces="none: wall panel that stands on the footpath", tile_x=240, tile_z=335)
+    def _(p, damp=_damp, lost=_lost):
+        """A blind ground-floor bay with rising damp over its full width."""
+        wall(p, rect(-1.2, 1.2, 0.0, WALL_H), [], lost, "wall_cream", damp=damp, sheds=[(-1.35, 1.35, WALL_H - 0.02, 0.9, 0.6)], flakes=22)
 
 
 # ------------------------------------------------------------ the corner house: which opening goes where

@@ -442,8 +442,8 @@ def _(p):
 def _(p):
     """120 wide: three 15 cm risers, treads 30; the top landing is level with the ledge, cheeks at both sides."""
     for i, (y0, z) in enumerate(((-1.20, 0.15), (-0.90, 0.30), (-0.60, 0.45))):
-        y1 = 0.05 if i == 2 else y0 + 0.34
-        x = 0.6 - 0.004 * i
+        y1 = 0.05 if i == 2 else y0 + 0.312
+        x = 0.7165 if i == 2 else 0.6 - 0.004 * i              # the landing is as wide as the cheeks, so the door's threshold ends on it
         p.box((-x, y0 + 0.015, -0.12 + 0.002 * i), (x, y1, z - 0.034), "northfacade_dado", bevel=0.004, grain="x")
         nf.sweep(p, [(-x, 0), (x, 0)], [(-(y1 - y0), -0.036), (-0.012, -0.036), (0.0, -0.030), (0.003, -0.018), (-0.003, -0.006), (-0.018, 0.0), (-(y1 - y0), 0.002)], "floor_oxide", at=z, wear=0.0022, fade=False, smooth=50)
         nf.turn(p, p.objects[-1], Matrix.Translation((0, y0, 0)))
@@ -452,7 +452,7 @@ def _(p):
             if v.co.z > z - 0.012:
                 v.co.z -= 0.006 * math.exp(-(v.co.x / 0.28) ** 2)
     for s in (-1, 1):
-        p.extrude([(-0.60, -0.12), (-0.60, 0.448), (-0.66, 0.452), (-1.16, 0.205), (-1.22, 0.19), (-1.22, -0.12)], 0.115, "northfacade_dado", plane="yz", at=s * 0.6615 - 0.0575, bevel=0.012)
+        p.extrude([(-0.565, -0.12), (-0.565, 0.440), (-0.60, 0.440), (-0.66, 0.448), (-1.16, 0.205), (-1.22, 0.19), (-1.22, -0.12)], 0.115, "northfacade_dado", plane="yz", at=s * 0.6615 - 0.0575, bevel=0.012)
 
 
 # ------------------------------------------------------------ collapsible gate

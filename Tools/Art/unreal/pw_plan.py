@@ -2,6 +2,7 @@
 
 check_kit.py prints and checks these decisions; bake_kit.py carries out exactly the same ones. Plain Python 3, no packages.
 """
+import functools
 import hashlib
 import json
 import os
@@ -16,8 +17,11 @@ MAX_TEXTURE = 2048      # 13 scans are 4096: at 2 to 3 m a tile, 2048 is already
 
 SURFACE_SCALARS = {"UseMeshUV", "TileMetres", "TintAmount", "NormalStrength", "RoughnessBias", "WetResponse", "Streaks", "GroundSplash",
                    "MacroVariation"}
+WORN_SCALARS = {"LowWear", "LowWearBase", "LowWearSpan"}
 SCALARS = {
     "M_PW_Surface": SURFACE_SCALARS, "M_PW_SurfaceCoat": SURFACE_SCALARS | {"ClearCoat", "ClearCoatRoughness"},
+    "M_PW_SurfaceWorn": SURFACE_SCALARS | WORN_SCALARS, "M_PW_SurfaceWornCoat": SURFACE_SCALARS | WORN_SCALARS | {"ClearCoat", "ClearCoatRoughness"},
+    "M_PW_GlassClear": {"Dust", "Roughness", "Specular"},
     "M_PW_Plain": {"Roughness", "Metallic"}, "M_PW_PlainCoat": {"Roughness", "Metallic", "ClearCoat", "ClearCoatRoughness"},
     "M_PW_Emissive": {"Strength", "Roughness"}, "M_PW_Glass": {"Lit", "DayFill", "Roughness", "Specular"},
     "M_PW_Prop": {"WetResponse", "RoughnessBias"}, "M_PW_PropMasked": {"WetResponse", "RoughnessBias"},
@@ -27,6 +31,9 @@ BENT = ("corrugated_iron", "sheet_rusted")  # the wall frame turns in steps, so 
 COAT = (1.0, 0.12)  # strength and roughness for rows that only say "clearcoat"
 KNOWN_KEYS = {"id", "set", "tile_m", "kind", "tint", "scalars", "roughness", "metallic", "strength", "masked", "foliage", "two_sided",
               "treat", "clear_coat", "clear_coat_roughness", "see_through", "displace"}
+
+
+ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def read_json(path):
@@ -85,6 +92,27 @@ def surface_rows(art):
     return rows
 
 
+@functools.lru_cache(None)
+def slot_rules():
+    """(swaps, clear). swaps: family -> {slot: surface}, from "slots" in surfaces_<family>.json: that family's meshes show another surface in
+    the slot, so that a tram's varnished wood need not be a school desk's. clear: the surfaces one can see through."""
+    swaps = {}
+    for name in sorted(os.listdir(ART)):
+        if name.startswith("surfaces_") and name.endswith(".json"):
+            swaps[name[9:-5]] = read_json(os.path.join(ART, name)).get("slots", {})
+    rows = surface_rows(ART)
+    lost = sorted({s for swap in swaps.values() for pair in swap.items() for s in pair} - set(rows))
+    if lost:
+        raise RuntimeError(f"slots: no such surface {lost}")
+    return swaps, {i for i, r in rows.items() if r.get("see_through")}
+
+
+@functools.lru_cache(None)
+def own_colours():
+    """set -> mean linear colour under the tint mask, measured by pw_sets.py --measure."""
+    return read_json(os.path.join(ART, "unreal", "set_colours.json"))
+
+
 def box_surfaces(art):
     """The surfaces that the game puts on its own coloured boxes. They are always baked, all of them: PWArt::Surface leaves the flat paint
     on a box whose surface is missing, so a part of them would show textured and painted boxes side by side. check_kit.py compares this
@@ -108,7 +136,8 @@ def surface_plan(row, tex):
     if row.get("displace") or row.get("treat") == "displacement":
         notes.append("displacement is not built: the surface stays flat with its normal map")
     if kind == "surface":
-        master = "M_PW_SurfaceCoat" if coat else "M_PW_Surface"
+        worn = "LowWear" in row.get("scalars", {})
+        master = "M_PW_Surface" + ("Worn" if worn else "") + ("Coat" if coat else "")
         scalars["TileMetres"] = float(row["tile_m"])
         if row["file"] in MOVING or row["id"] in BENT:
             scalars["UseMeshUV"] = 1.0
@@ -116,6 +145,8 @@ def surface_plan(row, tex):
             mean = read_json(os.path.join(tex, f"T_{row['set']}.json"))["mean_linear"]
             vectors["TintNorm"] = [1.0 / max(c, 0.02) for c in mean]
             scalars["TintAmount"] = 1.0
+            if row["set"] in own_colours():
+                vectors["Own"] = own_colours()[row["set"]]
     elif kind == "plain":
         master = "M_PW_PlainCoat" if coat else "M_PW_Plain"
         scalars.update(Roughness=float(row["roughness"]), Metallic=float(row["metallic"]))
@@ -124,9 +155,7 @@ def surface_plan(row, tex):
         scalars.update({"Lit": 5.0} if master == "M_PW_Glass" else {"Strength": float(row.get("strength", 4))})
     elif kind == "glass":
         if row.get("see_through"):
-            master, tint = "M_PW_Plain", [0.010, 0.012, 0.012]
-            scalars.update(Roughness=0.06, Metallic=0.0)
-            notes.append("see-through glass is opaque dark glass, so that the mesh can use Nanite")
+            master = "M_PW_GlassClear"
         else:
             master = "M_PW_Glass"
             vectors["Pane"], tint = [c / max(tint) for c in tint], None
@@ -165,10 +194,12 @@ def manifest(fbx, family):
     """asset -> row. Only kit_*.json files are listings; placements beside them are not. If two listings name one asset, the newer file
     wins; check_kit compares the winner with the FBX file itself, so a wrong winner cannot pass."""
     folder, rows = os.path.join(fbx, family), {}
+    swap, clear = slot_rules()[0].get(family, {}), slot_rules()[1]
     names = [n for n in os.listdir(folder) if n.startswith("kit_") and n.endswith(".json")]
     for name in sorted(names, key=lambda n: (os.path.getmtime(os.path.join(folder, n)), n)):
         for row in read_json(os.path.join(folder, name)):
-            rows[row["asset"]] = row
+            surfaces = [swap.get(s, s) for s in row["slots"]]
+            rows[row["asset"]] = dict(row, surfaces=surfaces, clear=bool(clear & set(surfaces)))
     return rows
 
 
@@ -181,10 +212,17 @@ def asset_name(ident):
 
 
 def mesh_plan(row):
-    """Settings of one mesh. All masters are opaque or masked, so every piece can be Nanite; then no LODs are needed."""
+    """Settings of one mesh. Nanite draws opaque and masked surfaces, and then no LODs are needed. A mesh with see-through glass is drawn the
+    classic way with three LODs, because one translucent slot takes the whole mesh out of Nanite. Such a piece is also one that people
+    look into, so Lumen gets a finer distance field and more cards for its inside."""
     size = [b - a for a, b in zip(row["min_cm"], row["max_cm"])]
-    return dict(nanite=True, distance_field=0.0 if max(size) < SMALL_CM else 1.0, collision="none", lightmap=4,
-                slots=[f"{ROOT}/Surfaces/MI_{s}" for s in row["slots"]])
+    plan = dict(nanite=True, distance_field=0.0 if max(size) < SMALL_CM else 1.0, collision="none", lightmap=4,
+                slots=[f"{ROOT}/Surfaces/MI_{s}" for s in row["surfaces"]])
+    if row["clear"]:
+        plan.update(nanite=False, lods=[[1.0, 1.0], [0.45, 0.30], [0.12, 0.10]])
+        if max(size) >= SMALL_CM:
+            plan.update(distance_field=2.0, cards=32)
+    return plan
 
 
 def expected_bounds(row):

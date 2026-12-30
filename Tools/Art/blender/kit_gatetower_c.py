@@ -52,17 +52,17 @@ def flags(p, band, mends=False):
     """4 x 4 m of cast flags on sand, laid by hand: small lips; mends: a few newer flags and one broken across; 'band' adds a red row along the front edge."""
     n = 6
     a = 4.0 / n
-    lots = {"gatetower_paving": [], "gatetower_paving_red": [], CON_N: []}
+    lots = {"gatetower_paving": [], "gatetower_paving_red": [], CON_N: [], CON: []}
     for i in range(n):
         for k in range(n):
             x, y = -2 + a * i, -2 + a * k
-            h = 0.12 + p.rng.uniform(-0.004, 0.003)
-            m = "gatetower_paving_red" if band and k == 0 else CON_N if mends and p.rng.random() < 0.07 else "gatetower_paving"
+            h = 0.12 + p.rng.uniform(-0.006, 0.003)
+            m = "gatetower_paving_red" if band and k == 0 else CON_N if mends and p.rng.random() < 0.07 else CON if noise.noise(Vector((i * 3.7, k * 5.3, 2 + band + 2 * mends))) > 0.24 else "gatetower_paving"  # flags from two castings
             if mends and (i, k) == (3, 2):  # broken in three, the pieces have settled
                 for q, dz in (([(0.005, 0.005), (a - 0.005, 0.005), (a - 0.005, 0.22), (0.30, 0.31), (0.005, 0.18)], 0.0), ([(0.005, 0.19), (0.295, 0.32), (0.36, a - 0.005), (0.005, a - 0.005)], -0.012), ([(a - 0.005, 0.23), (a - 0.005, a - 0.005), (0.37, a - 0.005), (0.305, 0.325)], -0.006)):
                     prisms(p, m, [(Matrix.Translation((x, y, 0.02)), q, h - 0.02 + dz)], 0.004)
                 continue
-            lots[m].append(((x + 0.005, y + 0.005, 0.02), (x + a - 0.005, y + a - 0.005, h)))
+            lots[m].append(((x + 0.007, y + 0.007, 0.02), (x + a - 0.007, y + a - 0.007, h)))
     for m, v in lots.items():
         if v:
             cubes(p, m, v, 0.006, 2)

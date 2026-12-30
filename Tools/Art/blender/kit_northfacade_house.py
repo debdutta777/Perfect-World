@@ -3,6 +3,7 @@
   blender -b -t 2 --factory-startup --python kit_northfacade_house.py -- build  <scene.blend> <placements.json> <piece cache.blend> [pieces to model again]
       (stops after 80 seconds with the pieces so far in the cache and prints MORE; run it again until it prints HOUSE)
   blender -b -t 2 --factory-startup --python kit_northfacade_house.py -- render <scene.blend> <textures> <out prefix> eye,far,close [samples]
+      (the view name "file" also saves <out prefix>.blend with its pictures packed, for a person to open)
 
 The placement list is what a game-side layout would hold: piece id, position in metres, yaw in degrees, scale. Rows marked "context" are
 neighbours and street dressing for the pictures only."""
@@ -115,18 +116,20 @@ RAIL = dict(balcony_plain_slab=(-0.955, 0.998), balcony_cast_iron=(-0.945, 1.0),
 COUNT = [0]
 
 
-def terrace(x0, y0, yaw, z0, rows, skin, ground, top="cornice_chajja_200", parapet=None, trim=None, side=False):
+def terrace(x0, y0, yaw, z0, rows, skin, ground, top="cornice_chajja_200", parapet=None, trim=None, wet="l"):
     """A stand-in house for the pictures: bays run along +X of its own frame from the left end; rows go from the first floor up.
+    The rain pipe is at the end `wet`; the bays beside it, and some under the cornice, are the ones that lost their plaster.
     Variants are dealt out in turn, so that no two neighbours in a row are alike."""
     turn = Matrix.Translation((x0, y0, 0)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
     n, rng = len(rows[0]), random.Random(int(abs(x0) * 100) + len(rows))
+    dice, by_pipe = random.Random(int(abs(x0) * 77 + abs(y0) * 31)), 0 if wet == "l" else len(rows[0]) - 1
 
     def at(pid, x, y, z, **more):
         v = turn @ Vector((x, y, z))
         put(pid, v.x, v.y, v.z, yaw=yaw, context=True, trim=trim, **more)
     for i in range(n):
         x = 1.2 + 2.4 * i
-        at("wall_bay_240_ground", x, 0, z0 - 3.35, skin=skin)
+        at("wall_bay_240_ground" + dice.choice(("_b", "_c") if i == by_pipe else ("", "_b", "_c", "_c")), x, 0, z0 - 3.35, skin=skin)
         kind = ground[i % len(ground)]
         at("kit.facade." + kind, x, 0, 0.05)
         if kind.startswith("shutter"):
@@ -135,7 +138,12 @@ def terrace(x0, y0, yaw, z0, rows, skin, ground, top="cornice_chajja_200", parap
             name, z = row[i], z0 + 3.35 * j
             COUNT[0] += 1
             c = COUNT[0]
-            at("wall_bay_240_" + (name if name not in ("slide", "brick") else "window") + ("_worn" if c % 3 == 0 else ""), x, 0, z, skin=skin)
+            luck = dice.random()
+            if i == by_pipe:
+                hurt = ("_worn" if wet == "l" else "_worn_b") if luck < 0.72 else ""
+            else:
+                hurt = dice.choice(("_worn", "_worn_b")) if luck < (0.30 if j == len(rows) - 1 else 0.12) else ""
+            at("wall_bay_240_" + (name if name not in ("slide", "brick") else "window") + hurt, x, 0, z, skin=skin)
             at(MIX[name][(c + j) % len(MIX[name])] if name in MIX else FITS[name][0], x, 0, z + FITS[name][1])
             if name == "slide" and c % 2:
                 at("grille_pot", x + rng.uniform(-0.5, 0.5), -0.055, z + 0.801)
@@ -154,6 +162,10 @@ def terrace(x0, y0, yaw, z0, rows, skin, ground, top="cornice_chajja_200", parap
         at(top + broken, x, 0, head, scale=(1.2, 1, 1))
         if parapet:
             at(parapet + (broken if "balustrade" in parapet else ""), x, 0, head + (0.45 if "dentil" in top else 0.5 if "bracket" in top else 0.2), scale=(1.2, 1, 1))
+    px, lengths = 0.045 if wet == "l" else 2.4 * n - 0.045, round((head - 0.75) / 3)
+    at("kit.facade.drain_pipe_foot", px, 0, 0)
+    for k in range(lengths):
+        at("kit.facade.drain_pipe_300", px, 0, 0.75 + k * (head - 0.75) / lengths, scale=(1, 1, (head - 0.75) / lengths / 3))
     BLOCKS.append((turn, 2.4 * n, z0 + 3.35 * len(rows)))
 
 
@@ -164,12 +176,12 @@ def neighbours():
     terrace(-21.76, 0.0, 0, 3.5, [["slide", "tall", "fan"], ["fan", "tall", "stair"], ["window", "slide", "slide"]], "northfacade_lime_blue", ["shutter_closed_a", "shutter_half_open", "house_door_double"], "cornice_dentil_200", "parapet_balustrade_200", white)
     terrace(-31.4, 0.15, 0, 3.4, [["fan", "slide", "tall", "window"], ["brick", "slide", "tall", "fan"]], "northfacade_lime_cream", ["shutter_closed_b", "house_door_single"], "cornice_bracketed_200", trim=ochre)
     d = Matrix.Rotation(math.radians(TURN), 4, "Z") @ Vector((SIDE + 0.05, 0.05, 0))                                  # beyond the house on the side street
-    terrace(d.x, d.y, TURN, 3.6, [["fan", "tall", "window"], ["slide", "tall", "fan"]], "northfacade_lime_cream", ["shutter_closed_a", "house_door_double", "shutter_closed_b"], "cornice_chajja_200", None, ochre)
-    terrace(-9.6, 19.5, 0, 3.5, [["tall", "fan", "slide", "tall"], ["tall", "paired", "slide", "stair"], ["slide", "tall", "window", "fan"]], "northfacade_lime_green", ["shutter_closed_a", "house_door_double"], "cornice_dentil_200", "parapet_pierced_200", white)
+    terrace(d.x, d.y, TURN, 3.6, [["fan", "tall", "window"], ["slide", "tall", "fan"]], "northfacade_lime_cream", ["shutter_closed_a", "house_door_double", "shutter_closed_b"], "cornice_chajja_200", None, ochre, wet="r")
+    terrace(-9.6, 19.5, 0, 3.5, [["tall", "fan", "slide", "tall"], ["tall", "paired", "slide", "stair"], ["slide", "tall", "window", "fan"]], "northfacade_lime_green", ["shutter_closed_a", "house_door_double"], "cornice_dentil_200", "parapet_pierced_200", white, wet="r")
     terrace(5.60, 15.2, -90, 3.6, [["fan", "tall", "slide"], ["slide", "tall", "stair"]], "northfacade_lime_rose", ["shutter_closed_b", "house_door_double"], "cornice_bracketed_200", "parapet_balustrade_200")
-    terrace(5.60, 7.75, -90, 3.65, [["slide", "tall", "stair"], ["window", "fan", "slide"]], "northfacade_lime_ochre", ["shutter_closed_b", "house_door_single"], "cornice_chajja_200", None, white)
-    terrace(5.62, 0.30, 0, 3.65, [["window", "tall", "fan"], ["fan", "slide", "tall"]], "northfacade_lime_ochre", ["shutter_closed_a", "house_door_double"], "cornice_chajja_200", None, white)
-    terrace(12.95, 0.2, 0, 3.5, [["slide", "tall", "fan", "tall"], ["fan", "tall", "slide", "brick"], ["fan", "stair", "slide", "tall"]], "northfacade_lime_rose", ["shutter_closed_a", "house_door_single"], "cornice_dentil_200", None, ochre)
+    terrace(5.60, 7.75, -90, 3.65, [["slide", "tall", "stair"], ["window", "fan", "slide"]], "northfacade_lime_bare", ["shutter_closed_b", "house_door_single"], "cornice_chajja_200", None, white)
+    terrace(5.62, 0.30, 0, 3.65, [["window", "tall", "fan"], ["fan", "slide", "tall"]], "northfacade_lime_bare", ["shutter_closed_a", "house_door_double"], "cornice_chajja_200", None, white, wet="r")
+    terrace(12.95, 0.2, 0, 3.5, [["slide", "tall", "fan", "tall"], ["fan", "tall", "slide", "brick"], ["fan", "stair", "slide", "tall"]], "northfacade_lime_rose", ["shutter_closed_a", "house_door_single"], "cornice_dentil_200", None, ochre, wet="r")
     c = dict(context=True)
     put("scaffold_bay_240", 9.35, 0.05, 0.0, side=True, **c)
     put("scaffold_bay_240", 9.35, 0.05, 3.6, side=True, **c)
@@ -205,6 +217,8 @@ def ground_and_wires():
     for turn, width, height in BLOCKS:                        # bodies behind the stand-in fronts, hollow just behind the windows
         for lo, hi in (((0.02, 0.29, 0.0), (0.22, 6.0, height)), ((width - 0.22, 0.29, 0.0), (width - 0.02, 6.0, height)), ((0.22, 1.10, 0.0), (width - 0.22, 6.0, height)), ((0.22, 0.29, height - 0.15), (width - 0.22, 1.10, height)), ((0.0, 0.01, -0.2), (width, 0.35, 0.26))):
             p.box(lo, hi, "brick", bevel=0.0).data.transform(turn)
+        p.box((0.0, 0.06, height), (width, 6.02, height + 0.10), "concrete_stained", bevel=0.01, grain="x").data.transform(turn)
+        p.box((0.01, 5.80, height + 0.10), (width - 0.01, 6.0, height + 0.85), "brick", bevel=0.01, grain="x").data.transform(turn)
     return p.join()
 
 
@@ -279,6 +293,7 @@ VIEWS = {                                                     # camera, target, 
     "arcade": ((-2.6, -5.4, 1.60), (-4.6, 0.6, 2.35), 24.0),
     "close": ((1.0, -2.9, 1.60), (-1.55, 0.0, 1.95), 26.0),
     "side": ((4.9, -0.6, 1.60), (0.0, 2.7, 3.6), 18.0),
+    "file": ((9.0, -13.5, 1.75), (-2.9, 1.0, 6.1), 25.0),
     "far": ((21.0, -31.0, 1.60), (-2.6, 1.0, 7.0), 42.0),
     "roof": ((7.5, -10.5, 20.0), (-2.9, 2.0, 13.4), 34.0),
     "up": ((-0.2, -3.6, 1.60), (-3.3, 0.0, 7.6), 24.0),
@@ -347,6 +362,23 @@ def weather(rows):
 TEXTURES = [""]
 
 
+def view_file(sc, path):
+    """Saves the painted scene as one file that carries its pictures, already looking at the house in full colour."""
+    for im in bpy.data.images:
+        if im.source == "FILE" and im.size[0]:
+            im.pack()
+    cam = sc.camera
+    for screen in bpy.data.screens:
+        for space in [s for a in screen.areas for s in a.spaces if s.type == "VIEW_3D"]:
+            space.shading.type, space.clip_end = "MATERIAL", 2000
+            space.shading.use_scene_lights = space.shading.use_scene_world = True
+            r = space.region_3d
+            r.view_perspective, r.view_rotation, r.view_location, r.view_distance = "PERSP", cam.rotation_euler.to_quaternion(), VIEWS["file"][1], (Vector(VIEWS["file"][1]) - Vector(VIEWS["file"][0])).length
+    bpy.ops.wm.save_as_mainfile(filepath=path + ".new.blend", compress=True, copy=True)
+    os.replace(path + ".new.blend", path)
+    print("VIEWFILE", path, os.path.getsize(path) // 1000000, "MB", flush=True)
+
+
 def render(blend, textures, prefix, views, samples):
     bpy.ops.wm.open_mainfile(filepath=blend)
     with open(os.path.join(HERE, "build_kit.py"), encoding="utf-8") as f:
@@ -412,6 +444,9 @@ def render(blend, textures, prefix, views, samples):
         portrait = name in ("eye", "up", "side", "hero")
         sc.render.resolution_x, sc.render.resolution_y = (1200, 1500) if portrait else (1700, 1100)
         sc.render.filepath = f"{prefix}{name}.png"
+        if name == "file":                                    # the openable copy: <prefix>.blend and <prefix>.png
+            sc.render.filepath = prefix + ".png"
+            view_file(sc, prefix + ".blend")
         bpy.ops.render.render(write_still=True)
         print("VIEW", sc.render.filepath, flush=True)
 

@@ -47,9 +47,9 @@ def import_mesh(path, row):
     mesh = EAL.load_asset(asset) if EAL.does_asset_exist(asset) else None
     if not isinstance(mesh, unreal.StaticMesh):
         return [f"{stem}: the import produced {type(mesh).__name__}"]
-    problems, slots = [], []
+    problems, slots, shown = [], [], dict(zip(row["slots"], wanted["slots"]))
     for entry in mesh.get_editor_property("static_materials"):
-        surface = f"{plan.ROOT}/Surfaces/MI_{entry.get_editor_property('material_slot_name')}"
+        surface = shown[str(entry.get_editor_property("material_slot_name"))]
         if EAL.does_asset_exist(surface):
             entry.set_editor_property("material_interface", EAL.load_asset(surface))
         else:
@@ -62,9 +62,20 @@ def import_mesh(path, row):
     if body is not None:  # no shapes, and no triangle collision cooked: the game's boxes stay the only collision
         body.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX, notify_mode=QUIET)
         body.set_editor_property("never_needs_cooked_collision_data", True, notify_mode=QUIET)
+    if wanted.get("cards"):
+        tools = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        build = tools.get_lod_build_settings(mesh, 0)
+        build.set_editor_property("max_lumen_mesh_cards", wanted["cards"])
+        tools.set_lod_build_settings(mesh, 0, build)
     nanite = mesh.get_editor_property("nanite_settings").copy()  # the property itself is a live reference: an edit would rebuild
     nanite.set_editor_property("enabled", wanted["nanite"])
     mesh.set_editor_property("nanite_settings", nanite, notify_mode=LOUD)
+    if wanted.get("lods"):
+        steps = [unreal.StaticMeshReductionSettings(percent_triangles=share, screen_size=screen) for share, screen in wanted["lods"]]
+        options = unreal.StaticMeshReductionOptions(auto_compute_lod_screen_size=False, reduction_settings=steps)
+        made = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).set_lods(mesh, options)
+        if made != len(steps):
+            problems.append(f"{stem}: {made} LODs were made, {len(steps)} are wanted")
     problems += check_mesh(mesh, path, row)[1]
     pm.save(mesh)
     return problems
@@ -78,10 +89,11 @@ def check_mesh(mesh, path, row):
     source = mesh.get_editor_property("asset_import_data")
     if not isinstance(source, unreal.FbxStaticMeshImportData):
         problems.append(f"{stem}: imported by {type(source).__name__}, not by the FBX importer")
+    shown = {slot: name.rsplit("/", 1)[1] for slot, name in zip(row["slots"], wanted["slots"])}
     for entry in mesh.get_editor_property("static_materials"):
         slot, material = str(entry.get_editor_property("material_slot_name")), entry.get_editor_property("material_interface")
         slots.append(slot)
-        if material is None or material.get_name() != f"MI_{slot}":
+        if material is None or material.get_name() != shown.get(slot):
             problems.append(f"{stem}: slot {slot} shows {material.get_name() if material else 'nothing'}")
     if slots not in (row["slots"], used):
         problems.append(f"{stem}: slots {slots} differ from {used}")
@@ -92,6 +104,8 @@ def check_mesh(mesh, path, row):
     nanite = mesh.get_num_nanite_triangles()
     if wanted["nanite"] and not (mesh.has_valid_nanite_data() and 0.9 * row["tris"] <= nanite <= 1.01 * row["tris"]):
         problems.append(f"{stem}: Nanite has {nanite} triangles, Blender wrote {row['tris']}")
+    if not wanted["nanite"] and (nanite or not 0.9 * row["tris"] <= mesh.get_num_triangles(0) <= 1.01 * row["tris"] or mesh.get_num_lods() != len(wanted["lods"])):
+        problems.append(f"{stem}: {mesh.get_num_triangles(0)} triangles, {nanite} in Nanite and {mesh.get_num_lods()} LODs; {row['tris']}, 0 and {len(wanted['lods'])} are wanted")
     body = mesh.get_editor_property("body_setup")
     if body is not None and body.get_editor_property("collision_trace_flag") != unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX:
         problems.append(f"{stem}: triangle collision is still on")
