@@ -1054,7 +1054,7 @@ target_include_directories(PerfectWorldP406BExaminationTests PRIVATE Source/Perf
 target_link_libraries(PerfectWorldP406BExaminationTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldP406BExaminationTests COMMAND PerfectWorldP406BExaminationTests ${CMAKE_SOURCE_DIR}/Data/Content)
 
-# SP-2: the portable life timeline (2043 frozen, 2044 provisional). Nothing else reads it yet; no save/hash format change.
+# SP-2: the portable life timeline (2043 frozen, 2044 as the owner confirmed). Nothing else reads it yet; no save/hash format change.
 target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/LifeTimeline.cpp)
 add_executable(PerfectWorldLifeTimelineTests Tests/LifeTimelineTests.cpp)
 target_link_libraries(PerfectWorldLifeTimelineTests PRIVATE PerfectWorldCore)

@@ -6,6 +6,7 @@
 #include "SaveSlotSummary.h"
 #include "WorldExamSittings.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <iostream>
@@ -75,8 +76,6 @@ void SP2Records()
     SP2Check(all.size() == 2 && all[0].Id == LifeTimelineUnified2043Id && all[1].Id == LifeTimelineUnified2044Id, "both records");
     SP2Check(FindLifeTimeline(LifeTimelineUnified2043Id) == &all[0] && FindLifeTimeline(LifeTimelineUnified2044Id) == &all[1],
              "each record is found by its ID");
-    SP2Check(!all[0].Provisional, "2043 is settled for ever");
-    SP2Check(all[1].Provisional, "2044 is provisional until D1 is answered");
 
     SP2Check(LifeTimelineForWorldSave(std::nullopt) == &all[0], "a save without a timeline lives in 2043");
     SP2Check(LifeTimelineForWorldSave(LifeTimelineUnified2043Id) == &all[0], "a save may name 2043");

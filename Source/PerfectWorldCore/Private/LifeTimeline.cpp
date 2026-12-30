@@ -13,7 +13,6 @@ constexpr std::array<LifeTimeline, 2> SP2Timelines{{
     // FROZEN. Every existing world save lives by these dates, and its save rules check them exactly.
     {
         .Id = LifeTimelineUnified2043Id,
-        .Provisional = false,
         .FirstYear = 2043,
         .AwakensEveryYear = false,
         .AwakeningMonth = 1,
@@ -25,12 +24,11 @@ constexpr std::array<LifeTimeline, 2> SP2Timelines{{
         .ExaminationAgeLimit = 20,
         .RegisterAge = 0,
     },
-    // PROVISIONAL until the owner answers D1. This is the only place that holds the 2044 dates; when they are settled,
-    // change them here and in Tests/LifeTimelineTests.cpp, then clear Provisional. After a save has named this timeline
-    // the record is as frozen as the one above.
+    // Confirmed by the owner (D1): Awakening 10 June 2044, examination 20 June 2044. This is the only place that holds the
+    // 2044 dates; a change is made here and in Tests/LifeTimelineTests.cpp. No save names this timeline yet. After the first
+    // one has (SP-11), the record is as frozen as the one above.
     {
         .Id = LifeTimelineUnified2044Id,
-        .Provisional = true,
         .FirstYear = 2044,
         .AwakensEveryYear = true,
         .AwakeningMonth = 6,

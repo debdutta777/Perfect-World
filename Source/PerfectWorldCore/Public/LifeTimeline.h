@@ -23,8 +23,8 @@ namespace PerfectWorld
  *   timeline.unified_2043  Awakening Fri 23 Jan 2043 09:00, examination Mon 2 Feb 2043 06:00 and then each 2 February, no
  *                          register rule. Every world save written so far, for ever. Its values may never change.
  *   timeline.unified_2044  Awakening on the second Friday of June 09:00 (first 10 June 2044), examination ten days later
- *                          at 06:00, register of everyone 18 by 2 June. PROVISIONAL until the owner answers D1
- *                          (Docs/STORY_POWERS_ORDERS.md section 2). All its numbers stand in one table, in LifeTimeline.cpp.
+ *                          at 06:00, register of everyone 18 by 2 June. The owner has confirmed 10 and 20 June 2044 (D1,
+ *                          Docs/STORY_POWERS_ORDERS.md section 2). All its numbers stand in one table, in LifeTimeline.cpp.
  *
  * Nothing in the game asks this file yet: SP-10 moves the rules over, SP-11 saves the ID, SP-17 gives it to new lives.
  * Until then every life, a new one included, runs on the 2043 constants in AwakeningInputs.h, CountdownContent.cpp and
@@ -38,8 +38,6 @@ inline constexpr std::string_view LifeTimelineUnified2044Id = "timeline.unified_
 struct LifeTimeline
 {
     std::string_view Id;
-    /** The dates still wait for an owner decision and may move. Never true for a timeline that any save has used. */
-    bool Provisional = false;
 
     /** The year of the first Awakening and of sitting 0. */
     std::int32_t FirstYear = 0;
