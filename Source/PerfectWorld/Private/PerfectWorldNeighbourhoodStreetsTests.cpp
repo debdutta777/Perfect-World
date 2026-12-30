@@ -10,6 +10,7 @@
 //  - Sealed: nothing in the overlay is a bare gap in a frontage line (every street edge is a building, hoarding, plan lot or boundary).
 
 #include "PerfectWorldNeighbourhoodStreetsTestSupport.h"
+#include "PerfectWorldNeighbourhoodText.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && !UE_BUILD_SHIPPING
 
