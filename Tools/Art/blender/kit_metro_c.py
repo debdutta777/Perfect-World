@@ -230,7 +230,7 @@ def _(p):
     for x in (-2.0, 0.0, 2.0):
         K.many([((x - 0.015, WALL_Y - 0.12, 4.46), (x + 0.015, WALL_Y, 4.50)), ((x - 0.004, WALL_Y - 0.225, 4.55), (x + 0.004, WALL_Y - 0.215, 5.31))], UNDER, 0.002)
     K.bx((-3, -1.47, 5.30), (3, WALL_Y + 0.12, 5.42), "metro_soffit", 0)
-    K.bx((-3, -1.10, 4.86), (3, -0.20, 5.16), "metro_soffit", 0.006)
+    K.bx((-3, -1.10, 4.86), (3, -0.20, 5.16), UNDER, 0.006)
     for x in (-1.5, 1.5):
         K.bx((x - 0.02, -1.14, 4.835), (x + 0.02, -0.16, 5.18), UNDER, 0.003)
         K.many([((x - 0.006, y - 0.006, 5.17), (x + 0.006, y + 0.006, 5.31)) for y in (-1.12, -0.18)], UNDER, 0)
@@ -253,12 +253,13 @@ def tunnel(K, x0, x1):
     """Segment rings of 1.2 m with joints, bolt pockets, a side walkway, cables and one lamp."""
     n = round((x1 - x0) / 1.2)
     seg = 6
+    K.loft([path3(ring(0, RING_Z, RING_R + 0.045, 60), "x", x) for x in (x0, x1)], "metro_soffit", ("to", np.array([(x0 + x1) / 2, 0, RING_Z])))      # packing behind the joints
+    f = lambda u, v: np.stack([u, RING_R * np.cos(v / RING_R), RING_Z + RING_R * np.sin(v / RING_R)], 1)      # v in metres along the ring
     for i in range(n):
         a0, twist = x0 + 1.2 * i, 0.0 if i % 2 else 30.0
         for k in range(seg):
             t0, t1 = twist + 60 * k + 0.13, twist + 60 * (k + 1) - 0.13
-            f = lambda u, v: np.stack([u, RING_R * np.cos(np.radians(v * 100)), RING_Z + RING_R * np.sin(np.radians(v * 100))], 1)
-            K.skin(f, (a0, a0 + 1.2), (t0 / 100, t1 / 100), CONCRETE, lambda P: np.stack([np.zeros(len(P)), -P[:, 1], RING_Z - P[:, 2]], 1), du=1.3, dv=0.075, fold=0.05, r=0.006, gap=0.002)
+            K.skin(f, (a0, a0 + 1.2), (math.radians(t0) * RING_R, math.radians(t1) * RING_R), CONCRETE, lambda P: np.stack([np.zeros(len(P)), -P[:, 1], RING_Z - P[:, 2]], 1), du=1.3, dv=0.30, fold=0.05, r=0.006, gap=0.002)
             for t in (t0 + 7, t1 - 7, (t0 + t1) / 2):
                 r = math.radians(t)
                 n_ = np.array([0, -math.cos(r), -math.sin(r)])
@@ -309,7 +310,7 @@ def _(p):
     """The wall where the station box ends: a round mouth with a stone lining, a signal and a blank marker board."""
     K = Kit(p)
     c = ring(0, RING_Z, RING_R + 0.02, 64)
-    lo, hi = 2.75, 3.20
+    lo = hi = 3.0      # the same on both sides: the piece is turned round at the far end
     K.prism(np.array([(-lo, BED - 0.80), (hi, BED - 0.80), (hi, 5.42), (-lo, 5.42)]), "x", 0.0, 0.25, CONCRETE, [c], c=0.01)
     a = np.radians(np.linspace(-62, 242, 60))
     K.sweep(np.stack([np.zeros(60), (RING_R + 0.10) * np.cos(a), RING_Z + (RING_R + 0.10) * np.sin(a)], 1), fillet([(-0.10, -0.02), (0.10, -0.02), (0.10, 0.045), (-0.10, 0.045)], 0.012, 2), GRANITE, (-1, 0, 0))
@@ -318,6 +319,7 @@ def _(p):
     for z, mat in ((1.80, "metro_lamp_tail"), (1.50, "metro_lamp_off")):
         K.lathe([(0, 0.004), (0.060, 0.003), (0.075, 0.0), (0, 0.0)], mat, (-0.301, 1.73, z), (-1, 0, 0), 24)
         K.lathe([(0.076, 0.0), (0.084, 0.0), (0.090, 0.12), (0.086, 0.12), (0.076, 0.0)], MASK, (-0.300, 1.73, z), (-1, 0, 0.0), 24)
+    K.many([((-0.06, y, 0.22), (0.34, y + 0.46, 0.84)) for y in (1.76, -2.22)], UNDER, 0.008)      # the wall cables end in this box
     K.bx((-0.022, -2.55, 2.90), (0.0, -2.05, 3.20), SIGN, 0.002)
     finish(K)
 

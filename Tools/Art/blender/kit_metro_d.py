@@ -327,7 +327,8 @@ def _(p):
             u = np.cross(n, (1.0, 0, 0))
             t = np.arange(8) * math.pi / 4
             ringp = a + n * 0.0006 + 0.0062 * (np.cos(t)[:, None] * np.array([1.0, 0, 0]) + np.sin(t)[:, None] * u)
-            K.shell(ringp, [list(range(8))], MASK, None, n)
+            K.shell(ringp, [list(range(8))], RUBBER, None, n)
+            K.shell(ringp - n * 0.0037, [list(range(8))[::-1]], RUBBER, None, -n)      # the same hole seen from behind
     K.bx((-0.05, -0.12, 0.392), (0.05, 0.10, 0.420), UNDER, 0.004)
     K.spread(m, [at((k - 1.5) * 0.585) for k in range(4)])
     K.prism(rrect(-0.06, 0.02, 0.325, 0.395, 0.010, 3), "x", -1.16, 1.16, UNDER, c=0.004)

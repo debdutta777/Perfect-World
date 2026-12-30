@@ -9,12 +9,12 @@
   {"id": "practice_rust", "set": "scan_rusty_metal_02", "tile_m": 1.0, "tint": [104, 70, 50], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "practice_polish", "kind": "plain", "tint": [172, 168, 160], "roughness": 0.30, "metallic": 1.0},
   {"id": "practice_brass", "kind": "plain", "tint": [150, 122, 76], "roughness": 0.42, "metallic": 1.0},
-  {"id": "practice_bamboo", "set": "scan_oak_veneer_01", "tile_m": 0.6, "tint": [178, 142, 86], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.05}},
-  {"id": "practice_canvas", "set": "scan_rough_linen", "tile_m": 0.30, "tint": [142, 128, 100], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
-  {"id": "practice_canvas_red", "set": "scan_rough_linen", "tile_m": 0.30, "tint": [138, 52, 40], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "practice_bamboo", "set": "scan_oak_veneer_01", "tile_m": 0.6, "tint": [248, 240, 208], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "practice_canvas", "set": "scan_rough_linen", "tile_m": 0.30, "tint": [234, 188, 126], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "practice_canvas_red", "set": "scan_rough_linen", "tile_m": 0.30, "tint": [198, 62, 36], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "practice_rope", "set": "cotton_weave", "tile_m": 0.10, "tint": [168, 144, 102], "scalars": {"UseMeshUV": 1.0}},
   {"id": "practice_leather", "kind": "plain", "tint": [84, 56, 38], "roughness": 0.58, "metallic": 0.0},
-  {"id": "practice_glow", "kind": "emissive", "tint": [255, 196, 112], "strength": 7},
+  {"id": "practice_glow", "kind": "emissive", "tint": [255, 168, 74], "strength": 2.6},
   {"id": "practice_lens", "kind": "glass", "tint": [226, 238, 240]},
   {"id": "practice_lamp_core", "kind": "emissive", "tint": [255, 226, 176], "strength": 14}
  ]

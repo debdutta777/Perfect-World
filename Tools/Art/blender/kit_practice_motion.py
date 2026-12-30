@@ -316,7 +316,7 @@ def ram_recover(t):
         if n.startswith("elbow"):                                              # folded on the way back, so the fist clears the floor
             pose[n] = (pose[n][0] - 150 * e * (1 - e), *pose[n][1:])
         if n.startswith("shoulder"):                                           # and wide of the hips
-            pose[n] = (pose[n][0], pose[n][1] + (-120 if n[-1] == "l" else 60) * e * (1 - e), pose[n][2])
+            pose[n] = (pose[n][0], pose[n][1] + (-175 if n[-1] == "l" else 60) * e * (1 - e), pose[n][2])
     for n in ("hip_l", "knee_l", "ankle_l", "hip_r", "knee_r", "ankle_r"):
         pose[n] = m[n]
     return pose, [q for q in g if q[0].startswith("leg")]
@@ -382,22 +382,22 @@ def roller_brake(t):
     u = min(t, BRAKE_TIME)
     way = BRAKE_FROM * (u - u * u / 2 / BRAKE_TIME)
     k = track(t, [(0, 0.0), (0.14, 1.0), (1.00, 1.0), (1.40, 0.35)])
-    p = roller(turn_of(way), 0.004 * k * shake(t, 15), 5 * k * (1 - t / 1.4) + 0.8 * k * shake(t, 11, 1.5), 14 + 20 * k * (1 - t / 1.6), k, track(t, [(0, 10.0), (0.35, 26.0), (0.90, -12.0), (1.40, -6.0)]), track(t, [(0, 14.0), (0.42, 19.0), (1.00, -20.0), (1.40, -8.0)]))
+    p = roller(turn_of(way), 0.004 * k * shake(t, 15), 5 * k * (1 - t / 1.4) + 0.8 * k * shake(t, 11, 1.5), 14 + 20 * k * (1 - t / 1.6), k, track(t, [(0, 10.0), (0.35, 18.0), (0.90, -12.0), (1.40, -6.0)]), track(t, [(0, 14.0), (0.42, 17.0), (1.00, -20.0), (1.40, -8.0)]))
     return p, []
 
 
 def roller_blinded(t):
     """1.50 s. The lens lamp's beam: it brakes short, rears its tail before itself and swings it about."""
     k = track(t, [(0, 0.0), (0.20, 1.0), (1.15, 1.0), (1.50, 0.0)])
-    p = roller(turn_of(0.30 * ease(t / 0.35) - 0.42 * ease((t - 0.35) / 0.7)), 0.0, 6 * k * math.exp(-2 * t) - 2 * k, 30 * k, 0.35 + 0.35 * k, -6 + 20 * k + 6 * k * shake(t, 2.0), -8 + 28 * k + 10 * k * shake(t, 2.4), 1.5 * k * shake(t, 1.6), 24 * k * shake(t, 1.35))
+    p = roller(turn_of(0.30 * ease(t / 0.35) - 0.42 * ease((t - 0.35) / 0.7)), 0.0, 6 * k * math.exp(-2 * t) - 2 * k, 30 * k, 0.35 + 0.35 * k, -6 + 18 * k + 5 * k * shake(t, 2.0), -8 + 22 * k + 8 * k * shake(t, 2.4), 1.5 * k * shake(t, 1.6), 24 * k * shake(t, 1.35))
     return p, []
 
 
 def roller_wedged(t):
     """1.60 s. The drum meets the wedge: the frame pitches over it, falls back and the drum cannot turn. The longest opening."""
     k = track(t, [(0, 0.0), (0.16, 1.0), (0.46, 0.0)])
-    p = roller(turn_of(track(t, [(0, 0.0), (0.12, 0.16), (0.40, 0.0), (0.80, 0.03), (1.2, 0.0)])), 0.10 * k, 9 * k + 2.0 * shake(t, 5, 5, 0.46), 14 * k + 8 * abs(shake(t, 6, 3, 0.46)), 0.5 * ease((t - 0.3) / 0.4), track(t, [(0, 10.0), (0.20, 30.0), (0.60, -16.0), (1.1, -4.0), (1.60, -6.0)]),
-               track(t, [(0, 14.0), (0.26, 26.0), (0.70, -24.0), (1.60, -8.0)]), 0, 8 * shake(t, 2, 1.5, 0.3))
+    p = roller(turn_of(track(t, [(0, 0.0), (0.12, 0.16), (0.40, 0.0), (0.80, 0.03), (1.2, 0.0)])), 0.10 * k, 9 * k + 2.0 * shake(t, 5, 5, 0.46), 14 * k + 8 * abs(shake(t, 6, 3, 0.46)), 0.5 * ease((t - 0.3) / 0.4), track(t, [(0, 10.0), (0.20, 18.0), (0.60, -16.0), (1.1, -4.0), (1.60, -6.0)]),
+               track(t, [(0, 14.0), (0.26, 20.0), (0.70, -24.0), (1.60, -8.0)]), 0, 8 * shake(t, 2, 1.5, 0.3))
     return p, []
 
 
@@ -405,7 +405,7 @@ def roller_break(t):
     """1.40 s: the frame drops to its claws, the tail falls over the back, the jaw hangs."""
     k = track(t, [(0, 0.0), (0.50, 1.0)])
     fall = track(t, [(0.15, 0.0), (0.75, 1.0)]) + 0.05 * abs(shake(t, 3, 5, 0.75))
-    return roller(turn_of(0.12 * k), 0, -3.0 * k, 2 * (1 - k), 0.35 * (1 - k), -6 + 34 * fall, -8 + 12 * fall, 0, 5 * fall), []
+    return roller(turn_of(0.12 * k), 0, -3.0 * k, 2 * (1 - k), 0.35 * (1 - k), -6 + 31 * fall, -8 + 10 * fall, 0, 3 * fall), []
 
 
 # ------------------------------------------------------------ the list

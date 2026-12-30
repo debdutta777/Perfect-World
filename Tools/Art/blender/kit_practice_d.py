@@ -3,11 +3,29 @@ import math
 
 from mathutils import Matrix, Vector
 
-from kit_practice_lib import (BAMBOO, BRASS, CANVAS, IRON, LEATHER, POLISH, ROPE, RUST, X, Y, Z, at, bamboo, bar, bolts, hoop, knot, lash, padded_nose, pipe, place, strands, turn, wind)
-from kit_tower_lib import dial_marks
+from kit_practice_lib import (BAMBOO, BRASS, CANVAS, IRON, LEATHER, POLISH, ROPE, RUST, X, Y, Z, at, bamboo, bar, bolts, hoop, knot, lash, pipe, place, strands, turn, wind)
+from kit_tower_lib import dial_marks, loft
 from pwkit import piece
 
 RED = "practice_canvas_red"
+
+
+def pad(p, z0, z1, r, n=72):
+    """Kapok under canvas: four sewn panels, gathered under the cord, round at the end and a little lumpy from use."""
+    keys = [(0.0, 0.62), (0.05, 0.70), (0.10, 0.74), (0.14, 0.70), (0.20, 0.90), (0.32, 1.0), (0.55, 1.02), (0.74, 0.985)]
+    keys += [(1 - 0.26 * (1 - math.sin(a)), 0.985 * math.cos(a)) for a in [math.radians(12 * i) for i in range(1, 8)]]
+    lump = [p.rng.uniform(0, math.tau) for _ in range(3)]
+    rings = []
+    for t, k in keys:
+        ring = []
+        for i in range(n):
+            a = math.tau * i / n
+            seam = 1 - 0.040 * math.exp(-(math.sin(a * 2) / 0.12) ** 2)
+            pucker = 1 + 0.05 * math.cos(a * 14) * max(0.0, 1 - t / 0.24)
+            soft = 1 + 0.012 * math.sin(3 * a + lump[0] + 5 * t) + 0.008 * math.sin(5 * a + lump[1] - 9 * t)
+            ring.append((r * k * seam * pucker * soft * math.cos(a), r * k * seam * pucker * soft * math.sin(a), z0 + (z1 - z0) * t))
+        rings.append(ring)
+    loft(p, rings, CANVAS, bevel=0, smooth=60)
 
 
 @piece("kit.practice.padded_bamboo", size="180 long, 3.6 across, pads 11 across", pivot="between the hands; points to +Z", grip_radius_cm=1.75, hands_cm=[[0, 0, -28], [0, 0, 28]], tip_cm=[0, 0, 90])
@@ -16,10 +34,9 @@ def _(p):
     bamboo(p, (0, 0, -0.80), (0, 0, 0.80), 0.0178, nodes=[0.17, 0.42, 0.66, 0.90, 1.14, 1.38], bend=0.004, sides=28)
     for s, long, r in ((1, 0.34, 0.056), (-1, 0.20, 0.048)):
         n = len(p.objects)
-        padded_nose(p, 0.90 - long, 0.90, r, CANVAS)
+        pad(p, 0.90 - long, 0.90, r)
         # A second skin of red canvas over the end, sewn on with thick thread: worn through to the first.
         rim = [(r * 1.035 * (1 + 0.010 * math.sin(7 * a)) * math.cos(a), r * 1.035 * (1 + 0.010 * math.sin(7 * a)) * math.sin(a)) for a in [math.tau * i / 40 for i in range(40)]]
-        from kit_tower_lib import loft
         z0 = 0.90 - long * 0.50
         loft(p, [[(x * k, y * k, z0 + dz) for x, y in rim] for dz, k in ((0.0, 0.97), (0.002, 1.0), (0.030, 1.01), (0.066, 1.0), (0.068, 0.97))], RED, bevel=0.0, smooth=60)
         for z in (z0 + 0.008, z0 + 0.060):

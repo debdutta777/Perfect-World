@@ -116,7 +116,7 @@ SHOTS = {  # eye, target, lens in mm for a 36 mm wide sensor, exposure
     "far": ((-22.6, -2.9, 1.7), (10.0, 1.5, 1.6), 20, 0.0),
     "cab": ((CAR + 8.30, TY + 0.45, TZ + 1.13 + 1.62), (CAR + 9.3, TY - 0.55, TZ + 1.13 + 0.95), 16, 0.6),
     "nose": ((22.8, TY - 0.3, 0.9), (16.0, TY, 0.95), 30, 0.0),
-    "bogie": ((CAR + 8.6, TY - 2.6, TZ + 0.9), (CAR + 6.2, TY - 1.0, TZ + 0.5), 28, 1.0),
+    "bogie": ((CAR + 8.6, TY - 2.6, TZ + 0.9), (CAR + 6.2, TY - 1.0, TZ + 0.5), 28, 2.4),
 }
 
 
@@ -229,7 +229,15 @@ def main():
         for i, (x, y, z) in enumerate([(x, y, 3.9) for x in range(-20, 24, 8) for y in (-3.3, 3.3)] + [(x, TY, TZ + 3.1) for x in (-14, -8, 2, 8, 14)] + [(x, 0, HALL + 3.2) for x in (-15, -9, 9, 15, -21, -27, -33, 21)]):
             L = bpy.data.objects.new(f"lamp_{i}", bpy.data.lights.new(f"lamp_{i}", "POINT"))   # the quick view has no light from glowing surfaces
             sc.collection.objects.link(L)
-            L.location, L.data.energy, L.data.shadow_soft_size = (x, y, z), 60 if abs(y) == 3.3 else 25, 0.3
+            L.location, L.data.energy, L.data.shadow_soft_size = (x, y, z), 260 if abs(y) == 3.3 else 90, 0.3
+        sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.055, 0.055, 0.060, 1)      # stands in for bounced light
+        for r in surf:       # the quick view draws thin glass as a clear sheet
+            m = bpy.data.materials.get(r["id"])
+            if m and r.get("see_through"):
+                m.surface_render_method = "BLENDED"
+                b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+                b.inputs["Transmission Weight"].default_value, b.inputs["Alpha"].default_value = 0.0, 0.16
+        sc.view_settings.exposure = 0.9
         eye, to, lens, _m = SHOTS["eye"]
         cam.location, cam.data.lens = eye, lens
         look = (Vector(to) - Vector(eye)).to_track_quat("-Z", "Y")

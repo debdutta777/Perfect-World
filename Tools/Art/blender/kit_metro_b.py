@@ -217,6 +217,9 @@ def cab(K, G):
     for s in (-1, 1):
         a, b = sorted((s * 0.0, s * LQ))
         K.skin(nose, (a, b), (1.11 - Z0, 1.90 - Z0), LINING, lambda P: -out(P), du=0.10, dv=0.4, lift=0.060, fold=0.0, gap=-0.0035)
+        # pocket of the last passenger door: its open leaf stands behind this casing
+        K.bx((x0 - 0.001, s * 1.264, 1.131), (8.68, s * 1.287, 3.032), LINING, 0.004)
+        K.bx((8.655, s * 1.280, 1.131), (8.68, s * (W - 0.058), 3.032), LINING, 0.004)
         a = 0.045
         K.skin(lambda x, z, s=s: np.stack([x, np.full(len(x), s * (W - 0.060)), z], 1), (x0, XM), (1.13, 3.04), LINING, lambda P, s=s: np.array([[0, -s, 0.0]]) * np.ones((len(P), 1)), du=0.8, dv=0.9, fold=0.0, gap=-0.0035)
     # the floor follows the nose behind the lining
