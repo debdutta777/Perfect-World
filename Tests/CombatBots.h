@@ -44,7 +44,7 @@ inline bool BodyFits(const CombatFight& f, CombatPoint from, CombatPoint to)
     if (d.HasExit && from.XMm < d.ExitXMm && to.XMm >= d.ExitXMm &&
         !(IsCombatExitOpen(f) && to.YMm >= d.ExitMinYMm && to.YMm <= d.ExitMaxYMm)) return false;
     for (std::size_t i = 1; i <= d.OpponentCount; ++i)
-        if (Near(to, f.Fighters[i].Position, 2 * CombatBodyMm) &&
+        if (CombatBodyOf(f, i) != 0 && Near(to, f.Fighters[i].Position, CombatBodyMm + CombatBodyOf(f, i)) &&
             Distance2(to, f.Fighters[i].Position) <= Distance2(from, f.Fighters[i].Position)) return false;
     return true;
 }

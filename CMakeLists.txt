@@ -12,6 +12,7 @@ add_library(PerfectWorldCore STATIC
     Source/PerfectWorldCore/Private/CombatRules.cpp
     Source/PerfectWorldCore/Private/CombatDefs.cpp
     Source/PerfectWorldCore/Private/CombatMotion.cpp
+    Source/PerfectWorldCore/Private/PracticeHall.cpp
     Source/PerfectWorldCore/Private/CharacterCreation.cpp
     Source/PerfectWorldCore/Private/CreationPresets.cpp
     Source/PerfectWorldCore/Private/CreationEdits.cpp
@@ -147,6 +148,11 @@ add_executable(PerfectWorldCombatRulesTests Tests/CombatRulesTests.cpp)
 target_link_libraries(PerfectWorldCombatRulesTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldCombatRulesTests COMMAND PerfectWorldCombatRulesTests)
 set_tests_properties(PerfectWorldCombatRulesTests PROPERTIES TIMEOUT 300)
+
+add_executable(PerfectWorldPracticeHallTests Tests/PracticeHallTests.cpp)
+target_link_libraries(PerfectWorldPracticeHallTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldPracticeHallTests COMMAND PerfectWorldPracticeHallTests)
+set_tests_properties(PerfectWorldPracticeHallTests PROPERTIES TIMEOUT 300)
 
 add_executable(PerfectWorldCoreTests Tests/CharacterCreationTests.cpp)
 target_link_libraries(PerfectWorldCoreTests PRIVATE PerfectWorldCore)
