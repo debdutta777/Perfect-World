@@ -16,6 +16,7 @@
 #include "PerfectWorldArt.h"
 #include "PerfectWorldCityCollision.h"
 #include "PerfectWorldLaneBlocks.h"
+#include "PerfectWorldSky.h"
 #include "UObject/Package.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPWCity, Log, All);
@@ -110,6 +111,9 @@ FStreamerSettings PlaySettings()
 {
     FStreamerSettings Settings = DefaultSettings();
     Settings.bHorizon = true;
+    // From the ground the haze has closed after three kilometres; tiles beyond it are work that nobody sees.
+    Settings.Policy.FarLoad = 360000.0;
+    Settings.Policy.FarKeep = 380000.0;
     FString Folder;
     if (FParse::Value(FCommandLine::Get(), TEXT("PWCityTiles="), Folder) && !Folder.IsEmpty())
     {
@@ -355,8 +359,6 @@ void FCityStreamer::LaunchNext(const FVector& Viewer, const FVector& Feet)
     {
         Now.Add(Entry.Key, Entry.Value->Shown);
     }
-    const FTileKey* Next = nullptr;
-    ERing Ring = ERing::None;
     const TArray<FRingChange> Changes = PlanRings(Available, Now, {FVector2D(Viewer.X, Viewer.Y), FVector2D(Feet.X, Feet.Y)}, Settings.Policy);
     for (const FRingChange& Change : Changes)
     {
@@ -364,19 +366,17 @@ void FCityStreamer::LaunchNext(const FVector& Viewer, const FVector& Feet)
         {
             DropTile(Change.Key);
         }
-        else if (Next == nullptr)
+        else if (Running.Num() < FMath::Max(1, Settings.WorkerJobs) && !IsRunning(Change.Key))
         {
-            Next = &Change.Key;
-            Ring = Change.Wanted;
+            Running.Add({Change.Key, UE::Tasks::Launch(TEXT("PWCityTile"), [Job = MakeJob(Change.Key, Change.Wanted)]() { return RunJob(Job); },
+                                                       UE::Tasks::ETaskPriority::BackgroundNormal)});
         }
     }
-    if (Next == nullptr)
-    {
-        return;
-    }
-    RunningKey = *Next;
-    Running = UE::Tasks::Launch(TEXT("PWCityTile"), [Job = MakeJob(*Next, Ring)]() { return RunJob(Job); }, UE::Tasks::ETaskPriority::BackgroundNormal);
-    bRunning = true;
+}
+
+bool FCityStreamer::IsRunning(const FTileKey& Key) const
+{
+    return Running.ContainsByPredicate([&Key](const FRun& Run) { return Run.Key == Key; });
 }
 
 void FCityStreamer::Accept(const FResultPtr& Result)
@@ -446,16 +446,17 @@ void FCityStreamer::Accept(const FResultPtr& Result)
     }
 }
 
-void FCityStreamer::AcceptFinished()
+bool FCityStreamer::AcceptFinished(const FTileKey* const Wanted)
 {
-    if (!bRunning)
+    const int32 At = Running.IndexOfByPredicate([Wanted](const FRun& Run) { return Wanted != nullptr ? Run.Key == *Wanted : Run.Task.IsCompleted(); });
+    if (At == INDEX_NONE)
     {
-        return;
+        return false;
     }
-    const FResultPtr Result = Running.GetResult(); // waits when it is not finished
-    Running = {};
-    bRunning = false;
+    const FResultPtr Result = Running[At].Task.GetResult(); // waits when it is not finished
+    Running.RemoveAt(At);
     Accept(Result);
+    return true;
 }
 
 AActor* FCityStreamer::EnsureActor()
@@ -782,7 +783,7 @@ void FCityStreamer::Tick(const FVector& Viewer, const FVector& Feet)
         AddHorizon();
     }
     const uint64 Start = FPlatformTime::Cycles64();
-    if (bRunning && !Pending.IsValid() && Running.IsCompleted())
+    if (!Pending.IsValid())
     {
         AcceptFinished();
     }
@@ -790,9 +791,13 @@ void FCityStreamer::Tick(const FVector& Viewer, const FVector& Feet)
     while (CsMs(Start) < Settings.PublishBudgetMs && PublishOne(Feet))
     {
         bWorked = true;
+        if (!Pending.IsValid())
+        {
+            AcceptFinished();
+        }
     }
     const double Now = FPlatformTime::Seconds();
-    if (!bRunning && !Pending.IsValid() && Now >= NextPlanSeconds)
+    if (Running.Num() < FMath::Max(1, Settings.WorkerJobs) && !Pending.IsValid() && Now >= NextPlanSeconds)
     {
         NextPlanSeconds = Now + CsPlanEverySeconds;
         LaunchNext(Viewer, Feet);
@@ -808,7 +813,8 @@ void FCityStreamer::Tick(const FVector& Viewer, const FVector& Feet)
     }
     if (Dressing.IsValid())
     {
-        Dressing->Update(Root.Get(), Viewer);
+        const UPWSkySubsystem* const Sky = World->GetSubsystem<UPWSkySubsystem>();
+        Dressing->Update(Root.Get(), Viewer, Sky != nullptr ? Sky->GetLampLight() : 0.0f);
     }
 }
 
@@ -835,7 +841,7 @@ bool FCityStreamer::EnsureCollisionAt(const FVector& Point)
         while (PublishBlock()) // finish what is being handed over, the slot is needed
         {
         }
-        AcceptFinished();
+        AcceptFinished(&Key);
         if (!HasNear())
         {
             while (PublishBlock())
@@ -877,7 +883,7 @@ ERing FCityStreamer::ShownRing(const FTileKey& Key) const
 
 bool FCityStreamer::IsSettled(const FVector& Viewer, const FVector& Feet) const
 {
-    if (bRunning || Pending.IsValid() || (Dressing.IsValid() && !Dressing->IsSettled()))
+    if (!Running.IsEmpty() || Pending.IsValid() || (Dressing.IsValid() && !Dressing->IsSettled()))
     {
         return false;
     }
@@ -974,12 +980,11 @@ void FCityStreamer::Shutdown()
     }
     bShutDown = true;
     Cancel->store(true, std::memory_order_relaxed);
-    if (bRunning)
+    for (FRun& Run : Running)
     {
-        Running.Wait(); // at most one tile
-        Running = {};
-        bRunning = false;
+        Run.Task.Wait(); // it stops at its next step
     }
+    Running.Empty();
     Pending.Reset();
     DropMeshes(Prepared);
     while (!Tiles.IsEmpty())

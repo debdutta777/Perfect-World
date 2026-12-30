@@ -23,7 +23,8 @@ class UWorld;
  *   worker thread   read packed tiles, build the walkable tile, fill the render buffers, cook the collision of all 64 parts
  *   game thread     hand finished blocks and collision parts to the engine, one at a time, until the frame's budget is used
  *
- * One worker job runs at a time. Four tiles a second is ten times what a car at 60 km/h needs, and one job can be waited for safely.
+ * A few worker jobs run side by side (WorkerJobs), nearest tile first, and their results are taken one after the other. Moving needs only one;
+ * the first load of hundreds of far tiles needs more. Waiting for ground under the player waits for one job only.
  * A tile changes its level in one step: the new blocks are prepared first, over several frames, then all are shown and the old ones removed.
  */
 namespace PWCity
@@ -63,6 +64,7 @@ struct FStreamerSettings
     FString GateFile;
     FRingPolicy Policy;
     double PublishBudgetMs = 1.5;
+    int32 WorkerJobs = 3;
     /** False: flat colours only, whatever is installed (tests). */
     bool bUseArt = true;
     /** Bare land from the edge of the map to the horizon. The played game wants it, tests count meshes without it. */
@@ -125,7 +127,9 @@ private:
     FJob MakeJob(const FTileKey& Key, ERing Ring) const;
     void LaunchNext(const FVector& Viewer, const FVector& Feet);
     void Accept(const FResultPtr& Result);
-    void AcceptFinished();
+    /** Takes the first finished job, or with Wanted waits for the job of that tile. False: nothing was taken. */
+    bool AcceptFinished(const FTileKey* Wanted = nullptr);
+    bool IsRunning(const FTileKey& Key) const;
     /** One piece of work for the game thread; false when there is none. */
     bool PublishOne(const FVector& Feet);
     bool PublishCell(FTileRecord& Tile, int32 Cell);
@@ -156,11 +160,14 @@ private:
     bool bHorizonDone = false;
     TUniquePtr<FCityDressing> Dressing;
 
-    UE::Tasks::TTask<FResultPtr> Running;
-    bool bRunning = false;
-    FTileKey RunningKey;
+    struct FRun
+    {
+        FTileKey Key;
+        UE::Tasks::TTask<FResultPtr> Task;
+    };
+    TArray<FRun> Running; // in the order of their start
     TSharedRef<std::atomic<bool>, ESPMode::ThreadSafe> Cancel;
-    /** Finished on the worker, being handed over. At most one: the next job starts when it is through. */
+    /** Finished on the worker, being handed over. At most one. */
     FResultPtr Pending;
     int32 NextBlock = 0;
     TArray<TWeakObjectPtr<UPrimitiveComponent>> Prepared;

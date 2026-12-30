@@ -1,5 +1,6 @@
 #include "PerfectWorldCityDressing.h"
 
+#include "Components/SpotLightComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Actor.h"
 #include "HAL/PlatformTime.h"
@@ -1379,6 +1380,10 @@ void FCityDressing::DropTile(const FTileKey& Key)
 
 void FCityDressing::Replan(const FVector& Viewer)
 {
+    if (bReplan)
+    {
+        LampsAt = FVector(1.0e12, 0.0, 0.0); // other tiles, other lamps
+    }
     PlannedAt = Viewer;
     bReplan = false;
     Queue.Reset();
@@ -1484,7 +1489,82 @@ bool FCityDressing::Apply(AActor& Root, const FChange& Change)
     return true;
 }
 
-void FCityDressing::Update(AActor* const Root, const FVector& Viewer, const double BudgetMs)
+void FCityDressing::LightLamps(AActor& Root, const FVector& Viewer, const float Night)
+{
+    constexpr double Reach = 11000.0;    // with the lamp posts themselves
+    constexpr double Head = 580.0;       // the lens of kit.street.lamp_post, 90 cm out over the street
+    constexpr float Lumens = 7500.0f;    // a 70 W street lamp
+    constexpr float Radius = 2400.0f;
+    if (Night <= 0.01f ? LampNight <= 0.01f : FMath::IsNearlyEqual(Night, LampNight, 0.02f) && FVector::DistSquared2D(Viewer, LampsAt) < FMath::Square(600.0))
+    {
+        return;
+    }
+    LampNight = Night;
+    LampsAt = Viewer;
+    struct FPost
+    {
+        FVector At;
+        double Distance;
+        bool bCool;
+    };
+    TArray<FPost> Posts;
+    constexpr double Square = TileCm / FDressingPlan::Side;
+    for (const auto& Entry : Tiles)
+    {
+        const FVector Corner = TileOrigin(Entry.Key);
+        for (int32 Cell = 0; Cell < FDressingPlan::Cells && Night > 0.01f; ++Cell)
+        {
+            const FVector2D Low(Corner.X + Cell % FDressingPlan::Side * Square, Corner.Y + Cell / FDressingPlan::Side * Square);
+            if (DistanceTo(FBox2D(Low, Low + FVector2D(Square, Square)), FVector2D(Viewer.X, Viewer.Y)) > Reach)
+            {
+                continue;
+            }
+            for (const FDressItem& Item : Entry.Value.Plan->In(Cell, EDressGroup::Street))
+            {
+                if (Item.Kind == EDress::LampPost)
+                {
+                    const FVector At = Corner + FVector(Item.At) + FQuat(Item.Turn).RotateVector(FVector(0.0, 90.0, Head)); // the import turns the model's -Y to +Y
+                    Posts.Add({At, FVector::Dist2D(At, Viewer), CdRandom(static_cast<uint32>(Item.At.X), static_cast<uint32>(Item.At.Y)) < 0.45});
+                }
+            }
+        }
+    }
+    Posts.Sort([](const FPost& A, const FPost& B) { return A.Distance < B.Distance; });
+    for (int32 I = 0; I < MaxLamps; ++I)
+    {
+        USpotLightComponent* Lamp = Lamps[I].Get();
+        if (!Posts.IsValidIndex(I))
+        {
+            if (Lamp != nullptr)
+            {
+                Lamp->SetVisibility(false);
+            }
+            continue;
+        }
+        if (Lamp == nullptr)
+        {
+            Lamp = NewObject<USpotLightComponent>(&Root, NAME_None, RF_Transient);
+            Lamp->SetMobility(EComponentMobility::Movable);
+            Lamp->SetupAttachment(Root.GetRootComponent());
+            Lamp->SetIntensityUnits(ELightUnits::Lumens);
+            Lamp->SetCastShadows(false);
+            Lamp->SetAttenuationRadius(Radius);
+            Lamp->SetInnerConeAngle(38.0f);
+            Lamp->SetOuterConeAngle(78.0f);
+            Lamp->SetSourceRadius(12.0f);
+            Lamp->SetVolumetricScatteringIntensity(1.5f);
+            Lamp->RegisterComponent();
+            Lamps[I] = Lamp;
+        }
+        const double Fade = FMath::Clamp((Reach - Posts[I].Distance) / 2000.0, 0.0, 1.0);
+        Lamp->SetWorldLocationAndRotation(Posts[I].At, FRotator(-90.0, 0.0, 0.0));
+        Lamp->SetLightColor(Posts[I].bCool ? FLinearColor(0.86f, 0.93f, 1.0f) : FLinearColor(1.0f, 0.66f, 0.34f));
+        Lamp->SetIntensity(Lumens * Night * static_cast<float>(Fade));
+        Lamp->SetVisibility(true);
+    }
+}
+
+void FCityDressing::Update(AActor* const Root, const FVector& Viewer, const float Night, const double BudgetMs)
 {
     if (Root == nullptr || Tiles.IsEmpty())
     {
@@ -1504,6 +1584,10 @@ void FCityDressing::Update(AActor* const Root, const FVector& Viewer, const doub
         bWorked |= Apply(*Root, Queue.Pop(EAllowShrinking::No));
     }
     Stats.Waiting = Queue.Num();
+    if (Queue.IsEmpty())
+    {
+        LightLamps(*Root, Viewer, Night);
+    }
     if (bWorked)
     {
         Stats.Components = 0;

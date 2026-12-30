@@ -447,10 +447,10 @@ FPlaster PlasterOf(const uint32 StyleSeed)
     };
     // Weathered limewash and cement paint. The weights are a believable mix chosen by eye, not a survey.
     static const FRow Rows[] = {
-        {FColor(222, 218, 206), ESlot::PlasterPale, 16}, {FColor(212, 203, 182), ESlot::PlasterPale, 14}, {FColor(190, 186, 176), ESlot::PlasterPale, 12},
-        {FColor(168, 164, 156), ESlot::PlasterPale, 8},  {FColor(218, 194, 148), ESlot::PlasterWarm, 9},  {FColor(206, 160, 96), ESlot::PlasterWarm, 6},
-        {FColor(214, 168, 152), ESlot::PlasterWarm, 7},  {FColor(196, 138, 122), ESlot::PlasterWarm, 4},  {FColor(170, 192, 170), ESlot::PlasterCool, 6},
-        {FColor(148, 182, 184), ESlot::PlasterCool, 5},  {FColor(160, 178, 200), ESlot::PlasterCool, 5},  {FColor(164, 92, 70), ESlot::PlasterBrick, 5},
+        {FColor(222, 218, 206), ESlot::PlasterPale, 9},  {FColor(216, 202, 168), ESlot::PlasterPale, 11}, {FColor(190, 184, 170), ESlot::PlasterPale, 6},
+        {FColor(168, 162, 150), ESlot::PlasterPale, 4},  {FColor(222, 190, 128), ESlot::PlasterWarm, 12}, {FColor(210, 156, 78), ESlot::PlasterWarm, 9},
+        {FColor(218, 160, 142), ESlot::PlasterWarm, 9},  {FColor(200, 128, 108), ESlot::PlasterWarm, 6},  {FColor(158, 192, 158), ESlot::PlasterCool, 9},
+        {FColor(130, 180, 180), ESlot::PlasterCool, 8},  {FColor(146, 172, 202), ESlot::PlasterCool, 7},  {FColor(164, 92, 70), ESlot::PlasterBrick, 5},
         {FColor(142, 78, 62), ESlot::PlasterBrick, 3}};
     uint32 Total = 0;
     for (const FRow& Row : Rows)

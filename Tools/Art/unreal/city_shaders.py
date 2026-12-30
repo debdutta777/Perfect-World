@@ -55,7 +55,8 @@ float Kind = floor(Wall.y * 0.5 + 0.25);
 float ShopFront = Wall.y - Kind * 2.0;
 float Old = step(Kind, 0.5), Walkup = step(0.5, Kind) * step(Kind, 1.5), Flats = step(1.5, Kind) * step(Kind, 2.5), Bare = step(2.5, Kind) * step(Kind, 3.5);
 float Works = step(3.5, Kind) * step(Kind, 4.5), Civic = step(4.5, Kind) * step(Kind, 5.5), Office = step(5.5, Kind);
-float Seed = House.x, H = max(House.y, 2.0), L = max(Wall.x, 0.1);
+// Rounded: an interpolated seed differs in its last bits from pixel to pixel, and the hashes below would turn that into noise.
+float Seed = floor(House.x * 65536.0 + 0.5) / 65536.0, H = max(House.y, 2.0), L = max(floor(Wall.x * 100.0 + 0.5) * 0.01, 0.1);
 float S1 = frac(Seed * 7.13), S2 = frac(Seed * 23.7), S3 = frac(Seed * 61.3), S4 = frac(Seed * 131.9);
 float Storey = floor(Along.y / H);
 float Fy = Along.y - Storey * H;
@@ -64,9 +65,9 @@ float Bays = max(1.0, floor(L / Wide));
 float Bw = L / Bays;
 float Bay = floor(clamp(Along.x / Bw, 0.0, Bays - 0.001));
 float Fx = Along.x - (Bay + 0.5) * Bw;
-float R = frac(sin(dot(float3(Bay + 1.0, Storey + 3.0, Seed * 511.0), float3(12.9898, 78.233, 37.719))) * 43758.5453);
+float R = frac(sin(dot(float3(Bay + 1.0, Storey + 3.0, Seed * 51.0), float3(12.9898, 78.233, 37.719))) * 4375.8545);
 float R2 = frac(R * 17.31), R3 = frac(R * 91.7), R4 = frac(R * 311.9);
-float Stack = frac(sin(dot(float2(Bay + 1.0, Seed * 511.0), float2(39.346, 11.135))) * 24634.6345);
+float Stack = frac(sin(dot(float2(Bay + 1.0, Seed * 51.0), float2(39.346, 11.135))) * 2463.4634);
 
 // What this bay holds: a shop, a balcony, or a window (tall and with a rail in old houses).
 float Shop = step(0.5, ShopFront) * step(Storey, 0.5) * step(2.2, Bw) * (1.0 - Works);
@@ -99,7 +100,7 @@ float3 SideN = lerp(float3(0.0, 0.0, Slide.y >= 0.0 ? -1.0 : 1.0), T * (Slide.x 
 float NA = {spread("Noise.x")}, NB = {spread("Noise.y")}, NS = {spread("Noise.z")};
 float Age = saturate(Old * lerp(0.55, 1.0, S3) + Walkup * lerp(0.30, 0.85, S3) + Flats * lerp(0.05, 0.50, S3) + Bare * 0.6 + Works * 0.7 + Civic * lerp(0.15, 0.6, S3) + Office * 0.15);
 float Down = max(Limits.y + 0.9 - Along.y, 0.0);
-float RunOff = saturate((NS - 0.24) * 2.2) * saturate(1.2 - Down / lerp(2.2, 8.0, NA));
+float RunOff = saturate((NS - 0.42) * 2.0) * saturate(1.2 - Down / lerp(2.2, 8.0, NA));
 float BelowSill = Exists * (1.0 - Shop) * step(Fy, Sill) * saturate((Half + 0.05 - abs(Fx)) / 0.10) * saturate(1.0 - (Sill - Fy) / 0.85) * saturate((NS - 0.30) * 2.4);
 float Damp = saturate(1.25 - Along.y / lerp(0.35, 1.5, NA)) * saturate(0.35 + NB);
 float Dirt = saturate(max(max(RunOff, BelowSill * 0.8), Damp) * (0.35 + Age));
@@ -108,10 +109,10 @@ Broken *= saturate(0.45 + Damp * 1.5 + RunOff);
 
 float3 Wall0 = pow(saturate(Paint), 2.2);
 float3 Stone = Old3 / {v3(MEANS["scan_worn_mossy_plasterwall"])};
-float3 C = Wall0 * lerp(1.0, clamp(Stone, 0.25, 1.7), lerp(0.12, 0.70, Age)) * (0.90 + 0.20 * NA);
+float3 C = Wall0 * lerp(1.0, clamp(Stone, 0.25, 1.7), lerp(0.10, 0.50, Age)) * (0.90 + 0.20 * NA);
 float Grey = dot(C, float3(0.3, 0.6, 0.1));
-C = lerp(C, Grey.xxx * float3(1.03, 1.0, 0.93), 0.30 * Age * NB);
-C = lerp(C, C * float3(0.30, 0.31, 0.27), Dirt * 0.88);
+C = lerp(C, Grey.xxx * float3(1.03, 1.0, 0.93), 0.18 * Age * NB);
+C = lerp(C, C * float3(0.34, 0.34, 0.30), Dirt * 0.70);
 float3 Bricks = Brick3 * float3(0.80, 0.86, 0.92) * (0.75 + 0.4 * NA) * (1.0 - 0.45 * Dirt);
 float Masonry = max(Broken, Bare);
 C = lerp(C, Bricks, Masonry);
@@ -139,8 +140,8 @@ Occ *= 1.0 - 0.45 * Mid * saturate(1.0 - NextLine / 0.25) * step(0.0, NextLine) 
 
 // The parapet of old houses is pierced: rows of small upright openings between posts.
 float Up = Along.y - Limits.y;
-float Gap = saturate((0.045 - abs(frac(Along.x / 0.20) - 0.5) * 0.20) / Step.x + 0.5) * saturate((0.27 - abs(Up - 0.46)) / Step.y + 0.5) * Old * step(S4, 0.6) * step(0.12, frac(Along.x / 2.4));
-C = lerp(C, C * 0.16, Gap * lerp(0.45, 1.0, Sharp));
+float Gap = saturate((0.045 - abs(frac(Along.x / 0.20) - 0.5) * 0.20) / Step.x + 0.5) * saturate((0.27 - abs(Up - 0.46)) / Step.y + 0.5) * Old * step(S4, 0.4) * step(0.12, frac(Along.x / 2.4));
+C = lerp(C, C * 0.30, Gap * lerp(0.35, 1.0, Sharp));
 
 // Pilasters and the corner strips of old and civic houses; a drain pipe down one end.
 float Edge = min(Along.x, L - Along.x);
@@ -148,7 +149,7 @@ float Strip = saturate((0.17 - abs(Edge - 0.17)) / Step.x + 0.5) * step(3.0, L) 
 C = lerp(C, C * 1.12 + 0.015, Strip);
 Occ *= 1.0 - 0.35 * Mid * Strip * step(0.31, Edge);
 float PipeX = Along.x - (S4 > 0.5 ? L - 0.55 : 0.55);
-float Pipe = saturate((0.055 - abs(PipeX)) / Step.x + 0.5) * step(4.0, L) * (1.0 - Office) * step(Along.y, Limits.y - 0.1) * (1.0 - Shop) * (1.0 - Hole);
+float Pipe = saturate((0.055 - abs(PipeX)) / Step.x + 0.5) * step(4.0, L) * (1.0 - Office) * step(Along.y, Limits.y - 0.1) * (1.0 - Shop) * (1.0 - Hole) * (1.0 - Sharp); // near by a modelled pipe hangs here
 C = lerp(C, lerp(float3(0.20, 0.19, 0.17), float3(0.13, 0.055, 0.03), step(0.55, S2)) * (0.7 + 0.5 * NB), Pipe);
 Bend.x += Pipe * Sharp * clamp(PipeX / 0.055, -1.0, 1.0) * 1.4;
 Rough = lerp(Rough, 0.62, Pipe);
@@ -278,16 +279,16 @@ return normalize(lerp(W, SideN, Flat * Side * (1.0 - Front) * Mid));
 # x roughness, y ambient occlusion, z specular.
 FACADE_SURFACE = FACADE + "return float3(clamp(Rough, 0.05, 1.0), saturate(Occ), lerp(0.42, 0.55, Glass));"
 
-# Lamps after dark, in candela a square metre: a lit room is 20 to 90, an open shop up to 160. Day is 0 at midnight and 0.5 at noon.
+# Lamps after dark, in candela a square metre: a lit room is 6 to 30, an open shop up to 45. Day is 0 at midnight and 0.5 at noon.
 FACADE_LIGHT = FACADE + """
 float Dusk = smoothstep(0.235, 0.285, abs(Day - 0.5));
 float Late = saturate((abs(Day - 0.5) - 0.43) / 0.05);
 float Share = lerp(lerp(0.58, 0.16, Late), lerp(0.40, 0.03, Late), Office);
 float3 Lamp = R4 < 0.45 ? float3(1.0, 0.60, 0.27) : R4 < 0.85 ? float3(0.80, 0.90, 1.0) : float3(1.0, 0.80, 0.52);
-float Bright = lerp(18.0, 80.0, R3 * R3) * step(R, Share);
+float Bright = lerp(6.0, 28.0, R3 * R3) * step(R, Share);
 float Fall = saturate(0.45 + 0.35 * (Q.y - Sill));
 float3 Rooms = Lamp * Bright * Fall * lerp(float3(1.0, 1.0, 1.0), Cloth * 2.2, Curtain) * (1.0 - Shop);
-float3 Shops = lerp(float3(1.0, 0.90, 0.75), float3(0.85, 0.94, 1.0), step(0.5, R4)) * (30.0 + 420.0 * dot(Inside, float3(0.33, 0.34, 0.33))) * Shop;
+float3 Shops = lerp(float3(1.0, 0.90, 0.75), float3(0.85, 0.94, 1.0), step(0.5, R4)) * (2.5 + 900.0 * min(dot(Inside, float3(0.33, 0.34, 0.33)), 0.05)) * lerp(float3(1.0, 1.0, 1.0), Inside / max(dot(Inside, float3(0.33, 0.34, 0.33)), 0.004), 0.55) * Shop;
 return (Rooms + Shops) * Lit * Dusk;
 """
 
@@ -310,10 +311,11 @@ float3 C = Base * lerp(float3(1.0, 1.0, 1.0), Pattern, 0.9 - 0.65 * Grass - 0.40
 float Rough = 0.93, Bump = 1.0;
 
 // Bare earth: trodden pale ways, damp dark hollows, weeds where nobody walks, specks of brick and leaf.
-float Weeds = saturate((NA * 0.6 + NC * 0.5 - 0.62) * 7.0) * Soil;
+float Weeds = saturate((NA * 0.6 + NC * 0.5 - 0.47) * 5.0) * Soil;
+C *= lerp(1.0, 0.44, Soil) * lerp(1.0, 0.78, saturate(Walk + Kerb));
 C = lerp(C, C * float3(0.58, 0.55, 0.52), Soil * saturate((0.42 - NB) * 3.5));
-float3 Green = lerp(float3(0.030, 0.045, 0.016), float3(0.062, 0.078, 0.027), NC) * (0.75 + 0.5 * NB);
-C = lerp(C, Green, Weeds * 0.75);
+float3 Green = lerp(float3(0.030, 0.045, 0.016), float3(0.050, 0.068, 0.020), NC) * (0.62 + 0.5 * NB);
+C = lerp(C, Green, Weeds * 0.85);
 // Grass: tufts, yellow where dry, earth where worn through.
 float Worn = saturate((0.40 - (NA * 0.5 + NB * 0.5)) * 7.0) * Grass;
 float2 Tuft = P.xy * 0.11;
@@ -335,7 +337,7 @@ float2 InCell = frac(float2(Street.x + 40.0, Length) / float2(2.3, 5.5)) - 0.5;
 float Mend = step(Pick, 0.13) * HasStreet * saturate((0.40 - max(abs(InCell.x), abs(InCell.y)) + (NC - 0.5) * 0.06) * 30.0);
 C = lerp(C, float3(0.030, 0.030, 0.031) * (0.8 + 0.5 * NC), Mend * 0.75);
 Rough = lerp(Rough, 0.86 - 0.14 * Wheel, Tar);
-C = lerp(C, C * float3(1.12, 1.04, 0.92), Lane * NA * 0.7);
+C = lerp(C, C * float3(1.12, 1.04, 0.92), Lane * NA * 0.7) * lerp(1.0, 0.72, Lane);
 
 // Paint on main streets, worn off where wheels cross it.
 float LineOn = step(0.5, Mark) * Main, Solid = step(1.5, Mark);
@@ -444,7 +446,7 @@ def build_nodes():
         "FacadeSurface": (FACADE_SURFACE, 3, wall),
         "FacadeLight": (FACADE_LIGHT, 3, wall),
         "Project": pw_shaders.NODES["Project"],
-        "PlaneUv": ("return P.xy * 0.01 / Metres;", 2, dict(P=3, Metres=1)),
+        "PlaneUv": ("return (P.xy + P.z * float2(0.83, 0.61)) * 0.01 / Metres;", 2, dict(P=3, Metres=1)),
         "Join3": ("return float3(A, B, C);", 3, dict(A=1, B=1, C=1)),
         "Join2": ("return float2(A, B);", 2, dict(A=1, B=1)),
         "GroundColour": (GROUND_COLOUR, 3, ground),

@@ -508,6 +508,7 @@ bool BuildScenario(const FString& Name, TArray<FStepDef>& OutSteps)
         {TEXT("crowd_round7"), AppendCrowdRound7Steps},
         {TEXT("city_walk_river"), AppendCityWalkRiverSteps}, // with -PWCity
         {TEXT("city_four_tiles"), AppendCityFourTilesSteps}, // with -PWCity
+        {TEXT("city_views"), AppendCityViewsSteps},          // with -PWCity
         {TEXT("stationery_shift"), AppendStationeryShiftSteps}};
     for (const auto& R88Scenario : R88Scenarios)
         if (Name == R88Scenario.Name) { R88Scenario.Append(OutSteps); return true; }

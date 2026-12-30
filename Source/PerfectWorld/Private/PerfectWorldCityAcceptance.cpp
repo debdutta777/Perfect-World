@@ -3,6 +3,7 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "CityFrame.h"
+#include "Commands.h"
 #include "DynamicRHI.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -14,6 +15,7 @@
 #include "PerfectWorldCityRoute.h"
 #include "PerfectWorldCitySubsystem.h"
 #include "PerfectWorldLaneBlocks.h"
+#include "PerfectWorldLaneLifeSubsystem.h"
 #include "PerfectWorldPlayerCharacter.h"
 #include "RHIStats.h"
 #include "RenderTimer.h"
@@ -27,10 +29,11 @@ using PWAcceptance::FStepRuntime;
 
 constexpr double CaPointToleranceCm = 60.0;
 constexpr double CaLegSeconds = 420.0;     // 1.05 km at 4 m/s is 265 s in all
-constexpr double CaSettleSeconds = 120.0;  // the first load of four tiles, also on a cold disk
+constexpr double CaSettleSeconds = 300.0;  // the first load, also on a cold disk beside other work
 constexpr double CaSampleSeconds = 5.0;
-constexpr int32 CaTourTiles = 4;
 const TCHAR* const CaGhat = TEXT("Batala Ghat");
+/** The tour of city_four_tiles: the tiles of the first measurement, whatever else is installed. */
+constexpr PWCity::FTileKey CaTour[] = {{29, 15}, {30, 15}, {29, 16}, {30, 16}};
 
 // ------------------------------------------------------------------ measuring
 
@@ -42,10 +45,23 @@ struct FCaFrames
     double Gpu = 0.0;
     int32 WorstDraws = 0;
     int64 WorstPrimitives = 0;
+    float Longest = 0.0f;
+    int32 LongestNumber = 0;
+    FString LongestText;
 
     void Add()
     {
         Frame.Add(static_cast<float>((FApp::GetCurrentTime() - FApp::GetLastTime()) * 1000.0));
+        const bool bLonger = Frame.Last() > Longest;
+        Longest = FMath::Max(Longest, Frame.Last());
+        if (bLonger || Frame.Num() == LongestNumber + 1)
+        {
+            // Which thread was it? The counters of some threads arrive one frame late, so the larger of two frames counts.
+            LongestNumber = bLonger ? Frame.Num() : LongestNumber;
+            LongestText = bLonger ? FString() : LongestText + TEXT(" / ");
+            LongestText += FString::Printf(TEXT("frame %d, game %.0f, render %.0f, GPU %.0f"), Frame.Num(), FPlatformTime::ToMilliseconds(GGameThreadTime),
+                                          FPlatformTime::ToMilliseconds(GRenderThreadTime), FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
+        }
         Game += FPlatformTime::ToMilliseconds(GGameThreadTime);
         Render += FPlatformTime::ToMilliseconds(GRenderThreadTime);
         Gpu += FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles());
@@ -63,8 +79,8 @@ struct FCaFrames
     FString Text() const
     {
         const double Count = FMath::Max(1, Frame.Num());
-        return FString::Printf(TEXT("%d frames: median %.1f, 95%% %.1f, worst %.1f ms; game %.1f, render %.1f, GPU %.1f ms on average; at most %d draw calls, %lld triangles"),
-                               Frame.Num(), At(0.5), At(0.95), At(1.0), Game / Count, Render / Count, Gpu / Count, WorstDraws, WorstPrimitives);
+        return FString::Printf(TEXT("%d frames: median %.1f, 95%% %.1f, worst %.1f ms (%s); game %.1f, render %.1f, GPU %.1f ms on average; at most %d draw calls, %lld triangles"),
+                               Frame.Num(), At(0.5), At(0.95), At(1.0), *LongestText, Game / Count, Render / Count, Gpu / Count, WorstDraws, WorstPrimitives);
     }
 };
 
@@ -339,6 +355,181 @@ void CaPicture(TArray<FStepDef>& Out, const FString& Name, const double Bearing)
     Out.Add(PWAcceptance::MakeShotStep(Name));
 }
 
+// ------------------------------------------------------------------ fixed cameras
+
+bool CaPlaceCamera(UPWAcceptanceSubsystem& Sub, FCaRun& Run, const FVector& At, const FRotator& Look, const float Fov)
+{
+    APlayerController* const Controller = Sub.GetController();
+    if (!Run.Camera.IsValid() && Controller != nullptr)
+    {
+        FActorSpawnParameters Spawn;
+        Spawn.ObjectFlags |= RF_Transient;
+        Run.Camera = Sub.GetPlayWorld()->SpawnActor<ACameraActor>(At, Look, Spawn);
+    }
+    if (!Run.Camera.IsValid() || Controller == nullptr)
+    {
+        return false;
+    }
+    UCameraComponent* const Lens = Run.Camera->GetCameraComponent();
+    Lens->SetConstraintAspectRatio(false);
+    Lens->SetFieldOfView(Fov);
+    Run.Camera->SetActorLocationAndRotation(At, Look);
+    if (Controller->GetViewTarget() != Run.Camera.Get())
+    {
+        Controller->SetViewTarget(Run.Camera.Get());
+    }
+    return true;
+}
+
+void CaDropCamera(UPWAcceptanceSubsystem& Sub, FCaRun& Run)
+{
+    if (APlayerController* const Controller = Sub.GetController())
+    {
+        Controller->SetViewTarget(Sub.GetPawn());
+    }
+    if (Run.Camera.IsValid())
+    {
+        Run.Camera->Destroy();
+    }
+}
+
+/** Game centimetres, from the mapped streets. Turn is added to the direction From-To, so a street can show its houses at an angle. */
+struct FCaView
+{
+    const TCHAR* Name;
+    FVector2D From;
+    FVector2D To;
+    double Eye;       // above the ground or the water there; with bDeck above the bridge's deck
+    double Turn;
+    double Pitch;
+    bool bDeck = false;
+};
+
+constexpr double CaDeckZ = -516.0; // the first bridge of the walk, where the player stood on it
+const FCaView CaCanalWest{TEXT("canal_west"), {-21443, 29525}, {-30840, 26105}, 330.0, 0.0, -5.0, true};
+const FCaView CaCanalEast{TEXT("canal_east"), {-21443, 29525}, {-12046, 32945}, 330.0, 0.0, -5.0, true};
+const FCaView CaRiver{TEXT("ghat_river"), {-58264, 74348}, {-67661, 70928}, 260.0, 0.0, -3.0};
+const FCaView CaRiverSouth{TEXT("ghat_downstream"), {-59400, 73900}, {-64500, 83900}, 320.0, 0.0, -4.0};
+const FCaView CaFromWater{TEXT("town_from_river"), {-65000, 71900}, {-58264, 74348}, 300.0, 0.0, 1.0};
+const FCaView CaLane{TEXT("narrow_lane"), {-109146, 236567}, {-107958, 233291}, 165.0, 4.0, 6.0};
+const FCaView CaGhatLane{TEXT("ghat_lane"), {-59042, 85891}, {-55279, 88133}, 165.0, -4.0, 5.0};
+const FCaView CaOldStreet{TEXT("old_street"), {-114078, 265769}, {-113704, 262990}, 165.0, 8.0, 6.0};
+const FCaView CaOldHouses{TEXT("old_houses"), {-153572, 235083}, {-150631, 235853}, 165.0, 24.0, 12.0};
+const FCaView CaSarani{TEXT("rabindra_sarani"), {-49194, 83877}, {-48323, 81448}, 165.0, -14.0, 5.0};
+
+/** Goes there, waits until everything round the camera is loaded and the picture is calm, measures three seconds, and takes the picture. */
+void CaView(TArray<FStepDef>& Out, const FCaRunRef& Run, const FCaView& View, const TCHAR* Ending = TEXT(""))
+{
+    const FString Name = FString(View.Name) + Ending;
+    const TSharedRef<FCaFrames> Still = MakeShared<FCaFrames>();
+    Out.Add(CaStep(Name + TEXT("_view"), CaSettleSeconds, [Run, View, Name, Still](UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt, UPWCitySubsystem& City)
+    {
+        PWCity::FCityStreamer& Streamer = *City.GetStreamer();
+        const bool bReady = Rt.InPhase() > 0.5 && Streamer.IsSettled(City.GetViewer(), City.GetFeet());
+        Rt.Note = CaStreamText(Streamer.GetStats());
+        if (Rt.Phase < 2)
+        {
+            double Ground = CaDeckZ;
+            if (!View.bDeck)
+            {
+                PWCity::FSheetHit Land = Streamer.GroundAt(View.From.X, View.From.Y);
+                const PWCity::FSheetHit Water = Streamer.WaterAt(View.From.X, View.From.Y);
+                for (int32 Ring = 1; Ring <= 40 && !Land.bHit && !Water.bHit; ++Ring) // steps and works have no ground sheet: the nearest one round them
+                {
+                    const double Angle = Ring * 2.4;
+                    Land = Streamer.GroundAt(View.From.X + FMath::Cos(Angle) * Ring * 30.0, View.From.Y + FMath::Sin(Angle) * Ring * 30.0);
+                }
+                if (Rt.Phase == 1 && !Land.bHit && !Water.bHit)
+                {
+                    return bReady && Rt.InPhase() > 3.0 ? FStepOutcome::Fail(TEXT("no ground under the camera")) : FStepOutcome::Wait();
+                }
+                Ground = FMath::Max(Land.bHit ? Land.Z : -640.0, Water.bHit ? Water.Z : -100000.0);
+            }
+            const FVector2D Way = View.To - View.From;
+            const FRotator Look(View.Pitch, FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)) + View.Turn, 0.0);
+            if (!CaPlaceCamera(Sub, *Run, FVector(View.From, Ground + View.Eye), Look, 80.0f))
+            {
+                return FStepOutcome::Fail(TEXT("no camera could be made"));
+            }
+            if (Rt.Phase == 0 || bReady)
+            {
+                Rt.NextPhase();
+            }
+            return FStepOutcome::Wait();
+        }
+        if (Rt.Phase == 2)
+        {
+            if (bReady && Rt.InPhase() > 4.0)
+            {
+                Rt.NextPhase();
+            }
+            return FStepOutcome::Wait();
+        }
+        Still->Add();
+        if (Rt.InPhase() < 3.0)
+        {
+            return FStepOutcome::Wait();
+        }
+        const double Count = FMath::Max(1, Still->Frame.Num());
+        const FCaMemory Memory = FCaMemory::Now();
+        Run->Rows.Add(FString::Printf(TEXT("%s,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%lld,%.0f,%.0f"), *Name, Still->At(0.5), Still->At(0.95), Still->At(1.0), Still->Game / Count,
+                                      Still->Render / Count, Still->Gpu / Count, Still->WorstDraws, Still->WorstPrimitives, Memory.UsedMb, Memory.TexturesMb));
+        return FStepOutcome::Pass(FString::Printf(TEXT("%s; memory %.0f MB, textures %.0f MB; %s"), *Still->Text(), Memory.UsedMb, Memory.TexturesMb, *Rt.Note));
+    }));
+    Out.Add(PWAcceptance::MakeShotStep(Name));
+}
+
+/** The life's own clock goes on to this time of the same day, through the same command as waiting in the game. */
+FStepDef CaClockTo(const FString& Name, const int32 Hour, const int32 Minute)
+{
+    return CaStep(Name, 60.0, [Hour, Minute](UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt, UPWCitySubsystem&)
+    {
+        UPWLaneLifeSubsystem* const Life = UPWLaneLifeSubsystem::Get(Sub.GetPlayWorld());
+        if (Life == nullptr)
+        {
+            return FStepOutcome::Fail(TEXT("no life runs"));
+        }
+        const PerfectWorld::CalendarTime Date = PerfectWorld::GameClock::ToCalendar(Life->GetNow());
+        const int64 Left = (Hour - Date.Hour) * 60 + Minute - Date.Minute;
+        for (int32 Round = 0; Rt.Phase == 0 && Round < 64; ++Round)
+        {
+            const bool bDue = !PerfectWorld::IsWorldQuiescent(Life->GetWorldState());
+            if (!bDue && Left <= 0)
+            {
+                Rt.NextPhase();
+                break;
+            }
+            PerfectWorld::Command Command;
+            Command.Source = bDue ? PerfectWorld::CommandSource::System : PerfectWorld::CommandSource::Player;
+            Command.Payload = bDue ? PerfectWorld::CommandPayload(PerfectWorld::SettleDueEvents{}) : PerfectWorld::CommandPayload(PerfectWorld::AdvanceTime{Left});
+            const auto Done = Life->SubmitSchoolCommand(Command);
+            if (!Done.Accepted)
+            {
+                return FStepOutcome::Fail(TEXT("the clock was refused: ") + PWLaneLife::ToFString(Done.Why.Code));
+            }
+            if (!bDue)
+            {
+                return FStepOutcome::Wait(); // read the clock again
+            }
+        }
+        return Rt.Phase == 0 || Rt.InPhase() < 2.0 ? FStepOutcome::Wait() : FStepOutcome::Pass(FString::Printf(TEXT("the clock shows %02d:%02d"), Date.Hour, Date.Minute));
+    });
+}
+
+/** Writes the measurements of the fixed cameras and gives the picture back to the player. */
+FStepDef CaViewReport(const FCaRunRef& Run)
+{
+    return CaStep(TEXT("view_report"), 10.0, [Run](UPWAcceptanceSubsystem& Sub, FStepRuntime&, UPWCitySubsystem&)
+    {
+        CaDropCamera(Sub, *Run);
+        const FString Csv = TEXT("view,frame_median_ms,frame_p95_ms,frame_worst_ms,game_ms,render_ms,gpu_ms,draw_calls_max,triangles_drawn_max,process_mb,textures_mb\n")
+                            + FString::Join(Run->Rows, TEXT("\n")) + TEXT("\n");
+        const FString File = Sub.GetArgs().OutDir / TEXT("city_views.csv");
+        return FFileHelper::SaveStringToFile(Csv, *File, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM) ? FStepOutcome::Pass(TEXT("measurements in ") + File)
+                                                                                                         : FStepOutcome::Fail(TEXT("cannot write ") + File);
+    });
+}
+
 // ------------------------------------------------------------------ the camera tour
 
 /** Where the street-level picture of a tile is taken: the middle of the ground street nearest its centre. */
@@ -381,11 +572,11 @@ FStepDef CaMeasure(const FCaRunRef& Run, const int32 Index, const bool bStreet, 
     {
         PWCity::FCityStreamer& Streamer = *City.GetStreamer();
         APlayerController* const Controller = Sub.GetController();
-        if (!Streamer.GetAvailable().IsValidIndex(Index) || Controller == nullptr)
+        const PWCity::FTileKey Key = CaTour[Index];
+        if (!Streamer.GetAvailable().Contains(Key) || Controller == nullptr)
         {
-            return FStepOutcome::Fail(FString::Printf(TEXT("there is no map tile number %d, or no player"), Index + 1));
+            return FStepOutcome::Fail(FString::Printf(TEXT("there is no map tile %s, or no player"), *Key.ToString()));
         }
-        const PWCity::FTileKey Key = Streamer.GetAvailable()[Index];
         if (Rt.Phase == 0)
         {
             const FVector Centre = PWCity::TileOrigin(Key) + FVector(PWCity::TileCm * 0.5, PWCity::TileCm * 0.5, 0.0);
@@ -397,19 +588,10 @@ FStepDef CaMeasure(const FCaRunRef& Run, const int32 Index, const bool bStreet, 
                 Look = FRotator(-12.0, -60.0, 0.0); // the river tile has no street: stay low over the shore
                 At = Centre + FVector(0.0, 0.0, 1500.0);
             }
-            if (!Run->Camera.IsValid())
+            if (!CaPlaceCamera(Sub, *Run, At, Look, 90.0f))
             {
-                FActorSpawnParameters Spawn;
-                Spawn.ObjectFlags |= RF_Transient;
-                Run->Camera = Sub.GetPlayWorld()->SpawnActor<ACameraActor>(At, Look, Spawn);
-                if (!Run->Camera.IsValid())
-                {
-                    return FStepOutcome::Fail(TEXT("no camera could be made"));
-                }
-                Run->Camera->GetCameraComponent()->SetConstraintAspectRatio(false);
+                return FStepOutcome::Fail(TEXT("no camera could be made"));
             }
-            Run->Camera->SetActorLocationAndRotation(At, Look);
-            Controller->SetViewTarget(Run->Camera.Get());
             Streamer.ResetTimings();
             Rt.NextPhase();
             return FStepOutcome::Wait();
@@ -455,10 +637,14 @@ void AppendCityWalkRiverSteps(TArray<FStepDef>& Out)
     Out.Add(CaDeclaredStart());
     CaPicture(Out, TEXT("exit_main_road"), 180.0);
     Out.Add(CaWalkTo(Run, TEXT("walk_to_canal_bridge"), true));
-    CaPicture(Out, TEXT("bridge_canal_west"), 290.0);
-    CaPicture(Out, TEXT("bridge_canal_east"), 110.0);
+    CaView(Out, Run, CaCanalWest);
+    CaView(Out, Run, CaCanalEast);
+    Out.Add(CaStep(TEXT("back_to_the_player"), 5.0, [Run](UPWAcceptanceSubsystem& Sub, FStepRuntime&, UPWCitySubsystem&)
+    {
+        CaDropCamera(Sub, *Run);
+        return FStepOutcome::Pass(TEXT("the camera is the player's again"));
+    }));
     Out.Add(CaWalkTo(Run, TEXT("walk_to_batala_ghat"), false));
-    CaPicture(Out, TEXT("ghat_river"), 290.0);
     CaPicture(Out, TEXT("ghat_town"), 110.0);
     Out.Add(CaStep(TEXT("walk_report"), 5.0, [Run](UPWAcceptanceSubsystem&, FStepRuntime&, UPWCitySubsystem& City)
     {
@@ -466,6 +652,37 @@ void AppendCityWalkRiverSteps(TArray<FStepDef>& Out)
                                              *CaStreamText(City.GetStreamer()->GetStats()));
         return City.GetFallThroughs() == 0 && City.GetRescues() == 0 ? FStepOutcome::Pass(Text) : FStepOutcome::Fail(Text);
     }));
+    CaView(Out, Run, CaRiver);
+    CaView(Out, Run, CaFromWater);
+    CaView(Out, Run, CaGhatLane);
+    Out.Add(CaClockTo(TEXT("clock_dusk"), 18, 10));
+    CaView(Out, Run, CaRiver, TEXT("_dusk"));
+    CaView(Out, Run, CaSarani, TEXT("_dusk"));
+    Out.Add(CaViewReport(Run));
+}
+
+void AppendCityViewsSteps(TArray<FStepDef>& Out)
+{
+    const FCaRunRef Run = MakeShared<FCaRun>();
+    Out.Add(MakeWorldReadyStep());
+    Out.Add(MakeEnterWorldStep());
+    Out.Add(CaCityReady());
+    Out.Add(CaClockTo(TEXT("clock_morning"), 9, 10));
+    for (const FCaView* View : {&CaCanalWest, &CaCanalEast, &CaRiver, &CaRiverSouth, &CaFromWater, &CaGhatLane, &CaSarani, &CaOldStreet, &CaOldHouses, &CaLane})
+    {
+        CaView(Out, Run, *View);
+    }
+    Out.Add(CaClockTo(TEXT("clock_dusk"), 17, 20)); // each picture takes about ten minutes of the life, a longer way up to an hour
+    for (const FCaView* View : {&CaRiver, &CaSarani, &CaOldStreet, &CaOldHouses})
+    {
+        CaView(Out, Run, *View, TEXT("_dusk"));
+    }
+    Out.Add(CaClockTo(TEXT("clock_night"), 20, 15));
+    for (const FCaView* View : {&CaLane, &CaOldStreet, &CaRiver})
+    {
+        CaView(Out, Run, *View, TEXT("_night"));
+    }
+    Out.Add(CaViewReport(Run));
 }
 
 void AppendCityFourTilesSteps(TArray<FStepDef>& Out)
@@ -474,7 +691,7 @@ void AppendCityFourTilesSteps(TArray<FStepDef>& Out)
     Out.Add(MakeWorldReadyStep());
     Out.Add(MakeEnterWorldStep());
     Out.Add(CaCityReady());
-    for (int32 Tile = 0; Tile < CaTourTiles; ++Tile)
+    for (int32 Tile = 0; Tile < static_cast<int32>(UE_ARRAY_COUNT(CaTour)); ++Tile)
     {
         for (const bool bStreet : {false, true})
         {
@@ -485,14 +702,7 @@ void AppendCityFourTilesSteps(TArray<FStepDef>& Out)
     }
     Out.Add(CaStep(TEXT("tour_report"), 10.0, [Run](UPWAcceptanceSubsystem& Sub, FStepRuntime&, UPWCitySubsystem&)
     {
-        if (APlayerController* const Controller = Sub.GetController())
-        {
-            Controller->SetViewTarget(Sub.GetPawn());
-        }
-        if (Run->Camera.IsValid())
-        {
-            Run->Camera->Destroy();
-        }
+        CaDropCamera(Sub, *Run);
         FString Csv = TEXT("place,tile,frame_median_ms,frame_p95_ms,frame_worst_ms,game_ms,render_ms,gpu_ms,draw_calls_max,triangles_drawn_max,loading_frame_worst_ms,publish_worst_ms,"
                            "worker_job_worst_ms,process_mb,textures_mb,city_buffers_mb,city_triangles,city_mesh_parts,collision_parts\n");
         Csv += FString::Join(Run->Rows, TEXT("\n")) + TEXT("\n");

@@ -130,6 +130,7 @@ def ground(textured):
         g.to(g.custom("GroundColour", pins, -500, 0), "", MP.MP_BASE_COLOR)
         g.to(g.custom("GroundNormal", pins, -500, 400), "", MP.MP_NORMAL)
         g.to(g.custom("GroundRough", pins, -500, 800), "", MP.MP_ROUGHNESS)
+        g.to(g.scalar("Specular", 0.22, -500, 1000), "", MP.MP_SPECULAR)  # dust and tar are porous: a flat ground must not shine at a low angle
     return graph
 
 

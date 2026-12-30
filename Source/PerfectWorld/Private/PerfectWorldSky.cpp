@@ -182,6 +182,7 @@ void UPWSkySubsystem::DressForCity()
         Sheet->SetMieScatteringScale(0.010f);
         Sheet->SetMieScattering(FLinearColor(1.0f, 0.97f, 0.92f));
         Sheet->SetMieAbsorptionScale(0.0014f);
+        Sheet->SetOtherAbsorptionScale(0.0007f); // ozone paints the evening violet; over a dusty plain it is ochre and grey
     }
     if (UExponentialHeightFogComponent* const Haze = Fog ? Fog->GetComponent() : nullptr)
     {
@@ -191,9 +192,9 @@ void UPWSkySubsystem::DressForCity()
     }
     if (Grade != nullptr)
     {
-        // Pale walls and dust fill the picture, and the meter would call them grey: hold sunlit scenes darker, leave the night alone.
+        // Pale walls and dust fill the picture, and the meter would call them grey: hold sunlit scenes darker. Lamps mislead it the other way at night.
         ExposureBias = NewObject<UCurveFloat>(this, NAME_None, RF_Transient);
-        for (const FVector2f& Key : {FVector2f(8.0f, 0.0f), FVector2f(11.0f, -0.35f), FVector2f(13.0f, -0.65f), FVector2f(15.0f, -0.65f)})
+        for (const FVector2f& Key : {FVector2f(2.0f, 0.5f), FVector2f(5.0f, 0.35f), FVector2f(8.0f, 0.0f), FVector2f(11.0f, -0.35f), FVector2f(13.0f, -0.65f), FVector2f(15.0f, -0.65f)})
         {
             ExposureBias->FloatCurve.AddKey(Key.X, Key.Y);
         }
@@ -255,6 +256,7 @@ void UPWSkySubsystem::Apply(int32 DayOfYear, double Minute, const bool bJump)
 {
     const PWSky::FSunPosition Position = PWSky::SunOverKolkata(DayOfYear, Minute);
     const float Night = 1.0f - PWSky::Smooth(-9.0, 0.0, Position.Elevation);
+    LampLight = 1.0f - PWSky::Smooth(-3.0, 1.0, Position.Elevation);
 
     const FVector Travel = PWSky::LightDirection(Position);
     const double Step = PWCity::Enabled() && !bJump ? static_cast<double>(PWSky::CVarSunStep.GetValueOnGameThread()) : 0.0;
@@ -282,8 +284,32 @@ void UPWSkySubsystem::Apply(int32 DayOfYear, double Minute, const bool bJump)
         Light->SetVisibility(Night > 0.02f);
         Light->SetIntensity(PWSky::SkMoonLux * Night);
     }
+    if (USkyLightComponent* const Light = Sky && PWCity::Enabled() ? Sky->GetLightComponent() : nullptr)
+    {
+        Light->SetIntensity(FMath::Lerp(1.0f, 6.0f, Night)); // the lamps of a great town, thrown back by the haze above it
+    }
     if (UExponentialHeightFogComponent* Haze = Fog ? Fog->GetComponent() : nullptr)
     {
+        if (PWCity::Enabled())
+        {
+            // Light that dust and moisture scatter towards the eye, in candela a square metre. Without it the far end of the city and the
+            // horizon sink into dark blue instead of pale haze; at night it is the glow of the town.
+            struct FHazeKey
+            {
+                double Elevation;
+                FLinearColor Light;
+            };
+            static const FHazeKey Keys[] = {{-9.0, FLinearColor(0.10f, 0.085f, 0.075f)}, {-4.0, FLinearColor(3.0f, 2.8f, 3.4f)},     {0.0, FLinearColor(95.0f, 68.0f, 58.0f)},
+                                            {6.0, FLinearColor(900.0f, 720.0f, 580.0f)}, {20.0, FLinearColor(2500.0f, 2480.0f, 2420.0f)}, {50.0, FLinearColor(3900.0f, 4100.0f, 4300.0f)}};
+            FLinearColor Glow = Keys[0].Light;
+            for (int32 I = 1; I < static_cast<int32>(UE_ARRAY_COUNT(Keys)); ++I)
+            {
+                const float Part = static_cast<float>(FMath::Clamp((Position.Elevation - Keys[I - 1].Elevation) / (Keys[I].Elevation - Keys[I - 1].Elevation), 0.0, 1.0));
+                const auto Mix = [Part](const float A, const float B) { return A * FMath::Pow(B / A, Part); }; // light grows by factors, not by steps
+                Glow = Part > 0.0f ? FLinearColor(Mix(Keys[I - 1].Light.R, Keys[I].Light.R), Mix(Keys[I - 1].Light.G, Keys[I].Light.G), Mix(Keys[I - 1].Light.B, Keys[I].Light.B)) : Glow;
+            }
+            Haze->SetFogInscatteringColor(Glow);
+        }
         // Thicker in the cool of morning and evening, thinner at midday.
         Haze->SetFogDensity(FMath::Lerp(0.016f, 0.008f, PWSky::Smooth(4.0, 45.0, Position.Elevation)));
     }
@@ -292,5 +318,12 @@ void UPWSkySubsystem::Apply(int32 DayOfYear, double Minute, const bool bJump)
         const PWSky::FExposureRange Range = PWSky::ExposureFor(Position.Elevation);
         Grade->Settings.AutoExposureMinBrightness = Range.Min;
         Grade->Settings.AutoExposureMaxBrightness = Range.Max;
+        if (PWCity::Enabled())
+        {
+            // The low sun over a dusty town is muted: the colours of the model atmosphere are too sweet round sunset.
+            const double Low = PWSky::Smooth(-10.0, -4.0, Position.Elevation) * (1.0 - PWSky::Smooth(2.0, 12.0, Position.Elevation));
+            const double Kept = FMath::Lerp(0.94, 0.70, Low);
+            Grade->Settings.ColorSaturation = FVector4(Kept, Kept, Kept, 1.0);
+        }
     }
 }

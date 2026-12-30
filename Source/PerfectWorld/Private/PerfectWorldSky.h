@@ -51,6 +51,8 @@ public:
 
     virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
     virtual void Tick(float DeltaTime) override;
+    /** 0 by day, 1 when street lamps are fully on. */
+    float GetLampLight() const { return LampLight; }
     virtual TStatId GetStatId() const override
     {
         RETURN_QUICK_DECLARE_CYCLE_STAT(UPWSkySubsystem, STATGROUP_Tickables);
@@ -81,5 +83,6 @@ private:
     TObjectPtr<UMaterialParameterCollection> Weather;
     FVector SunShown = FVector::ZeroVector;
 
+    float LampLight = 0.0f;
     double ShownMinute = -1.0; // continuous minutes since the campaign epoch, eased toward the clock
 };

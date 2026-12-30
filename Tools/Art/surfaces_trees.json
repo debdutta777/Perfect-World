@@ -1,10 +1,10 @@
 {
  "about": "Four Kolkata trees (kit_trees.py). The leaf cards are painted by textures/pack_trees.py; bark reuses the scanned bark set.",
  "surfaces": [
-  {"id": "trees_rain_leaf", "kind": "prop", "set": "prop_trees_rain", "tile_m": 1.0, "masked": true, "two_sided": true, "foliage": true},
-  {"id": "trees_krishna_leaf", "kind": "prop", "set": "prop_trees_krishna", "tile_m": 1.0, "masked": true, "two_sided": true, "foliage": true},
-  {"id": "trees_banyan_leaf", "kind": "prop", "set": "prop_trees_banyan", "tile_m": 1.0, "masked": true, "two_sided": true, "foliage": true},
-  {"id": "trees_palm_leaf", "kind": "prop", "set": "prop_trees_palm", "tile_m": 1.0, "masked": true, "two_sided": true, "foliage": true},
+  {"id": "trees_rain_leaf", "kind": "prop", "set": "prop_trees_rain", "tile_m": 1.0, "masked": true, "two_sided": true, "foliage": true, "scalars": {"RoughnessBias": 0.28, "Translucency": 0.7}},
+  {"id": "trees_krishna_leaf", "kind": "prop", "set": "prop_trees_krishna", "tile_m": 1.0, "masked": true, "two_sided": true, "foliage": true, "scalars": {"RoughnessBias": 0.28, "Translucency": 0.7}},
+  {"id": "trees_banyan_leaf", "kind": "prop", "set": "prop_trees_banyan", "tile_m": 1.0, "masked": true, "two_sided": true, "foliage": true, "scalars": {"RoughnessBias": 0.28, "Translucency": 0.7}},
+  {"id": "trees_palm_leaf", "kind": "prop", "set": "prop_trees_palm", "tile_m": 1.0, "masked": true, "two_sided": true, "foliage": true, "scalars": {"RoughnessBias": 0.28, "Translucency": 0.7}},
   {"id": "trees_rain_bark", "set": "scan_bark_brown_02", "tile_m": 1.4, "tint": [92, 82, 70], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "trees_krishna_bark", "set": "scan_bark_brown_02", "tile_m": 1.0, "tint": [134, 124, 110], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},
   {"id": "trees_banyan_bark", "set": "scan_bark_brown_02", "tile_m": 1.6, "tint": [142, 132, 116], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.08}},

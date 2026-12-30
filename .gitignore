@@ -25,3 +25,6 @@ Content/_Staging/
 
 # Private saves of the uncooked scenario runner (Scripts/pipeline/run_scenarios_uncooked.ps1)
 /Saved_acc_*/
+
+# The larger set of map tiles with the far bank (-PWCity prefers it): copied from the geo pipeline, see KolkataGeo/ATTRIBUTION.
+KolkataGeo/river_core/

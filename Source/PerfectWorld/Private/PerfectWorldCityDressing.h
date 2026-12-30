@@ -8,6 +8,7 @@
 
 class AActor;
 class UStaticMesh;
+class USpotLightComponent;
 
 /**
  * The near detail of the real city: kit pieces on the mapped houses and along the mapped streets, and real trees instead of balls.
@@ -172,8 +173,8 @@ public:
     /** A tile shows a new level. Trees that stay the same are not touched. */
     void SetPlan(const FTileKey& Key, const FDressingPlanPtr& Plan);
     void DropTile(const FTileKey& Key);
-    /** Once a frame, after the tiles. Uses at most about BudgetMs, but always finishes one part. */
-    void Update(AActor* Root, const FVector& Viewer, double BudgetMs = 0.5);
+    /** Once a frame, after the tiles. Uses at most about BudgetMs, but always finishes one part. Night 0..1 lights the nearest lamp posts. */
+    void Update(AActor* Root, const FVector& Viewer, float Night = 0.0f, double BudgetMs = 0.5);
     /** Forgets everything; the components belong to the root actor and go with it. */
     void Shutdown();
 
@@ -210,7 +211,13 @@ private:
     bool Apply(AActor& Root, const FChange& Change);
     void Hide(FLivePart& Part, bool bTree);
     UInstancedStaticMeshComponent* Component(AActor& Root, int32 Slot);
+    void LightLamps(AActor& Root, const FVector& Viewer, float Night);
 
+    /** Real lights for the posts nearest the viewer, without shadows; the rest only show their lit lens. */
+    static constexpr int32 MaxLamps = 14;
+    TWeakObjectPtr<USpotLightComponent> Lamps[MaxLamps];
+    FVector LampsAt = FVector(1.0e12, 0.0, 0.0);
+    float LampNight = 0.0f;
     static constexpr int32 Slots = FirstTree + (DressCount - FirstTree) * TreeLevels;
     FDressingKitPtr Kit;
     TStrongObjectPtr<UStaticMesh> Meshes[Slots];
