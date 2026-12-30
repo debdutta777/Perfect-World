@@ -269,7 +269,7 @@ def tunnel(K, x0, x1):
                         continue
                     M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = (1, 0, 0), np.cross(n_, (1.0, 0, 0)), n_, p
                     m = K.mark()
-                    K.prism(rrect(-0.06, 0.06, -0.045, 0.045, 0.012, 2), "z", 0.0008, 0.0014, "metro_soffit", c=0)
+                    K.prism(rrect(-0.06, 0.06, -0.045, 0.045, 0.010, 1), "z", 0.0008, 0.0014, "metro_soffit", c=0)
                     K.cyl((0.02, 0, 0.0014), (0.02, 0, 0.016), 0.014, UNDER, 6, 0)
                     K.move(m, M)
     b = math.sqrt(RING_R ** 2 - (RING_Z - BED) ** 2) + 0.02
@@ -302,6 +302,14 @@ def tunnel(K, x0, x1):
 def _(p):
     K = Kit(p)
     tunnel(K, -3.0, 3.0)
+    finish(K)
+
+
+@piece("kit.metro.tunnel_end", pivot="rail level, track centre, at the open end of the last ring; it looks toward -X", inside_cm=520, use="closes the last ring where the line is not built further: without it the sky shows as a pale disc")
+def _(p):
+    K = Kit(p)
+    K.prism(ring(0, RING_Z, RING_R + 0.03, 40), "x", 0.0, 0.05, "metro_void", c=0)
+    K.prism(np.array([(-1.9, BED - 0.12), (1.9, BED - 0.12), (1.9, BED + 0.1), (-1.9, BED + 0.1)]), "x", 0.001, 0.049, "metro_void", c=0)
     finish(K)
 
 

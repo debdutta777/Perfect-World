@@ -145,6 +145,8 @@ def _(p):
                 bm.transform(f)
                 if f[0][0] > 1:
                     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+                    if bm.calc_volume(signed=True) < 0:
+                        bmesh.ops.reverse_faces(bm, faces=bm.faces)
             bm.to_mesh(ob.data)
             bm.free()
 

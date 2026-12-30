@@ -362,18 +362,22 @@ class Kit(Bulk):
         self.shell(V, F, mat, np.array(UV) + self.rng.random((1, 2)) * 3, None if closed or caps else ("off", P.mean(0)))
 
     def tube(self, path, r, mat, sides=10, closed=False, caps=True):
-        """A round bar through points; its section is carried without twist."""
+        """A round bar through points; its section is carried without twist, also through two square bends in a row."""
         P = np.asarray(path, float)
-        t = unit(P[1] - P[0])
-        u = np.array([0, 0, 1.0]) if abs(t[2]) < 0.9 else np.array([1.0, 0, 0])
-        ups = []
         n = len(P)
+        t = unit(P[0] - P[-1]) if closed else unit(P[1] - P[0])
+        u = np.array([0, 0, 1.0]) if abs(t[2]) < 0.9 else np.array([1.0, 0, 0])
+        u = unit(u - t * (u @ t))
+        ups = []
         for i in range(n):
-            a = P[i] - P[i - 1] if i or closed else P[1] - P[0]
-            b = P[(i + 1) % n] - P[i] if i < n - 1 or closed else P[-1] - P[-2]
-            t = unit(unit(a) + unit(b))
-            u = unit(u - t * (u @ t))
-            ups.append(u)
+            b = unit(P[(i + 1) % n] - P[i]) if i < n - 1 or closed else t
+            m = unit(t + b)                                                 # half of the bend, then the other half
+            for w in (m, b):
+                k = np.cross(t, w)
+                u = u * (t @ w) + np.cross(k, u) + k * (k @ u) / (1 + t @ w)
+                u, t = unit(u - w * (u @ w)), w
+                if w is m:
+                    ups.append(u)
         self.sweep(P, ring(0, 0, r, sides), mat, np.array(ups), closed, caps)
 
     def lathe(self, profile, mat, at=(0, 0, 0), axis=(0, 0, 1), sides=24, arc_deg=360):

@@ -91,7 +91,7 @@ def tail(pose, a, b, lift=0.0):
     pose["tail_a"], pose["tail_b"] = (lift, 0, a), (lift * 0.6, 0, b)
 
 
-def runner_gait(t, T, duty, stride, bob, lean, up, reach_out):
+def runner_gait(t, T, duty, stride, bob, lean, up, reach_out, out):
     f = (t / T) % 1.0
     pose = {"body": (lean + 3.5 * math.cos(2 * TAU * f), 4 * math.sin(TAU * f), 6 * math.sin(TAU * f + 0.4)),
             "body@": (0.018 * math.sin(TAU * f), 0, -0.075 + bob * math.cos(2 * TAU * (f - duty / 2 - 0.25)))}
@@ -110,8 +110,9 @@ def runner_gait(t, T, duty, stride, bob, lean, up, reach_out):
         else:
             k = (g - duty) / (1 - duty)
             y = mid + stride * 0.5 + track(k, [(0, 0.0), (0.18, 0.10), (0.80, -stride * 1.04), (1, -stride)])
-            z = TOE_Z + 0.21 * math.sin(math.pi * k ** 0.75) ** 1.2 + 0.07 * math.sin(math.pi * k)
-            runner_leg(pose, s, (x, y, z), track(k, [(0, 26.0), (0.28, 78.0), (0.70, 6.0), (1, -44.0)]), track(k, [(0, 0.0), (0.25, 62.0), (0.75, 12.0), (0.92, -14.0), (1, 0.0)]), 6 + 26 * math.sin(math.pi * k))
+            z = TOE_Z + 0.17 * math.sin(math.pi * k ** 0.75) ** 1.2 + 0.07 * math.sin(math.pi * k)
+            wide = 1 + out * math.sin(math.pi * k ** 0.6)                              # the foot swings past the ribs, not through them
+            runner_leg(pose, s, (x * wide, y, z), track(k, [(0, 26.0), (0.28, 78.0), (0.70, 6.0), (1, -44.0)]), track(k, [(0, 0.0), (0.25, 62.0), (0.75, 12.0), (0.92, -14.0), (1, 0.0)]), 6 + 45 * math.sin(math.pi * k))
         h = -math.cos(TAU * (g - 0.05))
         pose[f"shoulder_{s}"] = (11 * h - 38, 0, 0)                               # carried forward of the knees, blades pointing ahead
         pose[f"blade_{s}"] = (-8 * h + 14, 0, 0)
@@ -119,15 +120,15 @@ def runner_gait(t, T, duty, stride, bob, lean, up, reach_out):
 
 
 def runner_run(t):
-    return runner_gait(t, 0.46, 0.34, 0.80, 0.040, 9, 0.10, 0.02)
+    return runner_gait(t, 0.46, 0.34, 0.80, 0.040, 9, 0.10, 0.02, 0.60)
 
 
 def runner_charge(t):
     """Head down, comb up, blades spread: it cannot turn now."""
-    pose, g = runner_gait(t, 0.36, 0.30, 0.86, 0.046, 17, 1.0, 0.03)
+    pose, g = runner_gait(t, 0.36, 0.30, 0.86, 0.046, 17, 1.0, 0.03, 0.45)
     for s, k in (("l", -1), ("r", 1)):
         a, b = pose[f"shoulder_{s}"], pose[f"blade_{s}"]
-        pose[f"shoulder_{s}"] = (a[0] - 6, k * 30, 0)
+        pose[f"shoulder_{s}"] = (a[0] - 6, k * 45, 0)
         pose[f"blade_{s}"] = (b[0] * 0.5 + 12, 0, 0)
     return pose, g
 
@@ -234,14 +235,14 @@ def ram_idle(t):
 
 
 def ram_walk(t):
-    """A four-beat walk, each fist put down like a post. 0.86 m/s."""
+    """A heavy walk: each fist leaves the floor just before the foot behind it comes down, so the foot never treads on it. 0.86 m/s."""
     T, duty, stride = 1.05, 0.62, 0.56
     f = (t / T) % 1.0
     pose = {"pelvis@": (0.026 * math.sin(TAU * f + 0.6), 0, -0.055 + 0.014 * math.cos(2 * TAU * f)), "pelvis": (2 * math.sin(2 * TAU * f), 3 * math.sin(TAU * f + 0.6), 5 * math.sin(TAU * f)),
             "waist": (2.0 * math.cos(2 * TAU * f), -4 * math.sin(TAU * f + 2.0), -9 * math.sin(TAU * f + 1.4))}
     pose["head"] = (5 - 4 * math.cos(2 * TAU * f + 0.8), 0, 5 * math.sin(TAU * f + 1.4))
     shifts, tip, ground = {}, {}, []
-    for n, ph in (("leg_l", 0.0), ("arm_l", 0.75), ("leg_r", 0.5), ("arm_r", 0.25)):
+    for n, ph in (("leg_l", 0.0), ("arm_l", 0.90), ("leg_r", 0.5), ("arm_r", 0.40)):
         g = (f + ph) % 1.0
         fore = -0.02 if n[0] == "l" else 0.10
         if g < duty:
@@ -316,7 +317,7 @@ def ram_recover(t):
         if n.startswith("elbow"):                                              # folded on the way back, so the fist clears the floor
             pose[n] = (pose[n][0] - 150 * e * (1 - e), *pose[n][1:])
         if n.startswith("shoulder"):                                           # and wide of the hips
-            pose[n] = (pose[n][0], pose[n][1] + (-175 if n[-1] == "l" else 60) * e * (1 - e), pose[n][2])
+            pose[n] = (pose[n][0] - (140 if n[-1] == "l" else 0) * e * (1 - e), pose[n][1] + (-200 if n[-1] == "l" else 60) * e * (1 - e), pose[n][2])
     for n in ("hip_l", "knee_l", "ankle_l", "hip_r", "knee_r", "ankle_r"):
         pose[n] = m[n]
     return pose, [q for q in g if q[0].startswith("leg")]

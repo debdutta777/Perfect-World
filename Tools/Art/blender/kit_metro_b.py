@@ -96,7 +96,7 @@ def glazed(K, G, q0, q1, z0, z1, hole, mat, r=0.06):
     K.loft([on(fine(d), -t)[0] for d, t in ((0.010, 0.0160), (-0.034, 0.0160), (-0.034, 0.0180))], MASK, ("off", c))      # the border baked on the glass
     K.loft([on(fine(d), -t)[0] for d, t in ((0.0, 0.0182), (-0.034, 0.0182))], MASK, ("to", c))      # and its back, seen from the cab
     K.loft([on(fine(d), -t)[0] for d, t in ((-0.022, 0.0170), (-0.004, 0.030), (0.010, 0.062))], LINING, ("to", c))
-    K.skin(nose, (q0, q1), (z0 - Z0, z1 - Z0), LINING, lambda P: -out(P), H(0.012) - np.array([[0, Z0]]), du=0.10, dv=0.25, lift=0.060, fold=0.0, hole_fold=0.004, gap=-0.0035)
+    K.skin(nose, (q0, q1), (z0 - Z0, z1 - Z0), LINING, lambda P: -out(P), H(0.012) - np.array([[0, Z0]]), du=0.15, dv=0.40, lift=0.060, fold=0.0, hole_fold=0.004, gap=-0.0035)
 
 
 # ------------------------------------------------------------ outside of the driving end
@@ -121,7 +121,7 @@ def front(K, G):
         K.skin(between(flat(Z0), wave), (a, b), (0, 1), BRICK, out, du=0.09, dv=0.34, fold=0.014, gap=0.0008, r=0.0018)
         K.skin(between(wave, flat(1.90)), (a, b), (0, 1), PEARL, out, du=0.09, dv=0.34, fold=0.014, gap=0.0008, r=0.0018)
         panel(K, a, b, top, ZW, CREAM, du=0.09)
-    K.skin(nose, (-LQ, LQ), (s_at(ZW), S_MID - 0.02), ROOF, out, du=0.14, dv=0.09, fold=0.0)
+    K.skin(nose, (-LQ, LQ), (s_at(ZW), S_MID - 0.02), ROOF, out, du=0.14, dv=0.105, fold=0.0)
     q = np.linspace(-LQ, LQ, 61)
     P, n = on(np.stack([q, np.full(61, ZW - 0.002)], 1))
     K.sweep(P, [(-0.006, -0.004), (0.004, -0.004), (0.006, 0.012), (-0.014, 0.013), (-0.014, 0.009), (-0.006, 0.008)], PEARL, n)
@@ -150,8 +150,8 @@ def front(K, G):
         panel(K, a, b, 1.655, 1.845, MASK, lift=0.0075, fold=0.012, r=0.005, du=0.07, dv=0.07)
         for q0 in (0.70, 0.86):
             P, n = on(np.array([[s * q0, 1.752]]), 0.0075)
-            K.lathe([(0.054, -0.002), (0.064, -0.002), (0.066, 0.004), (0.062, 0.008), (0.055, 0.005), (0.054, -0.002)], STEEL, P[0], n[0], 28)
-            K.lathe([(0, 0.0065), (0.024, 0.006), (0.044, 0.0035), (0.054, 0.0005), (0.054, -0.002), (0, -0.002)], HEAD, P[0], n[0], 28)
+            K.lathe([(0.054, -0.002), (0.064, -0.002), (0.066, 0.004), (0.062, 0.008), (0.055, 0.005), (0.054, -0.002)], STEEL, P[0], n[0], 24)
+            K.lathe([(0, 0.0065), (0.024, 0.006), (0.044, 0.0035), (0.054, 0.0005)], HEAD, P[0], n[0], 24)
         a, b = sorted((s * 0.965, s * 1.25))
         panel(K, a, b, 1.725, 1.782, TAIL, lift=0.0105, fold=0.004, r=0.002, du=0.05)
     # wipers parked on the two outer screens
@@ -170,7 +170,7 @@ def front(K, G):
     lip = on(np.stack([q, np.full(49, 1.0)], 1), -0.006)[0][:, :2]
     K.prism(np.concatenate([lip, [[XM - 0.02, W - 0.006], [XM - 0.02, -W + 0.006]]]), "z", 0.9815, 0.990, UNDER, c=0)      # closes the skirt from below
     for z in (0.835, 0.885, 0.935):
-        w = plan[6:-8]
+        w = plan[6:-8:2]
         K.sweep(path3(w, "z", z), bead(0.020, 0.016, 2), UNDER, np.concatenate([unit(w - [XM, 0]), np.zeros((len(w), 1))], 1))
     K.cyl((9.10, 0, 0.72), (9.52, 0, 0.72), 0.070, UNDER, 18)
     K.loft([path3(rrect(-h, h, 0.72 - v, 0.72 + v, 0.04, 4), "x", x) for x, h, v in ((9.50, 0.10, 0.10), (9.56, 0.165, 0.145), (9.70, 0.170, 0.150), (9.715, 0.160, 0.140))], UNDER, caps=True)
@@ -185,7 +185,7 @@ def front(K, G):
         K.bx((9.02, y - 0.035, 0.25), (9.36, y + 0.035, 0.31), UNDER, 0.005)
         K.bx((9.02, y - 0.035, 0.25), (9.09, y + 0.035, 0.82), UNDER, 0.005)
     # chips along the lower edge, where ballast and shoes reach it
-    for _ in range(46):
+    for _ in range(34):
         q0, z = K.rng.uniform(-1.3, 1.3), 0.99 + K.rng.exponential(0.035)
         P, n = on(np.array([[q0, min(z, 1.2)]]), 0.0006)
         u = unit(np.cross((0, 0, 1.0), n[0]))
@@ -217,18 +217,23 @@ def cab(K, G):
     for s in (-1, 1):
         a, b = sorted((s * 0.0, s * LQ))
         K.skin(nose, (a, b), (1.11 - Z0, 1.90 - Z0), LINING, lambda P: -out(P), du=0.10, dv=0.4, lift=0.060, fold=0.0, gap=-0.0035)
+        P, n = on(np.stack([np.linspace(a, b, 15), np.full(15, 1.90)], 1), -0.059)      # belt moulding over the joint of the two linings
+        K.sweep(P, bead(0.026, 0.004, 2), LINING, -n)
         # pocket of the last passenger door: its open leaf stands behind this casing
-        K.bx((x0 - 0.001, s * 1.264, 1.131), (8.68, s * 1.287, 3.032), LINING, 0.004)
+        K.bx((x0 - 0.001, s * 1.260, 1.131), (8.68, s * 1.287, 3.032), LINING, 0.004)
         K.bx((8.655, s * 1.280, 1.131), (8.68, s * (W - 0.058), 3.032), LINING, 0.004)
         a = 0.045
-        K.skin(lambda x, z, s=s: np.stack([x, np.full(len(x), s * (W - 0.060)), z], 1), (x0, XM), (1.13, 3.04), LINING, lambda P, s=s: np.array([[0, -s, 0.0]]) * np.ones((len(P), 1)), du=0.8, dv=0.9, fold=0.0, gap=-0.0035)
+        K.skin(lambda x, z, s=s: np.stack([x, np.full(len(x), s * (W - 0.060)), z], 1), (8.657, XM), (1.13, 3.04), LINING, lambda P, s=s: np.array([[0, -s, 0.0]]) * np.ones((len(P), 1)), du=0.8, dv=0.9, fold=0.0, gap=-0.0035)
     # the floor follows the nose behind the lining
     q = np.linspace(-LQ, LQ, 41)
     edge = on(np.stack([q, np.full(41, 1.125)], 1), -0.055)[0][:, :2]
     edge = edge[edge[:, 0] > XM + 0.58]
     K.prism(np.concatenate([edge, [[XM + 0.59, edge[-1, 1]], [XM + 0.59, edge[0, 1]]]]), "z", 1.092, 1.1302, FLOOR, c=0)
-    K.prism(np.array([(x0, -1.30), (9.00, -1.30), (9.25, -0.95), (9.33, -0.40), (9.35, 0.0), (9.33, 0.40), (9.25, 0.95), (9.00, 1.30), (x0, 1.30)]), "z", 3.028, 3.040, LINING, c=0.002)
-    K.prism(rrect(8.30, 8.90, -0.09, 0.09, 0.03, 4), "z", 3.012, 3.030, LIGHT, c=0.005)
+    edge = on(np.stack([np.linspace(-LQ, LQ, 41), np.full(41, 3.024)], 1), -0.052)[0][:, :2]      # it reaches into the wall lining all round
+    K.prism(np.concatenate([edge, [[x0, edge[-1, 1]], [x0, edge[0, 1]]]]), "z", 3.018, 3.040, LINING, c=0)
+    for s in (-1, 1):      # post over the joint between the door casing and the front lining
+        K.bx((8.662, s * 1.283, 1.131), (8.800, s * 1.304, 3.022), LINING, 0.004)
+    K.prism(rrect(8.30, 8.90, -0.09, 0.09, 0.03, 4), "z", 3.002, 3.022, LIGHT, c=0.005)
     # desk: a moulded console with a raised hood, two dark screens, keys, a brake and power handle and a gooseneck microphone
     side = fillet([(8.99, 1.131), (8.99, 1.42, 0.05), (8.80, 1.80, 0.03), (8.80, 1.885, 0.02), (9.06, 1.915, 0.03), (9.16, 2.060, 0.04), (9.245, 2.045, 0.03), (9.46, 1.90, 0.02), (9.46, 1.131)], 0.0, 5)
     for y0, y1 in ((-1.10, -0.40), (0.40, 1.10)):
@@ -247,6 +252,7 @@ def cab(K, G):
     K.lathe([(0, 0), (0.022, 0.004), (0.028, 0.02), (0.024, 0.04), (0, 0.046)], MASK, (8.90, -0.94, 1.975), sides=16)
     K.tube([(9.02, -0.47, 1.90), (9.00, -0.47, 2.02), (8.96, -0.48, 2.09), (8.90, -0.49, 2.11)], 0.006, MASK, 7)
     K.lathe([(0, 0), (0.012, 0.002), (0.014, 0.035), (0, 0.04)], MASK, (8.905, -0.489, 2.109), (-1, -0.1, 0.2), 10)
+    cab_fittings(K, x0)
     # driver's seat on a pillar
     y = -0.74
     K.lathe([(0, 0), (0.17, 0), (0.17, 0.012), (0.06, 0.03), (0.05, 0.06), (0.05, 0.36), (0, 0.36)], UNDER, (8.42, y, 1.131), sides=18)
@@ -255,6 +261,86 @@ def cab(K, G):
     K.loft([path3(rrect(-a, a, 0.0 + (0.23 - a), 0.56 - (0.23 - a), 0.08, 4), "x", x) for a, x in ((0.20, -0.030), (0.222, -0.018), (0.222, 0.030), (0.18, 0.045))], SEAT, caps=True)
     K.move(m, at(8.22, y, 1.62) @ turn("y", -9))
     K.bx((8.19, y - 0.03, 1.49), (8.24, y + 0.03, 1.72), UNDER, 0.006)
+
+
+def cab_fittings(K, x0):
+    """What a driver's place is full of: a dark instrument face, gauges, switch rows, pedals, a breaker cupboard behind the seat, blinds over
+    the screens, the latch of the emergency door, a vent and an extinguisher. No words; the dials have ticks only."""
+    dark = RUBBER
+    for y in (-0.75, 0.75):      # it lies on the sloping top, under keys and handles
+        m = K.mark()
+        K.prism(rrect(-0.108, 0.108, -0.325, 0.325, 0.012, 3), "z", -0.003, 0.0022, dark, c=0.001)
+        K.move(m, at(8.94, y, 1.9012) @ turn("y", -6.58))
+    M = lambda y, z=0.0, x=9.106: at(x, y, 1.992) @ turn("y", -34.6) @ at(0, 0, z)
+    for y in (-0.455, 0.52, 0.66):       # round pressure gauges on the slope of the console
+        m = K.mark()
+        K.lathe([(0, 0.004), (0.036, 0.004), (0.036, 0.0), (0, 0.0)], SIGN, (0, 0, 0), (-1, 0, 0), 18)
+        K.lathe([(0.036, -0.002), (0.045, -0.002), (0.045, 0.010), (0.040, 0.013), (0.036, 0.010), (0.036, -0.002)], MASK, (0, 0, 0), (-1, 0, 0), 18)
+        for k in range(5):
+            q = K.mark()
+            K.bx((-0.0052, -0.0010, 0.024), (-0.0038, 0.0010, 0.032), MASK, 0)
+            K.move(q, turn("x", -120 + 60 * k))
+        q = K.mark()
+        K.bx((-0.0062, -0.0014, -0.008), (-0.0050, 0.0014, 0.028), BRICK, 0)
+        K.move(q, turn("x", -70 + 60 * (y > 0)))
+        K.move(m, M(y))
+    m = K.mark()      # the assistant's side: a radio with a handset
+    K.bx((-0.014, -0.075, -0.055), (0.010, 0.075, 0.055), MASK, 0.004)
+    K.many([((-0.0165, -0.060 + 0.024 * i, -0.040 + 0.020 * j), (-0.0135, -0.044 + 0.024 * i, -0.028 + 0.020 * j)) for i in range(3) for j in range(4)], LINING, 0)
+    K.bx((-0.016, 0.020, -0.042), (-0.013, 0.064, 0.042), "metro_screen", 0)
+    K.move(m, M(0.90))
+    for j in range(7):      # toggles along the front of the desk
+        y = 0.50 + 0.075 * j
+        K.cyl((8.88, y, 1.890), (8.88, y, 1.899), 0.012, STEEL, 8, 0)
+        K.cyl((8.88, y, 1.897), (8.868, y, 1.922), 0.0042, STEEL, 6, 0)
+    K.many([((8.95, 0.50 + 0.05 * j, 1.898), (8.98, 0.53 + 0.05 * j, 1.913)) for j in range(10)], LINING, 0)
+    K.lathe([(0, 0), (0.034, 0), (0.034, 0.010), (0.014, 0.014), (0.014, 0.024), (0.026, 0.030), (0.028, 0.040), (0.020, 0.048), (0, 0.050)], BRICK, (8.965, -0.86, 1.903), sides=16)      # emergency stop
+    # console front: a door with a lock and a kick strip, and the two pedals under it
+    for y in (-0.75, 0.75):
+        K.bx((8.9865, y - 0.30, 1.21), (8.9925, y + 0.30, 1.42), LINING, 0.002)
+        K.bx((8.983, y - 0.33, 1.131), (8.992, y + 0.33, 1.20), "metro_scuff", 0.002)
+        K.cyl((8.990, y + 0.24, 1.37), (8.982, y + 0.24, 1.37), 0.009, STEEL, 10, 0)
+    for y in (-0.86, -0.70):
+        m = K.mark()
+        K.bx((-0.055, -0.045, 0.0), (0.055, 0.045, 0.012), RUBBER, 0.003)
+        K.many([((-0.045 + 0.018 * i, -0.040, 0.011), (-0.037 + 0.018 * i, 0.040, 0.0150)) for i in range(6)], STEEL, 0)
+        K.move(m, at(8.90, y, 1.165) @ turn("y", -22))
+        K.bx((8.89, y - 0.012, 1.129), (8.93, y + 0.012, 1.172), UNDER, 0)
+    # breaker cupboard on the bulkhead behind the driver, a coat hook, papers in a wire pocket on the other side
+    K.bx((x0 - 0.002, -1.20, 1.42), (x0 + 0.030, -0.46, 2.86), LINING, 0.006)
+    K.bx((x0 + 0.028, -1.17, 1.98), (x0 + 0.036, -0.49, 2.83), LINING, 0.004)
+    K.bx((x0 + 0.0345, -1.10, 2.36), (x0 + 0.0375, -0.56, 2.74), dark, 0.001)
+    K.many([((x0 + 0.036, -1.075 + 0.0425 * i, z), (x0 + 0.050, -1.045 + 0.0425 * i, z + 0.075)) for i in range(12) for z in (2.61, 2.42)], MASK, 0)
+    K.many([((x0 + 0.049, -1.068 + 0.0425 * i, z + (0.035 if (i * 7 + int(z * 100)) % 11 else 0.012)), (x0 + 0.060, -1.052 + 0.0425 * i, z + (0.060 if (i * 7 + int(z * 100)) % 11 else 0.036))) for i in range(12) for z in (2.61, 2.42)], LINING, 0)
+    K.many([((x0 + 0.034, -1.06 + 0.13 * i, 2.08), (x0 + 0.040, -0.96 + 0.13 * i, 2.26)) for i in range(4)], SIGN, 0.001)
+    K.many([((x0 + 0.0285, -1.05, 1.52 + 0.030 * j), (x0 + 0.0325, -0.61, 1.532 + 0.030 * j)) for j in range(11)], MASK, 0)      # its vent
+    K.many([((x0 + 0.029, -1.178, z), (x0 + 0.040, -1.158, z + 0.06)) for z in (2.05, 2.70)], STEEL, 0.002)
+    K.cyl((x0 + 0.034, -0.52, 2.30), (x0 + 0.044, -0.52, 2.30), 0.012, STEEL, 12)
+    K.tube([(x0 - 0.002, 0.42, 2.62), (x0 + 0.045, 0.42, 2.61), (x0 + 0.060, 0.42, 2.64)], 0.005, STEEL, 6)
+    e = (x0 + 0.090, 1.10)
+    K.lathe([(0, 0.0), (0.052, 0.0), (0.057, 0.010), (0.057, 0.30), (0.046, 0.335), (0.020, 0.355), (0.017, 0.370), (0, 0.370)], BRICK, (*e, 1.40), sides=18)
+    K.lathe([(0, 0), (0.016, 0), (0.016, 0.040), (0, 0.040)], MASK, (*e, 1.768), sides=10)
+    K.many([((e[0] - 0.010, e[1] - 0.075, z), (e[0] + 0.010, e[1] + 0.018, z + 0.008)) for z in (1.800, 1.818)], MASK, 0.002)
+    K.many([((x0 - 0.001, e[1] - 0.018, z), (e[0] - 0.050, e[1] + 0.018, z + 0.020)) for z in (1.46, 1.66)] + [((x0 - 0.001, e[1] - 0.045, 1.388), (e[0] + 0.045, e[1] + 0.045, 1.400))], STEEL, 0.002)
+    # rolled blinds above the two screens, on their brackets; a vent and a hand grip in the ceiling
+    for s in (-1, 1):
+        q = on(np.array([[s * 0.45, 2.925], [s * 1.10, 2.925]]), -0.095)[0]
+        K.tube(q, 0.019, dark, 10)
+        for p in q:
+            K.bx(p - [0.004, 0.006, 0.024], p + [0.042, 0.006, 0.024], STEEL, 0.001)
+        d = unit(q[1] - q[0]); a, b = q[0] + d * 0.03, q[1] - d * 0.03
+        w = np.array([-0.016, 0, 0])
+        K.shell(np.stack([a + w, b + w, b + w - [0, 0, 0.10], a + w - [0, 0, 0.10]]), [[0, 1, 2, 3]], dark, None, (-1.0, 0, 0))
+        K.shell(np.stack([a + w, b + w, b + w - [0, 0, 0.10], a + w - [0, 0, 0.10]]) + [0.001, 0, 0], [[0, 1, 2, 3]], dark, None, (1.0, 0, 0))
+        K.tube(np.stack([a + w - [0, 0, 0.102], b + w - [0, 0, 0.102]]), 0.006, STEEL, 7)
+    K.prism(rrect(8.42, 8.78, 0.42, 0.78, 0.02, 3), "z", 3.006, 3.022, LINING, c=0.004)
+    K.many([((8.45, 0.455 + 0.036 * j, 3.0035), (8.75, 0.470 + 0.036 * j, 3.008)) for j in range(9)], MASK, 0)
+    # emergency door in the middle of the front: frame, a red lever behind a guard, a folded ramp under the pane
+    c = on(np.array([[0.0, 1.50], [0.17, 1.74]]), -0.066)[0]
+    K.bx(c[0] - [0.022, 0.27, 0.26], c[0] + [0.020, 0.27, 0.26], LINING, 0.008)
+    K.many([(c[0] + [-0.026, -0.23, -0.20 + 0.10 * j], c[0] + [-0.020, 0.23, -0.175 + 0.10 * j]) for j in range(5)], STEEL, 0.001)
+    K.bx(c[1] - [0.022, 0.050, 0.030], c[1] + [0.012, 0.050, 0.030], STEEL, 0.004)
+    K.tube([c[1] + [-0.020, 0.03, 0.0], c[1] + [-0.052, 0.03, 0.0], c[1] + [-0.052, -0.10, 0.0]], 0.008, BRICK, 8)
 
 
 def inner(q, d):
@@ -342,6 +428,7 @@ def _(p):
         for s in (-1, 1):   # stacked rubber and steel springs between box and frame
             for j in range(5):
                 K.bx((x + s * 0.235 - 0.05, 1.03, 0.455 + 0.028 * j), (x + s * 0.235 + 0.05, 1.15, 0.473 + 0.028 * j), RUBBER if j % 2 else UNDER, 0.003)
+            K.bx((x + s * 0.235 - 0.055, 1.025, 0.583), (x + s * 0.235 + 0.055, 1.155, 0.640), UNDER, 0.004)      # spring seat under the frame
             K.bx((x + s * 0.215 - 0.065, 1.02, 0.425), (x + s * 0.215 + 0.065, 1.16, 0.457), DUST, 0.006)
     K.lathe([(0, 0.0), (0.25, 0.0), (0.25, 0.03), (0.17, 0.05), (0.17, 0.075), (0.225, 0.10), (0.252, 0.145), (0.245, 0.19), (0.21, 0.215), (0.24, 0.222), (0.24, 0.245), (0, 0.245)], RUBBER, (0, 1.02, 0.672), sides=28)
     K.lathe([(0, 0), (0.262, 0), (0.262, 0.024), (0, 0.024)], UNDER, (0, 1.02, 0.668), sides=28)
@@ -351,6 +438,7 @@ def _(p):
         K.cyl((x + s * 0.62, 0.87, 0.60), (x + s * 0.50, 0.87, 0.52), 0.075, UNDER, 14)
         K.bx((x + s * 0.440, 0.84, 0.33), (x + s * 0.495, 0.915, 0.60), DUST, 0.008)
         K.bx((x + s * 0.485, 0.86, 0.36), (x + s * 0.53, 0.90, 0.80), UNDER, 0.005)
+        K.bx((x + s * 0.488, 0.88, 0.60), (x + s * 0.527, 1.02, 0.65), UNDER, 0.004)      # its hanger on the frame
     # damper, pipe run
     K.cyl((-0.62, 1.215, 0.70), (-0.24, 1.215, 0.90), 0.030, UNDER, 12)
     K.cyl((-0.26, 1.215, 0.89), (-0.06, 1.215, 0.995 - 0.05), 0.018, STEEL, 10)
@@ -368,6 +456,7 @@ def _(p):
     for s in (-1, 1):   # traction motors
         K.lathe([(0, 0), (0.17, 0), (0.205, 0.02), (0.205, 0.62), (0.17, 0.64), (0, 0.64)], UNDER, (s * 0.64, -0.42, 0.47), (0, 1, 0), 20)
         K.many([((s * 0.64 - 0.19, -0.36 + 0.06 * j, 0.655), (s * 0.64 + 0.19, -0.345 + 0.06 * j, 0.69)) for j in range(9)], UNDER, 0.002)
+        K.many([((s * 0.34, y - 0.04, 0.50), (s * 0.50, y + 0.04, 0.60)) for y in (-0.30, 0.10)], UNDER, 0.006)      # nose brackets on the cross beam
         K.cyl((s * 0.64, 0.20, 0.47), (s * 0.64, 0.30, 0.47), 0.05, STEEL, 12)
         K.tube([(s * 0.52, -0.3, 0.68), (s * 0.40, -0.35, 0.80), (s * 0.15, -0.40, 0.90), (0, -0.42, 0.955)], 0.020, RUBBER, 8)
     finish(K)

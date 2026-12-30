@@ -43,6 +43,7 @@ def layout(open_=1.0):
             put("tunnel_portal", e * 24.0, s * TRACK_Y, -HEIGHT, 0 if e > 0 else 180)
             for j in range(6):
                 put("tunnel_ring_600", e * (27.0 + 6 * j), s * TRACK_Y, -HEIGHT, 0 if s > 0 else 180)
+            put("tunnel_end", e * 60.0, s * TRACK_Y, -HEIGHT, 0 if e > 0 else 180)
     for n, x in enumerate((CAR, CAR - 19.5, CAR - 39.0)):
         put("car_end" if n == 0 else "car_middle", x, TRACK_Y, -HEIGHT)
         put("car_end_glass" if n == 0 else "car_middle_glass", x, TRACK_Y, -HEIGHT)
@@ -79,8 +80,8 @@ def layout(open_=1.0):
         y += 0.10 + clear / 2      # from the last cabinet's middle to the lane's middle
         put("gate_wide" if i == 4 else "gate_lane", GATE_X, y, HALL, 90)
         swing = 88 if i in (4, 6) else 0      # two lanes stand open
-        put(fl, GATE_X, y - clear / 2 + 0.006, HALL, 90 + swing)
-        put(fl, GATE_X, y + clear / 2 - 0.006, HALL, -90 - swing)
+        put(fl, GATE_X, y - clear / 2 + 0.0125, HALL, 90 + swing)
+        put(fl, GATE_X, y + clear / 2 - 0.0125, HALL, -90 - swing)
         y += clear / 2 + 0.10
     put("gate_end", GATE_X, y, HALL, 90)
     put("sign_hanging", -23.4, 0.0, HALL + 3.4, 90)
@@ -122,12 +123,15 @@ SHOTS = {  # eye, target, lens in mm for a 36 mm wide sensor, exposure
 
 def main():
     ap = argparse.ArgumentParser()
-    for name, d in (("shots", ""), ("prefix", "metro_scene_"), ("blend", ""), ("hide", "")):
+    for name, d in (("shots", ""), ("prefix", "metro_scene_"), ("blend", ""), ("hide", ""), ("extra", "")):
         ap.add_argument("--" + name, default=d)
     ap.add_argument("--samples", type=int, default=32)
     ap.add_argument("--scale", type=float, default=1.0)
     ap.add_argument("--open", type=float, default=1.0)
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    if a.extra:      # more cameras from a file: {"name": [eye, target, lens, exposure]}
+        with open(a.extra, encoding="utf-8") as f:
+            SHOTS.update(json.load(f))
     rows = layout(a.open)
     with open(os.path.join(FBX, "placement_metro_station.json"), "w", encoding="utf-8") as f:
         json.dump(dict(about="Metres and degrees; z = 0 is the platform. Made by kit_metro_scene.py", pieces=[dict(piece=p, at=[round(q, 4) for q in at], yaw=yaw) for p, at, yaw in rows]), f, indent=1)
@@ -230,6 +234,7 @@ def main():
             L = bpy.data.objects.new(f"lamp_{i}", bpy.data.lights.new(f"lamp_{i}", "POINT"))   # the quick view has no light from glowing surfaces
             sc.collection.objects.link(L)
             L.location, L.data.energy, L.data.shadow_soft_size = (x, y, z), 260 if abs(y) == 3.3 else 90, 0.3
+            L.data.shadow_maximum_resolution = 0.01
         sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.055, 0.055, 0.060, 1)      # stands in for bounced light
         for r in surf:       # the quick view draws thin glass as a clear sheet
             m = bpy.data.materials.get(r["id"])
@@ -253,6 +258,7 @@ def main():
                         r.view_distance = (Vector(to) - Vector(eye)).length
         engines = [e.identifier for e in sc.render.bl_rna.properties["engine"].enum_items]
         sc.render.engine = next(e for e in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT") if e in engines)
+        sc.eevee.shadow_pool_size = "1024"      # many lamps: the default 512 MB drops shadows
         bpy.ops.wm.save_as_mainfile(filepath=a.blend, compress=True)
         print(f"VIEWFILE {a.blend} {os.path.getsize(a.blend) / 1e6:.0f} MB", flush=True)
         bpy.ops.wm.open_mainfile(filepath=a.blend)

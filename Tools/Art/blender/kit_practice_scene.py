@@ -16,6 +16,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pwkit  # noqa: E402
+from kit_practice_lib import local  # noqa: E402
 from kit_schoolroom_scene import LAB, Stage, arguments, camera, engine, light, paint, save_view, shoot, sky, slab  # noqa: E402
 
 P, S = "kit.practice.", "kit.schoolroom."
@@ -151,8 +152,8 @@ SHOTS = {  # group shown, mood, eye, target, lens, exposure
     "all": ("all", "hall", (0.2, -5.6, 1.62), (0.05, 0.6, 1.0), 27, 0.9),
     "gear": ("gear", "hall", (0.16, -1.75, 1.60), (0.05, 0.02, 0.60), 40, 0.8),
     "lamp": ("gear", "hall", (-0.62, -0.95, 1.22), (-0.42, 0.0, 0.90), 48, 0.8),
-    "move_runner": ("move_runner", "hall", (0.0, -6.0, 1.62), (0.0, 0.9, 0.62), 33, 0.9),
-    "move_ram": ("move_ram", "hall", (0.0, -7.4, 1.62), (0.0, 0.9, 0.80), 29, 0.9),
+    "move_runner": ("move_runner", "hall", (-0.1, -6.4, 1.62), (-0.1, 0.9, 0.62), 30, 0.9),
+    "move_ram": ("move_ram", "hall", (0.0, -7.6, 1.62), (0.0, 0.9, 0.80), 25, 0.9),
     "move_roller": ("move_roller", "hall", (3.4, -7.4, 2.3), (-0.1, 0.9, 0.85), 29, 0.9),
 }
 
@@ -177,7 +178,7 @@ def stands(s, motion):
     lamp = Matrix.Translation((-0.27, 0.06, 0.7605)) @ Matrix.Rotation(math.radians(-16), 4, "Z")
     s.put(P + "lens_lamp_shutter", m=lamp @ Matrix.Translation((0, -0.158, 0.282)) @ Matrix.Rotation(math.radians(-100), 4, "X"))
     s.put(P + "wedge", 0.95, -0.12, 0, 24)
-    s.put(P + "padded_bamboo", m=Matrix.Translation((0.27, -0.02, 0.8165)) @ Matrix.Rotation(math.radians(9), 4, "Z") @ Matrix.Rotation(math.radians(90), 4, "Y"))
+    s.put(P + "padded_bamboo", m=Matrix.Translation((0.27, -0.02, 0.7912)) @ Matrix.Rotation(math.radians(9), 4, "Z") @ Matrix.Rotation(math.radians(91.4), 4, "Y"))  # lies on its short pad and its grip
     for _, _, ob, _ in s.placed[n:]:
         ob["group"] = "gear"
     s.put(P + "wedge", m=Matrix.Translation((3.3, 1.2, 0)) @ Matrix.Rotation(math.radians(-62), 4, "Z") @ Matrix.Translation((0, -0.76, 0)) @ Matrix.Rotation(math.radians(180), 4, "Z"))["group"] = "move_roller"
@@ -195,6 +196,9 @@ STORY = {"runner": ("idle", "tell", "charge", "charge", "charge", "skid", "idle"
          "roller": ("idle", "tell", "charge", "charge", "brake", "blinded", "wedged", "break")}
 
 
+BLEND = 4                                                                       # frames
+
+
 def animate(s, motion):
     """Real parent trees of the exported parts, every clip keyed at 30 frames a second; each being runs through its own story."""
     sc = bpy.context.scene
@@ -210,7 +214,7 @@ def animate(s, motion):
             ob.parent = obs.get(r[1])
             ob.rotation_mode = "XYZ"
             obs[n] = ob
-        frame, way = 1, 0.0
+        frame, way, last, before = 1, 0.0, {}, None
         for clip in STORY[fam]:
             fn, sec, loop, speed, marks = clips[clip]
             count = round(sec * 30)
@@ -220,12 +224,15 @@ def animate(s, motion):
             for i in range(count + (clip == STORY[fam][-1])):
                 t = min(sec * i / count, sec - 1e-6)
                 pose = fn(t)[0]
+                if last and clip != before and i < BLEND:                                          # the short cross-fade the game makes between two clips
+                    k = (i + 1) / (BLEND + 1)
+                    pose = {c: tuple(a + ((b - a + 180) % 360 - 180 if c[-1] != "@" else b - a) * k for a, b in zip(last.get(c, (0, 0, 0)), pose.get(c, (0, 0, 0)))) for c in {**last, **pose}}
                 go = way + speed * t
                 if travel:
                     u = min(t, motion.BRAKE_TIME)
                     go = way + motion.BRAKE_FROM * (u - u * u / 2 / motion.BRAKE_TIME)
                 for n, r in table.items():
-                    m = motion.local(r, pose.get(n, (0, 0, 0)), pose.get(n + "@", (0, 0, 0)))
+                    m = local(r, pose.get(n, (0, 0, 0)), pose.get(n + "@", (0, 0, 0)))
                     ob = obs[n]
                     ob.location = m.translation if n != "root" else (x, 1.5 - go, 0)
                     ob.rotation_euler = [math.radians(a + b) for a, b in zip(r[3], pose.get(n, (0, 0, 0)))]
@@ -233,6 +240,7 @@ def animate(s, motion):
                     if n == "root" or r[1] == "root":
                         ob.keyframe_insert("location", frame=frame + i)
             frame += count
+            last, before = pose, clip
             way += travel or speed * sec
             if clip in ("skid", "brake", "recover"):
                 way = 0.0                                                       # walks back out of sight: the next act starts at the mark

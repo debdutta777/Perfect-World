@@ -57,7 +57,35 @@ def metro_vinyl(k):
     return finish(k, colour, 1.0, 0.5 + 0.30 * (grip - 0.5) - 0.1 * heel, rough, depth_mm=0.5, tile_m=1.6)
 
 
-SETS = {"metro_lacquer": (metro_lacquer, 1024), "metro_panel": (metro_panel, 1024), "metro_brushed": (metro_brushed, 1024), "metro_vinyl": (metro_vinyl, 2048)}
+def metro_satin(k):
+    """Satin stainless steel as rails, doors and benches are made of: hair-fine lines along v that vanish at arm's length, a slow change of
+    sheen, a few finger marks. It replaces metro_brushed, whose broad lines looked like bleached wood on a bench. Tile 0.6 m."""
+    line, sheen, touch = k.fbm(300, 512, 0.0, aspect=60), k.fbm(1, 5, 1.6), k.fbm(3, 20, 1.6)
+    mark, hair = smooth(0.62, 0.95, touch), k.blur(_scratches(k, 14, 0.10, 1.0, 1), 0.6)
+    colour = flat(k, rgb(226, 226, 224)) * (0.985 + 0.012 * (line - 0.5) + 0.012 * (sheen - 0.5) - 0.012 * mark)[..., None]
+    rough = 0.27 + 0.045 * (line - 0.5) + 0.05 * (sheen - 0.5) + 0.05 * mark + 0.06 * hair
+    return finish(k, colour, 1.0, 0.5 + 0.12 * (line - 0.5) - 0.05 * hair, rough, metal=1.0, depth_mm=0.012, tile_m=0.6)
+
+
+def metro_sheet(k):
+    """Sheet flooring of a car: dense small flecks in close greys under a hard clear layer. Even all over, so that it reads as flooring and
+    not as carpet; dirt is a slow change of sheen, with short black heel marks. Tile 1.6 m."""
+    d1, _d2, who = k.cells(330)
+    d3, _d4, wha = k.cells(170)
+    grip, sheen = k.fbm(260, 700, 0.3), k.fbm(1, 5, 1.6)
+    tone = np.full_like(d1, 0.86)
+    tone = np.where((who > 0.66) & (d1 < 0.44), 0.98, tone)
+    tone = np.where((who < 0.26) & (d1 < 0.42), 0.68, tone)
+    tone = np.where((wha > 0.93) & (d3 < 0.28), 1.12, tone)
+    tone = k.blur(tone.astype(np.float32), 0.8)
+    heel = k.blur(_scratches(k, 26, 0.045, 1.8, 3), 1.0)
+    colour = flat(k, rgb(192, 193, 193)) * np.clip(tone * (1 + 0.025 * (sheen - 0.5)) - 0.34 * heel, 0.1, 1.3)[..., None]
+    rough = 0.40 + 0.06 * (grip - 0.5) + 0.16 * (sheen - 0.5) + 0.08 * heel
+    return finish(k, colour, 1.0, 0.5 + 0.22 * (grip - 0.5), rough, depth_mm=0.28, tile_m=1.6)
+
+
+SETS = {"metro_lacquer": (metro_lacquer, 1024), "metro_panel": (metro_panel, 1024), "metro_brushed": (metro_brushed, 1024), "metro_vinyl": (metro_vinyl, 2048),
+        "metro_satin": (metro_satin, 1024), "metro_sheet": (metro_sheet, 2048)}
 
 
 def main():

@@ -85,12 +85,12 @@ def window(K, G, side, x0, x1, z0=WIN_LO, z1=WIN_HI, r=0.09):
     """A sealed pane behind a rubber gasket, black border baked on the glass, moulded reveal and trim inside."""
     q = lambda d, seg=4: rrect(x0 - d, x1 + d, z0 - d, z1 + d, r + d, seg)
     y = lambda t: side * (W - t)
-    K.sweep(path3(q(-0.004), "y", y(0.0)), bead(0.030, 0.0075, 3), RUBBER, (0, side, 0), closed=True)
+    K.sweep(path3(q(-0.004), "y", y(0.0)), bead(0.030, 0.0075, 2), RUBBER, (0, side, 0), closed=True)
     K.prism(q(0.004), "y", y(0.0165), y(0.0195), MASK, [q(-0.036)], c=0)
     G.prism(q(0.004), "y", y(0.008), y(0.0160), GLASS, c=0.0015)
     c = np.array([(x0 + x1) / 2, side * 1.30, (z0 + z1) / 2])
     K.loft([path3(q(d), "y", side * t) for d, t in ((-0.030, W - 0.0200), (-0.006, W - 0.045), (0.012, IN + 0.012), (0.020, IN - 0.001))], LINING, ("to", c))
-    K.sweep(path3(q(0.030), "y", side * IN), bead(0.030, 0.006, 2), LINING, (0, -side, 0), closed=True)
+    K.sweep(path3(q(0.030, 3), "y", side * IN), bead(0.030, 0.006, 2), LINING, (0, -side, 0), closed=True)
     return rrect(x0 - 0.022, x1 + 0.022, z0 - 0.022, z1 + 0.022, r + 0.022, 4)
 
 
@@ -116,27 +116,27 @@ def doorway(K, side, x):
     # sill: two ribbed plates with the groove between them
     K.many([((x - 0.655, y(1.336), 1.094), (x + 0.655, y(1.378), FLOOR_Z)), ((x - 0.655, y(1.195), 1.112), (x + 0.655, y(1.288), FLOOR_Z + 0.001))], STEEL, 0.003)
     K.bx((x - 0.655, y(1.28), 1.085), (x + 0.655, y(1.345), 1.100), UNDER, 0)
-    K.many([((x - 0.645, y(t), FLOOR_Z), (x + 0.645, y(t + 0.006), FLOOR_Z + 0.0032)) for t in (1.342, 1.354, 1.366, 1.209, 1.229, 1.249, 1.269)], STEEL, 0.0012)
+    K.many([((x - 0.645, y(t), FLOOR_Z), (x + 0.645, y(t + 0.006), FLOOR_Z + 0.0032)) for t in (1.342, 1.354, 1.366, 1.209, 1.229, 1.249, 1.269)], STEEL, 0)
     K.bx((x - 0.655, y(1.105), 1.120), (x + 0.655, y(1.195), FLOOR_Z + 0.0022), PRIORITY, 0.0015)
     # portal: one moulding with rounded upper corners
     o, h = HALF + 0.062, DOOR_TOP
     legs = [(x - o, 1.131), (x - HALF, 1.131), (x - HALF, h, 0.05), (x + HALF, h, 0.05), (x + HALF, 1.131), (x + o, 1.131), (x + o, 3.062, 0.02), (x - o, 3.062, 0.02)]
-    K.prism(fillet(legs, 0.0, 5), "y", y(1.234), y(1.264), LINING, c=0.006)
+    K.prism(fillet(legs, 0.0, 3), "y", y(1.234), y(1.264), LINING, c=0.005)
     # the hinged cover over the door machine: line map, speaker and a warning lamp
     m = K.mark()
-    K.prism(fillet([(-0.60, 0.0), (0.60, 0.0), (0.60, 0.200), (-0.60, 0.200)], 0.015), "z", -0.004, 0.016, LINING, c=0.004)
+    K.prism(fillet([(-0.60, 0.0), (0.60, 0.0), (0.60, 0.200), (-0.60, 0.200)], 0.015), "z", -0.004, 0.016, LINING, c=0.003)
     K.bx((-0.50, 0.045, 0.014), (0.20, 0.155, 0.0185), SIGN, 0.001)
     K.sweep([(-0.505, 0.04, 0.0165), (0.205, 0.04, 0.0165), (0.205, 0.16, 0.0165), (-0.505, 0.16, 0.0165)], bead(0.010, 0.004, 2, -0.002), STEEL, closed=True)
     K.prism(rrect(0.255, 0.375, 0.05, 0.15, 0.012), "z", 0.014, 0.0175, MASK, c=0.001)
     K.many([((0.265, 0.060 + 0.012 * i, 0.017), (0.365, 0.065 + 0.012 * i, 0.0195)) for i in range(7)], MASK, 0)
-    K.lathe([(0, 0.034), (0.016, 0.031), (0.026, 0.020), (0.026, 0.014), (0, 0.014)], AMBER, (0.47, 0.10, 0), sides=14)
-    K.lathe([(0.026, 0.012), (0.036, 0.013), (0.036, 0.020), (0.030, 0.023), (0.026, 0.021), (0.026, 0.012)], STEEL, (0.47, 0.10, 0), sides=14)
+    K.lathe([(0, 0.034), (0.016, 0.031), (0.026, 0.020), (0.026, 0.014), (0, 0.014)], AMBER, (0.47, 0.10, 0), sides=12)
+    K.lathe([(0.026, 0.012), (0.036, 0.013), (0.036, 0.020), (0.030, 0.023), (0.026, 0.021), (0.026, 0.012)], STEEL, (0.47, 0.10, 0), sides=12)
     for a in (-0.57, 0.57):
-        K.cyl((a, 0.10, 0.015), (a, 0.10, 0.0185), 0.008, STEEL, 10, 0.001)
+        K.cyl((a, 0.10, 0.015), (a, 0.10, 0.0185), 0.008, STEEL, 8, 0)
     K.move(m, slope_frame(x, side))
     # outside, beside the head of the door: the lamp that lights while it is open
-    K.lathe([(0, 0.016), (0.014, 0.014), (0.022, 0.006), (0.022, -0.004), (0, -0.004)], AMBER, (x + 0.76 * side, side * W, 2.945), (0, side, 0), 14)
-    K.lathe([(0.022, -0.003), (0.032, -0.003), (0.032, 0.004), (0.027, 0.007), (0.022, 0.005), (0.022, -0.003)], RUBBER, (x + 0.76 * side, side * W, 2.945), (0, side, 0), 14)
+    K.lathe([(0, 0.016), (0.014, 0.014), (0.022, 0.006), (0.022, -0.004), (0, -0.004)], AMBER, (x + 0.76 * side, side * W, 2.945), (0, side, 0), 12)
+    K.lathe([(0.022, -0.003), (0.032, -0.003), (0.032, 0.004), (0.027, 0.007), (0.022, 0.005), (0.022, -0.003)], RUBBER, (x + 0.76 * side, side * W, 2.945), (0, side, 0), 12)
     # inside, beside it: door release behind a small cover, and a help button
     bx = x - 0.80 * side
     K.bx((bx - 0.048, side * IN, 2.50), (bx + 0.048, side * (IN - 0.026), 2.66), LINING, 0.008)
@@ -163,7 +163,7 @@ def _resample(q, n):
 SHELL = _smooth([(0.022, 0.870), (0.050, 0.868), (0.062, 0.840), (0.078, 0.660), (0.086, 0.520), (0.125, 0.432), (0.250, 0.412), (0.400, 0.426), (0.470, 0.436), (0.496, 0.420), (0.494, 0.372)])
 
 
-_ROWS = np.array([0.0, 0.085, 0.100, 0.30, 0.42, 0.485, 0.56, 0.70, 0.885, 0.905, 0.955, 1.0])   # closest where the shell bends
+_ROWS = np.array([0.0, 0.085, 0.100, 0.30, 0.40, 0.445, 0.49, 0.535, 0.59, 0.72, 0.885, 0.905, 0.955, 1.0])   # closest where the shell bends
 _COLS = np.array([0.0, 0.055, 0.085, 0.27, 0.50, 0.73, 0.915, 0.945])      # of one place; the pad runs from the second to the last
 
 
@@ -181,8 +181,8 @@ def _bench_grid(x0, n, pad=None, proud=0.0):
     P = np.stack([np.broadcast_to(x0 + xs * SEAT_PITCH, lift.shape), prof[:, :1] + nn[:, :1] * lift, prof[:, 1:] + nn[:, 1:] * lift], 2)
     if pad is None:
         return P
-    P = P[1:10].copy()
-    up = np.stack([np.zeros(9), nn[1:10, 0], nn[1:10, 1]], 1)[:, None]
+    P = P[1:12].copy()
+    up = np.stack([np.zeros(11), nn[1:12, 0], nn[1:12, 1]], 1)[:, None]
     P[1:-1, 1:-1] += up[1:-1] * proud
     P[[0, -1]] -= up[[0, -1]] * 0.002
     P[1:-1, [0, -1]] -= up[1:-1] * 0.002
@@ -196,21 +196,24 @@ def bench(K, side, x0, n, priority=(), tidy=False):
     """A cantilevered bench for n people along the wall, starting at x0. Places in 'priority' have ochre pads."""
     m = K.mark()
     look = (0, 0.3, 1.0)
-    K.grid(_bench_grid(x0, n), LINING, look, 0.006)
+    K.grid(_bench_grid(x0, n), LINING, look)
+    pan = np.array([(0.484, 0.374), (0.470, 0.398), (0.110, 0.392), (0.070, 0.500), (0.050, 0.700), (0.024, 0.866)])      # its plain underside
+    K.grid([[(x, a, b) for x in (x0 + 0.002, x0 + n * SEAT_PITCH - 0.002)] for a, b in pan], LINING, (0, -0.2, -1.0))
+    K.bx((x0, 0.480, 0.3715), (x0 + n * SEAT_PITCH, 0.4945, 0.3745), LINING, 0)
     for i in range(n):
         K.grid(_bench_grid(x0, n, i, 0.009 + K.rng.random() * 0.0015), PRIORITY if i in priority else SEAT, look)
-    side_ = np.concatenate([_resample(SHELL, 13)[0] + [[0.006, 0.006]], [(0.440, 0.330), (0.060, 0.300), (0.004, 0.300), (0.004, 0.876)]])
+    side_ = np.concatenate([_resample(SHELL, 10)[0] + [[0.006, 0.006]], [(0.440, 0.330), (0.060, 0.300), (0.004, 0.300), (0.004, 0.876)]])
     for x in (x0 - 0.012, x0 + n * SEAT_PITCH):
         K.prism(side_[::-1], "x", x, x + 0.012, LINING, c=0.003)
     x1 = x0 + n * SEAT_PITCH
     K.many([((x0 + 0.01, 0.02, 0.350), (x1 - 0.01, 0.06, 0.390)), ((x0 + 0.01, 0.400, 0.372), (x1 - 0.01, 0.440, 0.396))], STEEL, 0.004)
     for k in range(max(2, n // 2 + 1)):
         x = x0 + 0.12 + (n * SEAT_PITCH - 0.24) * k / max(1, max(2, n // 2 + 1) - 1)
-        K.prism([(0.004, 0.375), (0.004, 0.215), (0.045, 0.215), (0.435, 0.352), (0.435, 0.375)], "x", x - 0.005, x + 0.005, STEEL, c=0.0015)
-        K.bx((x - 0.035, 0.001, 0.205), (x + 0.035, 0.010, 0.385), STEEL, 0.002)
+        K.prism([(0.004, 0.375), (0.004, 0.215), (0.045, 0.215), (0.435, 0.352), (0.435, 0.375)], "x", x - 0.005, x + 0.005, STEEL, c=0)
+        K.bx((x - 0.035, 0.001, 0.205), (x + 0.035, 0.010, 0.385), STEEL, 0)
     # air return casing on the wall below, with slots
     K.bx((x0 + 0.02, 0.0, 0.055), (x1 - 0.02, 0.085, 0.200), LINING, 0.006)
-    K.many([((x, 0.083, 0.090 + 0.018 * j), (x + 0.40, 0.0865, 0.098 + 0.018 * j)) for x in np.arange(x0 + 0.12, x1 - 0.42, 0.48) for j in range(5)], MASK, 0)
+    K.many([((x, 0.083, 0.086 + 0.026 * j), (x + 0.40, 0.0865, 0.098 + 0.026 * j)) for x in np.arange(x0 + 0.12, x1 - 0.42, 0.48) for j in range(4)], MASK, 0)
     M = np.eye(4)
     M[1, 1], M[1, 3], M[2, 3] = -side, side * IN, FLOOR_Z
     K.move(m, M)
@@ -218,9 +221,9 @@ def bench(K, side, x0, n, priority=(), tidy=False):
 
 # ------------------------------------------------------------ poles, screens and straps
 def pole(K, x, y, z0=FLOOR_Z, z1=3.206, r=0.0175):
-    K.tube([(x, y, z0), (x, y, z1)], r, STEEL, 12)
+    K.tube([(x, y, z0), (x, y, z1)], r, STEEL, 12, caps=False)
     for z, s in ((z0, 1), (z1, -1)):
-        K.lathe([(0.0, 0.0), (0.040, 0.0), (0.040, 0.004), (0.030, 0.010), (0.0195, 0.022), (0.0, 0.022)], STEEL, (x, y, z), (0, 0, s), 12)
+        K.lathe([(0.0, 0.0), (0.040, 0.0), (0.040, 0.004), (0.0195, 0.020), (0.0175, 0.020)], STEEL, (x, y, z), (0, 0, s), 12)
 
 
 def draught_screen(K, G, x, side):
@@ -231,8 +234,8 @@ def draught_screen(K, G, x, side):
     lo, mid, hi = FLOOR_Z + 0.24, FLOOR_Z + 0.86, FLOOR_Z + 1.36
     K.tube([(x, y(IN), hi), (x, y(0.86), hi), (x, y(0.815), hi - 0.012), (x, y(0.79), hi - 0.045), (x, y(0.781), hi - 0.09)], 0.0125, STEEL, 10)
     K.tube([(x, y(IN), lo), (x, y(RAIL_Y), lo)], 0.0125, STEEL, 10)
-    K.lathe([(0.0125, 0), (0.030, 0), (0.030, 0.004), (0.016, 0.010), (0.0125, 0.010), (0.0125, 0)], STEEL, (x, y(IN), hi), (0, -side, 0), 10)
-    K.lathe([(0.0125, 0), (0.030, 0), (0.030, 0.004), (0.016, 0.010), (0.0125, 0.010), (0.0125, 0)], STEEL, (x, y(IN), lo), (0, -side, 0), 10)
+    K.lathe([(0.0125, 0), (0.030, 0), (0.030, 0.004), (0.0125, 0.010)], STEEL, (x, y(IN), hi), (0, -side, 0), 10)
+    K.lathe([(0.0125, 0), (0.030, 0), (0.030, 0.004), (0.0125, 0.010)], STEEL, (x, y(IN), lo), (0, -side, 0), 10)
     K.bx((x - 0.007, y(0.800), lo + 0.012), (x + 0.007, y(IN - 0.004), mid), LINING, 0.003)
     K.bx((x - 0.009, y(0.798), mid - 0.004), (x + 0.009, y(IN - 0.002), mid + 0.014), STEEL, 0.002)
     G.prism(fillet([(y(0.802), mid + 0.010), (y(IN - 0.004), mid + 0.010), (y(IN - 0.004), hi - 0.014), (y(0.802), hi - 0.014, 0.05)], 0.0, 5), "x", x - 0.004, x + 0.004, GLASS, c=0.0015)
@@ -243,12 +246,12 @@ def draught_screen(K, G, x, side):
 def strap(K):
     """One hanging handle, its loop round a rail at the origin. Webbing, a stitched seam and a moulded triangle."""
     w, r = 0.014, 0.0195
-    loop = [(r * math.sin(a), r * math.cos(a)) for a in np.linspace(-2.3, 2.3, 7)]
+    loop = [(r * math.sin(a), r * math.cos(a)) for a in np.linspace(-2.3, 2.3, 6)]
     path = [(0.0026, -0.150), (0.0026, -0.045)] + loop[::-1] + [(-0.0026, -0.045), (-0.0026, -0.150)]
     K.sweep([(0, a, b) for a, b in path], [(-w, -0.0011), (w, -0.0011), (w, 0.0011), (-w, 0.0011)], RUBBER, [unit((0, a, b + 0.0001)) if b > -0.03 else (0, math.copysign(1, a), 0) for a, b in path])
-    K.bx((-0.017, -0.0052, -0.086), (0.017, 0.0052, -0.062), RUBBER, 0.002)
-    tri = fillet([(-0.062, -0.262), (0.062, -0.262), (0.0, -0.148)], 0.022, 3)
-    K.tube([(a, 0, b) for a, b in tri], 0.0072, PRIORITY, 6, closed=True)
+    K.bx((-0.017, -0.0052, -0.086), (0.017, 0.0052, -0.062), RUBBER, 0)
+    tri = fillet([(-0.062, -0.262), (0.062, -0.262), (0.0, -0.148)], 0.022, 2)
+    K.tube([(a, 0, b) for a, b in tri], 0.0072, PRIORITY, 5, closed=True)
     K.bx((-0.020, -0.0085, -0.166), (0.020, 0.0085, -0.143), PRIORITY, 0.004)
 
 
@@ -279,17 +282,17 @@ def ceiling(K, x0, x1, n):
     for s in (-1, 1):
         a = K.mark()
         cove = [(1.264, 3.058), (1.05, 3.153), (0.80, 3.203), (0.760, 3.205)]
-        K.prism(np.array(cove + [(y, z + 0.010) for y, z in cove[::-1]]), "x", g, L - g, LINING, c=0.002)
+        K.prism(np.array(cove + [(y, z + 0.010) for y, z in cove[::-1]]), "x", g, L - g, LINING, c=0)
         for y in (0.622, 0.752):   # aluminium lips of the lamp trough
-            K.prism(np.array([(y - 0.008, 3.200), (y + 0.008, 3.200), (y + 0.008, 3.232), (y - 0.008, 3.232)]), "x", g, L - g, STEEL, c=0.001)
+            K.prism(np.array([(y - 0.008, 3.200), (y + 0.008, 3.200), (y + 0.008, 3.232), (y - 0.008, 3.232)]), "x", g, L - g, STEEL, c=0)
         lens = [(0.630, 3.206), (0.660, 3.2015), (0.687, 3.200), (0.714, 3.2015), (0.744, 3.206), (0.744, 3.215), (0.630, 3.215)]
         K.prism(np.array(lens), "x", 0.006, L - 0.006, LIGHT, c=0.001)
-        K.prism(np.array([(0.268, 3.210), (0.614, 3.210), (0.614, 3.222), (0.268, 3.222)]), "x", g, L - g, LINING, c=0.002)
+        K.prism(np.array([(0.268, 3.210), (0.614, 3.210), (0.614, 3.222), (0.268, 3.222)]), "x", g, L - g, LINING, c=0)
         if s < 0:
             K.move(a, FLIP_Y)
     K.bx((g, -0.268, 3.226), (L - g, 0.268, 3.232), MASK, 0)
-    K.many([((g, y - 0.0045, 3.205), (L - g, y + 0.0045, 3.228)) for y in np.linspace(-0.255, 0.255, 13)], LINING, 0.0012)
-    K.many([((x - 0.012, -0.268, 3.203), (x + 0.012, 0.268, 3.224)) for x in (0.02, L / 2, L - 0.02)], LINING, 0.002)
+    K.many([((g, y - 0.0045, 3.205), (L - g, y + 0.0045, 3.228)) for y in np.linspace(-0.255, 0.255, 13)], LINING, 0)
+    K.many([((x - 0.012, -0.268, 3.203), (x + 0.012, 0.268, 3.224)) for x in (0.02, L / 2, L - 0.02)], LINING, 0)
     K.spread(m, [at(x0 + L * i) for i in range(n)])
 
 
@@ -339,7 +342,7 @@ def end_wall(K, G, x, sx):
     K.lathe([(0, 0.0), (0.060, 0.0), (0.066, 0.010), (0.066, 0.37), (0.055, 0.405), (0.024, 0.430), (0.020, 0.445), (0, 0.445)], BRICK, (*e, 1.42), sides=22)
     K.lathe([(0, 0), (0.017, 0), (0.017, 0.045), (0, 0.045)], MASK, (*e, 1.862), sides=12)
     K.tube([(e[0], e[1] + 0.012, 1.89), (e[0], e[1] + 0.06, 1.90), (e[0], e[1] + 0.082, 1.86), (e[0], e[1] + 0.078, 1.62)], 0.009, RUBBER, 8)
-    K.many([((e[0] - 0.01, e[1] - 0.085, 1.900), (e[0] + 0.01, e[1] + 0.02, 1.908)), ((e[0] - 0.01, e[1] - 0.080, 1.920), (e[0] + 0.01, e[1] + 0.02, 1.928))], MASK, 0.002)
+    K.many([((e[0] - 0.01, e[1] - 0.085, 1.900), (e[0] + 0.01, e[1] + 0.02, 1.908)), ((e[0] - 0.01, e[1] - 0.080, 1.920), (e[0] + 0.01, e[1] + 0.02, 1.928)), ((e[0] - 0.007, e[1] - 0.012, 1.906), (e[0] + 0.007, e[1] + 0.012, 1.922))], MASK, 0.002)
     for z in (1.50, 1.74):
         K.lathe([(0.0665, 0), (0.0685, 0), (0.0685, 0.022), (0.0665, 0.022), (0.0665, 0)], STEEL, (*e, z), sides=22)
         K.bx((-0.068, e[1] - 0.02, z), (-0.048, e[1] + 0.02, z + 0.022), STEEL, 0.001)
@@ -370,7 +373,7 @@ def roof(K, x0, x1, n):
     s0 = s_at(ZW)
     for i in range(n):
         a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
-        K.skin(f, (a, b), (s0, 2 * S_MID - s0), ROOF, outward, du=0.8, dv=0.085, fold=0.012)
+        K.skin(f, (a, b), (s0, 2 * S_MID - s0), ROOF, outward, du=1.2, dv=0.090, fold=0.012)
     for s in (-1, 1):   # rain gutter
         K.prism(np.array([(W - 0.004, ZW - 0.004), (W + 0.012, ZW - 0.001), (W + 0.013, ZW + 0.016), (W + 0.009, ZW + 0.016), (W + 0.008, ZW + 0.004), (W - 0.004, ZW + 0.004)]) * [[s, 1]], "x", x0, x1, PEARL, c=0)
 
@@ -380,10 +383,10 @@ def cooler(K, x):
     m = K.mark()
     loops = [path3(rrect(-1.35 + d, 1.35 - d, -0.86 + d, 0.86 - d, 0.16, 5), "z", z) for d, z in ((0.0, 3.31), (0.0, 3.555), (0.012, 3.590), (0.045, 3.606), (0.07, 3.609))]
     K.loft(loops, ROOF, caps=True)
-    K.many([((a, s * 0.853, 3.45 + 0.022 * j), (a + 0.34, s * 0.866, 3.462 + 0.022 * j)) for a in (-1.12, -0.72, 0.38, 0.78) for s in (-1, 1) for j in range(4)], UNDER, 0.002)
+    K.many([((a, s * 0.853, 3.45 + 0.022 * j), (a + 0.34, s * 0.866, 3.462 + 0.022 * j)) for a in (-1.12, -0.72, 0.38, 0.78) for s in (-1, 1) for j in range(4)], UNDER, 0)
     for a in (-0.62, 0.62):
-        K.lathe([(0.30, 0.0), (0.34, 0.0), (0.34, 0.020), (0.325, 0.030), (0.30, 0.030), (0.30, 0.0)], ROOF, (a, 0, 3.607), sides=28)
-        K.lathe([(0, 0.004), (0.31, 0.004), (0.31, 0.0), (0, 0.0)], UNDER, (a, 0, 3.606), sides=28)
+        K.lathe([(0.30, 0.0), (0.34, 0.0), (0.34, 0.020), (0.325, 0.030), (0.30, 0.030), (0.30, 0.0)], ROOF, (a, 0, 3.607), sides=18)
+        K.lathe([(0, 0.004), (0.31, 0.004), (0.31, 0.0), (0, 0.0)], UNDER, (a, 0, 3.606), sides=18)
         K.many([((a - math.sqrt(max(0, 0.092 - y * y)), y - 0.004, 3.618), (a + math.sqrt(max(0, 0.092 - y * y)), y + 0.004, 3.630)) for y in np.linspace(-0.26, 0.26, 9)], UNDER, 0)
     K.move(m, at(x))
 
@@ -393,7 +396,7 @@ def underframe(K, x0, x1):
     K.bx((x0, -1.335, 0.955), (x1, 1.335, 0.985), UNDER, 0.003)
     for s in (-1, 1):
         K.prism(np.array([(1.245, 0.865), (1.330, 0.865), (1.330, 0.880), (1.262, 0.880), (1.262, 0.945), (1.330, 0.945), (1.330, 0.960), (1.245, 0.960)]) * [[s, 1]], "x", x0, x1, UNDER, c=0.003)
-    K.many([((x - 0.05, -1.25, 0.86), (x + 0.05, 1.25, 0.956)) for x in np.arange(-9.0, min(x1, 9.1), 1.5)], UNDER, 0.004)
+    K.many([((x - 0.05, -1.25, 0.86), (x + 0.05, 1.25, 0.956)) for x in np.arange(-9.0, min(x1, 9.1), 1.5)], UNDER, 0)
     cases = [(-4.35, -2.75, -1.24, -0.20, 0.34), (-4.35, -3.05, 0.22, 1.24, 0.42), (-2.45, -0.55, -1.24, 0.10, 0.36), (-2.75, -0.95, 0.40, 1.24, 0.38), (-0.25, 1.35, -1.24, -0.25, 0.42), (1.75, 4.30, -1.24, -0.15, 0.34), (2.90, 4.30, 0.24, 1.24, 0.40)]
     for a, b, c, d, z in cases:
         K.bx((a, c, z), (b, d, 0.868), UNDER, 0.012)
@@ -403,14 +406,14 @@ def underframe(K, x0, x1):
         for k in range(n):
             u0, u1 = a + (b - a) * k / n + 0.03, a + (b - a) * (k + 1) / n - 0.03
             K.bx((u0, face - s * 0.004, z + 0.05), (u1, face + s * 0.010, 0.82), UNDER, 0.004)
-            K.cyl((u0 + 0.05, face, 0.79), (u0 + 0.05, face + s * 0.022, 0.79), 0.012, STEEL, 8)
-            K.cyl((u1 - 0.05, face, 0.79), (u1 - 0.05, face + s * 0.022, 0.79), 0.012, STEEL, 8)
+            K.cyl((u0 + 0.05, face, 0.79), (u0 + 0.05, face + s * 0.022, 0.79), 0.012, STEEL, 6, 0)
+            K.cyl((u1 - 0.05, face, 0.79), (u1 - 0.05, face + s * 0.022, 0.79), 0.012, STEEL, 6, 0)
             if k % 2:
-                K.many([((u0 + 0.08, face + s * 0.008, z + 0.10 + 0.035 * j), (u1 - 0.08, face + s * 0.017, z + 0.118 + 0.035 * j)) for j in range(7)], UNDER, 0.002)
+                K.many([((u0 + 0.08, face + s * 0.008, z + 0.10 + 0.035 * j), (u1 - 0.08, face + s * 0.017, z + 0.118 + 0.035 * j)) for j in range(7)], UNDER, 0)
     for y, r in ((0.62, 0.15), (0.98, 0.15)):   # air reservoirs
         K.lathe([(0, 0), (r * 0.6, 0.012), (r * 0.92, 0.05), (r, 0.10), (r, 1.10), (r * 0.92, 1.15), (r * 0.6, 1.188), (0, 1.2)], UNDER, (1.45, y, 0.68), (1, 0, 0), 20)
         for x in (1.70, 2.40):
-            K.bx((x - 0.02, y - r - 0.006, 0.67), (x + 0.02, y + r + 0.006, 0.87), UNDER, 0.004)
+            K.bx((x - 0.02, y - r - 0.006, 0.67), (x + 0.02, y + r + 0.006, 0.958), UNDER, 0.004)
     for y, z in ((1.19, 0.835), (1.16, 0.80), (-1.19, 0.835)):
         K.tube([(max(x0, -9.2), y, z), (-4.5, y, z), (-4.4, y * 0.985, z + 0.01), (4.4, y * 0.985, z + 0.01), (4.5, y, z), (min(x1, 9.2), y, z)], 0.014, UNDER, 6)
 
@@ -433,7 +436,7 @@ def coach(K, G, front):
                 x0 = None
             if x0 is not None:
                 hole = rrect(x0, x1, WIN_LO, WIN_HI, 0.09, 4)
-            wall(K, side, a, b, 1.112, DOOR_TOP, PEARL, hole, du=0.48, dv=0.30, hole_fold=0.012)
+            wall(K, side, a, b, 1.112, DOOR_TOP, PEARL, hole, du=0.65, dv=0.40, hole_fold=0.012)
             cut = window(K, G, side, x0, x1) if x0 is not None else None
             la, lb = max(a, -END + 0.045), min(b, inner_end + 0.004)
             lining(K, side, la, lb, FLOOR_Z + 0.004, LIN_TOP, cut)
@@ -457,9 +460,10 @@ def coach(K, G, front):
                     wheelchair_place(K, side, a + 0.10, b - 0.10)
                 else:
                     bench(K, side, a + 0.10, 2, (0, 1))
+        flank(K, side, ins, front)
         # blank number plate and a data plate outside
         K.bx((-0.62, side * (W - 0.002), 1.62), (-0.18, side * (W + 0.0035), 1.74), SIGN, 0.001)
-        K.bx((4.02, side * (W - 0.002), 1.24), (4.20, side * (W + 0.003), 1.33), SIGN, 0.001)
+        K.bx((4.02, side * (W - 0.002), 1.63), (4.20, side * (W + 0.003), 1.72), SIGN, 0.001)
     for d in DOORS:
         pole(K, d, 0.0, z1=3.204)
     saloon_rails(K, -9.30, inner_end - 0.06)
@@ -474,6 +478,44 @@ def coach(K, G, front):
     for x in (-4.2, 4.2):
         cooler(K, x)
     underframe(K, -END, top)
+
+
+RIBS = (1.215, 1.300, 1.385, 1.470)
+
+
+def flank(K, side, ins, front):
+    """What breaks up the painted side: four pressed ribs that stiffen the sheet below the windows, the weld between two sheets, a dark
+    destination window over the middle pane, a small release hatch beside each door and the lifting pads on the sill."""
+    y = lambda t: side * (W + t)
+    f = body(side)
+    for i, (a, b) in enumerate(ins):
+        x0, x1 = a + 0.075, b - (0.075 if not (front and i == len(ins) - 1) else 0.03)
+        X = np.linspace(x0, x1, max(2, round((x1 - x0) / 0.5) + 1))
+        for z in RIBS:
+            w = np.full(len(X), 1.0)
+            rows = [(-0.017, -0.0008), (-0.010, 0.0030), (0.0, 0.0050), (0.010, 0.0030), (0.017, -0.0008)]
+            P = []
+            for dz, h in rows:
+                q = f(X, np.full(len(X), z + dz - Z0))
+                q[:, 1] += side * h * w
+                q[[0, -1], 1] = side * (W - 0.0025)      # the rib runs out into the sheet
+                P.append(q)
+            K.grid(P, PEARL, (0, side, 0))
+        if 0 < i < 4:
+            c = (a + b) / 2
+            K.prism(rrect(c - 0.52, c + 0.52, 2.888, 3.004, 0.018, 3), "y", y(-0.003), y(0.0030), MASK, c=0.0015)
+            K.bx((c - 0.485, y(0.0022), 2.908), (c + 0.485, y(0.0037), 2.984), SIGN, 0.0006)
+    for d in DOORS:
+        x = d - 0.79 * side      # hatch: a red-rimmed flap with a pull and a hinge
+        if front and abs(x) > XM - 0.1:
+            continue
+        K.prism(rrect(x - 0.055, x + 0.055, 1.70, 1.84, 0.012, 3), "y", y(-0.003), y(0.0028), BRICK, c=0)
+        K.prism(rrect(x - 0.045, x + 0.045, 1.71, 1.83, 0.008, 3), "y", y(0.0020), y(0.0044), PEARL, c=0.0010)
+        K.bx((x - 0.016, y(0.0038), 1.722), (x + 0.016, y(0.0056), 1.738), MASK, 0)
+        K.bx((x - 0.030, y(0.0038), 1.821), (x + 0.030, y(0.0062), 1.829), STEEL, 0)
+    for x in (-5.0, 5.0):
+        K.bx((x - 0.11, y(-0.003), 0.995), (x + 0.11, y(0.0040), 1.075), PRIORITY, 0.0015)
+        K.bx((x - 0.085, y(0.002), 1.008), (x + 0.085, y(0.0052), 1.062), UNDER, 0.001)
 
 
 def parts(p, front, glass):

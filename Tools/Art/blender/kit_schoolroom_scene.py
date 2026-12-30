@@ -171,7 +171,7 @@ def shoot(path, exposure=0.0):
     print("SHOT", path, flush=True)
 
 
-def save_view(name, eye, target, lens, exposure=0.0, px=1024):
+def save_view(name, eye, target, lens, exposure=0.0, px=1024, ambient=1.0):
     """One .blend with its textures inside, open in full colour at the given view; then a proof picture from the saved file."""
     for im in bpy.data.images:
         if im.source == "FILE" and im.size[0]:
@@ -188,6 +188,12 @@ def save_view(name, eye, target, lens, exposure=0.0, px=1024):
                     space.shading.use_scene_lights = space.shading.use_scene_world = True
                     r = space.region_3d
                     r.view_perspective, r.view_rotation, r.view_location, r.view_distance = "PERSP", turn, target, (Vector(target) - Vector(eye)).length
+    e = bpy.context.scene.eevee                                                    # the live view has no true bounce light: ray traced corners, and less sky through the walls
+    for key, value in (("use_raytracing", True), ("use_fast_gi", True), ("fast_gi_method", "GLOBAL_ILLUMINATION"), ("fast_gi_distance", 0.0), ("use_shadows", True)):
+        if hasattr(e, key):
+            setattr(e, key, value)
+    bpy.context.scene.world.node_tree.nodes["Background"].inputs[1].default_value *= ambient
+    bpy.context.scene.view_settings.exposure = exposure
     os.makedirs(LAB + "/view", exist_ok=True)
     blend = f"{LAB}/view/{name}.blend"
     bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
@@ -461,8 +467,8 @@ def main():
         camera(eye, target, lens)
         shoot(f"{LAB}/sheets/schoolroom_eye_{name}.png", ev)
     if a.blend:
-        mood(s, "storm")
-        save_view("classroom", (1.0, -1.35, 1.60), (-0.6, -10.0, 1.45), 21, 1.0)
+        mood(s, "noon")
+        save_view("classroom", (1.0, -1.35, 1.60), (-0.6, -10.0, 1.35), 21, 1.0, ambient=0.4)
 
 
 if __name__ == "__main__":

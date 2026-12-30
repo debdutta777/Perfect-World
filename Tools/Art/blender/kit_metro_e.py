@@ -36,9 +36,6 @@ def _(p):
     for s in (-1, 1):
         tiles(K, -3, 3, 4.94, TOP, lambda u, w, z, s=s: (u, s * (HALF + 0.055 - w), z), HALL + 1.15, 0)
         K.bx((-3, s * (HALF - 0.012), 4.925), (3, s * (HALF + 0.10), 4.945), STEEL, 0.002)
-        K.tube([(-3, s * (HALF - 0.05), HALL + 0.95), (3, s * (HALF - 0.05), HALL + 0.95)], 0.019, STEEL, 12)
-        for x in (-2.25, -0.75, 0.75, 2.25):
-            K.tube([(x, s * (HALF + 0.05), HALL + 0.90), (x, s * (HALF - 0.05), HALL + 0.90), (x, s * (HALF - 0.05), HALL + 0.935)], 0.008, STEEL, 8)
     ceiling_planks(K, [(-HALF - 0.04, HALF + 0.04)], TOP, lamps=(-1.05, 1.05))
     finish(K)
 
@@ -72,6 +69,7 @@ def head(name, half, use):
         K.bx((-0.16, -half, 2.60), (-0.07, half, 3.40), CONCRETE, 0)
         K.prism(rrect(-half + 0.10, half - 0.10, 2.80, 3.16, 0.012, 3), "x", -0.002, 0.045, MASK, c=0.004)
         K.bx((0.044, -half + 0.13, 2.83), (0.0475, half - 0.13, 3.13), "metro_sign_lit", 0.001)
+        K.bx((-0.229, -HALF - 0.04, 3.305), (-0.160, HALF + 0.04, 3.47), STEEL, 0.004)      # cornice over the ends of the hall lamp and planks
         K.move(0, at(0.23))      # the wall stands wholly on the hall side of the edge
         # apron from the hall floor down to the platform ceiling, seen while climbing
         tiles(K, -HALF - 0.05, HALF + 0.05, CLEAR + 0.02 - HALL, -0.24, lambda u, w, z: (-w + 0.055, u, z), None, 0)

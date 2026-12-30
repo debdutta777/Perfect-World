@@ -244,7 +244,7 @@ def cabinet(K, x):
         K.lathe([(0, 0.0), (0.040, 0.0), (0.040, 0.0022), (0, 0.0022)], LINING, c, sides=28)
         a = math.degrees(math.atan2(0.16, 0.10))
         m = K.mark()    # sloped face: arrow lamp in dark glass
-        K.prism(rrect(-0.060, 0.060, -0.065, 0.065, 0.012, 3), "z", 0.0, 0.004, MASK, c=0.001)
+        K.prism(rrect(-0.060, 0.060, -0.065, 0.065, 0.012, 3), "z", -0.012, 0.004, MASK, c=0.001)
         K.prism(np.array([(0, 0.038), (-0.034, 0.0), (-0.014, 0.0), (-0.014, -0.038), (0.014, -0.038), (0.014, 0.0), (0.034, 0.0)]), "z", 0.0035, 0.0052, "metro_gate_go", c=0.0004)
         K.move(m, at(x, s * (l - 0.050), 0.944) @ turn("z", 0 if s < 0 else 180) @ turn("x", a))
         K.bx((x - 0.06, s * (l - 0.004), 0.30), (x + 0.06, s * (l + 0.0025), 0.62), SIGN, 0.001)
@@ -295,8 +295,8 @@ def flap(width, name):
         finish(K)
 
 
-flap(0.270, "gate_flap")
-flap(0.470, "gate_flap_wide")
+flap(0.245, "gate_flap")      # two flaps leave 2 cm between their red edges
+flap(0.445, "gate_flap_wide")
 
 
 # ------------------------------------------------------------ furniture and signs
