@@ -64,7 +64,7 @@ def tall(p, left, right, plain=False, missing=((), ()), hanging=False, curtain=T
         x = -0.52 + i * 0.13
         p.cylinder((x, 0.056, 0.10), (x, 0.056, 0.86), 0.0065, nf.IRON, sides=10)
     for i in range(8):
-        nf.ribbon(p, nf.circle(-0.455 + i * 0.13, 0.775, 0.050, 18), 0.006, 0.012, nf.IRON, y=0.056, closed=True)
+        nf.ribbon(p, nf.circle(-0.455 + i * 0.13, 0.775, 0.0565, 20), 0.006, 0.012, nf.IRON, y=0.056, closed=True)
     cloth = [("home_cotton_ochre", -0.56, 0.10, h - 0.05, 0.12), ("home_cotton_indigo", -0.56, -0.05, h - 0.05, 0.60), ("home_cotton", -0.10, 0.56, h - 0.05, 0.10)][int(right) % 3]
     nf.room(p, w, h, curtain=cloth if curtain else None, furnish=furnish)
 
@@ -136,10 +136,13 @@ def _(p):
     for i in range(5):                                       # pairs of S-scrolls between the long bars
         c = -0.420 + i * 0.21
         for s in (-1, 1):
-            q = nf.spiral(c + s * 0.046, 0.575, 0.012, 0.040, 90, 1.1 * s, 18)
-            q2 = nf.spiral(c + s * 0.046, 0.725, 0.012, 0.040, 270, 1.1 * s, 18)
+            q = nf.spiral(c + s * 0.0565, 0.575, 0.012, 0.040, 90, 1.1 * s, 18)
+            q2 = nf.spiral(c + s * 0.0565, 0.725, 0.012, 0.040, 270, 1.1 * s, 18)
             nf.ribbon(p, q + list(reversed(q2)), 0.0095, 0.012, iron, y=y)
-        nf.ribbon(p, nf.circle(c, 0.65, 0.024, 14), 0.0095, 0.012, iron, y=y, closed=True)
+        nf.ribbon(p, nf.circle(c, 0.65, 0.0445, 20), 0.0095, 0.012, iron, y=y, closed=True)
+    for i in range(6):                                       # collars clamp the scrolls to the long bars
+        for z in (0.575, 0.725):
+            p.box((-0.525 + i * 0.21 - 0.0125, y - 0.0085, z - 0.008), (-0.525 + i * 0.21 + 0.0125, y + 0.0085, z + 0.008), iron, bevel=0.0015, segments=1)
     y0 = nf.RECESS + 0.010                                   # four panelled leaves; the two on the right folded inwards
     lw = (w / 2 - 0.066) / 2
     nf.leaf(p, -w / 2 + 0.066, y0, 0.060, h - 0.068, lw * 2 - 0.002, [("p", 1), ("p", 0.9)], "northfacade_paint_blue")

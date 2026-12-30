@@ -291,11 +291,14 @@ def _(p):
     # Landings at both ends, flights between them: up along +X on the outer side, back along -X on the wall side.
     for x0, x1, z in ((X - 0.62, X - 0.02, 2.0), (-X + 0.02, -X + 0.62, 4.0)):
         grating(p, x0, x1, -Y + 0.05, -0.15, z)
-    for s, y0, y1, z0 in ((1, -Y + 0.10, -1.36, 0.0), (-1, -1.22, -0.16, 2.0)):
+    for s, y0, y1, z0 in ((1, -Y + 0.10, -1.36, 0.0), (-1, -1.22, -0.20, 2.0)):
         a, b = Vector((-s * (X - 0.62), 0, z0)), Vector((s * (X - 0.62), 0, z0 + 2.0))
-        for y in (y0, y1):
+        for y, e in ((y0, -s * 0.024), (y1, -0.024)):  # posts stand against the stringer, each on two bolts
             beams(p, GREY, [(a + Vector((0, y, -0.02)), b + Vector((0, y, -0.02)), rect(0.010, 0.24))], 0.002)
-            rods(p, GALV, [(a + Vector((0, y, 0.95)), b + Vector((0, y, 0.95))), (a + Vector((0, y, 0.50)), b + Vector((0, y, 0.50)))] + [(a.lerp(b, t) + Vector((0, y, 0)), a.lerp(b, t) + Vector((0, y, 0.95))) for t in (0.04, 0.35, 0.66, 0.97)], 0.019, 10)
+            foot = [a.lerp(b, t) + Vector((0, y + e, -0.05)) for t in (0.04, 0.35, 0.66, 0.97)]
+            rods(p, GALV, [(foot[0] + Vector((0, 0, h)), foot[3] + Vector((0, 0, h))) for h in (1.0, 0.55)] + [(q, q + Vector((0, 0, 1.0))) for q in foot], 0.019, 10)
+            side = -1 if e < 0 else 1
+            hexes(p, FORGED, [(q + Vector((0, side * 0.018, h)), (0, side, 0)) for q in foot for h in (0.03, 0.11)], 0.011, 0.008)
         cubes(p, TREAD, [((min(q, q + s * 0.25), y0 + 0.01, z), (max(q, q + s * 0.25), y1 - 0.01, z + 0.03)) for i in range(10) for q, z in ((a.x + s * i * (2 * (X - 0.62)) / 10, z0 + 0.17 + 0.2 * i),)], 0.004)
     for y in (-Y,):
         rods(p, GALV, [((sx * X, y, z + h), (sx * (X - 0.62), y, z + h)) for sx, z in ((1, 2.0), (-1, 4.0)) for h in (0.52, 1.08) if z + h < 5.2] + [((X, -0.12, 2.0 + h), (X, -Y, 2.0 + h)) for h in (0.52, 1.08)] + [((-X, -0.12, h), (-X, -Y, h)) for h in (0.52, 1.08)] + [((-x, -Y, 4.0), (-x, -Y, 5.08)) for x in (X, X - 0.62)] + [((X - 0.62, -Y, 2.0), (X - 0.62, -Y, 3.08))], 0.019, 10)

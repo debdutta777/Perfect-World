@@ -216,7 +216,7 @@ def shop_fittings(p, x0, x1, y0, y1, floor):
     p.box((a - 0.03, c - 0.045, top), (b + 0.03, d + 0.03, top + 0.032), "wood_dark", bevel=0.007, segments=3, grain="x")
     mats = ("shop_tin_red", "shop_book_green", "shop_book_yellow", "shop_tin_blue", "shop_aluminium", "shop_book_red", "shop_paper_blue")
     z = floor + 2.24                                          # strips on a cord behind the lintel
-    p.tube([(x0 + 0.02, y0 + 0.10, z + 0.03), *[(x0 + (x1 - x0) * t, y0 + 0.10, z + 0.03 - 0.05 * 4 * t * (1 - t)) for t in (0.2, 0.4, 0.6, 0.8)], (x1 - 0.02, y0 + 0.10, z + 0.03)], 0.002, "wire_black", sides=6)
+    p.tube([(x0 - 0.012, y0 + 0.10, z + 0.034), *[(x0 + (x1 - x0) * t, y0 + 0.10, z + 0.03 - 0.05 * 4 * t * (1 - t)) for t in (0.2, 0.4, 0.6, 0.8)], (x1 + 0.012, y0 + 0.10, z + 0.034)], 0.002, "wire_black", sides=6)
     for i in range(11):
         t = (i + 0.6) / 12.5
         sachets(p, x0 + (x1 - x0) * t, y0 + 0.0985, z + 0.031 - 0.2 * t * (1 - t), p.rng.randint(4, 8), mats[i % 7])

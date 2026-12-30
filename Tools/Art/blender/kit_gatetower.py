@@ -105,7 +105,7 @@ def plain(p, kind, dark=False):
             discs(p, HAZ, [((-1.05, -0.011, 2.05), FRONT)], 0.06, 0.004, 20)
     if kind == 2:  # three cuts where cores were drilled out for testing, two refilled
         for i, (x, z) in enumerate(((0.55, 1.35), (0.82, 1.35), (0.55, 1.08))):
-            discs(p, mend if i else "plastic_black", [((x, 0.006, z), FRONT)], 0.05, 0.004, 24, 1.0)
+            discs(p, mend if i else "plastic_black", [((x, 0.004, z), FRONT)], 0.05, 0.009, 24, 1.0)
         honeycomb(p, 0.95, 3.10, 0.26, 0.11)
     if kind == 3:  # a crack, stitched with short bars
         z, x, pts = 3.4, -0.5, []

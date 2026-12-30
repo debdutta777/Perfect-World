@@ -16,7 +16,7 @@ from kit_gatetower_lib import piece
 FRONT, UP = (0, -1, 0), (0, 0, 1)
 SIDE = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 PAVE = "gatetower_paving"
-CON = "gatetower_precast"      # small castings and flatwork: no pour lines, unlike the shaft
+CON, CON_N = "bridge_concrete", "bridge_stone_pale"  # small castings: calm cement. The dirty concrete scan carries leaf litter, which cannot lie on an upright face
 
 
 @piece("kit.gatetower.plaza_drain")
@@ -27,7 +27,8 @@ def _(p):
     for i in range(n):
         for y0, y1 in ((-2.0, -2 + a), (-2 + a, -2 + 2 * a), (-2 + 2 * a, -0.31), (0.31, 2 - 2 * a), (2 - 2 * a, 2 - a), (2 - a, 2.0)):
             flags.append(((-2 + a * i + 0.005, y0 + 0.005, 0.02), (-2 + a * (i + 1) - 0.005, y1 - 0.005, 0.12 + p.rng.uniform(-0.004, 0.003))))
-    cubes(p, PAVE, flags, 0.006, 2)
+    for m, part in ((PAVE, [f for i, f in enumerate(flags) if i * 7 % 5 < 2]), (CON_N, [f for i, f in enumerate(flags) if i * 7 % 5 > 1])):
+        cubes(p, m, part, 0.006, 2)
     cubes(p, "gatetower_soil", [((-2, s * 1.155 - 0.845, 0), (2, s * 1.155 + 0.845, 0.098)) for s in (-1, 1)], 0)
     cubes(p, CON, [((-2, s * 0.275 - 0.03, -0.35), (2, s * 0.275 + 0.03, 0.112)) for s in (-1, 1)], 0.006)
     cubes(p, "drain", [((-2, -0.246, -0.36), (2, 0.246, -0.30))], 0)
@@ -101,7 +102,8 @@ def _(p):
             if (i, k) in ((3, 0), (6, 1)):
                 continue
             slabs.append(((-2 + 0.5 * i + 0.006, -1.02 + 0.5 * k + 0.006, -0.02), (-2 + 0.5 * (i + 1) - 0.006, -1.02 + 0.5 * (k + 1) - 0.006, 0.105 + p.rng.uniform(-0.012, 0.010))))
-    cubes(p, PAVE, slabs, 0.007, 2)
+    cubes(p, PAVE, slabs[::3], 0.007, 2)
+    cubes(p, CON_N, slabs[1::3] + slabs[2::3], 0.007, 2)
     cubes(p, "gatetower_soil", [((-2, -1.03, -0.05), (2, 0.0, 0.075))], 0)
 
 

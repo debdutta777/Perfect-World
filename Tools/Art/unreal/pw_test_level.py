@@ -10,7 +10,7 @@ Started by Scripts/pipeline/import_art.ps1 in the full editor (not a commandlet:
                      then taken once for every look, as <camera>@<name>.png
   PW_LEVEL           "build" (default) or "keep" to photograph the level as it is        PW_SETTLE  seconds to wait at each camera
 The pictures are 1920 x 1080. Their middle 1512 x 1080 pixels frame what make_view_files.py shows in 1400 x 1000.
-Light and fog are those of PerfectWorldSky.cpp by day, and so is the exposure but for its upper limit; see EXPOSURE. The last line is SHOTS_OK or SHOTS_BAD.
+Light and fog start from PerfectWorldSky.cpp by day; EXPOSURE, HAZE and AIR are what this level adds, and the game should take them over. The last line is SHOTS_OK or SHOTS_BAD.
 """
 import os
 import sys
@@ -36,13 +36,22 @@ NO_VIEWPORT = 120.0  # seconds to wait for the editor to open its viewport
 LONGEST = 1500.0  # seconds for one picture; the first one waits for every shader
 # The game's upper limit by day is EV 14.5, with Unreal's own +1 of compensation on top. A sunlit street under 105 000 lux needs about 16,
 # so in the game everything in the sun is over-exposed by more than a stop: bright, flat and, for reds and oranges, glaring. The meter also
-# lifts whatever it sees to 18 % grey, and a street of asphalt, shade and dark paint is half of that. With a bias of +0.4 the tram's teal,
-# measured in the picture, was 2.0 to 2.5 times its own colour, and with -0.7 it was 0.5 to 0.7 times; -0.2 lies between.
-EXPOSURE = dict(auto_exposure_min_brightness=7.0, auto_exposure_max_brightness=16.5, auto_exposure_bias=-0.2)
+# lifts whatever it sees to 18 % grey, and a street of asphalt, shade and dark paint is half of that. The bias was measured at the tram: its
+# cream roof must come out as its own colour (210, 201, 177 at +0.35 for a paint of 222, 208, 172; at -0.2 the whole picture was too dark).
+# Local exposure opens the shade: at 0.80 wheels and seats were nearly pure black, at 0.65 one sees them.
+EXPOSURE = dict(auto_exposure_min_brightness=7.0, auto_exposure_max_brightness=16.5, auto_exposure_bias=0.35,
+                local_exposure_highlight_contrast_scale=0.65, local_exposure_shadow_contrast_scale=0.65)
 # The fog takes only the mean colour of the sky, and no sunlight: at the horizon, where it is thickest, it stood as a dark blue band like a
 # sea (without fog the band is gone, without clouds it stays). Haze in the sun is brighter and warmer than the sky above it, so the sky's
 # share is raised until the fog is as bright as the bare sky at the horizon.
-HAZE = unreal.LinearColor(4.6, 3.2, 2.1, 1.0)
+HAZE = unreal.LinearColor(3.4, 3.1, 2.6, 1.0)
+# Dust and damp in the air over a big city: twelve times Unreal's clean mountain air (0.003996 and 0.000444). The sky is paler and lights the
+# shade more; without it the sky was a heavy dark blue.
+AIR = dict(mie_scattering_scale=0.05, mie_absorption_scale=0.005)
+# Taking a picture first locks the viewport to the camera, and Unreal marks that as a camera cut until the viewport has ticked twice. All the
+# frames of one picture are drawn inside a single tick, so without a delay each of them was a cut: nothing was ever smoothed over time,
+# neither the edges (dashes, stairs, hairy rails) nor the light of Lumen (grain, blotches). Seconds to let the editor tick first.
+AFTER_CUT = 1.5
 EAL = unreal.EditorAssetLibrary
 PROBLEMS = []
 
@@ -125,7 +134,7 @@ class Builder:
         sky = self.spawn(unreal.SkyLight, "SkyLight").get_component_by_class(unreal.SkyLightComponent)
         sky.set_mobility(unreal.ComponentMobility.MOVABLE)
         sky.set_editor_property("real_time_capture", True)
-        self.spawn(unreal.SkyAtmosphere, "Atmosphere")
+        self.spawn(unreal.SkyAtmosphere, "Atmosphere").get_component_by_class(unreal.SkyAtmosphereComponent).set_editor_properties(AIR)
         self.spawn(unreal.VolumetricCloud, "Clouds")
         fog = self.spawn(unreal.ExponentialHeightFog, "Haze", (0, 0, 100 * scene.GROUND_Z)).get_component_by_class(unreal.ExponentialHeightFogComponent)
         fog.set_editor_properties(dict(fog_density=0.008, fog_height_falloff=0.12, start_distance=300.0, fog_max_opacity=0.9, enable_volumetric_fog=True,
@@ -137,7 +146,6 @@ class Builder:
         for name, value in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_speed_up=20.0, auto_exposure_speed_down=20.0,
                                 lumen_front_layer_translucency_reflections=True, **EXPOSURE,
                                 lumen_final_gather_quality=2.0, lumen_scene_detail=2.0,  # the inside of the tram is one closed mesh: at 1 its ceiling is blotchy
-                                local_exposure_highlight_contrast_scale=0.65, local_exposure_shadow_contrast_scale=0.80,
                                 bloom_intensity=0.30, vignette_intensity=0.18, motion_blur_amount=0.0).items():
             look.set_editor_property("override_" + name, True)
             look.set_editor_property(name, value)
@@ -303,7 +311,7 @@ class Photographer:
         self.since = now
         if not real:
             self.builder.look(name.partition("@")[2])
-        self.task = unreal.AutomationLibrary.take_high_res_screenshot(BIG * scene.WIDTH, BIG * scene.HEIGHT, self.file, self.cameras[f"Shot_{name.partition('@')[0]}"])
+        self.task = unreal.AutomationLibrary.take_high_res_screenshot(BIG * scene.WIDTH, BIG * scene.HEIGHT, self.file, self.cameras[f"Shot_{name.partition('@')[0]}"], delay=AFTER_CUT)
         if not self.task.is_valid_task():
             raise RuntimeError("the picture was refused: the LevelEditor module is not loaded or the picture is too large for this renderer")
 

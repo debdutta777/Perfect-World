@@ -68,11 +68,14 @@ return float4(Macro, Streak, Splash, Wall);
 
 # BC alpha is the share of paint in a texel. In a small mip a texel beside a chip is part paint and part rust; Own, the mean colour of what
 # lies under the paint, tells the two apart, so that the tint reaches all of the paint and nothing else. Without this step the pale
-# paint of the texture shows untinted round every chip. Whole is 1 for a texture whose mask is empty: all of it takes the tint. Rust is rust in low places (LowWear): x how much, y stain round it, z its tone.
+# paint of the texture shows untinted round every chip. Whole is 1 for a texture whose mask is empty: all of it takes the
+# tint, and only its light and dark are kept, because dividing a brown photo by its mean brown turns every small shift of hue into vivid
+# green and pink (the steel plates of the bridge looked mossy). Rust is rust in low places (LowWear): x how much, y stain round it, z its tone.
 COLOUR = """
 float Share = max(BC.a, Whole);
-float3 Paint = clamp(BC.rgb - Own * (1.0 - Share), 0.0, Share * 1.2);
-float3 C = lerp(BC.rgb, Paint * Tint * TintNorm + (BC.rgb - Paint), TintAmount);
+float3 Seen = lerp(BC.rgb, dot(BC.rgb, float3(0.2126, 0.7152, 0.0722)) * float3(1.0, 1.0, 1.0), Whole);
+float3 Paint = clamp(Seen - Own * (1.0 - Share), 0.0, Share * 1.2);
+float3 C = lerp(BC.rgb, Paint * Tint * TintNorm + (Seen - Paint), TintAmount);
 C *= W.x;
 C = lerp(C, C * float3(0.55, 0.42, 0.34), Rust.y * 0.8);
 C = lerp(C, lerp(float3(0.022, 0.013, 0.009), float3(0.155, 0.060, 0.022), Rust.z), Rust.x);

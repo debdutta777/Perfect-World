@@ -12,7 +12,7 @@ from kit_gatetower_lib import (AMBER, CON, CON_D, CON_N, FORGED, GALV, GREY, HAZ
 from kit_gatetower_lib import piece
 
 FRONT, UP = (0, -1, 0), (0, 0, 1)
-CON = "gatetower_precast"      # small castings and flatwork: no pour lines, unlike the shaft
+CON, CON_N = "bridge_concrete", "bridge_stone_pale"  # small castings: calm cement. The dirty concrete scan carries leaf litter, which cannot lie on an upright face
 SIDE = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
 
@@ -57,7 +57,7 @@ def flags(p, band, mends=False):
         for k in range(n):
             x, y = -2 + a * i, -2 + a * k
             h = 0.12 + p.rng.uniform(-0.006, 0.003)
-            m = "gatetower_paving_red" if band and k == 0 else CON_N if mends and p.rng.random() < 0.07 else CON if noise.noise(Vector((i * 3.7, k * 5.3, 2 + band + 2 * mends))) > 0.24 else "gatetower_paving"  # flags from two castings
+            m = "gatetower_paving_red" if band and k == 0 else CON_N if mends and p.rng.random() < 0.07 else CON if noise.noise(Vector((i * 3.7, k * 5.3, 2 + band + 2 * mends))) > 0.24 else CON_N if p.rng.random() < 0.5 else "gatetower_paving"  # flags from several castings; only some hold litter
             if mends and (i, k) == (3, 2):  # broken in three, the pieces have settled
                 for q, dz in (([(0.005, 0.005), (a - 0.005, 0.005), (a - 0.005, 0.22), (0.30, 0.31), (0.005, 0.18)], 0.0), ([(0.005, 0.19), (0.295, 0.32), (0.36, a - 0.005), (0.005, a - 0.005)], -0.012), ([(a - 0.005, 0.23), (a - 0.005, a - 0.005), (0.37, a - 0.005), (0.305, 0.325)], -0.006)):
                     prisms(p, m, [(Matrix.Translation((x, y, 0.02)), q, h - 0.02 + dz)], 0.004)
@@ -88,7 +88,7 @@ def _(p):
 def _(p):
     """4 m of three steps at the plaza edge, 0.15 x 0.35. Top at Z 0.45, back edge on the pivot line."""
     for i in range(3):
-        cubes(p, "gatetower_paving", [((-2 + 1.0 * k + 0.004, -0.35 * (3 - i), 0.15 * i - (0.1 if i == 0 else 0)), (-2 + 1.0 * (k + 1) - 0.004, 0.0, 0.15 * (i + 1))) for k in range(4)], 0.012, 2)
+        cubes(p, CON_N, [((-2 + 1.0 * k + 0.004, -0.35 * (3 - i), 0.15 * i - (0.1 if i == 0 else 0)), (-2 + 1.0 * (k + 1) - 0.004, 0.0, 0.15 * (i + 1))) for k in range(4)], 0.012, 2)
 
 
 @piece("kit.gatetower.floodlight")

@@ -259,6 +259,7 @@ def room(p, w, h, z0=0.0, x=0.0, depth=0.44, curtain=None, furnish="cupboard"):
     if curtain:
         mat, x0, x1, top, bottom = curtain
         drape(p, x0, x1, top, bottom, y0 + 0.055, mat)
+        p.tube([(x - w / 2, y0 + 0.055, top + 0.004), (x + w / 2, y0 + 0.055, top + 0.004)], 0.0072, "iron_dark", sides=8)      # the rod runs from jamb to jamb
 
 
 def drape(p, x0, x1, top, bottom, y, mat, folds=None, depth=0.028):

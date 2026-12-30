@@ -42,6 +42,12 @@ def repaint(mat, row, tex):
                 pin.default_value = value
         return n.outputs["Vector"]
     colour, share = paint.outputs["Color"], 1.0 if wanted["scalars"].get("TintWhole") else paint.outputs["Alpha"]
+    if wanted["scalars"].get("TintWhole"):  # only light and dark of the picture count
+        grey = nt.nodes.new("ShaderNodeVectorMath")
+        grey.operation = "DOT_PRODUCT"
+        nt.links.new(colour, grey.inputs[0])
+        grey.inputs[1].default_value = (0.2126, 0.7152, 0.0722)
+        colour = grey.outputs["Value"]
     share = sum_of("ADD", (share,) * 3 if isinstance(share, float) else share, (0, 0, 0))
     own = sum_of("MULTIPLY", wanted["vectors"].get("Own", [0, 0, 0]), sum_of("SUBTRACT", (1, 1, 1), share))
     part = sum_of("MINIMUM", sum_of("MAXIMUM", sum_of("SUBTRACT", colour, own), (0, 0, 0)), sum_of("MULTIPLY", share, (1.2, 1.2, 1.2)))

@@ -164,7 +164,8 @@ def surface_plan(row, tex):
             else:
                 mean = read_json(os.path.join(tex, f"T_{row['set']}.json"))["mean_linear"]
                 if seen:
-                    scalars["TintWhole"] = 1.0
+                    scalars["TintWhole"] = 1.0  # the shader keeps only light and dark
+                    mean = [0.2126 * mean[0] + 0.7152 * mean[1] + 0.0722 * mean[2]] * 3
             vectors["TintNorm"] = [1.0 / max(c, 0.02) for c in mean]
             scalars["TintAmount"] = 1.0
     elif kind == "plain":

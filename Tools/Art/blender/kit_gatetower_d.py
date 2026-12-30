@@ -8,7 +8,7 @@ from kit_gatetower_lib import (CON, CON_N, FORGED, GALV, GREY, OXIDE, beams, cas
 from mathutils import Matrix
 from kit_gatetower_lib import piece
 
-CON = "gatetower_precast"      # small castings and flatwork: no pour lines, unlike the shaft
+CON, CON_N = "bridge_concrete", "bridge_stone_pale"  # small castings: calm cement. The dirty concrete scan carries leaf litter, which cannot lie on an upright face
 W, F, B, G, T = 8.0, -2.6, 4.0, 0.45, 4.05     # half width, front wall, back wall, floor, top of wall
 
 

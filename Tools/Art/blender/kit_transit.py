@@ -339,7 +339,7 @@ def saloon(p, c, S, tail, variant):
     for k in (0, 1):
         panel(p, S, dense([(k * L, S.h - 0.02), ((k + 1) * L, S.h - 0.02), ((k + 1) * L, v1), (k * L, v1)], 0.10), lin, [], (0.2, 0.08), 0.0, lift=-0.035, flip=True)
     z = 2.60
-    p.box((-3.72, -0.93, z), (3.62, 0.93, z + 0.012), lin, bevel=0.003)
+    p.box((-3.72, -0.975, z), (3.62, 0.975, z + 0.012), lin, bevel=0.003)  # reaches through the side lining (y = 0.963): a gap there is shaded by the thin roof sheet alone, and the sun came through it as a row of white dots
     boxes(p, [((0, y, z - 0.004), (7.3, 0.030, 0.010)) for y in (-0.62, -0.31, 0, 0.31, 0.62)], "teak", 0.002)
     plan = [(3.95, 0.60), (3.62, 0.79), (-3.90, 0.79), (-3.98, 0.70), (-3.98, -0.985), (3.62, -0.985), (3.95, -0.60)]
     p.extrude(plan, 0.045, "teak", plane="xy", at=FLOOR - 0.045, bevel=0.004)
