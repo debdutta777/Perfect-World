@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector, noise
 from kit_gatetower import LANE
 from kit_gatetower_lib import (FORGED, GALV, GREY, HAZ, OXIDE, ROPE, arc, bamboo, beams, cubes, discs, hexes, ibeam, ladder, lashings, prisms, rect, ringpts, rods)
 from kit_tower_lib import finish_raw, place
-from pwkit import piece
+from kit_gatetower_lib import piece
 
 FRONT, UP = (0, -1, 0), (0, 0, 1)
 SIDE = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))

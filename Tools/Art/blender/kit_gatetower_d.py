@@ -6,7 +6,7 @@ import math
 
 from kit_gatetower_lib import (CON, CON_N, FORGED, GALV, GREY, OXIDE, beams, cast_slab, cubes, discs, handrail, hexes, ibeam, prisms, rect, rods)
 from mathutils import Matrix
-from pwkit import piece
+from kit_gatetower_lib import piece
 
 CON = "gatetower_precast"      # small castings and flatwork: no pour lines, unlike the shaft
 W, F, B, G, T = 8.0, -2.6, 4.0, 0.45, 4.05     # half width, front wall, back wall, floor, top of wall

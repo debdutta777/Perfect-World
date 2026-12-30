@@ -12,7 +12,7 @@ from kit_gatetower_lib import (CON, CON_D, FORGED, GREY, HAZ, OXIDE, SEAL, _soli
                                rivets, rods)
 from kit_gatetower_rift import LEAK_H, seam, strand
 from kit_tower_lib import finish_raw
-from pwkit import piece
+from kit_gatetower_lib import piece
 
 FRONT, UP = (0, -1, 0), (0, 0, 1)
 SIDE = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))

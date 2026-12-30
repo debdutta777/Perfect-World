@@ -541,18 +541,10 @@ def quoin(p, angle, kind="a"):
             lumps = [(edge[0], edge[1], z + 0.02, 0.055), (-a, -0.036, z + 0.02, 0.05)]
         if lumps:
             wear.cut(p, ob, [wear.lump(p.rng, q[:3], q[3]) for q in lumps], least=0.35)
-        if kind == "c" and i == 0:                            # three courses of the brick corner that the block was cast on
-            nf.sweep(p, way(a - 0.012, b - 0.012), [(-0.03, z + 0.006), (0.001, z + 0.006), (0.001, z + 0.294), (-0.03, z + 0.294)], "northfacade_mortar", smooth=30)
-            for j in range(4):
-                z0, z1 = z + 0.010 + j * 0.072, z + 0.010 + j * 0.072 + 0.062
-                band = [(-0.02, z0), (0.010, z0), (0.010, z1), (-0.02, z1)]
-                u, v = (0.23, 0.115) if j % 2 else (0.115, 0.23)
-                nf.sweep(p, way(u, v), band, "northfacade_brick_unit", wear=0.002, fade=False, bevel=0.004, smooth=30, step=0.06)
-                at = u + 0.010
-                while at < a - 0.05:
-                    e = min(a - 0.014, at + 0.225)
-                    nf.sweep(p, [(-e, 0.0), (-at, 0.0)], band, "northfacade_brick_unit_dark" if p.rng.random() < 0.3 else "northfacade_brick_unit", wear=0.002, fade=False, bevel=0.004, smooth=30, step=0.06)
-                    at = e + 0.010
+        if kind == "c" and i == 0:                            # the brick corner that the block was cast on: the wall's own brick, courses level
+            core = nf.sweep(p, way(a - 0.012, b - 0.012), [(-0.03, z + 0.006), (0.011, z + 0.006), (0.011, z + 0.294), (-0.03, z + 0.294)], "northfacade_brick_wall", wear=0.003, fade=False, bevel=0.003, smooth=30, step=0.04)
+            for q in core.data.uv_layers.active.data:         # the sweep runs V along the path; courses need it upright
+                q.uv = (q.uv[1], q.uv[0])
 
 
 for _angle in (90, 75):

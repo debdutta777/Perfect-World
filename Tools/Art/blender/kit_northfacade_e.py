@@ -194,8 +194,8 @@ def _(p):
 
 
 # ------------------------------------------------------------ loose things for balconies
-def hang(p, w, out, back, mat, s, folds=3, thick=0.004, taper=0.0):
-    """A cloth folded over a round rail: `out` hangs in front, `back` behind."""
+def hang(p, w, out, back, mat, s, folds=3, thick=0.004, taper=0.0, quilted=0.0):
+    """A cloth folded over a round rail: `out` hangs in front, `back` behind. quilted: depth of the seams of running stitch, 9 cm apart."""
     total = out + back + 0.05
 
     def f(u, v):
@@ -205,8 +205,9 @@ def hang(p, w, out, back, mat, s, folds=3, thick=0.004, taper=0.0):
         fold = 0.016 * math.sin(u * folds * 2 * math.pi + s + drop * 2) * min(1.0, drop / 0.15) + 0.022 * min(1.0, drop / 0.1) * noise.noise((u * 2.3 + s, drop * 3, side))
         edge = 0.02 * noise.noise((u * 3 + s, side * 5, 0)) * min(1.0, drop / 0.2)
         x = w * (u - 0.5) * (1 - taper * drop) + 0.012 * noise.noise((drop * 5, s, u * 2))
-        return x, -0.022 * side - fold * (1 if side > 0 else 0.4) - 0.006 * (side > 0), 0.010 - 0.006 * abs(side) - drop + edge
-    p.sheet(f, 36, 44, mat, (w, total), thickness=thick)
+        puff = quilted * (min(1.0, 2.2 * abs(math.sin(math.pi * (d + 0.03) / 0.09))) ** 0.6 - 1 + 0.5 * noise.noise((u * 9, d * 20, s))) if quilted else 0.0
+        return x, -0.022 * side - fold * (1 if side > 0 else 0.4) - 0.006 * (side > 0) - puff * side, 0.010 - 0.006 * abs(side) - drop + edge
+    p.sheet(f, 36, 110 if quilted else 44, mat, (w, total), thickness=thick)
 
 
 @piece("kit.northfacade.balcony_cloth_sheet", replaces="none: add-on, washing over a rail")
@@ -217,7 +218,7 @@ def _(p):
 @piece("kit.northfacade.balcony_cloth_quilt", replaces="none: add-on, quilt airing on a rail")
 def _(p):
     """A thick stitched quilt, folded once."""
-    hang(p, 0.95, 0.52, 0.45, "home_cotton_indigo", 5.0, folds=1, thick=0.016)
+    hang(p, 0.95, 0.52, 0.45, "home_cotton_indigo", 5.0, folds=1, thick=0.016, quilted=0.007)
     hang(p, 0.90, 0.31, 0.24, "home_cotton", 5.0, folds=1, thick=0.005)
     for v in p.objects[-1].data.vertices:                     # its thin cover lies on top: same folds, one quilt's thickness further out
         v.co.z += 0.017 * max(0.0, 1 + v.co.z / 0.06) if v.co.z > -0.06 else 0.0

@@ -1,5 +1,5 @@
 """Gate containment towers, part 7: what makes the plaza a place where people work: drain, kerb and road apron, bollards, cable ramps, generator,
-water point, a guard's corner, stacked barricades and planters.
+water point, a feeder pillar, a guard's corner, stacked barricades and planters.
 
 All sizes are estimated. Pivot: floor, centred on the footprint, front to -Y. The drain replaces a plaza tile: top at Z 0.12. The apron's top is Z 0 at its back edge."""
 import math
@@ -11,7 +11,7 @@ from kit_gatetower_f import cable
 from kit_gatetower_lib import (CON, CON_D, CON_N, FORGED, GALV, GREY, HAZ, HAZ_K, OXIDE, TREAD, angle, arc, beams, cast_slab, chevrons, cubes, discs, grating,
                                hexes, ibeam, prisms, rect, ringpts, rods)
 from kit_tower_lib import finish_raw, place
-from pwkit import piece
+from kit_gatetower_lib import piece
 
 FRONT, UP = (0, -1, 0), (0, 0, 1)
 SIDE = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
@@ -120,6 +120,8 @@ def _(p):
 
 
 WHITE_BAND = "steel_cream"
+# The feeder: four cables side by side (offset, radius, slot). Mirrored, so that a run can be laid either way round.
+FEED = ((-0.09, 0.017, "wire_black"), (-0.03, 0.013, "goods_orange"), (0.03, 0.013, "goods_orange"), (0.09, 0.017, "wire_black"))
 
 
 @piece("kit.gatetower.cable_ramp")
@@ -133,9 +135,66 @@ def _(p):
         cubes(p, HAZ, [((x0 + 0.04 + 0.085 * k, -0.115, 0.074), (x0 + 0.075 + 0.085 * k, 0.115, 0.0785)) for k in range(10)], 0.001)
         beams(p, "rubber", [((x0 + 0.03 + 0.09 * k, s * 0.275, 0.021), (x0 + 0.03 + 0.09 * k, s * 0.155, 0.061), rect(0.03, 0.008), UP) for k in range(10) for s in (-1, 1)], 0.001)
         place(p, first, Matrix.Rotation(math.radians((i - 1) * 2.2), 4, "Z") @ Matrix.Translation((0, 0.02 * (i % 2), 0)))
-    for k, (y, r, m) in enumerate(((-0.07, 0.016, "wire_black"), (-0.02, 0.016, "wire_black"), (0.03, 0.011, "goods_orange"), (0.075, 0.020, "wire_black"))):
+    for y, r, m in FEED:
         for s in (-1, 1):
-            cable(p, [(s * 1.30, y, 0.03), (s * 1.55, y * 1.2, r), (s * 1.85, y * 2.6 + 0.10 * math.sin(k + s), r), (s * 2.2, y * 4 + 0.12 * math.sin(k * 2 + s), r)], r, m)
+            cable(p, [(s * 1.30, y * 0.8, 0.03), (s * 1.50, y * 0.8, r), (s * 1.75, y * 1.1, r), (s * 1.95, y, r), (s * 2.2, y, r)], r, m)
+
+
+def lay(p, line):
+    """The four feeder cables, seam to seam. line(t) -> (point, sideways). They wander a little and come back into file at both ends."""
+    for k, (y, r, m) in enumerate(FEED):
+        sd, pts = p.rng.uniform(0, 60), []
+        for i in range(25):
+            t = i / 24
+            at, side = line(t)
+            w = y + 0.075 * noise.noise(Vector((t * 2.6, sd, k))) * math.sin(math.pi * t) ** 2 * 1.6
+            pts.append((at[0] + side[0] * w, at[1] + side[1] * w, r + 0.0005))
+        p.tube(pts, r, m, sides=10)
+
+
+@piece("kit.gatetower.cable_run")
+def _(p):
+    """Two metres of the feeder: four loose cables along X. Both ends match the generator, the ramp, the bend and the pillar; lists stretch it to fit."""
+    lay(p, lambda t: ((2 * t - 1, 0), (0, 1)))
+
+
+@piece("kit.gatetower.cable_bend")
+def _(p):
+    """A quarter turn of the feeder, radius 1 m. It comes in along +X at the origin and leaves along +Y at (1, 1)."""
+    lay(p, lambda t: ((math.sin(t * math.pi / 2), 1 - math.cos(t * math.pi / 2)), (-math.sin(t * math.pi / 2), math.cos(t * math.pi / 2))))
+
+
+@piece("kit.gatetower.feeder_pillar")
+def _(p):
+    """The street-side power cabinet that the generators feed: folded steel on a cast plinth, two doors, louvres, a padlock. 0.95 x 0.60 x 1.62.
+    Pivot: ground, centre of the plinth. The feeder comes in at (0, -1), along +Y."""
+    m = GREY
+    for a, b in (((-0.47, -0.30, -0.05), (-0.17, 0.30, 0.26)), ((0.17, -0.30, -0.05), (0.47, 0.30, 0.26)), ((-0.172, -0.06, -0.05), (0.172, 0.30, 0.26)), ((-0.172, -0.30, 0.13), (0.172, -0.05, 0.26))):
+        cubes(p, CON, [(a, b)], 0.010, 2)
+    cubes(p, "rubber", [((-0.171, -0.075, 0.0), (0.171, -0.055, 0.135))], 0)
+    for y, r, c in FEED:
+        cable(p, [(y, -1.0, r + 0.0005), (y, -0.70, r + 0.0005), (y * 1.1, -0.40, r + 0.0005), (y * 1.1, -0.22, r + 0.010), (y, -0.06, 0.055)], r, c)
+        rods(p, "plastic_black", [((y, -0.080, 0.050), (y, -0.060, 0.055))], r * 1.7, 14)
+    cubes(p, m, [((-0.43, -0.24, 0.255), (0.43, 0.24, 1.50))], 0.012, 3)
+    prisms(p, m, [(Matrix.Translation((-0.475, 0, 0)) @ SIDE, [(-0.31, 1.495), (0.27, 1.495), (0.27, 1.535), (0.02, 1.60), (-0.02, 1.60), (-0.31, 1.525)], 0.95)], 0.006)
+    for s in (-1, 1):
+        a, b = sorted((s * 0.006, s * 0.405))
+        cubes(p, m, [((a, -0.258, 0.31), (b, -0.238, 1.46))], 0.007, 2)
+        cubes(p, "rubber", [((a - 0.006, -0.2420, 0.304), (b + 0.006, -0.2395, 1.466))], 0)
+        cubes(p, "plastic_black", [((a + 0.07, -0.2595, z0), (b - 0.07, -0.2570, z0 + 0.17)) for z0 in (0.38, 1.22)], 0)
+        beams(p, m, [((a + 0.06, -0.264, z0 + 0.012 + 0.029 * i), (b - 0.06, -0.264, z0 + 0.012 + 0.029 * i), rect(0.026, 0.0025), (0, -0.6, 0.8)) for z0 in (0.38, 1.22) for i in range(6)], 0)
+        rods(p, FORGED, [((s * 0.409, -0.262, z), (s * 0.409, -0.262, z + 0.09)) for z in (0.42, 0.84, 1.26)], 0.009, 12)
+        cubes(p, m, [((min(s * 0.4302, s * 0.434), -0.15, 1.16), (max(s * 0.4302, s * 0.434), 0.15, 1.40))], 0.001)
+        beams(p, m, [((s * 0.438, -0.14, 1.18 + 0.032 * i), (s * 0.438, 0.14, 1.18 + 0.032 * i), rect(0.028, 0.0025), (s * 0.6, 0, 0.8)) for i in range(7)], 0)
+    rods(p, GALV, [((0.045, -0.272, 0.80), (0.045, -0.272, 0.98))], 0.010, 14)
+    discs(p, GALV, [((0.045, -0.257, z), FRONT) for z in (0.80, 0.98)], 0.013, 0.020, 14)
+    cubes(p, GALV, [((-0.028, -0.268, 0.885), (0.034, -0.258, 0.915))], 0.002)
+    p.tube(arc((-0.012, -0.274, 0.880), 0.014, 0, 180, 10), 0.0035, GALV, sides=8)
+    cubes(p, "brass", [((-0.032, -0.281, 0.845), (0.008, -0.267, 0.882))], 0.003, 2)
+    cubes(p, HAZ, [((-0.30, -0.2600, 0.98), (-0.12, -0.2575, 1.13))], 0.001)
+    cubes(p, "sign_face", [((0.12, -0.2600, 1.02), (0.30, -0.2575, 1.13))], 0.001)
+    hexes(p, FORGED, [((sx * 0.450, sy * 0.262, 0.262), UP) for sx in (-1, 1) for sy in (-1, 1)], 0.010, 0.010)
+    rods(p, GALV, [((0.40, 0.262, -0.02), (0.40, 0.262, 1.30))], 0.008, 10)
 
 
 @piece("kit.gatetower.generator")
@@ -171,8 +230,9 @@ def _(p):
             p.tube(arc((sx * 0.95, sy * 0.40, 1.58), 0.045, -30, 210, 12), 0.010, FORGED, sides=8)
     # Tray with an oil stain, a jerrycan, and the outgoing cables.
     cubes(p, GALV, [((-1.0, -0.40, 0.012), (1.0, 0.40, 0.020)), ((-1.0, -0.40, 0.012), (1.0, -0.395, 0.07)), ((-1.0, 0.395, 0.012), (1.0, 0.40, 0.07))], 0)
-    for k in range(4):
-        cable(p, [(-x + 0.02, -0.18 + 0.12 * k, 0.62), (-x - 0.10, -0.18 + 0.12 * k, 0.60), (-x - 0.16, -0.2 + 0.12 * k, 0.25), (-x - 0.24 - 0.05 * k, -0.25 + 0.1 * k, 0.02), (-x - 0.8, -0.5 + 0.06 * k, 0.018)], 0.017)
+    for k, (v, r, m) in enumerate(FEED):
+        u = -0.18 + 0.12 * k
+        cable(p, [(-x + 0.02, u, 0.62), (-x - 0.10, u, 0.60), (-x - 0.16, u, 0.25), (-x - 0.20 - 0.03 * k, u * 0.9, r + 0.0005), (-x - 0.42, v * 1.2, r + 0.0005), (-x - 0.62, v, r + 0.0005), (-x - 0.80, v, r + 0.0005)], r, m)
     p.box((1.42, -0.42, 0.0), (1.60, -0.08, 0.44), "steel_green", bevel=0.035, segments=3)
     p.tube([(1.51, -0.34, 0.44), (1.51, -0.34, 0.475), (1.51, -0.17, 0.475), (1.51, -0.17, 0.44)], 0.010, "steel_green", sides=8)
     rods(p, FORGED, [((1.51, -0.39, 0.42), (1.51, -0.40, 0.475))], 0.026, 16)

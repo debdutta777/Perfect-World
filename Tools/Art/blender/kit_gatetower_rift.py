@@ -13,7 +13,7 @@ from mathutils import Matrix, Vector, noise
 
 from kit_gatetower_lib import frame
 from kit_tower_lib import finish_raw
-from pwkit import piece
+from kit_gatetower_lib import piece
 
 DEEP, MEM, VEIN, CORE, EDGE = ("gatetower_rift_deep", "gatetower_rift_membrane", "gatetower_rift_vein", "gatetower_rift_core", "gatetower_rift_edge")
 GLASS, BREAK = "gatetower_rift_shard", "gatetower_rift_fracture"

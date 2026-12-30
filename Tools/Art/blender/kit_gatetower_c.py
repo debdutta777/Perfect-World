@@ -9,7 +9,7 @@ from mathutils import Matrix, Vector, noise
 
 from kit_gatetower_lib import (AMBER, CON, CON_D, CON_N, FORGED, GALV, GREY, HAZ, OXIDE, SEAL, TREAD, angle, beams, cast_slab, channel, chevrons, cubes, discs,
                                grating, handrail, hexes, ibeam, ladder, lamp_bulkhead, prisms, rect, rods)
-from pwkit import piece
+from kit_gatetower_lib import piece
 
 FRONT, UP = (0, -1, 0), (0, 0, 1)
 CON = "gatetower_precast"      # small castings and flatwork: no pour lines, unlike the shaft

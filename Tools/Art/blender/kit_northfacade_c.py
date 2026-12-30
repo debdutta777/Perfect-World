@@ -525,6 +525,18 @@ def _(p):
         p.box((x + 0.012, -0.0022, z - 0.006), (x + 0.030, 0.001, z + 0.006), "steel_worn_grey", bevel=0.0005)
 
 
+def limp(points, cuts=5):
+    """A cable has no corners: a curve through the points."""
+    q = [Vector(a) for a in points]
+    q = [q[0], *q, q[-1]]
+    out = []
+    for a, b, c, d in zip(q, q[1:], q[2:], q[3:]):
+        for i in range(cuts):
+            t = i / cuts
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return [tuple(v) for v in [*out, q[-1]]]
+
+
 def dish(p, post):
     """60 x 65 offset dish on a bent arm, with feed and cable. post: radius of the tube it is clamped to, or 0 for a wall plate."""
     grey = "steel_grey"
@@ -573,11 +585,11 @@ def dish(p, post):
     if post:                                                  # cable taped to the arm, then wound down the post
         c, r = post + 0.004, post + 0.004
         turns = [(math.sin(t) * r, c - math.cos(t) * r, -0.12 - 0.030 * t) for t in [i * 0.45 for i in range(22)]]
-        p.tube([*feed, (0.012, -0.05, -0.075), *turns], 0.0034, "wire_black", sides=8)
+        p.tube([*limp([*feed, (0.012, -0.05, -0.075), turns[0]])[:-1], *turns], 0.0034, "wire_black", sides=8)
         for z in (-0.15, -0.38):
             p.tube([(math.cos(t) * (r + 0.001), c + math.sin(t) * (r + 0.001), z) for t in [i * math.pi / 8 for i in range(16)]], 0.0024, "plastic_black", sides=6, closed=True)
     else:                                                     # clipped to the wall, a drip loop, then through a sealed hole
-        p.tube([*feed, (0.030, -0.03, -0.06), (0.030, -0.006, -0.12), (0.028, -0.006, -0.24), (0.034, -0.012, -0.300), (0.050, -0.026, -0.318), (0.064, -0.020, -0.296), (0.066, 0.02, -0.285)], 0.0034, "wire_black", sides=8)
+        p.tube(limp([*feed, (0.030, -0.03, -0.06), (0.030, -0.006, -0.12), (0.028, -0.006, -0.24), (0.034, -0.012, -0.300), (0.050, -0.026, -0.318), (0.064, -0.020, -0.296), (0.066, 0.02, -0.285)]), 0.0034, "wire_black", sides=8)
         for z, x in ((-0.135, 0.030), (-0.215, 0.0285)):
             p.box((x - 0.009, -0.0105, z - 0.004), (x + 0.013, 0.001, z + 0.004), "plastic_white", bevel=0.002)
         p.lathe([(0.0, 0.0), (0.017, 0.0), (0.015, 0.005), (0.007, 0.008), (0.0, 0.008)], "plastic_black", sides=16)

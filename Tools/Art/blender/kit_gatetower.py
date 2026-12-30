@@ -28,7 +28,7 @@ from mathutils import Matrix, Vector, noise
 from kit_gatetower_lib import (AMBER, CON, CON_D, CON_N, FORGED, GALV, GREY, HAZ, OXIDE, SEAL, TREAD, angle, beams, cast_slab, chevrons, cubes,
                                discs, grating, handrail, hexes, ibeam, lamp_bulkhead, prisms, rect, rivets, rods, row)
 from kit_gatetower_e import stones
-from pwkit import piece
+from kit_gatetower_lib import piece
 
 FRONT = (0, -1, 0)
 JX, JZ = (-0.667, 0.667), ()        # the scan already carries the pour lines

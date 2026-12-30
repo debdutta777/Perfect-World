@@ -1,11 +1,13 @@
 """Shapes shared by the Gate containment tower family. Registers no piece.
 
 Everything here builds many similar members in one mesh, because a riveted tower has thousands of them."""
+import functools
 import math
 
 import bmesh
 from mathutils import Matrix, Vector, noise
 
+import pwkit
 from kit_tower_lib import frame
 
 TAU = math.tau
@@ -15,6 +17,64 @@ SEAL, FORGED, CABLE = "gatetower_seal_clearcoat", "gatetower_forged", "gatetower
 HAZ, HAZ_K, TREAD = "gatetower_hazard_yellow", "gatetower_hazard_black", "steel_tread"
 BEACON, AMBER = "gatetower_beacon_red", "gatetower_lamp_amber"
 BAMBOO, ROPE = "gatetower_bamboo", "jute"
+
+
+# ------------------------------------------------------------ clean meshes
+def tidy(ob):
+    """Merges slivers with no area and turns closed shells that are inside out. True if the mesh changed."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    size = len(bm.verts), len(bm.faces)
+    if any(f.calc_area() < 2e-10 for f in bm.faces):
+        for d in (1e-5, 5e-5, 2e-4):
+            bmesh.ops.dissolve_degenerate(bm, dist=d, edges=bm.edges[:])
+            thin = [f for f in bm.faces if f.calc_area() < 2e-10]
+            if not thin:
+                break
+            bmesh.ops.dissolve_degenerate(bm, dist=d * 4, edges=list({e for f in thin for e in f.edges}))
+    changed, seen = (len(bm.verts), len(bm.faces)) != size, set()
+    for f0 in bm.faces:
+        if f0 in seen:
+            continue
+        seen.add(f0)
+        shell, todo, shut = [], [f0], True
+        while todo:
+            f = todo.pop()
+            shell.append(f)
+            for e in f.edges:
+                shut = shut and len(e.link_faces) == 2
+                for g in e.link_faces:
+                    if g not in seen:
+                        seen.add(g)
+                        todo.append(g)
+        c = f0.calc_center_median()
+        if shut and sum((f.calc_center_median() - c).dot(f.normal) * f.calc_area() for f in shell) < 0:
+            bmesh.ops.reverse_faces(bm, faces=shell)
+            changed = True
+    if changed:
+        bm.to_mesh(ob.data)
+    bm.free()
+    return changed
+
+
+def piece(name, **info):
+    """pwkit's decorator, with every shell of the finished piece tidied and, where that changed it, shaded again at its own angle."""
+    def wrap(fn):
+        @functools.wraps(fn)
+        def made(p, *a, **k):
+            shade, angles = p._shade, {}
+
+            def noted(ob, angle):
+                angles[ob] = angle
+                shade(ob, angle)
+            p._shade = noted
+            fn(p, *a, **k)
+            for ob in p.objects:
+                if tidy(ob):
+                    shade(ob, angles.get(ob, 40))
+        pwkit.piece(name, **info)(made)
+        return fn
+    return wrap
 
 
 # ------------------------------------------------------------ profiles (u across, v along 'up')
