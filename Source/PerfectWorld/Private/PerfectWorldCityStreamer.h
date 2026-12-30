@@ -1,7 +1,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PerfectWorldCityDressing.h"
 #include "PerfectWorldCityGeometry.h"
+#include "PerfectWorldCityMap.h"
 #include "PerfectWorldCityRings.h"
 #include "Tasks/Task.h"
 #include "UObject/StrongObjectPtr.h"
@@ -11,6 +13,7 @@
 class AActor;
 class UMaterialInterface;
 class UPWCityCollisionComponent;
+class UStaticMesh;
 class UPrimitiveComponent;
 class UWorld;
 
@@ -62,10 +65,17 @@ struct FStreamerSettings
     double PublishBudgetMs = 1.5;
     /** False: flat colours only, whatever is installed (tests). */
     bool bUseArt = true;
+    /** Bare land from the edge of the map to the horizon. The played game wants it, tests count meshes without it. */
+    bool bHorizon = false;
 };
 
 /** <project>/KolkataGeo/tiles and the Gate file of the content tree, in the editor and in a package. */
 FStreamerSettings DefaultSettings();
+/**
+ * The same for the played game: the larger set of tiles with the far bank, <project>/KolkataGeo/river_core, when it is there, and the horizon.
+ * -PWCityTiles=<folder> names another set.
+ */
+FStreamerSettings PlaySettings();
 
 class FCityStreamer
 {
@@ -95,10 +105,14 @@ public:
     FSheetHit WaterAt(double X, double Y) const;
 
     void ForEachStreetTile(TFunctionRef<void(const FTileKey&, const std::vector<PerfectWorld::CityTileStreet>&)> Visit) const;
+    /** The minimap's sheets of the near tiles. */
+    void ForEachMapSheet(TFunctionRef<void(const FTileKey&, const FMapSheet&)> Visit) const;
     const TArray<FMarker>& GetMarkers() const { return Markers; }
     const FStreamStats& GetStats() const { return Stats; }
     void ResetTimings();
     AActor* GetActor() const { return Root.Get(); }
+    /** Kit pieces on houses and streets, and the trees. Null without the art. */
+    const FCityDressing* GetDressing() const { return Dressing.Get(); }
 
 private:
     struct FJob;
@@ -116,6 +130,9 @@ private:
     bool PublishOne(const FVector& Feet);
     bool PublishCell(FTileRecord& Tile, int32 Cell);
     bool PublishBlock();
+    /** Buffers to the engine; the result is not shown yet. */
+    UStaticMesh* MakeMesh(FMeshBlock& Block, AActor& Actor) const;
+    void AddHorizon();
     void DropCell(FTileRecord& Tile, int32 Cell);
     void DropMeshes(TArray<TWeakObjectPtr<UPrimitiveComponent>>& Meshes);
     void DropTile(const FTileKey& Key);
@@ -135,6 +152,9 @@ private:
     TSet<FTileKey> MarkedTiles;
     TStrongObjectPtr<UMaterialInterface> Paint[SlotCount];
     bool bFacadeMaterial = false;
+    bool bGroundMaterial = false;
+    bool bHorizonDone = false;
+    TUniquePtr<FCityDressing> Dressing;
 
     UE::Tasks::TTask<FResultPtr> Running;
     bool bRunning = false;

@@ -7,6 +7,7 @@
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/VolumetricCloudComponent.h"
+#include "Curves/CurveFloat.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/PostProcessVolume.h"
@@ -14,6 +15,12 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameClock.h"
+#include "HAL/IConsoleManager.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
+#include "Misc/PackageName.h"
+#include "PerfectWorldArt.h"
+#include "PerfectWorldCitySubsystem.h"
 #include "PerfectWorldLaneBlocks.h"
 #include "PerfectWorldLaneLifeSubsystem.h"
 
@@ -26,6 +33,9 @@ constexpr double SkMinutesAheadOfZone = 23.4;   // it lies 5.85 degrees east of 
 constexpr float SkSunLux = 105000.0f;           // above the air; the atmosphere takes its share on the way down
 constexpr float SkMoonLux = 0.6f;               // brighter than a real full moon, so a night walk stays readable
 constexpr double SkSnapMinutes = 10.0;          // sleeping and time skips jump; anything smaller glides
+
+/** Every turn of the sun makes all cached shadow pages of the city stale. In small steps most frames keep them. */
+TAutoConsoleVariable<float> CVarSunStep(TEXT("pw.City.SunStepDegrees"), 0.25f, TEXT("With -PWCity: the sun turns when it is this far off, in degrees. 0 turns it every frame."));
 
 float Smooth(double Low, double High, double Value)
 {
@@ -84,7 +94,7 @@ void UPWSkySubsystem::Build()
         return;
     }
 
-    World->SpawnActor<ASkyAtmosphere>();
+    Air = World->SpawnActor<ASkyAtmosphere>();
     World->SpawnActor<AVolumetricCloud>();
 
     Sun = World->SpawnActor<ADirectionalLight>();
@@ -157,7 +167,51 @@ void UPWSkySubsystem::Build()
         Look.MotionBlurAmount = 0.0f; // comfort first; a setting can add it later
     }
 
+    if (PWCity::Enabled())
+    {
+        DressForCity();
+    }
     Tick(0.0f);
+}
+
+void UPWSkySubsystem::DressForCity()
+{
+    if (USkyAtmosphereComponent* const Sheet = Air ? Air->GetComponent() : nullptr)
+    {
+        // Dust and moisture: two and a half times the clean default, so the horizon is pale grey and not blue.
+        Sheet->SetMieScatteringScale(0.010f);
+        Sheet->SetMieScattering(FLinearColor(1.0f, 0.97f, 0.92f));
+        Sheet->SetMieAbsorptionScale(0.0014f);
+    }
+    if (UExponentialHeightFogComponent* const Haze = Fog ? Fog->GetComponent() : nullptr)
+    {
+        Haze->SetFogMaxOpacity(1.0f); // the edge of the map must be able to vanish
+        Haze->SetVolumetricFogDistance(15000.0f);
+        Haze->SetSkyAtmosphereAmbientContributionColorScale(FLinearColor(1.0f, 0.97f, 0.92f));
+    }
+    if (Grade != nullptr)
+    {
+        // Pale walls and dust fill the picture, and the meter would call them grey: hold sunlit scenes darker, leave the night alone.
+        ExposureBias = NewObject<UCurveFloat>(this, NAME_None, RF_Transient);
+        for (const FVector2f& Key : {FVector2f(8.0f, 0.0f), FVector2f(11.0f, -0.35f), FVector2f(13.0f, -0.65f), FVector2f(15.0f, -0.65f)})
+        {
+            ExposureBias->FloatCurve.AddKey(Key.X, Key.Y);
+        }
+        FPostProcessSettings& Look = Grade->Settings;
+        Look.bOverride_AutoExposureBiasCurve = true;
+        Look.AutoExposureBiasCurve = ExposureBias;
+        Look.bOverride_WhiteTemp = true;
+        Look.WhiteTemp = 6750.0f;
+        Look.bOverride_ColorSaturation = true;
+        Look.ColorSaturation = FVector4(0.94, 0.94, 0.94, 1.0);
+        Look.bOverride_ColorContrast = true;
+        Look.ColorContrast = FVector4(1.04, 1.04, 1.04, 1.0);
+    }
+    const TCHAR* const Package = TEXT("/Game/PW/Materials/MPC_PW_Weather");
+    if (PWArt::Enabled() && FPackageName::DoesPackageExist(Package))
+    {
+        Weather = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/PW/Materials/MPC_PW_Weather.MPC_PW_Weather"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+    }
 }
 
 void UPWSkySubsystem::Tick(float DeltaTime)
@@ -194,15 +248,29 @@ void UPWSkySubsystem::Tick(float DeltaTime)
 
     static constexpr int32 DaysBefore[] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
     const int32 DayOfYear = DaysBefore[FMath::Clamp(Date.Month - 1, 0, 11)] + Date.Day;
-    Apply(DayOfYear, Date.Hour * 60.0 + Date.Minute + (ShownMinute - Target));
+    Apply(DayOfYear, Date.Hour * 60.0 + Date.Minute + (ShownMinute - Target), bJump);
 }
 
-void UPWSkySubsystem::Apply(int32 DayOfYear, double Minute)
+void UPWSkySubsystem::Apply(int32 DayOfYear, double Minute, const bool bJump)
 {
     const PWSky::FSunPosition Position = PWSky::SunOverKolkata(DayOfYear, Minute);
     const float Night = 1.0f - PWSky::Smooth(-9.0, 0.0, Position.Elevation);
 
-    Sun->SetActorRotation(PWSky::LightDirection(Position).Rotation());
+    const FVector Travel = PWSky::LightDirection(Position);
+    const double Step = PWCity::Enabled() && !bJump ? static_cast<double>(PWSky::CVarSunStep.GetValueOnGameThread()) : 0.0;
+    if (Step <= 0.0 || FVector::DotProduct(Travel, SunShown) < FMath::Cos(FMath::DegreesToRadians(Step)))
+    {
+        SunShown = Travel;
+        Sun->SetActorRotation(Travel.Rotation());
+    }
+    if (Weather != nullptr)
+    {
+        // The facade material lights its rooms and shuts its shops by the clock: 0 is midnight, 0.5 noon.
+        if (UMaterialParameterCollectionInstance* const Values = GetWorld()->GetParameterCollectionInstance(Weather))
+        {
+            Values->SetScalarParameterValue(TEXT("TimeOfDay"), static_cast<float>(FMath::Frac(Minute / 1440.0 + 1.0)));
+        }
+    }
     if (ULightComponent* Light = Sun->GetLightComponent())
     {
         const bool bUp = Position.Elevation > -7.0;

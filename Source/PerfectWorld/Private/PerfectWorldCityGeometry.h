@@ -32,6 +32,7 @@ enum class ESlot : uint8
     Concrete,
     Steel,
     Water,
+    Distant, // everything that lies on the ground of the middle and the far level, in one draw, without textures
     Count
 };
 constexpr int32 SlotCount = static_cast<int32>(ESlot::Count);
@@ -42,6 +43,39 @@ FColor SlotColour(ESlot Slot);
 /** The material slot and the vertex colour (sRGB bytes) of a surface. */
 ESlot SurfaceSlot(PerfectWorld::CityTileSurface Surface, FColor& OutColour);
 
+/** What the ground material makes of a surface; it reads the number from the vertex alpha (Tools/Art/unreal/city_shaders.py). */
+enum class EGround : uint8
+{
+    Soil = 0,
+    Grass,
+    MainRoad,
+    Lane,
+    Footpath,
+    Concrete,
+    Steel,
+    Roof,
+    Bank,
+    Ballast,
+    Kerb
+};
+EGround GroundOf(PerfectWorld::CityTileSurface Surface);
+
+/** How a house is built. The facade material reads the number: bay widths, windows, balconies and wear follow from it. */
+enum class EFacade : uint8
+{
+    Old = 0, // tall shuttered windows, thick walls
+    Walkup,
+    Flats,
+    BareBrick,
+    Works,
+    Civic,
+    Office
+};
+/** From type, storeys and seed only, so all levels of detail and the kit pieces agree. */
+EFacade FacadeOf(const PerfectWorld::CityTileBuilding& House);
+/** Shutters and open shops may stand along the ground floor of this wall. */
+bool HasShops(const PerfectWorld::CityTileBuilding& House, bool bShoppingStreet);
+
 struct FPlaster
 {
     FColor Colour;
@@ -50,13 +84,22 @@ struct FPlaster
 /** A house's wall colour, from its stable style seed only. */
 FPlaster PlasterOf(uint32 StyleSeed);
 
-/** What a facade vertex carries besides its position. The facade material reads exactly these (Tools/Art/unreal/bake_city.py). */
+/** What a facade vertex carries besides its position. The facade material reads exactly these (Tools/Art/unreal/city_shaders.py). */
 struct FFacadeUv
 {
     FVector2f Along;  // metres from the wall's left end, metres above the ground floor
-    FVector2f Limits; // no windows below X (a neighbour stands there), wall top, both metres above the ground floor
+    FVector2f Limits; // no windows below X (a neighbour stands there), roof level (the parapet is above), both metres above the ground floor
     FVector2f House;  // seed 0..1, floor height in metres
-    FVector2f Wall;   // wall length in metres, 1 for a place with a street front below (shops)
+    FVector2f Wall;   // wall length in metres, 2 * EFacade + (1 where shops may open)
+};
+
+/** The same four pairs on the ground, on roofs, bridges and water. */
+struct FGroundUv
+{
+    FVector2f Place;  // metres in the tile
+    FVector2f Street = FVector2f::ZeroVector; // metres right of the street's middle, half its width; 0 where there is no street
+    FVector2f Line = FVector2f::ZeroVector;   // metres along the street, ELaneMark
+    FVector2f Water = FVector2f(100.0f, 0.0f); // metres above the water that stands here (100: none); for water its depth
 };
 
 struct FMeshBlock
@@ -75,10 +118,27 @@ struct FMeshOptions
     bool bFacadeMaterial = true;
     /** Blocks along one side of the tile. The near level uses 2 (256 m blocks, for culling), the others 1. */
     int32 BlocksPerSide = 1;
+    /** What lies on the ground, by material: every slot its own (no ground material), five textured sections, or one for all. */
+    enum class EGroundSlots : uint8
+    {
+        All,
+        Textured,
+        One
+    };
+    EGroundSlots GroundSlots = EGroundSlots::All;
+    /** The tile's streets, for lane paint, wheel tracks and shops. Null: none of that. */
+    const std::vector<PerfectWorld::CityTileStreet>* Streets = nullptr;
 };
 
 /** Never fails; an empty level gives no block. */
 TArray<FMeshBlock> BuildMeshBlocks(const PerfectWorld::CityTileLevel& Level, const FMeshOptions& Options);
+
+/**
+ * Low land from the edge of the map to the horizon, so that the last tile does not end in the sea. Nothing is invented on it: bare ground in the
+ * haze, a hand below the river. Under the mapped tiles it lies deep, where only a tile that is still loading can show it.
+ * Positions are game centimetres. No block without tiles.
+ */
+FMeshBlock BuildHorizon(TConstArrayView<FTileKey> Tiles);
 
 /** Collision of one 64 m part, from the corner of that part (Z as in the game). */
 struct FCellShapes

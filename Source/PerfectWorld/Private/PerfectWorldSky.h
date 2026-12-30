@@ -7,7 +7,10 @@
 class ADirectionalLight;
 class AExponentialHeightFog;
 class APostProcessVolume;
+class ASkyAtmosphere;
 class ASkyLight;
+class UCurveFloat;
+class UMaterialParameterCollection;
 
 namespace PWSky
 {
@@ -54,7 +57,9 @@ public:
     }
 
 private:
-    void Apply(int32 DayOfYear, double Minute);
+    void Apply(int32 DayOfYear, double Minute, bool bJump);
+    /** What the open city (-PWCity) needs beyond the lane: milky humid air to the horizon, less burnt noon, a slightly warm picture. */
+    void DressForCity();
 
     UPROPERTY(Transient)
     TObjectPtr<ADirectionalLight> Sun;
@@ -66,6 +71,15 @@ private:
     TObjectPtr<AExponentialHeightFog> Fog;
     UPROPERTY(Transient)
     TObjectPtr<APostProcessVolume> Grade;
+
+    // Only with the city.
+    UPROPERTY(Transient)
+    TObjectPtr<ASkyAtmosphere> Air;
+    UPROPERTY(Transient)
+    TObjectPtr<UCurveFloat> ExposureBias;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialParameterCollection> Weather;
+    FVector SunShown = FVector::ZeroVector;
 
     double ShownMinute = -1.0; // continuous minutes since the campaign epoch, eased toward the clock
 };

@@ -61,6 +61,9 @@ private:
     void BringBack(APawn& Pawn, const TCHAR* Why);
     void ShowCredit();
     void HideCredit();
+    /** Renderer settings that only the open city needs; put back when the world ends. */
+    void TuneRenderer();
+    void RestoreRenderer();
 
     TUniquePtr<PWCity::FCityStreamer> Streamer;
     TSharedPtr<SWidget> Credit;
@@ -71,4 +74,5 @@ private:
     float NextCheck = 0.0f;
     int32 Rescues = 0;
     int32 FallThroughs = 0;
+    TArray<TPair<FString, FString>> Tuned; // name, value before
 };

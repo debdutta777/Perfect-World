@@ -216,14 +216,18 @@ FStepDef CaPlanRoute(const FCaRunRef& Run)
             {
                 return FStepOutcome::Fail(TEXT("the map tiles have no Batala Ghat"));
             }
-            if (Streamer.GetAvailable().Num() > 16)
-            {
-                return FStepOutcome::Fail(TEXT("more than 16 map tiles: this scenario plans over all of them and is meant for the first four"));
-            }
             const FVector Exit = PWCity::ExitPoint();
-            const PWCity::FStreamerSettings Settings = PWCity::DefaultSettings();
+            const PWCity::FStreamerSettings Settings = PWCity::PlaySettings();
+            // The played set may hold hundreds of tiles; the walk needs those between its two ends.
+            const FBox2D Between(FVector2D(FMath::Min(Exit.X, Ghat->At.X), FMath::Min(Exit.Y, Ghat->At.Y)), FVector2D(FMath::Max(Exit.X, Ghat->At.X), FMath::Max(Exit.Y, Ghat->At.Y)));
+            TArray<PWCity::FTileKey> Keys = Streamer.GetAvailable();
+            Keys.RemoveAll([&Between](const PWCity::FTileKey& Key) { return !PWCity::TileBounds(Key).Intersect(Between); });
+            if (Keys.Num() > 16)
+            {
+                return FStepOutcome::Fail(TEXT("more than 16 map tiles between the exit and the river"));
+            }
             Run->bPlanning = true;
-            Run->Planning = UE::Tasks::Launch(TEXT("PWCityPlanWalk"), [Settings, Keys = Streamer.GetAvailable(), From = FVector2D(Exit.X, Exit.Y + 100.0), To = FVector2D(Ghat->At.X, Ghat->At.Y)]()
+            Run->Planning = UE::Tasks::Launch(TEXT("PWCityPlanWalk"), [Settings, Keys = MoveTemp(Keys), From = FVector2D(Exit.X, Exit.Y + 100.0), To = FVector2D(Ghat->At.X, Ghat->At.Y)]()
             {
                 return CaPlan(Settings.TileFolder, Settings.GateFile, Keys, From, To);
             });

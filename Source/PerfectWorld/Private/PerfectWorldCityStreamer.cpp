@@ -8,8 +8,10 @@
 #include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
+#include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "PerfectWorldArt.h"
 #include "PerfectWorldCityCollision.h"
@@ -30,6 +32,7 @@ struct FCityStreamer::FJob
     TArray<TPair<int32, FString>> ToRead; // place in Around, file
     TSharedPtr<const std::vector<PerfectWorld::CityTileGatePlot>, ESPMode::ThreadSafe> Gates;
     FMeshOptions Mesh;
+    FDressingKitPtr Dress;
     TSharedPtr<std::atomic<bool>, ESPMode::ThreadSafe> Cancel;
 };
 
@@ -41,7 +44,9 @@ struct FCityStreamer::FJobResult
     FString Warnings; // a neighbour is missing or damaged
     TArray<TPair<FTileKey, FPackPtr>> Read;
     TArray<FMeshBlock> Blocks;
+    FDressingPlanPtr Dressing;
     TArray<FCellShapes> Cells; // near level: one for each part
+    FMapSheetPtr Map;          // near level
     TSharedPtr<PerfectWorld::CityTile, ESPMode::ThreadSafe> Tile;
     double Ms = 0.0;
 };
@@ -58,6 +63,7 @@ struct FCityStreamer::FTileRecord
 
     // Only while the near level is loaded.
     TSharedPtr<PerfectWorld::CityTile, ESPMode::ThreadSafe> Near;
+    FMapSheetPtr Map;
     TArray<FCellShapes> Cells;
     TArray<TWeakObjectPtr<UPrimitiveComponent>> CellComponents[PerfectWorld::CityTileCollision::Cells];
     uint64 LiveCells = 0;
@@ -80,9 +86,9 @@ FTileKey CsNeighbour(const FTileKey& Key, const int32 Place)
     return FTileKey{Key.Column + Place % 3 - 1, Key.Row + Place / 3 - 1};
 }
 
-UMaterialInterface* CsLoadMaterial(const TCHAR* Name)
+UMaterialInterface* CsLoadMaterial(const TCHAR* Name, const TCHAR* Folder = TEXT("/Game/PW/Materials/"))
 {
-    const FString Package = FString(TEXT("/Game/PW/Materials/")) + Name;
+    const FString Package = FString(Folder) + Name;
     return FPackageName::DoesPackageExist(Package) ? LoadObject<UMaterialInterface>(nullptr, *(Package + TEXT(".") + Name), nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
 }
 } // namespace
@@ -96,6 +102,26 @@ FStreamerSettings DefaultSettings()
     if (!IFileManager::Get().FileExists(*Settings.GateFile))
     {
         Settings.GateFile += TEXT(".draft"); // the list of Gate sites is still a draft
+    }
+    return Settings;
+}
+
+FStreamerSettings PlaySettings()
+{
+    FStreamerSettings Settings = DefaultSettings();
+    Settings.bHorizon = true;
+    FString Folder;
+    if (FParse::Value(FCommandLine::Get(), TEXT("PWCityTiles="), Folder) && !Folder.IsEmpty())
+    {
+        Settings.TileFolder = FPaths::ConvertRelativePathToFull(Folder);
+        return Settings;
+    }
+    const FString Large = FPaths::GetPath(Settings.TileFolder) / TEXT("river_core");
+    TArray<FString> Files;
+    IFileManager::Get().FindFiles(Files, *(Large / TEXT("*.pwtile")), true, false);
+    if (!Files.IsEmpty())
+    {
+        Settings.TileFolder = Large;
     }
     return Settings;
 }
@@ -138,8 +164,13 @@ FCityStreamer::FCityStreamer(UWorld& InWorld, const FStreamerSettings& InSetting
         UE_LOG(LogPWCity, Warning, TEXT("City: no Gate plots at %s; no plot is kept free."), *Settings.GateFile);
     }
     ResolveMaterials();
-    UE_LOG(LogPWCity, Display, TEXT("City: %d map tiles in %s; facade material %s."), Available.Num(), *Settings.TileFolder,
-           bFacadeMaterial ? TEXT("installed") : TEXT("missing, plain colours without windows"));
+    if (Settings.bUseArt && PWArt::Enabled())
+    {
+        Dressing = MakeUnique<FCityDressing>(true);
+    }
+    UE_LOG(LogPWCity, Display, TEXT("City: %d map tiles in %s; facade material %s, ground material %s."), Available.Num(), *Settings.TileFolder,
+           bFacadeMaterial ? TEXT("installed") : TEXT("missing, plain colours without windows"),
+           bGroundMaterial ? TEXT("installed") : TEXT("missing"));
 }
 
 FCityStreamer::~FCityStreamer()
@@ -152,9 +183,16 @@ void FCityStreamer::ResolveMaterials()
     UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     const bool bArt = Settings.bUseArt && PWArt::Enabled();
     UMaterialInterface* const Facade = bArt ? CsLoadMaterial(TEXT("M_PW_CityFacade")) : nullptr;
-    UMaterialInterface* const Ground = bArt ? CsLoadMaterial(TEXT("M_PW_CityGround")) : nullptr;
+    const TCHAR* const Surfaces = TEXT("/Game/PW/Surfaces/");
+    UMaterialInterface* const Soil = bArt ? CsLoadMaterial(TEXT("MI_city_soil"), Surfaces) : nullptr;
+    UMaterialInterface* const Road = bArt ? CsLoadMaterial(TEXT("MI_city_road"), Surfaces) : nullptr;
+    UMaterialInterface* const Footpath = bArt ? CsLoadMaterial(TEXT("MI_city_footpath"), Surfaces) : nullptr;
+    UMaterialInterface* const Concrete = bArt ? CsLoadMaterial(TEXT("MI_city_concrete"), Surfaces) : nullptr;
+    UMaterialInterface* const Distant = bArt ? CsLoadMaterial(TEXT("M_PW_CityGroundFar")) : nullptr;
     UMaterialInterface* const Water = bArt ? CsLoadMaterial(TEXT("M_PW_CityWater")) : nullptr;
     bFacadeMaterial = Facade != nullptr;
+    // All or none: the sections are merged for exactly this set.
+    bGroundMaterial = Soil != nullptr && Road != nullptr && Footpath != nullptr && Concrete != nullptr && Distant != nullptr;
     for (int32 I = 0; I < SlotCount; ++I)
     {
         const ESlot Slot = static_cast<ESlot>(I);
@@ -166,12 +204,13 @@ void FCityStreamer::ResolveMaterials()
         case ESlot::PlasterCool:
         case ESlot::PlasterBrick: Found = Facade; break;
         case ESlot::Earth:
-        case ESlot::Grass:
+        case ESlot::Grass: Found = bGroundMaterial ? Soil : nullptr; break; // painted by vertex colour
         case ESlot::Steel:
-        case ESlot::Roof: Found = Ground; break; // painted by vertex colour
-        case ESlot::Road: Found = bArt ? PWArt::Surface(PWLane::ELaneColour::Asphalt) : nullptr; break;
-        case ESlot::Footpath: Found = bArt ? PWArt::Surface(PWLane::ELaneColour::Footpath) : nullptr; break;
-        case ESlot::Concrete: Found = bArt ? PWArt::Surface(PWLane::ELaneColour::Concrete) : nullptr; break;
+        case ESlot::Roof: Found = bGroundMaterial ? Concrete : nullptr; break;
+        case ESlot::Distant: Found = Distant; break;
+        case ESlot::Road: Found = bGroundMaterial ? Road : bArt ? PWArt::Surface(PWLane::ELaneColour::Asphalt) : nullptr; break;
+        case ESlot::Footpath: Found = bGroundMaterial ? Footpath : bArt ? PWArt::Surface(PWLane::ELaneColour::Footpath) : nullptr; break;
+        case ESlot::Concrete: Found = bGroundMaterial ? Concrete : bArt ? PWArt::Surface(PWLane::ELaneColour::Concrete) : nullptr; break;
         case ESlot::Water: Found = Water; break;
         default: break;
         }
@@ -247,14 +286,21 @@ FCityStreamer::FResultPtr FCityStreamer::RunJob(const FJob& Job)
     }
     Result->Tile = MakeShared<PerfectWorld::CityTile, ESPMode::ThreadSafe>(MoveTemp(Built.Tile));
     PerfectWorld::CityTile& Tile = *Result->Tile;
-    Result->Blocks = BuildMeshBlocks(Tile.Level(RingDetail(Job.Ring)), Job.Mesh);
+    FMeshOptions Mesh = Job.Mesh;
+    Mesh.Streets = &Tile.Streets;
+    Result->Blocks = BuildMeshBlocks(Tile.Level(RingDetail(Job.Ring)), Mesh);
     if (Job.Ring == ERing::Near)
     {
+        Result->Map = BuildMapSheet(Tile);
         Result->Cells.SetNum(CsCells);
         for (int32 Cell = 0; Cell < CsCells && !Job.Cancel->load(std::memory_order_relaxed); ++Cell)
         {
             Result->Cells[Cell] = CookCell(Tile, Cell);
         }
+    }
+    if (Job.Dress.IsValid() && Job.Ring != ERing::Far && !Job.Cancel->load(std::memory_order_relaxed))
+    {
+        Result->Dressing = PlanDressing(Tile, *Job.Dress, Job.Ring == ERing::Near);
     }
     // Keep what the game asks for later: the near ground and water sheets, streets and trees.
     for (std::size_t Level = 0; Level < Tile.Levels.size(); ++Level)
@@ -280,8 +326,11 @@ FCityStreamer::FJob FCityStreamer::MakeJob(const FTileKey& Key, const ERing Ring
     Job.Ring = Ring;
     Job.Gates = Gates;
     Job.Cancel = Cancel;
+    Job.Dress = Dressing.IsValid() ? Dressing->GetKit() : nullptr;
     Job.Mesh.bFacadeMaterial = bFacadeMaterial;
     Job.Mesh.BlocksPerSide = Ring == ERing::Near ? 2 : 1;
+    using EGroundSlots = FMeshOptions::EGroundSlots;
+    Job.Mesh.GroundSlots = !bGroundMaterial ? EGroundSlots::All : Ring == ERing::Near ? EGroundSlots::Textured : EGroundSlots::One;
     for (int32 Place = 0; Place < 9; ++Place)
     {
         const FTileKey At = CsNeighbour(Key, Place);
@@ -371,6 +420,7 @@ void FCityStreamer::Accept(const FResultPtr& Result)
     {
         // The ground is there before the picture: the collision parts can go live from the next frame on.
         Slot->Near = Result->Tile;
+        Slot->Map = Result->Map;
         Slot->Cells = MoveTemp(Result->Cells);
         for (const FCellShapes& Cell : Slot->Cells)
         {
@@ -494,13 +544,17 @@ void FCityStreamer::DropTile(const FTileKey& Key)
             DropCell(*Tile, Cell);
         }
     }
+    if (Dressing.IsValid())
+    {
+        Dressing->DropTile(Key);
+    }
     CountLive();
 }
 
 void FCityStreamer::AddTrees(const FJobResult& Result, TArray<TWeakObjectPtr<UPrimitiveComponent>>& Out)
 {
     AActor* const Actor = EnsureActor();
-    if (Actor == nullptr || Result.Ring == ERing::Far || Result.Tile->Trees.empty())
+    if (Actor == nullptr || (Dressing.IsValid() && Dressing->ReplacesTrees()) || Result.Ring == ERing::Far || Result.Tile->Trees.empty())
     {
         return;
     }
@@ -551,6 +605,53 @@ void FCityStreamer::AddTrees(const FJobResult& Result, TArray<TWeakObjectPtr<UPr
     Add(TEXT("/Engine/BasicShapes/Sphere.Sphere"), Crowns, PWLane::ELaneColour::LeafDark);
 }
 
+UStaticMesh* FCityStreamer::MakeMesh(FMeshBlock& Block, AActor& Actor) const
+{
+    UStaticMesh* const Mesh = NewObject<UStaticMesh>(&Actor, NAME_None, RF_Transient);
+    Mesh->NeverStream = true;
+    Mesh->bSupportRayTracing = false;
+    Mesh->bGenerateMeshDistanceField = false;
+    TArray<FStaticMaterial> Materials;
+    for (int32 Section = 0; Section < Block.Slots.Num(); ++Section)
+    {
+        const ESlot Slot = Block.Slots[Section];
+        FStaticMaterial& Material = Materials.Emplace_GetRef(Paint[static_cast<int32>(Slot)].Get(), FName(SlotName(Slot)));
+        // Texture streaming: the shared surfaces are laid out in metres, so one UV unit is 100 cm.
+        Material.UVChannelData = FMeshUVChannelInfo(100.0f);
+#if WITH_EDITOR
+        Mesh->GetSectionInfoMap().Set(0, Section, FMeshSectionInfo(Section));
+        FMeshSectionInfo Info = Mesh->GetSectionInfoMap().Get(0, Section);
+        Info.bCastShadow = Block.Data->LODResources[0].Sections[Section].bCastShadow;
+        Info.bEnableCollision = false;
+        Mesh->GetSectionInfoMap().Set(0, Section, Info);
+#endif
+    }
+    Mesh->SetStaticMaterials(Materials);
+    Mesh->SetRenderData(MoveTemp(Block.Data));
+    Mesh->InitResources();
+    Mesh->CalculateExtendedBounds();
+    return Mesh;
+}
+
+void FCityStreamer::AddHorizon()
+{
+    AActor* const Actor = EnsureActor();
+    FMeshBlock Block = Actor != nullptr ? BuildHorizon(Available) : FMeshBlock();
+    if (!Block.Data.IsValid())
+    {
+        return;
+    }
+    UStaticMeshComponent* const Component = NewObject<UStaticMeshComponent>(Actor, NAME_None, RF_Transient);
+    Component->SetStaticMesh(MakeMesh(Block, *Actor));
+    Component->SetMobility(EComponentMobility::Static);
+    Component->SetupAttachment(Actor->GetRootComponent());
+    Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Component->SetCanEverAffectNavigation(false);
+    Component->SetGenerateOverlapEvents(false);
+    Component->SetCastShadow(false);
+    Component->RegisterComponent();
+}
+
 bool FCityStreamer::PublishBlock()
 {
     if (!Pending.IsValid())
@@ -566,30 +667,7 @@ bool FCityStreamer::PublishBlock()
     {
         // Step 1, once per block: buffers to the engine. Nothing is shown yet.
         FMeshBlock& Block = Pending->Blocks[NextBlock++];
-        UStaticMesh* const Mesh = NewObject<UStaticMesh>(Actor, NAME_None, RF_Transient);
-        Mesh->NeverStream = true;
-        Mesh->bSupportRayTracing = false;
-        Mesh->bGenerateMeshDistanceField = false;
-        TArray<FStaticMaterial> Materials;
-        for (int32 Section = 0; Section < Block.Slots.Num(); ++Section)
-        {
-            const ESlot Slot = Block.Slots[Section];
-            FStaticMaterial& Material = Materials.Emplace_GetRef(Paint[static_cast<int32>(Slot)].Get(), FName(SlotName(Slot)));
-            // Texture streaming: the shared surfaces are laid out in metres, so one UV unit is 100 cm.
-            Material.UVChannelData = FMeshUVChannelInfo(100.0f);
-#if WITH_EDITOR
-            Mesh->GetSectionInfoMap().Set(0, Section, FMeshSectionInfo(Section));
-            FMeshSectionInfo Info = Mesh->GetSectionInfoMap().Get(0, Section);
-            Info.bCastShadow = Block.Data->LODResources[0].Sections[Section].bCastShadow;
-            Info.bEnableCollision = false;
-            Mesh->GetSectionInfoMap().Set(0, Section, Info);
-#endif
-        }
-        Mesh->SetStaticMaterials(Materials);
-        Mesh->SetRenderData(MoveTemp(Block.Data));
-        Mesh->InitResources();
-        Mesh->CalculateExtendedBounds();
-
+        UStaticMesh* const Mesh = MakeMesh(Block, *Actor);
         UStaticMeshComponent* const Component = NewObject<UStaticMeshComponent>(Actor, NAME_None, RF_Transient);
         Component->SetStaticMesh(Mesh);
         Component->SetMobility(EComponentMobility::Static);
@@ -625,6 +703,10 @@ bool FCityStreamer::PublishBlock()
     Tile.Meshes = MoveTemp(Prepared);
     Prepared.Reset();
     Tile.Shown = Done->Ring;
+    if (Dressing.IsValid())
+    {
+        Dressing->SetPlan(Done->Key, Done->Dressing);
+    }
     Tile.Vertices = Tile.Triangles = Tile.Bytes = 0;
     for (const FMeshBlock& Block : Done->Blocks)
     {
@@ -639,6 +721,7 @@ bool FCityStreamer::PublishBlock()
             DropCell(Tile, Cell);
         }
         Tile.Near.Reset();
+        Tile.Map.Reset();
         Tile.Cells.Empty();
     }
     UE_LOG(LogPWCity, Verbose, TEXT("City: %s now %s: %lld triangles in %d parts, worker %.0f ms."), *Tile.Key.ToString(), RingName(Tile.Shown), Tile.Triangles,
@@ -693,6 +776,11 @@ void FCityStreamer::Tick(const FVector& Viewer, const FVector& Feet)
         return;
     }
     TRACE_CPUPROFILER_EVENT_SCOPE(PWCity_Tick);
+    if (Settings.bHorizon && !bHorizonDone)
+    {
+        bHorizonDone = true;
+        AddHorizon();
+    }
     const uint64 Start = FPlatformTime::Cycles64();
     if (bRunning && !Pending.IsValid() && Running.IsCompleted())
     {
@@ -717,6 +805,10 @@ void FCityStreamer::Tick(const FVector& Viewer, const FVector& Feet)
         Stats.TotalPublishMs += Used;
         Stats.OverBudgetFrames += Used > Settings.PublishBudgetMs ? 1 : 0;
         Stats.WorstPublishMs = FMath::Max(Stats.WorstPublishMs, Used);
+    }
+    if (Dressing.IsValid())
+    {
+        Dressing->Update(Root.Get(), Viewer);
     }
 }
 
@@ -785,7 +877,7 @@ ERing FCityStreamer::ShownRing(const FTileKey& Key) const
 
 bool FCityStreamer::IsSettled(const FVector& Viewer, const FVector& Feet) const
 {
-    if (bRunning || Pending.IsValid())
+    if (bRunning || Pending.IsValid() || (Dressing.IsValid() && !Dressing->IsSettled()))
     {
         return false;
     }
@@ -841,6 +933,17 @@ void FCityStreamer::ForEachStreetTile(TFunctionRef<void(const FTileKey&, const s
     }
 }
 
+void FCityStreamer::ForEachMapSheet(TFunctionRef<void(const FTileKey&, const FMapSheet&)> Visit) const
+{
+    for (const auto& Entry : Tiles)
+    {
+        if (Entry.Value->Map.IsValid())
+        {
+            Visit(Entry.Key, *Entry.Value->Map);
+        }
+    }
+}
+
 void FCityStreamer::ResetTimings()
 {
     Stats.WorstJobMs = Stats.WorstPublishMs = Stats.TotalPublishMs = 0.0;
@@ -884,6 +987,7 @@ void FCityStreamer::Shutdown()
         const FTileKey Key = Tiles.CreateConstIterator().Key();
         DropTile(Key);
     }
+    Dressing.Reset();
     Packs.Empty();
     Markers.Empty();
     const UWorld* const At = World.Get();

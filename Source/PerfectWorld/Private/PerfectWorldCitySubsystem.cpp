@@ -7,6 +7,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Styling/CoreStyle.h"
@@ -80,7 +81,11 @@ void UPWCitySubsystem::StartCity()
 {
     if (PWCity::Enabled())
     {
-        StartWith(PWCity::DefaultSettings());
+        StartWith(PWCity::PlaySettings());
+        if (Streamer.IsValid())
+        {
+            TuneRenderer();
+        }
     }
 }
 
@@ -104,8 +109,51 @@ void UPWCitySubsystem::StartWith(const PWCity::FStreamerSettings& Settings)
 void UPWCitySubsystem::Deinitialize()
 {
     HideCredit();
+    RestoreRenderer();
     Streamer.Reset(); // waits for the worker
     Super::Deinitialize();
+}
+
+void UPWCitySubsystem::TuneRenderer()
+{
+    const auto Set = [this](const TCHAR* Name, const TCHAR* Value)
+    {
+        IConsoleVariable* const Variable = IConsoleManager::Get().FindConsoleVariable(Name);
+        if (Variable == nullptr)
+        {
+            UE_LOG(LogPWCityWorld, Warning, TEXT("City: this engine has no %s."), Name);
+            return;
+        }
+        Tuned.Emplace(Name, Variable->GetString());
+        Variable->Set(Value, ECVF_SetByCode);
+        if (Variable->GetString() != Value && FCString::Atof(*Variable->GetString()) != FCString::Atof(Value))
+        {
+            UE_LOG(LogPWCityWorld, Display, TEXT("City: %s stays %s, set elsewhere with a higher priority."), Name, *Variable->GetString());
+        }
+    };
+    // Sun shadows reach 2.6 km instead of 42. Every block is drawn once more for each ring it touches, and the haze has closed by then:
+    // the outer four rings only filled the queue of large shadow jobs.
+    Set(TEXT("r.Shadow.Virtual.Clipmap.LastLevel"), TEXT("18"));
+#if !UE_BUILD_SHIPPING
+    // For the next measurement: show the engine's warnings that Config/Windows/WindowsEngine.ini keeps off the player's screen.
+    if (FParse::Param(FCommandLine::Get(), TEXT("PWScreenWarnings")) && GEngine != nullptr)
+    {
+        GEngine->bSuppressMapWarnings = false;
+        Set(TEXT("r.Shadow.Virtual.AllowScreenOverflowMessages"), TEXT("1"));
+    }
+#endif
+}
+
+void UPWCitySubsystem::RestoreRenderer()
+{
+    for (const TPair<FString, FString>& Old : Tuned)
+    {
+        if (IConsoleVariable* const Variable = IConsoleManager::Get().FindConsoleVariable(*Old.Key))
+        {
+            Variable->Set(*Old.Value, ECVF_SetByCode);
+        }
+    }
+    Tuned.Reset();
 }
 
 void UPWCitySubsystem::Tick(const float DeltaTime)

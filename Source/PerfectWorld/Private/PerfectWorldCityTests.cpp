@@ -14,6 +14,7 @@
 #include "PerfectWorldCityGeometry.h"
 #include "PerfectWorldCityRoute.h"
 #include "PerfectWorldCityStreamer.h"
+#include "PerfectWorldCityStreets.h"
 #include "PerfectWorldCitySubsystem.h"
 #include "PerfectWorldNeighbourhoodStreetsTestSupport.h"
 
@@ -323,6 +324,144 @@ bool FPWCityGeometryTest::RunTest(const FString&)
     TestTrue(TEXT("not all one yellow: warm colours are a minority, every family appears"),
              Families[static_cast<int32>(ESlot::PlasterWarm)] * 2 < Houses && Families[static_cast<int32>(ESlot::PlasterPale)] * 10 > Houses * 3 &&
                  Families[static_cast<int32>(ESlot::PlasterCool)] * 20 > Houses && Families[static_cast<int32>(ESlot::PlasterBrick)] * 50 > Houses);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPWCityLookTest, "PerfectWorld.City.Look", PWCityTest::Flags)
+bool FPWCityLookTest::RunTest(const FString&)
+{
+    using namespace PWCity;
+    using EGroundSlots = FMeshOptions::EGroundSlots;
+    using PerfectWorld::CityTileSurface;
+
+    // A road of 12 m along X with its middle at Y = 1000, and a river beside it: bank from Y = 2000 (1 m above the water) to 2300 (1.5 m below it).
+    PerfectWorld::CityTileLevel Level;
+    Level.Ground.Vertices = {{0, 400, 0}, {4000, 400, 0}, {4000, 1600, 0}, {0, 2000, -540}, {4000, 2000, -540}, {4000, 2300, -790}};
+    Level.Ground.Triangles = {0, 1, 2, 3, 4, 5};
+    Level.Ground.Surfaces = {CityTileSurface::MainRoad, CityTileSurface::WaterBank};
+    Level.Water.Vertices = {{0, 2000, -640}, {4000, 2000, -640}, {4000, 2300, -640}};
+    Level.Water.Triangles = {0, 1, 2};
+    Level.Water.Surfaces = {CityTileSurface::Water};
+    std::vector<PerfectWorld::CityTileStreet> Streets(1);
+    Streets[0].Class = PerfectWorld::CityPackRoadClass::Secondary;
+    Streets[0].WidthCm = 1200;
+    Streets[0].Points = {{-1000, 1000, 0}, {5000, 1000, 0}};
+    FMeshOptions Options;
+    Options.GroundSlots = EGroundSlots::Textured;
+    Options.Streets = &Streets;
+    const TArray<FMeshBlock> Blocks = BuildMeshBlocks(Level, Options);
+    if (TestTrue(TEXT("one block with road, bank and water"), Blocks.Num() == 1 && Blocks[0].Slots == TArray<ESlot>({ESlot::Earth, ESlot::Road, ESlot::Water})))
+    {
+        const FStaticMeshLODResources& Lod = Blocks[0].Data->LODResources[0];
+        const FStaticMeshVertexBuffer& Uv = Lod.VertexBuffers.StaticMeshVertexBuffer;
+        int32 Seen = 0;
+        for (uint32 I = 0; I < Lod.VertexBuffers.PositionVertexBuffer.GetNumVertices(); ++I)
+        {
+            const FVector3f At = Lod.VertexBuffers.PositionVertexBuffer.VertexPosition(I);
+            const int32 Kind = Lod.VertexBuffers.ColorVertexBuffer.VertexColor(I).A / 16;
+            const FVector2f Street = Uv.GetVertexUV(I, 1);
+            const FVector2f Line = Uv.GetVertexUV(I, 2);
+            const float Water = Uv.GetVertexUV(I, 3).X;
+            if (Kind == static_cast<int32>(EGround::MainRoad) && At.Y < 1700.0f && At.Z == 0.0f)
+            {
+                ++Seen;
+                TestTrue(TEXT("metres from the middle of the street, and half its width"), FMath::IsNearlyEqual(Street.X, (At.Y - 1000.0f) / 100.0f, 0.01f) && FMath::IsNearlyEqual(Street.Y, 6.0f, 0.01f));
+                TestTrue(TEXT("metres along it, and a double line for two ways on 12 m"), FMath::IsNearlyEqual(Line.X, (At.X + 1000.0f) / 100.0f, 0.01f) && Line.Y == static_cast<float>(ELaneMark::Double));
+            }
+            else if (At.Z == -640.0f)
+            {
+                ++Seen;
+                TestTrue(TEXT("water knows its depth"), FMath::IsNearlyEqual(Water, At.Y > 2100.0f ? 1.5f : -1.0f, 0.01f));
+            }
+            else
+            {
+                ++Seen;
+                TestTrue(TEXT("the bank knows its height above the water"), Kind == static_cast<int32>(EGround::Bank) && FMath::IsNearlyEqual(Water, At.Y > 2100.0f ? -1.5f : 1.0f, 0.01f));
+            }
+        }
+        TestEqual(TEXT("nine corners"), Seen, 9);
+        for (int32 I = 0; I < Lod.Sections.Num(); ++I)
+        {
+            TestFalse(TEXT("ground and water throw no shadow"), Lod.Sections[I].bCastShadow);
+        }
+    }
+    Options.GroundSlots = EGroundSlots::One;
+    const TArray<FMeshBlock> Far = BuildMeshBlocks(Level, Options);
+    TestTrue(TEXT("far away one section holds all ground, water stays water"), Far.Num() == 1 && Far[0].Slots == TArray<ESlot>({ESlot::Water, ESlot::Distant}));
+
+    // A second large street that crosses takes the paint away at the crossing and nowhere else.
+    Streets.push_back(Streets[0]);
+    Streets[1].Way = 7;
+    Streets[1].Points = {{2000, -3000, 0}, {2000, 5000, 0}};
+    const FStreetField Field(Streets);
+    const FStreetPlace Away = Field.At(-500.0, 1100.0, false);
+    const FStreetPlace Crossing = Field.At(1700.0, 1000.0, false);
+    TestTrue(TEXT("paint away from the crossing"), Away.IsValid() && Field.MarkAt(Away, -500.0, 1100.0) == ELaneMark::Double);
+    TestTrue(TEXT("no paint on the crossing"), Crossing.IsValid() && Field.MarkAt(Crossing, 1700.0, 1000.0) == ELaneMark::None);
+    TestFalse(TEXT("no street far from any"), Field.At(-500.0, 3500.0, false).IsValid());
+    TestFalse(TEXT("a street on the ground is not on a bridge"), Field.At(-500.0, 1100.0, true).IsValid());
+
+    // The horizon: outside the tiles just below the river, under them deep, and it faces up.
+    const FTileKey Only{25, 20};
+    FMeshBlock Horizon = BuildHorizon(MakeArrayView(&Only, 1));
+    if (TestTrue(TEXT("a horizon in one section"), Horizon.Data.IsValid() && Horizon.Slots.Num() == 1 && Horizon.Slots[0] == ESlot::Distant))
+    {
+        TestEqual(TEXT("nine squares and four strips"), Horizon.Triangles, 26);
+        TestTrue(TEXT("it lies below the river and reaches 20 km"), Horizon.Bounds.Max.Z < -640.0 && Horizon.Bounds.GetSize().X > 4000000.0);
+        const FStaticMeshLODResources& Lod = Horizon.Data->LODResources[0];
+        const FIndexArrayView Index = Lod.IndexBuffer.GetArrayView();
+        bool bUp = true;
+        for (int32 I = 0; I < Index.Num(); I += 3)
+        {
+            const auto At = [&](const int32 K) { return FVector(Lod.VertexBuffers.PositionVertexBuffer.VertexPosition(Index[I + K])); };
+            bUp &= FVector::CrossProduct(At(1) - At(0), At(2) - At(0)).Z < 0.0;
+        }
+        TestTrue(TEXT("every part looks up"), bUp);
+    }
+    TestFalse(TEXT("no tiles, no horizon"), BuildHorizon({}).Data.IsValid());
+
+    // Real houses: many kinds, and the larger streets have the shops.
+    const PWCityTest::FBuiltCity& City = PWCityTest::Built();
+    int32 Kinds[7] = {};
+    int32 LargeFronts = 0, LargeShops = 0, OtherFronts = 0, OtherShops = 0, MapTriangles = 0;
+    for (const PerfectWorld::CityTile& Tile : City.Tiles)
+    {
+        const FStreetField TileStreets(Tile.Streets);
+        const PerfectWorld::CityTileLevel& Near = Tile.Level(PerfectWorld::CityTileDetail::Near);
+        for (const PerfectWorld::CityTileBuilding& House : Near.Buildings)
+        {
+            ++Kinds[static_cast<int32>(FacadeOf(House))];
+        }
+        for (const PerfectWorld::CityTileWall& Wall : Near.Walls)
+        {
+            const bool bLarge = TileStreets.OnShoppingStreet(Wall);
+            const bool bShops = HasShops(Near.Buildings[Wall.Building], bLarge);
+            (bLarge ? LargeFronts : OtherFronts) += 1;
+            (bLarge ? LargeShops : OtherShops) += bShops ? 1 : 0;
+        }
+        const FMapSheetPtr Sheet = BuildMapSheet(Tile);
+        MapTriangles += Sheet->Triangles;
+        for (const FMapPart& Part : Sheet->Parts)
+        {
+            bool bGood = Part.Points.Num() == Part.Roles.Num();
+            for (const TArray<uint32>* const List : {&Part.Ground, &Part.Above})
+            {
+                for (const uint32 Index : *List)
+                {
+                    bGood &= Part.Points.IsValidIndex(static_cast<int32>(Index));
+                }
+            }
+            if (!bGood)
+            {
+                AddError(FTileKey{Tile.Column, Tile.Row}.ToString() + TEXT(": a map part points at a corner it does not have"));
+            }
+        }
+    }
+    TestTrue(FString::Printf(TEXT("houses: %d old, %d walk-up, %d flats, %d bare brick, %d works, %d civic, %d office"), Kinds[0], Kinds[1], Kinds[2], Kinds[3], Kinds[4], Kinds[5], Kinds[6]),
+             Kinds[0] > 0 && Kinds[1] > 0 && Kinds[2] > 0 && Kinds[3] > 0);
+    TestTrue(FString::Printf(TEXT("shops on %d of %d fronts of large streets, %d of %d elsewhere"), LargeShops, LargeFronts, OtherShops, OtherFronts),
+             LargeFronts > 0 && static_cast<int64>(LargeShops) * OtherFronts > static_cast<int64>(OtherShops) * LargeFronts * 2);
+    TestTrue(FString::Printf(TEXT("%d map triangles"), MapTriangles), MapTriangles > 1000);
     return true;
 }
 
