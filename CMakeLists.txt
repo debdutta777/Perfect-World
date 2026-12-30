@@ -1124,3 +1124,10 @@ foreach(sp5_test ClassProgress ClassOffer)
   add_test(NAME PerfectWorld${sp5_test}Tests COMMAND PerfectWorld${sp5_test}Tests ${CMAKE_SOURCE_DIR}/Data/Content
            ${CMAKE_SOURCE_DIR}/Tests/Fixtures/ClassProgress/class_growth_vectors.txt)
 endforeach()
+
+# RENEWED KOLKATA: colours, railings, shops and signs of a house, picked by its stable seed. Pictures only; no save, hash or rule reads it.
+target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/RenewStyle.cpp)
+add_executable(PerfectWorldRenewStyleTests Tests/RenewStyleTests.cpp)
+target_link_libraries(PerfectWorldRenewStyleTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldRenewStyleTests COMMAND PerfectWorldRenewStyleTests
+    ${CMAKE_SOURCE_DIR}/Data/Content/city_style/city_style.kolkata_renewed.json.draft ${CMAKE_SOURCE_DIR}/Tools/Art/surfaces_renew.json)

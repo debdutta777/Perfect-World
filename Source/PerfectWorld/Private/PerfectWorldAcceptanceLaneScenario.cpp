@@ -17,6 +17,7 @@
 #include "PerfectWorldAcceptanceTrafficR7.h"
 #include "PerfectWorldAcceptanceCrowdR7.h"
 #include "PerfectWorldCityAcceptance.h"
+#include "PerfectWorldCityEffectsAcceptance.h" // RENEW-FX hook
 #include "PerfectWorldAmbientBindings.h"
 #include "PerfectWorldLaneTallFlats.h"
 
@@ -508,6 +509,7 @@ bool BuildScenario(const FString& Name, TArray<FStepDef>& OutSteps)
         {TEXT("crowd_round7"), AppendCrowdRound7Steps},
         {TEXT("city_walk_river"), AppendCityWalkRiverSteps}, // with -PWCity
         {TEXT("city_four_tiles"), AppendCityFourTilesSteps}, // with -PWCity
+        {TEXT("renew_effects"), AppendRenewEffectsSteps},    // RENEW-FX hook, with -PWCity
         {TEXT("stationery_shift"), AppendStationeryShiftSteps}};
     for (const auto& R88Scenario : R88Scenarios)
         if (Name == R88Scenario.Name) { R88Scenario.Append(OutSteps); return true; }

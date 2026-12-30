@@ -183,6 +183,22 @@ TSharedRef<SWidget> SPWSettingsPanel::MakeGeneralTab()
             PWUI::MakeText(LOCTEXT("ReducedNote", "Show motion instantly and keep decorative previews and the title camera still."),
                            15, Style.TextSecondary, false, true)
         ]
+        // RENEW-FX hook: the option for light motion blur; reduced motion turns it off whatever it says.
+        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 16.0f, 0.0f, 0.0f)
+        [
+            PWUI::MakeButton(
+                TAttribute<FText>::CreateLambda([]()
+                {
+                    return UPerfectWorldPresentationSettings::Get().IsMotionBlurAllowed() ? LOCTEXT("BlurOn", "Motion blur: Light")
+                                                                                          : LOCTEXT("BlurOff", "Motion blur: Off");
+                }), PWUI::EButtonKind::Chip,
+                FOnClicked::CreateLambda([]()
+                {
+                    UPerfectWorldPresentationSettings& Settings = UPerfectWorldPresentationSettings::Get();
+                    Settings.SetMotionBlurAllowed(!Settings.IsMotionBlurAllowed());
+                    return FReply::Handled();
+                }), true, 20, 0.0f, TAttribute<bool>::CreateLambda([]() { return UPerfectWorldPresentationSettings::Get().IsMotionBlurAllowed(); }))
+        ]
         + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 28.0f, 0.0f, 0.0f)
         [
             PWUI::MakeText(LOCTEXT("MouseLabel", "MOUSE SENSITIVITY"), 13, Style.Accent, true)

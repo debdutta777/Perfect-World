@@ -1,0 +1,18 @@
+{
+ "about": "Surfaces only the marble memorial needs (kit_memorial_*.py). Texture sets: blender/kit_memorial_textures.py. Everything else in it uses renew_*, landmark_* and trees_* rows. memorial_water is a plain stand-in: use the game's lake water there.",
+ "surfaces": [
+  {"id": "memorial_ashlar", "set": "memorial_ashlar", "tile_m": 3.6, "tint": [236, 228, 212], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.06, "GroundSplash": 0.0, "MacroVariation": 0.06}},
+  {"id": "memorial_marble", "set": "memorial_marble", "tile_m": 2.4, "tint": [238, 231, 217], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.06, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "memorial_dome", "set": "memorial_marble", "tile_m": 2.4, "tint": [230, 223, 209], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.10, "GroundSplash": 0.0, "MacroVariation": 0.08}},
+  {"id": "memorial_floor", "set": "memorial_slab", "tile_m": 3.6, "tint": [214, 206, 192], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.06}},
+  {"id": "memorial_pool_edge", "set": "memorial_slab", "tile_m": 3.6, "tint": [178, 170, 156], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.12, "GroundSplash": 0.0, "MacroVariation": 0.12}},
+  {"id": "memorial_roof", "set": "memorial_slab", "tile_m": 3.6, "tint": [176, 166, 150], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.10}},
+  {"id": "memorial_path", "set": "renew_flag", "tile_m": 2.4, "tint": [186, 152, 132], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.07}},
+  {"id": "memorial_lawn", "set": "renew_turf", "tile_m": 1.5, "tint": [96, 118, 52], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.12}},
+  {"id": "memorial_bronze", "kind": "plain", "tint": [58, 62, 48], "roughness": 0.46, "metallic": 0.75},
+  {"id": "memorial_skylight", "kind": "plain", "tint": [104, 88, 66], "roughness": 0.5, "metallic": 0.6},
+  {"id": "memorial_water", "kind": "plain", "tint": [38, 46, 38], "roughness": 0.04, "metallic": 0.0},
+  {"id": "memorial_hedge_core", "kind": "plain", "tint": [26, 36, 16], "roughness": 0.95, "metallic": 0.0},
+  {"id": "memorial_grass_blade", "kind": "plain", "tint": [86, 112, 42], "roughness": 0.62, "metallic": 0.0, "two_sided": true}
+ ]
+}

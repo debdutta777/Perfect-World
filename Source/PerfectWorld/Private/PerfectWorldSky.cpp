@@ -20,6 +20,7 @@
 #include "Materials/MaterialParameterCollectionInstance.h"
 #include "Misc/PackageName.h"
 #include "PerfectWorldArt.h"
+#include "PerfectWorldCityEffects.h" // RENEW-FX hook
 #include "PerfectWorldCitySubsystem.h"
 #include "PerfectWorldLaneBlocks.h"
 #include "PerfectWorldLaneLifeSubsystem.h"
@@ -226,6 +227,15 @@ void UPWSkySubsystem::Tick(float DeltaTime)
     {
         return;
     }
+    // RENEW-FX hook: pictures and photo mode may hold another day and hour; the life's clock is not touched.
+    double HeldMinute = 0.0;
+    if (int32 HeldDay = 0; PWCityFx::HeldMoment(HeldDay, HeldMinute))
+    {
+        const bool bNew = !FMath::IsNearlyEqual(ShownMinute, HeldDay * 1440.0 + HeldMinute, 1.0e-4);
+        ShownMinute = HeldDay * 1440.0 + HeldMinute;
+        Apply(HeldDay, HeldMinute, bNew);
+        return;
+    }
     const PerfectWorld::GameInstant Now = Life->GetNow();
     const PerfectWorld::CalendarTime Date = PerfectWorld::GameClock::ToCalendar(Now);
     const double Target = static_cast<double>(Now);
@@ -292,5 +302,9 @@ void UPWSkySubsystem::Apply(int32 DayOfYear, double Minute, const bool bJump)
         const PWSky::FExposureRange Range = PWSky::ExposureFor(Position.Elevation);
         Grade->Settings.AutoExposureMinBrightness = Range.Min;
         Grade->Settings.AutoExposureMaxBrightness = Range.Max;
+    }
+    if (UPWCityEffects* const Effects = UPWCityEffects::Get(this)) // RENEW-FX hook: the looks of the city, last, over everything above
+    {
+        Effects->AfterSky(DayOfYear, Minute, Position.Elevation, Position.Azimuth, Sun, Sky, Fog);
     }
 }
