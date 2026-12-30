@@ -1,0 +1,194 @@
+{
+  "type": "awakened_class",
+  "id": "class.gatikar",
+  "name": "Gatikar",
+  "script": {
+    "bn": "গতিকার",
+    "say": "GOH-ti-kar"
+  },
+  "meaning": "Motion maker. A coined word.",
+  "family": "class_family.karigar",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "move",
+    "build"
+  ],
+  "tattvas": [
+    "vayu",
+    "prithvi"
+  ],
+  "toolText": "A ratchet lance and a folding rail sled.",
+  "dimensionPointsPerLevel": {
+    "output": 7,
+    "precision": 5,
+    "range": 6,
+    "duration": 6,
+    "perception": 4,
+    "coordination": 8
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.gatikar.quickening_lance",
+    "name": "Quickening Lance",
+    "text": "Lance thrusts that speed up.",
+    "chainTicks": 98,
+    "chainDamage": 53000,
+    "chainCharge": 9000,
+    "reachMm": 3000
+  },
+  "signals": [
+    {
+      "signal": "craft",
+      "weight": 3
+    },
+    {
+      "signal": "bodywork",
+      "weight": 2
+    },
+    {
+      "signal": "order",
+      "weight": 3
+    },
+    {
+      "signal": "resourcefulness",
+      "weight": 2
+    }
+  ],
+  "passive": {
+    "id": "class_skill.gatikar.momentum",
+    "name": "Momentum",
+    "text": "Moving in a straight line builds up to 12% strike power."
+  },
+  "skills": [
+    {
+      "id": "class_skill.gatikar.ratchet_rush",
+      "slot": 1,
+      "name": "Ratchet Rush",
+      "charge": 15000,
+      "stamina": 10000,
+      "cooldownTicks": 400,
+      "startupTicks": 12,
+      "activeTicks": 8,
+      "recoveryTicks": 18,
+      "reachMm": 7000,
+      "damage": 55000,
+      "protection": 0,
+      "control": 6000,
+      "text": "A clicking charge, stronger with distance."
+    },
+    {
+      "id": "class_skill.gatikar.flywheel",
+      "slot": 2,
+      "name": "Flywheel",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 14,
+      "activeTicks": 20,
+      "recoveryTicks": 16,
+      "reachMm": 2000,
+      "damage": 50000,
+      "protection": 45000,
+      "control": 0,
+      "text": "Spin a wheel that stores the blows it takes, then release them."
+    },
+    {
+      "id": "class_skill.gatikar.last_tram",
+      "slot": 3,
+      "name": "Last Tram",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 34,
+      "activeTicks": 16,
+      "recoveryTicks": 24,
+      "reachMm": 14000,
+      "damage": 175000,
+      "protection": 0,
+      "control": 40000,
+      "text": "Lay fourteen metres of rail and send a tram-car's weight down it."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.gatikar.road1.sled_rider",
+          "name": "Sled Rider",
+          "changes": "class_skill.gatikar.ratchet_rush",
+          "text": "Charge on the rail sled."
+        },
+        {
+          "id": "class_branch.gatikar.road1.lance_runner",
+          "name": "Lance Runner",
+          "changes": "class_skill.gatikar.ratchet_rush",
+          "text": "Charge on foot, lance first."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.gatikar.road2.turntable",
+          "name": "Turntable",
+          "adds": "class_skill.gatikar.turntable",
+          "text": "Turn a big foe round."
+        },
+        {
+          "id": "class_branch.gatikar.road2.couple_up",
+          "name": "Couple Up",
+          "adds": "class_skill.gatikar.couple_up",
+          "text": "The party holds on and moves together."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.gatikar.road3.party_tram",
+          "name": "Party Tram",
+          "changes": "class_skill.gatikar.last_tram",
+          "text": "The tram carries the party."
+        },
+        {
+          "id": "class_branch.gatikar.road3.two_trams",
+          "name": "Two Trams",
+          "changes": "class_skill.gatikar.last_tram",
+          "text": "Two trams that meet."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Trams, metro, buses, workshops and racing teams.",
+  "firstAct": "Spins a still wheel.",
+  "look": {
+    "stitch": "cross"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

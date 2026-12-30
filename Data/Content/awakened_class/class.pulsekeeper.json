@@ -1,0 +1,192 @@
+{
+  "type": "awakened_class",
+  "id": "class.pulsekeeper",
+  "name": "Pulsekeeper",
+  "script": {
+    "say": "as written"
+  },
+  "meaning": "One who watches the pulse.",
+  "family": "class_family.arogya",
+  "rarity": "starting",
+  "role": [
+    "help",
+    "protect"
+  ],
+  "tattvas": [
+    "jala",
+    "akasha"
+  ],
+  "toolText": "Listening glove and field bag.",
+  "dimensionPointsPerLevel": {
+    "output": 4,
+    "precision": 8,
+    "range": 5,
+    "duration": 6,
+    "perception": 8,
+    "coordination": 5
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.pulsekeeper.glove_tap",
+    "name": "Glove Tap",
+    "text": "Glove tap on the beat, third beat rings.",
+    "chainTicks": 95,
+    "chainDamage": 50000,
+    "chainCharge": 9000,
+    "reachMm": 6000
+  },
+  "signals": [
+    {
+      "signal": "study",
+      "weight": 3
+    },
+    {
+      "signal": "people",
+      "weight": 2
+    },
+    {
+      "signal": "senses",
+      "weight": 2
+    },
+    {
+      "signal": "care",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.pulsekeeper.bedside",
+    "name": "Bedside",
+    "text": "An ally you healed in the last eight seconds regains stamina 20% faster."
+  },
+  "skills": [
+    {
+      "id": "class_skill.pulsekeeper.read_the_pulse",
+      "slot": 1,
+      "name": "Read the Pulse",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 10,
+      "activeTicks": 4,
+      "recoveryTicks": 12,
+      "reachMm": 10000,
+      "damage": 0,
+      "protection": 50000,
+      "control": 8000,
+      "text": "Mend an ally, and see a foe's next weak point."
+    },
+    {
+      "id": "class_skill.pulsekeeper.steady_hands",
+      "slot": 2,
+      "name": "Steady Hands",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 20,
+      "activeTicks": 6,
+      "recoveryTicks": 14,
+      "reachMm": 6000,
+      "damage": 0,
+      "protection": 92000,
+      "control": 0,
+      "text": "A strong, slow healing that can be interrupted."
+    },
+    {
+      "id": "class_skill.pulsekeeper.second_breath",
+      "slot": 3,
+      "name": "Second Breath",
+      "charge": 50000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 40,
+      "activeTicks": 6,
+      "recoveryTicks": 24,
+      "reachMm": 3000,
+      "damage": 0,
+      "protection": 215000,
+      "control": 0,
+      "text": "Bring a fallen ally back to their feet."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.pulsekeeper.road1.many_hands",
+          "name": "Many Hands",
+          "changes": "class_skill.pulsekeeper.read_the_pulse",
+          "text": "Weaker healing for two people."
+        },
+        {
+          "id": "class_branch.pulsekeeper.road1.one_patient",
+          "name": "One Patient",
+          "changes": "class_skill.pulsekeeper.read_the_pulse",
+          "text": "All the healing for one person."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.pulsekeeper.road2.hold_the_line",
+          "name": "Hold the Line",
+          "adds": "class_skill.pulsekeeper.hold_the_line",
+          "text": "Nobody near you can fall for four seconds."
+        },
+        {
+          "id": "class_branch.pulsekeeper.road2.pressure_point",
+          "name": "Pressure Point",
+          "adds": "class_skill.pulsekeeper.pressure_point",
+          "text": "Your knowledge opens a boss's balance."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.pulsekeeper.road3.two_breaths",
+          "name": "Two Breaths",
+          "changes": "class_skill.pulsekeeper.second_breath",
+          "text": "Revive two."
+        },
+        {
+          "id": "class_branch.pulsekeeper.road3.far_breath",
+          "name": "Far Breath",
+          "changes": "class_skill.pulsekeeper.second_breath",
+          "text": "Revive at a distance."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Clinics, ambulances and night wards.",
+  "firstAct": "Hears the heart of the person beside them.",
+  "look": {
+    "stitch": "chain"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

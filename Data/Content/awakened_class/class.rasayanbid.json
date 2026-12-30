@@ -1,0 +1,193 @@
+{
+  "type": "awakened_class",
+  "id": "class.rasayanbid",
+  "name": "Rasayanbid",
+  "script": {
+    "bn": "রসায়নবিদ",
+    "say": "ro-SHAH-yon-bid"
+  },
+  "meaning": "Chemist.",
+  "family": "class_family.vidya",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "control"
+  ],
+  "tattvas": [
+    "agni",
+    "jala"
+  ],
+  "toolText": "A reagent launcher with four chambers.",
+  "dimensionPointsPerLevel": {
+    "output": 8,
+    "precision": 6,
+    "range": 6,
+    "duration": 6,
+    "perception": 5,
+    "coordination": 5
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.rasayanbid.small_flasks",
+    "name": "Small Flasks",
+    "text": "Small flasks in an arc.",
+    "chainTicks": 96,
+    "chainDamage": 48000,
+    "chainCharge": 9000,
+    "reachMm": 11000
+  },
+  "signals": [
+    {
+      "signal": "study",
+      "weight": 4
+    },
+    {
+      "signal": "craft",
+      "weight": 2
+    },
+    {
+      "signal": "making",
+      "weight": 1
+    },
+    {
+      "signal": "resourcefulness",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.rasayanbid.residue",
+    "name": "Residue",
+    "text": "Two different reagents on one spot react for 20% more."
+  },
+  "skills": [
+    {
+      "id": "class_skill.rasayanbid.fulminate_flask",
+      "slot": 1,
+      "name": "Fulminate Flask",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 14,
+      "activeTicks": 4,
+      "recoveryTicks": 16,
+      "reachMm": 14000,
+      "damage": 60000,
+      "protection": 0,
+      "control": 0,
+      "text": "A clean, loud burst."
+    },
+    {
+      "id": "class_skill.rasayanbid.precipitate",
+      "slot": 2,
+      "name": "Precipitate",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 18,
+      "activeTicks": 8,
+      "recoveryTicks": 18,
+      "reachMm": 10000,
+      "damage": 15000,
+      "protection": 0,
+      "control": 72000,
+      "text": "The air turns to crystal around a foe."
+    },
+    {
+      "id": "class_skill.rasayanbid.chain_reaction",
+      "slot": 3,
+      "name": "Chain Reaction",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 30,
+      "activeTicks": 30,
+      "recoveryTicks": 24,
+      "reachMm": 14000,
+      "damage": 210000,
+      "protection": 0,
+      "control": 0,
+      "text": "Each burst sets off the next."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.rasayanbid.road1.heat",
+          "name": "Heat",
+          "changes": "class_skill.rasayanbid.fulminate_flask",
+          "text": "The flask burns."
+        },
+        {
+          "id": "class_branch.rasayanbid.road1.frost",
+          "name": "Frost",
+          "changes": "class_skill.rasayanbid.fulminate_flask",
+          "text": "The flask freezes."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.rasayanbid.road2.catalyst",
+          "name": "Catalyst",
+          "adds": "class_skill.rasayanbid.catalyst",
+          "text": "Allies' next skill hits harder."
+        },
+        {
+          "id": "class_branch.rasayanbid.road2.neutralise",
+          "name": "Neutralise",
+          "adds": "class_skill.rasayanbid.neutralise",
+          "text": "Clear any hazard from the floor."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.rasayanbid.road3.one_enormous_reaction",
+          "name": "One Enormous Reaction",
+          "changes": "class_skill.rasayanbid.chain_reaction",
+          "text": "Everything goes at once."
+        },
+        {
+          "id": "class_branch.rasayanbid.road3.long_reaction",
+          "name": "Long Reaction",
+          "changes": "class_skill.rasayanbid.chain_reaction",
+          "text": "The reaction goes on."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Laboratories, dyes, batteries and clean industry.",
+  "firstAct": "Turns tea clear and back.",
+  "look": {
+    "stitch": "dots"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

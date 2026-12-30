@@ -1,0 +1,194 @@
+{
+  "type": "awakened_class",
+  "id": "class.tanabana",
+  "name": "Tanabana",
+  "script": {
+    "bn": "তানাবানা",
+    "say": "TAH-nah BAH-nah"
+  },
+  "meaning": "Warp and weft.",
+  "family": "class_family.karigar",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "control",
+    "build"
+  ],
+  "tattvas": [
+    "vayu",
+    "akasha"
+  ],
+  "toolText": "A folding loom frame on the back, shuttle drones and threads.",
+  "dimensionPointsPerLevel": {
+    "output": 5,
+    "precision": 7,
+    "range": 7,
+    "duration": 4,
+    "perception": 6,
+    "coordination": 7
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.tanabana.needle_shuttle",
+    "name": "Needle Shuttle",
+    "text": "Needle shuttle out and back.",
+    "chainTicks": 94,
+    "chainDamage": 48000,
+    "chainCharge": 9000,
+    "reachMm": 8000
+  },
+  "signals": [
+    {
+      "signal": "making",
+      "weight": 5
+    },
+    {
+      "signal": "craft",
+      "weight": 1
+    },
+    {
+      "signal": "senses",
+      "weight": 1
+    },
+    {
+      "signal": "resourcefulness",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.tanabana.spare_thread",
+    "name": "Spare Thread",
+    "text": "A drone lost returns half its charge."
+  },
+  "skills": [
+    {
+      "id": "class_skill.tanabana.shuttle_drone",
+      "slot": 1,
+      "name": "Shuttle Drone",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 10,
+      "activeTicks": 6,
+      "recoveryTicks": 12,
+      "reachMm": 14000,
+      "damage": 45000,
+      "protection": 0,
+      "control": 12000,
+      "text": "A drone darts out and back, cutting both ways."
+    },
+    {
+      "id": "class_skill.tanabana.weft_net",
+      "slot": 2,
+      "name": "Weft Net",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 18,
+      "activeTicks": 6,
+      "recoveryTicks": 18,
+      "reachMm": 12000,
+      "damage": 0,
+      "protection": 0,
+      "control": 90000,
+      "text": "Four drones carry a net over a group."
+    },
+    {
+      "id": "class_skill.tanabana.sky_loom",
+      "slot": 3,
+      "name": "Sky Loom",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 30,
+      "activeTicks": 10,
+      "recoveryTicks": 24,
+      "reachMm": 16000,
+      "damage": 140000,
+      "protection": 0,
+      "control": 65000,
+      "text": "Twelve drones weave a burning lattice over the field."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.tanabana.road1.needle_drones",
+          "name": "Needle Drones",
+          "changes": "class_skill.tanabana.shuttle_drone",
+          "text": "Slim drones that pierce."
+        },
+        {
+          "id": "class_branch.tanabana.road1.lantern_drones",
+          "name": "Lantern Drones",
+          "changes": "class_skill.tanabana.shuttle_drone",
+          "text": "Drones that light and mark what they pass."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.tanabana.road2.pull_tight",
+          "name": "Pull Tight",
+          "adds": "class_skill.tanabana.pull_tight",
+          "text": "All threads snap shut."
+        },
+        {
+          "id": "class_branch.tanabana.road2.wing_cloth",
+          "name": "Wing Cloth",
+          "adds": "class_skill.tanabana.wing_cloth",
+          "text": "The whole party glides."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.tanabana.road3.hunting_loom",
+          "name": "Hunting Loom",
+          "changes": "class_skill.tanabana.sky_loom",
+          "text": "The loom follows one giant target."
+        },
+        {
+          "id": "class_branch.tanabana.road3.ground_loom",
+          "name": "Ground Loom",
+          "changes": "class_skill.tanabana.sky_loom",
+          "text": "The loom covers the ground."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Rescue lines, sails, bandage cloth, drone surveys and clothing.",
+  "firstAct": "Makes a thread stand up.",
+  "look": {
+    "stitch": "cross"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

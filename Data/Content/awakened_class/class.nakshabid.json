@@ -1,0 +1,193 @@
+{
+  "type": "awakened_class",
+  "id": "class.nakshabid",
+  "name": "Nakshabid",
+  "script": {
+    "bn": "নকশাবিদ",
+    "say": "NOK-sha-bid"
+  },
+  "meaning": "One who knows maps and plans. A coined word.",
+  "family": "class_family.pathik",
+  "rarity": "starting",
+  "role": [
+    "control",
+    "move"
+  ],
+  "tattvas": [
+    "akasha",
+    "prithvi"
+  ],
+  "toolText": "Survey staff and brass pins.",
+  "dimensionPointsPerLevel": {
+    "output": 4,
+    "precision": 7,
+    "range": 6,
+    "duration": 5,
+    "perception": 8,
+    "coordination": 6
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.nakshabid.brass_pins",
+    "name": "Brass Pins",
+    "text": "Brass pins that fall where you point.",
+    "chainTicks": 94,
+    "chainDamage": 47000,
+    "chainCharge": 9000,
+    "reachMm": 12000
+  },
+  "signals": [
+    {
+      "signal": "senses",
+      "weight": 3
+    },
+    {
+      "signal": "study",
+      "weight": 2
+    },
+    {
+      "signal": "order",
+      "weight": 2
+    },
+    {
+      "signal": "attentiveness",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.nakshabid.known_ground",
+    "name": "Known Ground",
+    "text": "Doors, traps and hidden rooms within 15 metres appear on your map."
+  },
+  "skills": [
+    {
+      "id": "class_skill.nakshabid.plumb_line",
+      "slot": 1,
+      "name": "Plumb Line",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 12,
+      "activeTicks": 4,
+      "recoveryTicks": 14,
+      "reachMm": 12000,
+      "damage": 40000,
+      "protection": 0,
+      "control": 18000,
+      "text": "A line of pure weight falls on a point."
+    },
+    {
+      "id": "class_skill.nakshabid.folded_map",
+      "slot": 2,
+      "name": "Folded Map",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 14,
+      "activeTicks": 4,
+      "recoveryTicks": 14,
+      "reachMm": 20000,
+      "damage": 25000,
+      "protection": 20000,
+      "control": 45000,
+      "text": "Crease the space between two pins and step across, or bring a foe to you."
+    },
+    {
+      "id": "class_skill.nakshabid.true_north",
+      "slot": 3,
+      "name": "True North",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 26,
+      "activeTicks": 8,
+      "recoveryTicks": 22,
+      "reachMm": 20000,
+      "damage": 45000,
+      "protection": 0,
+      "control": 165000,
+      "text": "The whole field is laid open: every weak point shown, every foe turned the wrong way."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.nakshabid.road1.many_pins",
+          "name": "Many Pins",
+          "changes": "class_skill.nakshabid.plumb_line",
+          "text": "More pins at once."
+        },
+        {
+          "id": "class_branch.nakshabid.road1.heavy_pins",
+          "name": "Heavy Pins",
+          "changes": "class_skill.nakshabid.plumb_line",
+          "text": "Fewer pins that weigh more."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.nakshabid.road2.second_exit",
+          "name": "Second Exit",
+          "adds": "class_skill.nakshabid.second_exit",
+          "text": "An escape for the whole party."
+        },
+        {
+          "id": "class_branch.nakshabid.road2.cut_the_map",
+          "name": "Cut the Map",
+          "adds": "class_skill.nakshabid.cut_the_map",
+          "text": "Split a group of foes apart."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.nakshabid.road3.fold_for_four",
+          "name": "Fold for Four",
+          "changes": "class_skill.nakshabid.true_north",
+          "text": "The whole party steps through the fold."
+        },
+        {
+          "id": "class_branch.nakshabid.road3.fold_it_back",
+          "name": "Fold It Back",
+          "changes": "class_skill.nakshabid.true_north",
+          "text": "Fold a boss's attack back at it."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Land records, metro tunnels, rescue mapping and new lands beyond Gates.",
+  "firstAct": "Points north with closed eyes.",
+  "look": {
+    "stitch": "zigzag"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

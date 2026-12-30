@@ -1,0 +1,193 @@
+{
+  "type": "awakened_class",
+  "id": "class.meghbid",
+  "name": "Meghbid",
+  "script": {
+    "bn": "মেঘবিদ",
+    "say": "MEGH-bid"
+  },
+  "meaning": "Cloud knower. A coined word.",
+  "family": "class_family.vidya",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "control"
+  ],
+  "tattvas": [
+    "vayu",
+    "jala"
+  ],
+  "toolText": "Barometer staff.",
+  "dimensionPointsPerLevel": {
+    "output": 7,
+    "precision": 4,
+    "range": 8,
+    "duration": 7,
+    "perception": 5,
+    "coordination": 5
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.meghbid.gust_and_crack",
+    "name": "Gust and Crack",
+    "text": "Gust, gust, crack.",
+    "chainTicks": 94,
+    "chainDamage": 47000,
+    "chainCharge": 9000,
+    "reachMm": 12000
+  },
+  "signals": [
+    {
+      "signal": "study",
+      "weight": 3
+    },
+    {
+      "signal": "senses",
+      "weight": 3
+    },
+    {
+      "signal": "making",
+      "weight": 1
+    },
+    {
+      "signal": "restraint",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.meghbid.change_in_the_weather",
+    "name": "Change in the Weather",
+    "text": "After ten seconds in one kind of floor weather, you are immune to it."
+  },
+  "skills": [
+    {
+      "id": "class_skill.meghbid.squall_line",
+      "slot": 1,
+      "name": "Squall Line",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 14,
+      "activeTicks": 10,
+      "recoveryTicks": 16,
+      "reachMm": 14000,
+      "damage": 40000,
+      "protection": 0,
+      "control": 18000,
+      "text": "A wall of wind and rain."
+    },
+    {
+      "id": "class_skill.meghbid.low_pressure",
+      "slot": 2,
+      "name": "Low Pressure",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 20,
+      "activeTicks": 14,
+      "recoveryTicks": 18,
+      "reachMm": 12000,
+      "damage": 30000,
+      "protection": 0,
+      "control": 60000,
+      "text": "A hollow in the air pulls foes together."
+    },
+    {
+      "id": "class_skill.meghbid.kalbaisakhi",
+      "slot": 3,
+      "name": "Kalbaisakhi",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 36,
+      "activeTicks": 60,
+      "recoveryTicks": 26,
+      "reachMm": 20000,
+      "damage": 180000,
+      "protection": 0,
+      "control": 30000,
+      "text": "The spring nor'wester arrives: dust, dark, hail and thunder."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.meghbid.road1.wind",
+          "name": "Wind",
+          "changes": "class_skill.meghbid.squall_line",
+          "text": "The squall pushes harder."
+        },
+        {
+          "id": "class_branch.meghbid.road1.rain",
+          "name": "Rain",
+          "changes": "class_skill.meghbid.squall_line",
+          "text": "The squall soaks and slows."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.meghbid.road2.eye_of_the_storm",
+          "name": "Eye of the Storm",
+          "adds": "class_skill.meghbid.eye_of_the_storm",
+          "text": "A calm safe circle."
+        },
+        {
+          "id": "class_branch.meghbid.road2.heat_haze",
+          "name": "Heat Haze",
+          "adds": "class_skill.meghbid.heat_haze",
+          "text": "Foes strike at false images."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.meghbid.road3.longer_storm",
+          "name": "Longer Storm",
+          "changes": "class_skill.meghbid.kalbaisakhi",
+          "text": "A longer storm."
+        },
+        {
+          "id": "class_branch.meghbid.road3.storm_in_one_spot",
+          "name": "Storm in One Spot",
+          "changes": "class_skill.meghbid.kalbaisakhi",
+          "text": "The whole storm on one spot."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Forecasts, flood warning, flying and farming advice.",
+  "firstAct": "Moves the curtain.",
+  "look": {
+    "stitch": "dots"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

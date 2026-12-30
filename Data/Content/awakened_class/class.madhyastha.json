@@ -1,0 +1,194 @@
+{
+  "type": "awakened_class",
+  "id": "class.madhyastha",
+  "name": "Madhyastha",
+  "script": {
+    "bn": "মধ্যস্থ",
+    "say": "MOD-dhos-tho"
+  },
+  "meaning": "Mediator.",
+  "family": "class_family.sabha",
+  "rarity": "starting",
+  "role": [
+    "control",
+    "protect",
+    "help"
+  ],
+  "tattvas": [
+    "jala",
+    "akasha"
+  ],
+  "toolText": "A plain council staff.",
+  "dimensionPointsPerLevel": {
+    "output": 4,
+    "precision": 6,
+    "range": 6,
+    "duration": 7,
+    "perception": 7,
+    "coordination": 6
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.madhyastha.staff_knock",
+    "name": "Staff Knock",
+    "text": "Staff knock that travels along the floor.",
+    "chainTicks": 96,
+    "chainDamage": 49000,
+    "chainCharge": 9000,
+    "reachMm": 6000
+  },
+  "signals": [
+    {
+      "signal": "people",
+      "weight": 5
+    },
+    {
+      "signal": "order",
+      "weight": 1
+    },
+    {
+      "signal": "care",
+      "weight": 2
+    },
+    {
+      "signal": "restraint",
+      "weight": 2
+    }
+  ],
+  "passive": {
+    "id": "class_skill.madhyastha.level_voice",
+    "name": "Level Voice",
+    "text": "Hazards and frightened crowds settle around you."
+  },
+  "skills": [
+    {
+      "id": "class_skill.madhyastha.hear_me",
+      "slot": 1,
+      "name": "Hear Me",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 10,
+      "activeTicks": 6,
+      "recoveryTicks": 12,
+      "reachMm": 12000,
+      "damage": 0,
+      "protection": 12000,
+      "control": 45000,
+      "text": "Every hostile thing turns to you."
+    },
+    {
+      "id": "class_skill.madhyastha.common_table",
+      "slot": 2,
+      "name": "Common Table",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 16,
+      "activeTicks": 8,
+      "recoveryTicks": 14,
+      "reachMm": 10000,
+      "damage": 0,
+      "protection": 92000,
+      "control": 0,
+      "text": "The party shares one pool of harm and healing."
+    },
+    {
+      "id": "class_skill.madhyastha.cease",
+      "slot": 3,
+      "name": "Cease",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 34,
+      "activeTicks": 10,
+      "recoveryTicks": 24,
+      "reachMm": 10000,
+      "damage": 0,
+      "protection": 40000,
+      "control": 175000,
+      "text": "For three seconds nothing on the field can begin an attack, the party included."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.madhyastha.road1.shield_of_words",
+          "name": "Shield of Words",
+          "changes": "class_skill.madhyastha.hear_me",
+          "text": "While they face you, you are harder to hurt."
+        },
+        {
+          "id": "class_branch.madhyastha.road1.weight_of_words",
+          "name": "Weight of Words",
+          "changes": "class_skill.madhyastha.hear_me",
+          "text": "What turns to you moves more slowly."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.madhyastha.road2.terms",
+          "name": "Terms",
+          "adds": "class_skill.madhyastha.terms",
+          "text": "A foe that breaks the pause is staggered."
+        },
+        {
+          "id": "class_branch.madhyastha.road2.witness",
+          "name": "Witness",
+          "adds": "class_skill.madhyastha.witness",
+          "text": "Nobody marked can be struck from behind."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.madhyastha.road3.longer_pause",
+          "name": "Longer Pause",
+          "changes": "class_skill.madhyastha.cease",
+          "text": "A longer pause."
+        },
+        {
+          "id": "class_branch.madhyastha.road3.one_sided_pause",
+          "name": "One-Sided Pause",
+          "changes": "class_skill.madhyastha.cease",
+          "text": "A pause only foes obey, for one second."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Courts, unions, school disputes and treaties between nations. The powers act on Tower beings and force, never on a person's mind.",
+  "firstAct": "Makes a loud room easy to talk in.",
+  "look": {
+    "stitch": "loops"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

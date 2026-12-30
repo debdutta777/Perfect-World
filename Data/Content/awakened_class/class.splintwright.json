@@ -1,0 +1,193 @@
+{
+  "type": "awakened_class",
+  "id": "class.splintwright",
+  "name": "Splintwright",
+  "script": {
+    "say": "as written"
+  },
+  "meaning": "Maker of splints.",
+  "family": "class_family.karigar",
+  "rarity": "starting",
+  "role": [
+    "protect",
+    "help",
+    "build"
+  ],
+  "tattvas": [
+    "jala",
+    "prithvi"
+  ],
+  "toolText": "A brace gauntlet and a field pump.",
+  "dimensionPointsPerLevel": {
+    "output": 4,
+    "precision": 8,
+    "range": 4,
+    "duration": 7,
+    "perception": 6,
+    "coordination": 7
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.splintwright.piston_punch",
+    "name": "Piston Punch",
+    "text": "Piston punch, left, right, press.",
+    "chainTicks": 98,
+    "chainDamage": 53000,
+    "chainCharge": 9000,
+    "reachMm": 2000
+  },
+  "signals": [
+    {
+      "signal": "craft",
+      "weight": 3
+    },
+    {
+      "signal": "study",
+      "weight": 2
+    },
+    {
+      "signal": "people",
+      "weight": 2
+    },
+    {
+      "signal": "care",
+      "weight": 3
+    }
+  ],
+  "passive": {
+    "id": "class_skill.splintwright.fitted",
+    "name": "Fitted",
+    "text": "A device on somebody gives 10% more if it stayed on for five seconds first."
+  },
+  "skills": [
+    {
+      "id": "class_skill.splintwright.quick_brace",
+      "slot": 1,
+      "name": "Quick Brace",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 10,
+      "activeTicks": 4,
+      "recoveryTicks": 12,
+      "reachMm": 8000,
+      "damage": 0,
+      "protection": 58000,
+      "control": 0,
+      "text": "A frame snaps round an ally and takes the next blows."
+    },
+    {
+      "id": "class_skill.splintwright.pacer_pulse",
+      "slot": 2,
+      "name": "Pacer Pulse",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 14,
+      "activeTicks": 6,
+      "recoveryTicks": 14,
+      "reachMm": 10000,
+      "damage": 0,
+      "protection": 45000,
+      "control": 45000,
+      "text": "A steady beat: allies move faster, foes in the ring slow down."
+    },
+    {
+      "id": "class_skill.splintwright.walking_frame",
+      "slot": 3,
+      "name": "Walking Frame",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 26,
+      "activeTicks": 6,
+      "recoveryTicks": 20,
+      "reachMm": 6000,
+      "damage": 90000,
+      "protection": 120000,
+      "control": 0,
+      "text": "A powered frame lifts a tired ally or yourself back into the fight."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.splintwright.road1.light_braces",
+          "name": "Light Braces",
+          "changes": "class_skill.splintwright.quick_brace",
+          "text": "Two braces at once."
+        },
+        {
+          "id": "class_branch.splintwright.road1.load_braces",
+          "name": "Load Braces",
+          "changes": "class_skill.splintwright.quick_brace",
+          "text": "One brace that carries more."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.splintwright.road2.iron_lung",
+          "name": "Iron Lung",
+          "adds": "class_skill.splintwright.iron_lung",
+          "text": "Keep a fallen ally stable without standing beside them."
+        },
+        {
+          "id": "class_branch.splintwright.road2.grip_arm",
+          "name": "Grip Arm",
+          "adds": "class_skill.splintwright.grip_arm",
+          "text": "A third arm that holds a foe."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.splintwright.road3.four_frames",
+          "name": "Four Frames",
+          "changes": "class_skill.splintwright.walking_frame",
+          "text": "Frames for all four."
+        },
+        {
+          "id": "class_branch.splintwright.road3.giant_frame",
+          "name": "Giant Frame",
+          "changes": "class_skill.splintwright.walking_frame",
+          "text": "One giant frame."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Artificial limbs, braces, hearing aids and ward equipment.",
+  "firstAct": "Eases a stiff wrist.",
+  "look": {
+    "stitch": "cross"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "type": "awakened_class",
+  "id": "class.sluicewright",
+  "name": "Sluicewright",
+  "script": {
+    "say": "as written"
+  },
+  "meaning": "Maker of sluices.",
+  "family": "class_family.karigar",
+  "rarity": "starting",
+  "role": [
+    "strike",
+    "control",
+    "build"
+  ],
+  "tattvas": [
+    "jala",
+    "prithvi"
+  ],
+  "toolText": "A long sluice key and a pressure pack.",
+  "dimensionPointsPerLevel": {
+    "output": 7,
+    "precision": 5,
+    "range": 7,
+    "duration": 6,
+    "perception": 4,
+    "coordination": 7
+  },
+  "freePointsPerLevel": 12,
+  "basic": {
+    "id": "class_skill.sluicewright.held_jet",
+    "name": "Held Jet",
+    "text": "Held jet in three pushes.",
+    "chainTicks": 94,
+    "chainDamage": 48000,
+    "chainCharge": 9000,
+    "reachMm": 7000
+  },
+  "signals": [
+    {
+      "signal": "craft",
+      "weight": 3
+    },
+    {
+      "signal": "order",
+      "weight": 4
+    },
+    {
+      "signal": "bodywork",
+      "weight": 1
+    },
+    {
+      "signal": "steadfastness",
+      "weight": 2
+    }
+  ],
+  "passive": {
+    "id": "class_skill.sluicewright.head_of_pressure",
+    "name": "Head of Pressure",
+    "text": "Three seconds without attacking make the next skill 15% stronger."
+  },
+  "skills": [
+    {
+      "id": "class_skill.sluicewright.open_valve",
+      "slot": 1,
+      "name": "Open Valve",
+      "charge": 15000,
+      "stamina": 0,
+      "cooldownTicks": 400,
+      "startupTicks": 12,
+      "activeTicks": 12,
+      "recoveryTicks": 16,
+      "reachMm": 9000,
+      "damage": 50000,
+      "protection": 0,
+      "control": 8000,
+      "text": "A jet that shoves and cuts."
+    },
+    {
+      "id": "class_skill.sluicewright.counterflow",
+      "slot": 2,
+      "name": "Counterflow",
+      "charge": 25000,
+      "stamina": 0,
+      "cooldownTicks": 750,
+      "startupTicks": 16,
+      "activeTicks": 10,
+      "recoveryTicks": 18,
+      "reachMm": 8000,
+      "damage": 30000,
+      "protection": 0,
+      "control": 60000,
+      "text": "The water runs back and pulls everything to the middle."
+    },
+    {
+      "id": "class_skill.sluicewright.flood_gate",
+      "slot": 3,
+      "name": "Flood Gate",
+      "charge": 45000,
+      "stamina": 0,
+      "cooldownTicks": 2500,
+      "startupTicks": 32,
+      "activeTicks": 14,
+      "recoveryTicks": 26,
+      "reachMm": 14000,
+      "damage": 150000,
+      "protection": 0,
+      "control": 60000,
+      "text": "A standing wave crosses the arena."
+    }
+  ],
+  "branches": [
+    {
+      "road": "road1",
+      "bossFloor": 10,
+      "orLevel": 10,
+      "choices": [
+        {
+          "id": "class_branch.sluicewright.road1.narrow_jet",
+          "name": "Narrow Jet",
+          "changes": "class_skill.sluicewright.open_valve",
+          "text": "A thin jet that cuts deeper."
+        },
+        {
+          "id": "class_branch.sluicewright.road1.wide_jet",
+          "name": "Wide Jet",
+          "changes": "class_skill.sluicewright.open_valve",
+          "text": "A broad jet that shoves more foes."
+        }
+      ]
+    },
+    {
+      "road": "road2",
+      "bossFloor": 20,
+      "orLevel": 30,
+      "choices": [
+        {
+          "id": "class_branch.sluicewright.road2.lock_chamber",
+          "name": "Lock Chamber",
+          "adds": "class_skill.sluicewright.lock_chamber",
+          "text": "Trap one foe in a column of water."
+        },
+        {
+          "id": "class_branch.sluicewright.road2.undertow",
+          "name": "Undertow",
+          "adds": "class_skill.sluicewright.undertow",
+          "text": "Allies slide with the current."
+        }
+      ]
+    },
+    {
+      "road": "road3",
+      "bossFloor": 30,
+      "orLevel": 60,
+      "choices": [
+        {
+          "id": "class_branch.sluicewright.road3.ridden_wave",
+          "name": "Ridden Wave",
+          "changes": "class_skill.sluicewright.flood_gate",
+          "text": "You ride the wave."
+        },
+        {
+          "id": "class_branch.sluicewright.road3.returning_wave",
+          "name": "Returning Wave",
+          "changes": "class_skill.sluicewright.flood_gate",
+          "text": "The wave comes back."
+        }
+      ]
+    }
+  ],
+  "roadsNotTaken": [
+    {
+      "road": "road2",
+      "bossFloor": 40,
+      "orLevel": 80
+    },
+    {
+      "road": "road3",
+      "bossFloor": 60,
+      "orLevel": 120
+    }
+  ],
+  "worksText": "Pumps, drains, clean water and flood defence.",
+  "firstAct": "Stops a dripping tap.",
+  "look": {
+    "stitch": "cross"
+  },
+  "review": {
+    "bengali": "pending",
+    "hindi": "pending",
+    "legal": "pending"
+  }
+}
