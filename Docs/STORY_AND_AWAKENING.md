@@ -581,7 +581,7 @@ In 2024 the first Gates opened. From 2026, some young people began to awaken, mo
 3. **Pulled together, it is safe.** A strand that takes weight alone is jerked, and so the bad years were bad. That is the reason for one shared minute.
 4. **The Tower puts weight on people, and strands grow under weight.** Monsters and bosses are that weight on legs. They are not people or spirits.
 5. **A fallen climber is caught by everybody at home.** The jerk costs levels, tears off gear, and the strand has to rest. A real Gate has no line in it, so there you can be hurt.
-6. **Why the record stood at 21:** those who climbed before were already alive in 2024 and took up the line late. The year of 2044 is the first of whole ones. The player is not chosen: they are one of twenty million. The rules reach the same record without this reason (`ENDLESS_TOWER.md` 3.8), and nobody is worth less for a late line.
+6. **Why the record stood at 21:** almost all who climbed before were already alive in 2024 and took up the line late. The year of 2044 is the first of whole ones. The player is not chosen: they are one of twenty million. The rules reach the same record without this reason (`ENDLESS_TOWER.md` 3.8), and nobody is worth less for a late line.
 7. **Every seven years the places are settled anew,** on the night of 1 August. Since 2024 one world too many hangs there, and in 2031, 2038 and 2045 it was us. The next is **1 August 2052**.
 8. **A loose world climbs fastest.** So humanity can catch up at all, and so whoever loses comes back.
 
@@ -597,7 +597,7 @@ In 2024 the first Gates opened. From 2026, some young people began to awaken, mo
 | **Kabir Sandhu** (new) | **National rival**, Delhi, first reserve of India's crew. Charming, sponsored, often a few floors higher. Floor 20 within eleven months of his awakening in 2043, before there was a Route Book. He half knows that it is not only talent, and does not say so |
 | **Jishnu Maity** (new) | Eighteen, night worker at a cold store. Not on any register. He awakened alone on 15 June 2044 because nobody counted him, and heard a voice at the other end say *sorry* |
 | **Devika Thampi** and **Iravati Deshmukh** (new) | Captain and coach of India's national crew. People others would like to be. They gave their youth to a wall that was never in their power to pass, and they are told so |
-| **Tessim Oru** (new, of Luvorra) | Lit the lamp, at sixteen, as a visitor who carried meals up. Falls into Kolkata on 1 September 2046, at eighteen, and lives there until the hall opens. Cheerful, stubborn, bad at secrets, so by that winter the whole world knows about the rings and the night. Keeps one thing back |
+| **Tessim Oru** (new, of Luvorra) | Lit the lamp, at sixteen, as a visitor who carried meals up. Falls into Kolkata on 22 September 2046, at eighteen, and lives there until the hall opens. Cheerful, stubborn, bad at secrets, so by that winter the whole world knows about the rings and the night. Keeps one thing back |
 | **Sava Oru** (new, of Luvorra) | The elder sister, captain of a crew. Stands at the slit on floor 31. The most careful climber of a careful people, and the one across the floor on the last night |
 | **Corrin Vey** (new, of Havrenna) | The rival above floor 100. Joyful, unbearable, very fast |
 | **Ilvane Sorr** and **Jorun Pell** (new, of Saldrenne) | The strongest voice against us: *"Your ring broke the thing that kept fourteen worlds safe."* And her own teacher, who answers: *"One unknown hand is not a people."* The game does not say who is right |
@@ -615,7 +615,7 @@ Every person here is invented. Two earlier names of the antagonist are dropped (
 |---|---|---|---|
 | **1. The knock** | Wed 15 June 2044 | The canal ward Gate opens. What comes out is rubble and iron with weight in it, and among the bricks lies a reed cape, dry, though it is raining | **Behind the cordon.** See below the table. The full fight for that road comes after 20 June, with a crew |
 | **2. The bad night** | **Tue 1 Aug 2045** | The worst Gate night since 2038. Nobody knows why. Ishan writes four dates under one another: 2024, 2031, 2038, 2045. Behind the Wall of the Tower somebody answers when a climber knocks | The Goods Shed Gate, on the night when two neighbours' laws hold at once |
-| **3. Somebody falls through** | **Sat 1 Sept 2046** | **Span,** the 14-metre guardian of floor 10, steps out into Howrah rail yard in daylight, and a young stranger from another world falls out of the same tear | **A boss as tall as a signal bridge, on open tracks, with trains still moving.** Every climber has beaten it once, and never out here. Two peoples fight it side by side |
+| **3. Somebody falls through** | **Sat 22 Sept 2046** | **Span,** the 14-metre guardian of floor 10, steps out into Howrah rail yard in daylight, and a young stranger from another world falls out of the same tear | **A boss as tall as a signal bridge, on open tracks, with trains still moving.** Every climber has beaten it once, and never out here. Two peoples fight it side by side |
 | **4. The race** | Aug 2047 to 2051 | A quieter time at home. The other thirteen have names, faces and rent to pay. They want what we want | **Four years** of races, sieges and duels above floor 100, and Hall Games for everybody |
 | **5. The Tying** | Winter 2051 to **Thu 1 Aug 2052** | The Gates grow wild again. One night decides who drifts for seven years | The Ring Hall, with fourteen crews in it, and the storm coming through the hole |
 
@@ -632,11 +632,11 @@ The usual limits hold for every one of these scenes: no Gate, fight or damage at
 | # | Twist | When | How it is found |
 |--:|---|---|---|
 | 1 | **It was never talent.** Everyone who ever stopped at the Wall was alive before the first Gate opened. Nobody in this room was | Results day, 27 June 2044 | Ishan's row of birth years. The older climbers hear it in the same room. The border is soft, somewhere in the spring of 2025, and nobody is ever sorted by a birthday |
-| 2 | **The knocking has a face.** They are people, and one of them is lying between the rails | 1 September 2046 | Howrah. *"Tram?"* |
+| 2 | **The knocking has a face.** Climbers had said so for a year and were told it was the Tower imitating. They are people, and one of them is lying between the rails | 22 September 2046 | Howrah. *"Tram?"* |
 | 3 | **There are thirteen rings, and the loose world is ours.** It is why the Gates opened, and one night in 2052 it is decided again | Winter 2046 | Tessim tells it at the kitchen table, with spoons, and then to fifty governments |
 | 4 | **We are not new here.** Our world was tied highest of all, its ring was opened, and it tore | When floor 100 is first beaten, 10 August 2047 at the latest | Our own mark, beside the hole |
-| 5 | **The next world above us is Tessim's,** and that is the one thing Tessim never said | Winter 2048 | Marro Tull does the sum aloud |
-| 6 | **Howrah was made at home.** Kanungo's people wedged the wall between the stairs, to save us, before anybody knew who was behind it | 2051 | He tells the player himself, when asked the right question |
+| 5 | **The next world above us is Tessim's,** and that is the one thing Tessim never said | The first talks, September 2047 | The figures were on every board. Marro Tull reads out whose mark is whose |
+| 6 | **Howrah was made at home.** Kanungo's people wedged the wall between the stairs, to save us, and did not ask who was behind it, although climbers had told them | 2051 | He tells the player himself, when asked the right question |
 | 7 | **Our ring was opened from the inside, with a tool, by a human hand** | Spring 2052 | Anwe looks at the clasp and knows the marks: her own hammer, which she once lent to somebody |
 | 8 | **The rhyme is an instruction,** and it has a last verse | The last weeks | Children in the lane, and children in Ennoa |
 
@@ -660,8 +660,8 @@ Who opened our ring is **not** answered in the first release. If humanity simply
 - Every season has a named opponent, and the strongest ones come back. The hall's mock-ups grow with every season.
 - **A defeat in the Tower hurts:** days, levels and gear (`ENDLESS_TOWER.md` 2.4). So winning means something.
 - **The whole world stands before the same wall.** Five nations are stuck at floors 20 and 21 when the player begins. An average climber gets there in the first year and beats it after one to one and a half years, about 55 to 60 real hours into the game. A climber who gives everything has then a real chance at floor 22, the first new human record in four years: between one in nine and one in six on paper, three in four with gifted hands [CALC].
-- **Thirteen other peoples climb the same Tower.** First a rhyme, then a lamp, a voice behind the Wall, a spoon through a slit, a friend who falls out of the sky into Howrah, and from floor 100 on the greatest race there is. Everybody meets them by 2046, climber or not, and every serious climber stands above floor 100 years before the night that decides it.
-- Real growth: the player who dodged a Chalk Runner in 2042 throws a tram shed's worth of iron at a giant in 2046. By the rules of the Tower that is two years after the door, about floor 36 to 60 for an average climber, and more than ten thousand times the strength of the first day [CALC, class script].
+- **Thirteen other peoples climb the same Tower.** First a rhyme, then a lamp, a voice behind the Wall, a spoon through a slit, a friend who falls out of the sky into Howrah, and from floor 100 on the greatest race there is. Everybody meets them by 2046, climber or not, and the average climber who keeps at it stands above floor 100 years before the night that decides it.
+- Real growth: the player who dodged a Chalk Runner in 2042 throws a tram shed's worth of iron at a giant in 2046. By the rules of the Tower that is two years after the door, about floor 37 to 63 for an average climber, and more than ten thousand times the strength of the first day [CALC, class script].
 - Rules of the Tower for *how much* growth are in `ENDLESS_TOWER.md`. The story asks only that a serious climber feels unmistakably powerful.
 
 ### 5.8 Held to be original

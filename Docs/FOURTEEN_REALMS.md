@@ -1,6 +1,6 @@
 # Fourteen realms, one Tower
 
-**Design, 2026-12-30. Nothing here is built.** It works out the central idea the owner gave that day, and it replaces every earlier secret: the copied people and all three proposals in `STORY_SECRET_OPTIONS.md`. **Revised for the last time that day** after two checks and a reading by GPT-6. New in this version: the climb above the Wall is about twice as quick, the realms arrive two years earlier, a night of the Tying comes every seven years instead of fourteen, the race stays close for a whole life, and the picture of rings and lines no longer contradicts itself.
+**Design, 2026-12-30. Nothing here is built.** It works out the central idea the owner gave that day, and it replaces every earlier secret: the copied people and all three proposals in `STORY_SECRET_OPTIONS.md`. **Revised for the last time that day** after two checks and two readings by GPT-6 (10). New in this version: the climb above the Wall is about twice as quick, the realms arrive two years earlier, a night of the Tying comes every seven years instead of fourteen, the race stays close for a whole life, and the picture of rings and lines no longer contradicts itself.
 
 **The owner's words** (`GAME_PLAN.md` section 10):
 
@@ -109,13 +109,13 @@ So a world below floor 100 cannot reach a ring at all, and a loose world is not 
 
 The record has not moved since **9 March 2041**. An average climber of the player's year stands before the same wall after seven to eleven months, and passes it after one year (all in) to one and a half (beside a job or studies) [C]. `ENDLESS_TOWER.md` 3.8 gives the working reasons: the old crews went first, without a Route Book; they went as twelve; and they had a country to guard. Beneath them lies one reason nobody knows yet:
 
-**Everyone who climbed before you took up the line in the middle.** They were already alive in 2024. A **late line** has no end-knot, and at about twenty floors it begins to pull out. The world calls floor 21 **the Wall**. The Americans beat it once, with four climbers carried on the work of a whole nation for eleven months, and nobody has done it again.
+**Almost everyone who climbed before you took up the line in the middle.** They were already alive in 2024. Only in the year just before yours, 2043, are there a few who were not. A **late line** has no end-knot, and at about twenty floors it begins to pull out. The world calls floor 21 **the Wall**. The Americans beat it once, with four climbers carried on the work of a whole nation for eleven months, and nobody has done it again.
 
 **The player's year is the first one in which everybody began after the fall.** Whole lines, all of them, in every country, on the same morning. You are not chosen. You are one of twenty million in India alone, and everybody in your class has it.
 
 - **A clue anyone can find.** It changes somewhere in the spring of 2025. Nobody can name a day, and the game never does: there is no rule about birth, only a border as soft as a season. **Kabir Sandhu** of Delhi, born in May 2025, is on the near side of it. He awakened in June 2043 and reached floor 20 in eleven months **without a Route Book**, which had not been opened yet. With it, an all-in climber of the player's year needs about eight. Every newspaper calls it talent.
 - **It is a story reason. It changes no level, pay or chance.** The model reaches the owner's board without it.
-- **Old hands are worth having, and the rules say so.** In a crew that joins a late line and a whole one, once a floor the older climber can raise a fallen friend at once, without the five seconds. That is called a **splice**. It is why a coach, an officer or an aunt still climbs beside the player, and it is the only effect in play.
+- **Old hands are worth having, and the rules say so.** In a crew that joins somebody who awakened before 2043 and somebody of 2044 or later, once a floor the older climber can raise a fallen friend at once, without the five seconds. That is called a **splice**. The rule asks for the year of awakening, never for a birthday; the year 2043 holds both kinds and counts as whichever is missing. It is why a coach, an officer or an aunt still climbs beside the player, and it is the only effect in play.
 - **Nobody says "half", "impure" or "lesser", in any language.** A late line is late. Characters who try such words are answered on the spot, by the people they mean.
 - **Old saves** (awakened in January 2043, at 16 or 17): whole lines, put under weight before they had finished growing. The Tower's door waits until they are eighteen. Nothing else changes for them.
 
@@ -395,10 +395,10 @@ A national crew is four climbers and up to eight reserves, with a coach, a maker
 
 **From June 2044 everything moves.** The first whole year goes through the door in fifty countries. If the player does nothing **[P, chosen; the class script uses this same table]**:
 
-| Date | 21 June 2044 | **Sat 29 April 2045** | June 2046 | 1 Sept 2046 | **Sat 10 Aug 2047** | June 2049 | **1 Aug 2052** |
+| Date | 21 June 2044 | **Sat 29 April 2045** | June 2046 | 22 Sept 2046 | **Sat 10 Aug 2047** | June 2049 | **1 Aug 2052** |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| **Human record** | 21 | **22** | 56 | 66 | **100** | 112 | **134** |
-| **Fifth-best nation** (it sets the world's height, `ENDLESS_TOWER.md` 3.8) | 20 | 20 | 38 | 46 | 81 | 107 | 124 |
+| **Human record** | 21 | **22** | 56 | 68 | **100** | 112 | **134** |
+| **Fifth-best nation** (it sets the world's height, `ENDLESS_TOWER.md` 3.8) | 20 | 20 | 38 | 48 | 81 | 107 | 124 |
 
 **Is that believable?** It is a little slow, on purpose. The most gifted careful climbers of the model would be at floor 22 in early April 2045 and in the Ring Hall in February 2047. The world gives three reasons why its best are later: national crews take their first young members only in March 2045; above floor 21 there is no Route Book, so whoever goes first must scout; and the best people still guard Gates. The fourth reason is the player: a record nobody could take would be no race. We say so here and do not dress it up.
 
@@ -406,12 +406,12 @@ A national crew is four climbers and up to eight reserves, with a coach, a maker
 
 | Way of climbing | First human record, floor 22, before 29 April 2045 | First human in the Ring Hall, before 10 Aug 2047 | Height on 1 Aug 2052: 10% / **50%** / 90% |
 |---|--:|--:|---|
-| All in, average | 11% | 15% | 125 / **134** / 139 |
+| All in, average | 11% | 14% | 125 / **134** / 139 |
 | All in, careful | 18% | 48% | 133 / **137** / 144 |
 | All in, careful, gifted hands | 74% | nearly all | 143 / **146** / 149 |
 | Beside a job or studies, average | 0% | 0% | 112 / **116** / 124 |
 
-So a record is a real race, open to anybody who gives everything and promised to nobody. **And everybody who climbs at all, also with a job, stands above floor 100 before the night of the Tying.** That is the owner's contest, inside the life of an ordinary player.
+So a record is a real race, open to anybody who gives everything and promised to nobody. **And the average or careful climber who keeps at it, also with a job, stands above floor 100 before the night of the Tying.** That is the owner's contest, inside the life of an ordinary player. **Two kinds of climber are not there in time:** the reckless one (floor 67 or 89 on that night in half of the lives) and the one with weak hands (floor 100 after nearly ten years). They meet the realms in the Hall Games and through guests, take slip away as everybody can, and have the Tyings of 2059 and later before them.
 
 **A new floor costs one visit more.** Whoever wants to beat a floor no human has beaten must first scout it, one visit without pay. National crews pay the same. In the model it is counted.
 
@@ -455,7 +455,7 @@ The idea has to be **felt and touched in the first hour**, then grow. Below floo
 | **Tier 9, the Regulator, floor 84** | Chalk on the wall, a time, and a drawing of somebody laughing: **Corrin Vey was here, on his side, and he was faster** | Run it again. Write your own |
 | **Floor 99** | Somebody on the other side is counting down with you | |
 
-**When Tessim is gone.** A player who reaches floor 31 after 1 September 2046 finds Sava alone at the slit, with one question in the only human words she has: *"Tram? Tessim?"* They can carry a message in both directions. It is the only post between two worlds until the hall opens, and it may be the best errand in the game.
+**When Tessim is gone.** A player who reaches floor 31 after 22 September 2046 finds Sava alone at the slit, with one question in the only human words she has: *"Tram? Tessim?"* They can carry a message in both directions. It is the only post between two worlds until the hall opens, and it may be the best errand in the game.
 
 The lamp needs one small light on the far model of the Tower. It is the cheapest great moment there is.
 
@@ -470,7 +470,7 @@ The lamp needs one small light on the far model of the Tower. It is the cheapest
 3. **The hall fills.** They come up the stairs in their own ways: the disc hats singing under their breath, a parasol on legs ducking under the arch, two half-coats making one. For the first time the player sees all the silhouettes together. Nobody attacks. **They look at Tessim, then at us, then at the hole.**
 4. **The mark.** Beside the hole is a sign every child in Kolkata can draw. It is ours. Ilvane Sorr reads out the charge, and Marro Tull translates it badly and with great care: *"First. For so long, first. Then your ring opened, and your line ran out, and it tore. Now there are thirteen."* Jorun Pell says something short and angry. Marro translates that too: *"He says: one hand is not a people."*
 5. **The Welcome.** Custom says a new world must show how it holds. Saldrenne draws the white circle. **The player picks the form:** a duel with a champion of their own kind, a four against four with the hall's own monsters let in, or a task without a blow: hold the torn cable's weight, by hands, tools, song or numbers, while thirteen peoples watch. Losing costs only pride. All three are full scenes with the same standing.
-6. **The numbers.** The marks on the wall resolve into figures: 402. 314. 276. The lowest says 125, and we stand at 100. The player finally knows how far.
+6. **The numbers.** The marks on the wall resolve into figures: 402. 314. 276. The lowest says 125, and we stand at 100. The player finally knows how far. Whose mark is the lowest, nobody tells them that evening. Sava looks at the floor.
 7. **The windows.** Kolkata far below on one side. On the other thirteen, thirteen skies.
 
 **From then on the hall is open. Everything that follows hangs on that clear and not on the calendar:** figures on the board the same evening; envoys and the first talks within four weeks; **from the eighth week anybody of 18 may be invited up to the Ring Hall as a visitor**, to look, trade, talk, eat, mend, and take part in **the Hall Games**, races and bouts between the realms at equal power. If the player or anybody else is quicker than the world, all of it comes sooner. If nobody is, the clear is on 10 August 2047 and visitors come from 5 October 2047.
@@ -483,7 +483,7 @@ Visitors go up by lift, as they always could on every stair whose hundredth floo
 | In Tessim's crew, or a later climber | The hall is already loud. Your own Welcome still happens, on the day you beat floor 100 yourself |
 | Never a climber, or years behind | The evening of the first clear, on the big screen by the canal, the lane packed on one roof. The dark window lights up. A stranger waves, and then somebody you have shared tea with, and the whole street waves back. Eight weeks later there is a ticket with your name on it |
 
-**If somebody is in the hall before 1 September 2046.** It happened in none of 1,000 paper lives [C]; the quickest needed 121 weeks, until mid-October. The rules still cover it:
+**If somebody is in the hall before 22 September 2046.** It happened in none of 1,000 paper lives [C]; the quickest needed 121 weeks, until mid-October. The rules still cover it:
 
 | Thing | Then |
 |---|---|
@@ -526,11 +526,11 @@ This is an offline game. Rival crews are played by the game, with named people, 
 
 ### 4.7 What winning and losing changes at home
 
-**One rule for the Gates.** Gate alerts in the country go up with the swing before a Tying and down with our height: `alerts = base x (1 + swing) - calm`. *Swing* grows from 0 just after a Tying to 100% in the last winter before the next; *calm* is one alert a month fewer for each ten floors of our height above 21 **[P]**. So the winters before August 2045 and August 2052 are bad, the years after them quieter, and every record still helps. The numbers for *base* are set with the Gate orders.
+**One rule for the Gates while we are loose.** Gate alerts in the country go up with the swing before a Tying and down with our height: `alerts = base x (1 + swing) x (1 - calm)`. *Swing* grows from 0 just after a Tying to 100% in the last winter before the next; *calm* is a twentieth for each ten floors of our height above 21, **and never more than a half [P]**. So no record, however high, does what a ring does: only a ring makes the Gates stop. So the winters before August 2045 and August 2052 are bad, the years after them quieter, and every record still helps. The numbers for *base* are set with the Gate orders.
 
 | What happens above | In Kolkata, within weeks |
 |---|---|
-| Any human record, every ten floors | Our line hangs a little steadier: one alert a month fewer. The amber band climbs; tea is free at two stalls |
+| Any human record, every ten floors | Our line hangs a little steadier: one alert in twenty fewer, down to half. The amber band climbs; tea is free at two stalls |
 | India leads the board | **Standing in talks:** India speaks first when crews of several nations meet, and trainees arrive from abroad. It is no part of Country Level (`GLOBAL_WORLD.md` 2). Too much pride, too, and a teacher says so |
 | A calmer canal ward | The cordon comes down. The market returns. **And** crews lose shifts, the relief kitchen loses its reason, rents rise. Good news has a bill |
 | A lost siege | Brass and tile get dear for a month; workshops pause orders; a friend's bonus is gone |
@@ -541,9 +541,9 @@ This is an offline game. Rival crews are played by the game, with named people, 
 
 ### 4.8 The race lasts a life
 
-**Whoever hangs loose climbs fastest** (2.1). In the rules: a loose realm gains about five floors a year on top of its own one or two, for its seven years. A realm less than fifteen floors above the last ring climbs one floor a year faster, because it sends its best. Our own height rises by about six floors a year while we are loose, and by four, three, then two a year once we are tied, because those who awaken in calm years grow more slowly. **Everybody who awakened in the loose years, the player included, keeps the quick strand for life.**
+**Whoever hangs loose climbs fastest** (2.1). In the rules: a loose realm gains about five floors a year on top of its own one or two, for its seven years. A realm less than fifteen floors above the last ring climbs one floor a year faster, because it sends its best. Our own height rises by about six floors a year while we are loose, and by four, three, then two a year once we are tied, for two reasons: those who awaken in calm years grow more slowly, and the best of the loose years stop. Nobody in this world gives everything to the Tower for thirty years. After ten or fifteen most national climbers teach, raise children or have bad knees. **Everybody who awakened in the loose years, the player included, keeps the quick strand for life,** so a player who does go on for thirty years is a rarity, and after about 2060 carries the human record alone. Then our place is theirs to hold, the question is no longer who drifts but how high we hang, and there are twelve peoples left to overtake. RL-2 tests that life too: if it has no rival within thirty floors for seven years, the realms' own pace goes up.
 
-What the class script gives for three ways the night of 2052 can end, if nobody does anything special afterwards **[C from chosen paces]**:
+What the class script gives after a defeat and after a victory in 2052, if nobody does anything special afterwards **[C from chosen paces]**:
 
 | Tying | Left alone: loose is | our place | Won in 2052: loose is | our place |
 |---|---|--:|---|--:|
@@ -592,7 +592,7 @@ So no world loses every time, nobody runs away with it, and a victory in 2052 ha
 | **By the record alone** | 141 - 12 = **129**. On paper about one careful all-in life in four stands at 141 or higher that night, one average one in sixteen, and nearly every gifted careful one | won |
 | **By both** | A crew above floor 100 that is not the best takes slip away, and each floor of a new record counts in full | won, and the usual way |
 
-**And Kanungo's way (section 6).** If every Luvorran crew is dropped in the last 35 days, nobody of theirs can stand above floor 100 on the night, and their *hands* go from 1 to 7: 131 - 9 = **122**. His own two crews stand there for us, so ours go from 4 to 2: 134 - 10 = **124**. **A swing of eight: we win by two, and it is dirty.** His plan needs the signature of a climber or an official whom the other nations trust. He asks the player first. **If the player says no, or takes no side at all, he asks Devika, she refuses, and the plan does not run.** Then the sum of the first row stands, changed by whatever the player's life has already done.
+**And Kanungo's way (section 6).** If every Luvorran crew is dropped on or after 28 June, the ban of 35 days holds until the morning of 2 August or longer, so nobody of theirs can stand above floor 100 on the night, and their *hands* go from 1 to 7: 131 - 9 = **122**. His own two crews stand there for us, so ours go from 4 to 2: 134 - 10 = **124**. **A swing of eight: we win by two, and it is dirty.** His plan needs the signature of a climber or an official whom the other nations trust. He asks the player first. **If the player says no, or takes no side at all, he asks Devika, she refuses, and the plan does not run.** Then the sum of the first row stands, changed by whatever the player's life has already done.
 
 | Life | The realms in it |
 |---|---|
@@ -610,9 +610,9 @@ All three endings can be reached, and one of them led, by a person who has never
 
 ## 6. The story in acts
 
-**The antagonist: Subimal Kanungo.** He was a bridge engineer from **Kherapar** (invented), a river town lost to a Gate in 2026. He carried his neighbours out on his back, and not all of them. He runs the Tower programme of Ananta Industries, and he is the one adult who has always told the player the truth. His plan is legal by every law of every realm and kills nobody: in the last thirty-five days before the Tying, **drop Luvorra's crews, one after another, so that the ban keeps each of them out until it is too late.** *"They lose some weeks, and then seven hard years. Kherapar lost everything. I have counted the cost to them, and I am ashamed of it, and I will do it, because the children asleep in this city are mine to count first."* A decent person can agree with him. Perhaps the player will.
+**The antagonist: Subimal Kanungo.** He was a bridge engineer from **Kherapar** (invented), a river town lost to a Gate in 2026. He carried his neighbours out on his back, and not all of them. He runs the Tower programme of Ananta Industries, and he is the one adult who has always told the player the truth. His plan is legal by every law of every realm and kills nobody: in the last five weeks before the Tying, from 28 June on and not a day sooner, **drop Luvorra's crews, one after another, so that the ban keeps each of them out until it is too late.** *"They lose some weeks, and then seven hard years. Kherapar lost everything. I have counted the cost to them, and I am ashamed of it, and I will do it, because the children asleep in this city are mine to count first."* A decent person can agree with him. Perhaps the player will.
 
-**What he knew, and what he does not say.** He measures bridges. On the night of 1 August 2045 his gauges in Cable Hall read a pull that no floor could make, and he understood before anybody else that the Tower holds a load, that the load slips, and that it had slipped before, in 2031 and 2038. He did not know that there were people on the other side. He thought of it as a cable, and in the spring of 2046 he had the slits between the stairs wedged, to take the strain off ours. **On 1 September 2046 the wall tore.** He has known since that evening that Howrah was his. He tells the player when asked the right question.
+**What he knew, and what he does not say.** He measures bridges. On the night of 1 August 2045 his gauges in Cable Hall read a pull that no floor could make, and he understood before anybody else that the Tower holds a load, that the load slips, and that it had slipped before, in 2031 and 2038. He thought of it as a cable, and in the spring of 2046 he had the slits between the stairs wedged, to take the strain off ours. Climbers had reported a voice there, a hand, a spoon. Every office on Earth filed that under "imitations of the Tower", and so did he, because if it was a person he would have had to ask first. **On 22 September 2046 the wall tore.** He has known since that evening that Howrah was his, and that he had been told. He tells the player when asked the right question.
 
 **The other pole: Ilvane Sorr** (3.10), who wants us loose until the damage is repaired. Between the two stands everyone who thinks there must be a third way and does not yet know what it is.
 
@@ -620,17 +620,17 @@ All three endings can be reached, and one of them led, by a person who has never
 |---|---|---|---|---|
 | **1. Thirteen marks** | June 2042 to June 2044, 16 to 18 | School, hall, city, friends. The knock behind the board. The Wall at 21. Kabir's climb. The Gates go quiet before the end, and nobody knows why: **the line is holding its breath for the year that is coming of age** | - | The minute on 10 June 2044. **The lamp in the hundredth window** |
 | **2. The Wall falls** | June 2044 to Aug 2046, 18 to 21 | Examination, first floors, first falls. Trials, the national crew, or your own name on the wall. University or work. Then the board moves for the first time in four years, and behind the Wall somebody counts your steps. A slit, a spoon, forty words. **1 August 2045: the worst Gate night since 2038** | **1. (27 June 2044)** Results day. Ishan lays years of birth in a row. Everyone who ever stopped at the Wall was alive before the first Gate opened. Nobody in this room was. It was never talent, it was *when you were born*. The older climbers hear it too, in the same room | Span on floor 10 with all of Kolkata below. **Deadweight, floor 21, and the band of light over the city moving up** |
-| **3. Somebody in the wall** | 1 Sept 2046 to Aug 2047, 20 to 22 | Tessim in Kolkata: a bed in somebody's back room, work at the tram depot, a bad fever, the first ripe mango in May. Fifty governments want to ask questions, and Tessim answers them, cheerfully and with drawings. The race up to floor 100 is now to take someone home. For a while it is simply wonderful | **2. (Sat 1 Sept 2046)** The knocking has a face. They are people, and one of them is lying between the rails. **3. (winter 2046)** Tessim has enough words now: fourteen worlds, thirteen rings, one night in 2052, and the loose one is ours. **The whole world knows what the race is for, five and a half years before the night.** One thing Tessim does not tell | **Span comes down into Howrah rail yard in daylight,** 14 m tall, trains still moving. Out of the same tear falls a young stranger with long shins and a pole, and fights it beside us, because on our ground no line catches them. Afterwards Tessim says the one human word they know, learnt through a wall: *"Tram?"* |
-| **4. The race** | Aug 2047 to 2051, 21 to 25 | **Four years on the Common Floors:** Hall Games, guests in Nabapara, Corrin Vey, sieges for a window with a sunrise, the first treaty, the first broken one. Adaeze's crew and yours. An average climber with a job arrives in mid-2049 | **4. (the Ring Hall)** We are not new here. We were first, our ring opened, and it tore. **5. (winter 2048)** The figures are plain now and Marro Tull does the sum aloud: the next world above us is Luvorra. That is the one thing Tessim never said. They have known it since the lamp, and lit it anyway | Breakwall, the door, the cold lamp lit again. **The Welcome** |
+| **3. Somebody in the wall** | 22 Sept 2046 to Aug 2047, 20 to 22 | Tessim in Kolkata: a bed in somebody's back room, work at the tram depot, a bad fever, the first ripe mango in May. Fifty governments want to ask questions, and Tessim answers them, cheerfully and with drawings. The race up to floor 100 is now to take someone home. For a while it is simply wonderful | **2. (Sat 22 Sept 2046)** The knocking has a face, and nobody can call it an imitation any more. They are people, as the climbers had said for a year, and one of them is lying between the rails. **3. (winter 2046)** Tessim has enough words now: fourteen worlds, thirteen rings, one night in 2052, and the loose one is ours. **The whole world knows what the race is for, five and a half years before the night.** One thing Tessim does not tell. Asked who hangs just above us, they say: "Ask me something else" | **Span comes down into Howrah rail yard in daylight,** 14 m tall, trains still moving. Out of the same tear falls a young stranger with long shins and a pole, and fights it beside us, because on our ground no line catches them. Afterwards Tessim says the one human word they know, learnt through a wall: *"Tram?"* |
+| **4. The race** | Aug 2047 to 2051, 21 to 25 | **Four years on the Common Floors:** Hall Games, guests in Nabapara, Corrin Vey, sieges for a window with a sunrise, the first treaty, the first broken one. Adaeze's crew and yours. An average climber with a job arrives in mid-2049 | **4. (the Ring Hall)** We are not new here. We were first, our ring opened, and it tore. **5. (the first talks, September 2047)** Everybody has seen the figures. Now Marro Tull reads out whose mark is whose: the next world above us, the one we have to push off its ring, is Luvorra. That is the one thing Tessim never said. They have known it since the lamp, and lit it anyway | Breakwall, the door, the cold lamp lit again. **The Welcome** |
 | **5. The Tying** | 2051 to 1 Aug 2052, 25 to 27 | The worst winter of Gates since 2045. Kanungo asks the player for one signature. Ilvane offers one duel for everything. Tessim stops coming to supper, then comes anyway | **6. (2051)** Howrah was made at home, by our side, trying to save us. **7. (spring 2052)** Anwe comes down one stair, the first time in thirty years, looks at the torn ring and goes pale: the clasp was opened from inside, by a human hand, **and the marks are those of her own hammer.** **8.** The rhyme is an instruction. *Pull your line and tie it* has a last verse, known only to children in Ennoa | **The night of 1 August 2052.** Fourteen crews in the Ring Hall, the storm through the hole, all rings ringing. Below, all of Kolkata on its roofs, holding on to one another |
 | **6. After** | 2052 onward | The life goes on. Work, love, children, old age. The higher floors, realm by realm. A Tying every seven years. The floors have no end, and neither has the question of who opened the ring | the owner's to keep | whatever the player makes |
 
 **What each life sees of it** [C for the floors, E for the hours]:
 
-| Life | At Howrah, 1 Sept 2046 | When the hall opens, by Aug 2047 | On the night, 1 Aug 2052 |
+| Life | At Howrah, 22 Sept 2046 | When the hall opens, by Aug 2047 | On the night, 1 Aug 2052 |
 |---|---|---|---|
-| All in, average | floor 60, about 93 h of play | floor 90, about 117 h | floor 134 |
-| Beside a job, average | floor 36, about 75 h | floor 59, about 93 h | floor 116 |
+| All in, average | floor 63, about 95 h of play | floor 90, about 117 h | floor 134 |
+| Beside a job, average | floor 37, about 76 h | floor 59, about 93 h | floor 116 |
 | Never climbs | about 48 h | about 53 h, a ticket eight weeks later | holds the line |
 
 The hours count every week of the rest of life at 14 minutes for two years and 7 later. Skipped weeks bring all of it closer.
@@ -647,7 +647,7 @@ The hours count every week of the rest of life at 14 minutes for two years and 7
 - **Home.** Somebody in the player's street lost somebody to a Gate. They are asked to pour tea for a guest from the realm it knocked against.
 - **Arup.** The strongest strand in the school. In 2052 he could hold the line alone for a minute. He has never wanted to. It is his to say.
 
-**Limits that hold for every scene:** nobody dies in the Tower; no gore; no fight or damage at a place of worship, grave, hospital, school or active military site; no fighting on the Maidan; crowds are never scenery for combat; dates come whether or not the player is ready; nothing ends in a game over; **no fixed fight falls on a festival.** 1 September 2046 and 10 August 2047 were moved for that reason (section 10).
+**Limits that hold for every scene:** nobody dies in the Tower; no gore; no fight or damage at a place of worship, grave, hospital, school or active military site; no fighting on the Maidan; crowds are never scenery for combat; dates come whether or not the player is ready; nothing ends in a game over; **no fixed fight falls on a festival.** 22 September 2046 and 10 August 2047 were chosen for that reason (section 10).
 
 ---
 
@@ -661,7 +661,7 @@ All three happen on the night of 1 August 2052. Each has a great fight, a way to
 | **What you do** | Bring humanity above the thirteenth place on the night | Get all fourteen to give metal from their own lines; cast a ring in a Kolkata foundry, carry it up, and set it while the storm comes through the hole | Undo our **knot**, not only the clasp, with our own hands, awake and together. Loose we swing; untied we float free (2.0) |
 | **The great fight** | Luvorra's best, with Sava and Tessim among them, one floor, one night | The Tower's whole weight at once: the ten tier bosses of our stair, **one after another, one crew of ours and one of another people at each,** while the other twelve hold the cables. Never more than thirteen fighters on the floor | Kanungo and Ilvane, on the same side at last, to stop you |
 | **Without a blow** | Keep the slip small: the whole city on the line | The treaty of fourteen, one signature at a time; the casting itself | Persuade fifty nations, live, in one night |
-| **The cost** | Luvorra goes loose for seven years. You know their names, and you know exactly what their streets will look like | **A green ring is soft until the next Tying. For seven years every world swings a little, and Gates open in all fourteen,** about a third as many as Kolkata had. Peoples who never knew one bury people because of a treaty you wrote. And every giver loses ten levels for good, though new ones can be earned | **No child after that year awakens, anywhere on Earth [?].** Those who have power keep it. The year below yours never gets its minute |
+| **The cost** | Luvorra goes loose for seven years. You know their names, and you know exactly what their streets will look like | **A green ring is soft until the next Tying. For seven years every world swings a little, and Gates open in all fourteen,** about a third as many as Kolkata had. Peoples who never knew one bury people because of a treaty you wrote. And every giver loses ten levels for good: **the highest level ever reached goes down with them,** so the quick ways of winning back a fall do not apply, and each has to be earned anew at full price | **No child after that year awakens, anywhere on Earth [?].** Those who have power keep it. Whoever is seventeen or younger that night never gets their minute, and everybody knows some of them by name |
 | **Kolkata after** | The Gates close. You can go and help Luvorra, and they may let you. Or you can never write | Fewer Gates, then none after 2059. Crews from Kolkata teach thirteen worlds what to do when a street buckles: for once we are the experienced ones | The Gates close in a season. New stars, a strange current, new coasts in the shallows |
 | **The Tower after** | Endless. The next Tying is 2059, and Luvorra is coming fast | Endless, with fourteen names on one ring. **The race goes on for the high places,** which mean steadier seasons. Nobody drifts any more | Endless. We climb as guests, on the lines of our friends |
 | **Whom it suits** | Someone who put their own first, and will look at the price | Makers, mediators, stubborn hopefuls | The curious |
@@ -750,8 +750,8 @@ One quoted search for each realm, plus the captains. **"Clear" means that search
 |--:|---|---|
 | D5a | Our world **is one of the fourteen**, not a fifteenth? | Yes. It makes us part of the family |
 | D5b | **Thirteen rings for fourteen worlds, settled every seven years,** next on 1 August 2052? | Yes. It is the engine of the race, and it comes back all through a life |
-| D5c | The human record stood still at 21 because everybody before took up the line late, and the player's year is the first whole one? | Yes. The rules explain it without this, but the story needs a reason that touches the heart |
-| D5d | Do guests from other realms walk about in Kolkata? **Tessim from 1 September 2046,** others after the hall is open? | Yes, few and rarely. It is where people will fall in love with them |
+| D5c | The human record stood still at 21 because almost everybody before took up the line late, and the player's year is the first whole one? | Yes. The rules explain it without this, but the story needs a reason that touches the heart |
+| D5d | Do guests from other realms walk about in Kolkata? **Tessim from 22 September 2046,** others after the hall is open? | Yes, few and rarely. It is where people will fall in love with them |
 | D5e | **May everybody visit the Ring Hall once it is open,** and race there at equal power, without having climbed to it? | Yes. Then your central idea reaches every player |
 | D5f | Is a defeat by a rival as dear as a defeat by a monster? | Yes, except on the white circle, where only the stake is lost |
 | D5g | Who opened our ring? Leave it open, or do you want to decide it now and keep it secret? | Leave it open, with the rules of 2.4 |
@@ -778,7 +778,7 @@ Work up to floor 99 can start without any of these answers, except two lines in 
 | **RL-4a** | The middle rig, then **Luvorra, Tessim and Sava** | Silhouette test against plain shapes; two-metre photo test | 16-24 |
 | **RL-5** | The Ring Hall and the meeting, **played from a prepared test life,** so that it does not wait for floors 11 to 99 | All three Welcomes and the street version play from start to end | 30-44 |
 | **RL-6a** | **One race on floor 102 against a Luvorran crew,** and one Hall Game | Bots of equal strength win between 45 and 55 of 100; nobody has to strike a blow at a person; five people ask who the others were | 18-26 |
-| **RL-10** | **Howrah, 1 September 2046,** and Tessim's year in Kolkata | The scene plays as fighter, helper and bystander; both cameras; no train passenger is ever a target | 26-38 |
+| **RL-10** | **Howrah, 22 September 2046,** and Tessim's year in Kolkata | The scene plays as fighter, helper and bystander; both cameras; no train passenger is ever a target | 26-38 |
 | **RL-4b** | Havrenna and Saldrenne, on the middle rig | Silhouette test with all built realms | 24-36 |
 | **RL-6b** | Sieges, circle, truce floors, open landings, with those three | As RL-6a; no rival can shut a stair | 22-34 |
 | **RL-7** | Ten more realms, with the small and the tall rig | Each as RL-4a and RL-6b | 170-250 |
@@ -788,10 +788,11 @@ Work up to floor 99 can start without any of these answers, except two lines in 
 **Checked**
 
 - `Tools/Classes/class_growth_check.py`: PASS. It now holds the record without the player, the fifth nation, the realms, the sums of section 5 and the Tyings to 2094, and fails if the night is not close, if one world always loses or if humanity runs away.
-- Weekdays by Python: 9 March 2041, 18 September and 11 December 2044, 12 March and 29 April 2045, 1 August 2045, 1 September 2046, 10 August and 5 October 2047, 1 August 2052.
-- **Festivals,** by a new-moon formula and a tabular Islamic calendar: 29 April 2045, 1 September 2046 and 10 August 2047 fall on none of the large festivals. The first choices did: 14 November 2048 is the main day of Jagaddhatri Puja, whose crowds ride the Howrah line, and 13 July 2047 lies in Ramadan. **An almanac has to confirm every date.**
+- Weekdays by Python: 9 March 2041, 18 September and 11 December 2044, 12 March and 29 April 2045, 1 August 2045, 22 September 2046, 10 August and 5 October 2047, 1 August 2052.
+- **Festivals,** by a new-moon formula and a tabular Islamic calendar: 29 April 2045, 22 September 2046 and 10 August 2047 fall on none of the large festivals. Three earlier choices did: 14 November 2048 is the main day of Jagaddhatri Puja, whose crowds ride the Howrah line; 1 September 2046 is the morning after the new moon of Bhadra (31 August, 23:54), when pilgrims come home from Tarapith through Howrah; and 13 July 2047 lies in Ramadan. **Tuesday 1 August 2045 lies in Ramadan too** (about 16 July to 14 August). It cannot move, because the Tyings keep their seven years. No scene of that night makes anything of it but people who have broken their fast and come out to help, and a Muslim reader passes it first. **An almanac has to confirm every date.**
 - The realms' floors and paces, the human record without the player, and the slip are **chosen**, then checked against the climb. They are not results.
 - `GATE_DUNGEONS.md` was read on its own branch. Its faults are quoted, not changed.
+- **GPT-6** (`gpt-6-astra`) read this version once more, read-only, and named 11 faults. All were real, and all are mended here and in the other files (`STORY_POWERS_ORDERS.md` 6.2). Nobody has read it since.
 - Likeness and tradition were checked from search summaries and general knowledge, not by reading the works or the texts.
 
 **Not checked:** no reader of any faith or nation has seen this; Bengali words and nicknames; the names marked so in 8.3; fun; cost.

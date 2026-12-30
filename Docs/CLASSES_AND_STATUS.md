@@ -538,7 +538,7 @@ In the story a level is **one more turn in the strand** that ties you to your wo
 |---|---|
 | Needed from level L to L + 1 | `150 + 46 L` |
 | Level a Tower floor is made for, `par(n)` | floors 1 to 10: `n`. Floors 11 to 20: `2n - 10`. **Floor 21 and up: `2n`**, so 42 at the Wall and 200 at floor 100 |
-| What a climber needs between two floors, `D(n)` | `150 + 46 par(n)`, once on floors 1 to 10, twice from floor 11 |
+| The yardstick of a floor's pay, `D(n)`: about what lies between this floor and the next | `150 + 46 par(n)`, once on floors 1 to 10, twice from floor 11. A round sum for setting pay, not the exact need |
 | First clear of a floor's boss, each person | 50% of `D(n)`; 40% from floor 21. A tier boss (every tenth floor) pays twice, **the Wall three times** |
 | First clear of a side way, each person | 20%, 17% or 14% of `D(n)` on floors 1 to 10, 11 to 20 and 21, where there are 3, 5 and 6 of them. **From floor 22: two, each 70%** |
 | First try on a floor no human has beaten | one scouting visit, which pays nothing (`ENDLESS_TOWER.md` 3.6) |
@@ -554,17 +554,17 @@ In the story a level is **one more turn in the strand** that ties you to your wo
 
 **Experience is paid for the floor, equally to everybody in the party who took part.** Nothing is paid for a kill. A healer who kept people standing, a mediator who ended a fight and an engineer who opened the way get the same as the one who struck last. Farming weak monsters pays nothing.
 
-| Floor | Made for level | Boss pays | Each side way | All of it together | Needed for the next floor |
-|---:|---:|---:|---:|---:|---:|
-| 1 | 1 | 98 | 39 | 215 | 196 |
-| 10 | 10 | 610 | 122 | 976 | 610 |
-| 15 | 20 | 1,070 | 363 | 2,885 | 2,140 |
-| 20 | 30 | 3,060 | 520 | 5,660 | 3,060 |
-| **21** | 42 | 4,995 | 582 | 8,487 | 4,164 |
-| 25 | 50 | 1,960 | 3,430 | 8,820 | 4,900 |
-| 30 | 60 | 4,656 | 4,074 | 12,804 | 5,820 |
-| 50 | 100 | 7,600 | 6,650 | 20,900 | 9,500 |
-| 100 | 200 | 14,960 | 13,090 | 41,140 | 18,700 |
+| Floor | Made for level | Boss pays | Each side way | All of it together | Yardstick `D(n)` | Exactly needed to the next floor's level |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 98 | 39 | 215 | 196 | 196 |
+| 10 | 10 | 610 | 122 | 976 | 610 | **1,266** |
+| 15 | 20 | 1,070 | 363 | 2,885 | 2,140 | 2,186 |
+| 20 | 30 | 3,060 | 520 | 5,660 | 3,060 | **21,396**, the Wall |
+| **21** | 42 | 4,995 | 582 | 8,487 | 4,164 | 4,210 |
+| 25 | 50 | 1,960 | 3,430 | 8,820 | 4,900 | 4,946 |
+| 30 | 60 | 4,656 | 4,074 | 12,804 | 5,820 | 5,866 |
+| 50 | 100 | 7,600 | 6,650 | 20,900 | 9,500 | 9,546 |
+| 100 | 200 | 14,960 | 13,090 | 41,140 | 18,700 | 18,746 |
 
 | Level | Needed for the next | Rating from class points at even play |
 |---:|---:|---:|
@@ -575,7 +575,7 @@ In the story a level is **one more turn in the strand** that ties you to your wo
 | 100 | 4,750 | 951 |
 | 300 | 13,950 | 2,751 |
 
-All [C]. Up to floor 20 an ordinary floor walked in full pays 1.1 to 1.35 times what the next one needs. From floor 22 on the boss and one side way pay 1.1 times, both ways 1.8 times. **So careful climbers stand level with each new boss and nobody runs far ahead for nothing.** The strength of a climber is felt behind them, not in front: five floors down, a boss that took four minutes falls in one. Only at the Wall is every climber too weak at first, by about ten levels. The class split alone moves the rating by 6% between classes at level 10 and 10% at level 100.
+All [C]. The model climbs by the exact need, level by level. Up to floor 20 an ordinary floor walked in full pays 1.1 to 1.35 times the yardstick; floor 10 pays about three quarters of the step to 11, and nothing pays for the step to the Wall. From floor 22 on the boss and one side way pay 1.1 times, both ways 1.8 times. **So careful climbers stand level with each new boss and nobody runs far ahead for nothing.** The strength of a climber is felt behind them, not in front: five floors down, a boss that took four minutes falls in one. Only at the Wall is every climber too weak at first, by about ten levels. The class split alone moves the rating by 6% between classes at level 10 and 10% at level 100.
 
 ### 4.4 Grades and stages
 

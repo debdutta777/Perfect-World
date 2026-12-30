@@ -1,6 +1,6 @@
 # Story and powers: decisions and work orders
 
-**Plan, 2026-12-29, revised 2026-12-30 after the owner's answers. Nothing here is built. Revised for the last time that evening, after two checks and a reading by GPT-6 (6.1).** One list for the five design documents. If one of them names a different order of building, **this list wins**.
+**Plan, 2026-12-29, revised 2026-12-30 after the owner's answers. Nothing here is built. Revised for the last time that evening, after two checks and two readings by GPT-6 (6.1 and 6.2).** One list for the five design documents. If one of them names a different order of building, **this list wins**.
 
 | Document | Owns |
 |---|---|
@@ -42,7 +42,7 @@ Work that does not depend on an answer goes on. The numbers are kept, so that ol
 | **D5a** | **Our world is one of the fourteen**, not a fifteenth? | Yes | **Please answer first.** The number of strips on the board (RL-1), in the first slice |
 | **D5b** | **Thirteen rings for fourteen worlds,** settled **every seven years**, next on 1 August 2052? | Yes. It is the engine of the race, and seven years bring it back six times after 2052 in one life. Fourteen was dropped: too near the exile in the Ramayana, and too rare | **Please answer second.** The rhyme (RL-1); RL-2 |
 | **D5c** | **A late line:** older climbers stopped at the Wall because they took up the line in the middle, and the player's year is the first whole one? | Yes. The rules reach the record without it, the heart does not | Recording |
-| **D5d** | **Guests in Kolkata,** the first one falling into Howrah on **1 September 2046?** | Yes, few and rare | RL-10, RL-8 |
+| **D5d** | **Guests in Kolkata,** the first one falling into Howrah on **22 September 2046?** | Yes, few and rare | RL-10, RL-8 |
 | **D5e** | **May everybody visit the Ring Hall once it is open** and race there at equal power? | Yes. Otherwise a life that never climbs meets the realms only as news | RL-5 |
 | **D5f** | A defeat by a rival costs the same as one by a monster; in a duel only the stake? | Yes | RL-6a |
 | **D5g** | Who opened our ring: leave it open? | Yes | Nothing before RL-9 |
@@ -290,9 +290,27 @@ Two more checks, one of the story and one of the rules, with 51 points. Each was
 | Several realms were close to dwarves, tinkers, traders, walking trees or Arctic peoples | Redrawn; every realm has a quarrel, an exception and an ordinary job |
 | The race was over after 2052 | Loose worlds climb fastest; on paper the last place changes hands to 2094 |
 | The antagonist knew what he could not know; an old plan ran without a trigger | He measured it on 1 August 2045; without the player's yes the plan does not run |
-| Howrah fell on Jagaddhatri Puja, the hall on Ramadan | 1 September 2046 and 10 August 2047; an almanac confirms |
+| Howrah fell on Jagaddhatri Puja, the hall on Ramadan; the next choice for Howrah on the pilgrims' way home from Tarapith | 22 September 2046 and 10 August 2047; an almanac confirms |
 | "At most 3 places in 100" in the examination | Cannot be kept. At most 6 in the middle, and it is measured |
 | The first realm would have been playable only after the third slice | RL-P, a grey race in the first |
+
+### 6.2 The last reading by GPT-6, 30 December, night
+
+`gpt-6-astra` through Codex, read-only. Eleven points, all found to be real.
+
+| Found | Now |
+|---|---|
+| Quick climbers of the loose years would carry the record for ever, so nobody else could ever lose | Most stop after ten to fifteen years. A player who never stops carries it alone, and that life is a test of RL-2 |
+| The ten levels given for the fourteenth ring could be won back by the cheap way | The highest level goes down with them |
+| A crew dropped 35 days before the night would be back that morning | Kanungo's plan starts on 28 June |
+| Climbers met people at the slit a year before "nobody knew" | They said so, and every office called it an imitation of the Tower. Kanungo too, and he knows it |
+| The board gave away what Tessim hides | That twist now comes with the first talks, September 2047 |
+| Kabir contradicted "everyone before you" | "Almost everyone"; the year 2043 is mixed |
+| The splice had two rules | One, by year of awakening |
+| "Everybody who climbs" would be above 100 in time | Average and careful climbers. Reckless ones and weak hands are not, and it says what they have instead |
+| "The year below yours" had long awakened by 2052 | Whoever is seventeen or younger that night |
+| "Needed for the next floor" was a rounded sum | Renamed, with the exact need beside it |
+| The rule for Gate alerts went below zero | A share, never more than half; only a ring stops the Gates |
 
 **Not accepted, or only in part**
 - *"One class skill for everybody in the examination"* (first review). The owner went further: full class powers. `STORY_AND_AWAKENING` 2.6a carries it out, with a limit and a proof by bots.
@@ -303,7 +321,7 @@ Two more checks, one of the story and one of the rules, with 51 points. Each was
 ## 7. What was checked, and what was not
 
 - **Run on 30 December, last version:** `python Tools/Classes/class_growth_check.py`: PASS in about half a minute. 200 lives for each kind of climber and way of life, with side ways, the Wall, scouting, bans, lost levels and dropped gear; 2,000 paper national crews against the owner's record; the race of the fourteen worlds to 2094; the sums of the night of the Tying. A check script over the documents: links, table columns, sums of hours, forbidden leftovers.
-- @@GPT@@
+- **GPT-6** (`gpt-6-astra`, Codex, read-only, medium effort): one full reading of the evening version, exit 0, 11 points, all taken in (6.2). An earlier try was cut off when the app closed. **What was changed after it, nobody has read.**
 - **Not done:** no C++ and no Unreal was built or run, nothing was drawn, nobody has played anything. No bot has played the examination: the 1.5% limit is a target with paper room, not a result.
 - **All hours, play times, frame costs and boss times are estimates or paper sums.**
 - **People are needed for:** Bengali and Hindi names and signs, craft and culture references, festival dates, legal name clearance, the age rating.

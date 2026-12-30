@@ -126,7 +126,7 @@ SCOUT = 8                                             # real minutes of a scouti
 CAMP = 16                                             # above floor 100 a visit is an expedition of about five days: sixteen two-hour blocks
 WORK_BEHIND = 20                                      # levels between the world's height and what work alone can reach
 # The world if the player never climbs: chosen, not computed (FOURTEEN_REALMS 4.2). Weeks after 21 June 2044, floor.
-RECORD = [(0, 21), (44.5, 21), (44.6, 22), (102, 56), (114.6, 66), (163.6, 100), (423.4, 134)]
+RECORD = [(0, 21), (44.5, 21), (44.6, 22), (102, 56), (117.6, 68), (163.6, 100), (423.4, 134)]
 FIFTH = [(0, 20), (62, 20), (102, 38), (159, 78), (190, 100), (423, 124)]    # floor held by five nations
 # The realms (FOURTEEN_REALMS 3.2): height in June 2042, height and slip on 1 August 2052. Chosen.
 REALMS = [("Ennoa", 402, 402, 4), ("Wennoth", 312, 316, 1), ("Thrennel", 270, 281, 2), ("Skarnoe", 248, 260, 1), ("Kelduma", 230, 245, 3), ("Saldrenne", 211, 227, 1),
@@ -573,10 +573,10 @@ def main():
         year5[mode, manner] = pct([x["marks"][260][1] for x in runs], .5)
         night, first, hall = RECORD[-1][0], RECORD[2][0], RECORD[5][0]
         high = [max([f for f, w in x["when"].items() if w <= night] or [0]) for x in runs]
-        now = [max([f for f, w in x["when"].items() if w <= 114.6] or [0]) for x in runs]
-        print(f"    first human at floor 22: {sum(x['when'].get(22, 1e9) < first for x in runs)/N:.0%} of lives, in the Ring Hall: {sum(x['when'].get(100, 1e9) < hall for x in runs)/N:.0%}, before Howrah: {sum(x['when'].get(100, 1e9) < 114.6 for x in runs)}; "
+        now = [max([f for f, w in x["when"].items() if w <= 117.6] or [0]) for x in runs]
+        print(f"    first human at floor 22: {sum(x['when'].get(22, 1e9) < first for x in runs)/N:.0%} of lives, in the Ring Hall: {sum(x['when'].get(100, 1e9) < hall for x in runs)/N:.0%}, before Howrah: {sum(x['when'].get(100, 1e9) < 117.6 for x in runs)}; "
               f"floor at Howrah {pct(now, .5)}, on the night of 1 August 2052 {pct(high, .1)}/{pct(high, .5)}/{pct(high, .9)}, record enough to win alone {sum(x >= 141 for x in high)/N:.0%}; "
-              + "real hours to Howrah " + str(round(pct([real_hours(114.6, max([m for f, m in x['minutes'].items() if x['when'][f] <= 114.6] or [0])) for x in runs], .5))) + ", to the open hall " + str(round(pct([real_hours(163.6, max([m for f, m in x['minutes'].items() if x['when'][f] <= 163.6] or [0])) for x in runs], .5))))
+              + "real hours to Howrah " + str(round(pct([real_hours(117.6, max([m for f, m in x['minutes'].items() if x['when'][f] <= 117.6] or [0])) for x in runs], .5))) + ", to the open hall " + str(round(pct([real_hours(163.6, max([m for f, m in x['minutes'].items() if x['when'][f] <= 163.6] or [0])) for x in runs], .5))))
         wait = [x["when"][21] - x["when"][20] for x in runs if 21 in x["when"]]
         print(f"    defeats in 14 years {pct([x['marks'][728][2] for x in runs],.5)}, one for every {sum(x['cleared'] for x in runs)/max(1,sum(x['falls'] for x in runs)):.2f} floors; on floors 1 to 5 {st.mean(x['early'] for x in runs):.1f}, on floor 21 {pct([x['wall'] for x in runs],.5)}; "
               f"levels lost {pct([x['lost'] for x in runs],.5)} (the ground held back {1 - sum(x['lost'] for x in runs)/max(1,sum(x['asked'] for x in runs)):.0%}); shut out {st.mean(x['marks'][728][3] for x in runs)/7/728:.0%} of 14 years; "
