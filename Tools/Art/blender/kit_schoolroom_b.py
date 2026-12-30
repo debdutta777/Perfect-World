@@ -171,20 +171,20 @@ def _(p):
 def dais(p, deep, nosing):
     x0, xr, x1, y0, y1, h = -3.60, -2.40, 3.60, -deep / 2, deep / 2, 0.15
     n = round(deep / 0.117)
+    heads = bmesh.new()                                                        # all the screw heads in one mesh
     for i in range(n):                                                         # boards along X, butt-jointed over the joists
         a, b = y0 + (deep - 0.0) * i / n, y0 + deep * (i + 1) / n
         cut = xr + (x1 - xr) * (0.36 + 0.3 * (i % 2)) if i % 3 else xr + (x1 - xr) * 0.62
         for lo, hi in ((xr, cut), (cut, x1)):
-            worn = i < 3 and nosing
-            ob = p.box((lo + 0.0008, a + 0.0012, h - 0.024), (hi - 0.0008, b - 0.0012, h - p.rng.uniform(0, 0.0012)), TEAK, bevel=0.003, segments=2, grain="x")
+            p.box((lo + 0.0008, a + 0.0012, h - 0.024), (hi - 0.0008, b - 0.0012, h - p.rng.uniform(0, 0.0012)), TEAK, bevel=0.003, segments=2, grain="x")
             for x in (lo + 0.03, hi - 0.03):
                 for y in (a + 0.028, b - 0.028):
-                    bolt(p, (x, y, h - 0.0012), (0, 0, 1), IRON, r=0.0035, h=0.0008)
-            del ob, worn
+                    bmesh.ops.create_cone(heads, cap_ends=True, segments=10, radius1=0.0035, radius2=0.0030, depth=0.0012, matrix=pwkit.Matrix.Translation((x, y, h - 0.0008)))
         ob = p.box((x0, a + 0.0012, h - 0.024), (xr - 0.001, b - 0.0012, h - 0.001), TEAK, bevel=0.002, segments=2, grain="x")
         for v in ob.data.vertices:                                             # the ramp: the boards run down to a feathered foot
             t = (v.co.x - x0) / (xr - x0)
             v.co.z = 0.004 + (v.co.z - 0.004) * t if v.co.z > h - 0.012 else max(0.0, (v.co.z) * t - 0.001 * (1 - t))
+    p._add(heads, IRON, 0.0, 1, 30, "box", None, None, 0.0)
     if nosing:
         p.box((xr, y0 - 0.018, h - 0.040), (x1, y0 + 0.004, h - 0.0005), TEAK, bevel=0.007, segments=4, grain="x")
         for i in range(5):                                                     # framed riser
@@ -514,22 +514,11 @@ def _(p):
     """An exercise book lying open: two bellied page blocks, ruled, half written, with a pen in the fold."""
     for s in (-1, 1):
         surf = lambda u, v, s=s, k=0.0: (s * (0.002 + 0.163 * u), -0.118 + 0.236 * v, 0.0022 + (0.0085 if s < 0 else 0.0060) * (1 - (1 - u) ** 3 * 0.75) * (1 - 0.55 * u) * 1.7 + k + 0.0012 * u * u * math.sin(v * 5 + s))
-        p.sheet(surf, 16, 6, "school_paper", (0.163, 0.236), thickness=0.0008)
+        ob = p.sheet(surf, 14, 6, "schoolroom_print", (0.163, 0.236), thickness=0.0008)
+        for loop in ob.data.uv_layers.active.data:                             # the pages are printed side by side in the atlas; the left one reads from the edge to the fold
+            loop.uv = (1.10 + 0.163 - loop.uv[0] if s < 0 else 1.32 + loop.uv[0], 1.5 + loop.uv[1])
         p.sheet(lambda u, v, s=s: (s * (0.002 + 0.161 * u), -0.117 + 0.234 * v, 0.0022 + 0.55 * (surf(u, v)[2] - 0.0022)), 10, 3, "school_paper", (0.161, 0.234), thickness=0.0010)
         p.box((min(0, s * 0.168), -0.120, 0.0), (max(0, s * 0.168), 0.120, 0.0020), "schoolroom_cover_brown", bevel=0.0006, segments=1)
-        rows, ink = [], []
-        for i in range(17):
-            v = 0.90 - 0.052 * i
-            rows.append([(q[0], q[1], q[2] + 0.0006) for q in (surf(0.06 + 0.88 * k / 6, v) for k in range(7))])
-            if s < 0 or i < 8:
-                u = 0.10
-                while u < 0.86 and p.rng.random() < 0.96:
-                    b = min(0.92, u + p.rng.uniform(0.05, 0.16))
-                    n = 7
-                    ink.append([(q[0], q[1] + 0.0016 * (-1) ** k, q[2] + 0.0008) for k, q in enumerate(surf(u + (b - u) * k / n, v + 0.014) for k in range(n + 1))])
-                    u = b + 0.03
-        strands(p, rows, 0.00022, "schoolroom_crayon_blue", sides=3)
-        strands(p, ink, 0.00042, "school_print", sides=3)
     p.cylinder((0.012, -0.075, 0.0125), (0.034, 0.062, 0.0165), 0.0038, "schoolroom_crayon_blue", sides=12, bevel=0.001)
     p.cylinder((0.012, -0.075, 0.0125), (0.0098, -0.089, 0.0122), 0.0030, STEEL, radius_top=0.0006, sides=10, bevel=0.0)
 

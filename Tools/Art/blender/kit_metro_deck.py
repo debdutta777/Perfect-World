@@ -76,7 +76,7 @@ def coach(front):
     d["bogies"] = [r3((s * car.BOGIE_X, 0, 0)) for s in (-1, 1)]
     if front:
         d["floors"].append(dict(name="cab", z=F, polygon=[r3(q) for q in ((8.09, -1.20), (8.70, -1.20), (8.70, 1.20), (8.09, 1.20))]))
-        d["blockers"] += [box("bulkhead", 8.03, 8.07, a, b, F, 3.2) for a, b in ((-IN, -0.33), (0.33, IN))] + [box("cab_door", 8.03, 8.07, -0.33, 0.33, F, 3.0), box("driver_seat", 8.12, 8.68, -1.00, -0.48, F, 2.25), box("breakers", 8.07, 8.11, -1.21, -0.45, F, 2.9), box("extinguisher", 8.07, 8.23, 1.02, 1.18, F, 1.9)]
+        d["blockers"] += [box("bulkhead", 8.03, 8.07, a, b, F, 3.2) for a, b in ((-IN, -0.33), (0.33, IN))] + [box("cab_door", 8.03, 8.07, -0.33, 0.33, F, 3.0), box("driver_seat", 8.12, 8.68, -1.00, -0.48, F, 2.25), box("breakers", 8.07, 8.14, -1.21, -0.45, F, 2.9), box("extinguisher", 8.07, 8.23, 1.02, 1.18, F, 1.9)]
         d["seats"].append(dict(at=r3((8.42, -0.74, F + 0.445)), feet=r3((8.80, -0.74, F)), facing_deg=0, driver=True))
         for s in (-1, 1):
             d["lamps"] += [dict(name="head", at=r3((9.62, s * y, 1.75)), slot="metro_lamp_head", facing_deg=0) for y in (0.70, 0.85)] + [dict(name="tail", at=r3((9.60, s * 1.08, 1.75)), slot="metro_lamp_tail", facing_deg=0)]
@@ -145,6 +145,9 @@ def check(folder, deck):
                     n += 1
                     a = tree.ray_cast(Vector((x, y, f["z"] + 0.03)), down, 0.2)[0]
                     e = 9.0 if a is None else a.z - f["z"]
+                    if e < -0.012:      # down a 2 mm joint between two slabs: a foot rests on the edges, so look just beside it
+                        q = [tree.ray_cast(Vector((x + u, y + v, f["z"] + 0.03)), down, 0.2)[0] for u, v in ((0.008, 0.008), (-0.008, -0.008))]
+                        e = max([e] + [w.z - f["z"] for w in q if w is not None], key=lambda w: -abs(w))
                     worst = max(worst, abs(e)) if e < 9 else worst
                     if abs(e) > 0.012:
                         off.append((round(x, 2), round(y, 2), f["name"], round(e, 3)))

@@ -37,9 +37,12 @@ def _(p):
         X = np.linspace(-w, w, 25)
         hollow = 0.0035 * (np.exp(-((X - 0.55) / 0.30) ** 2) + np.exp(-((X + 0.55) / 0.30) ** 2)) * K.rng.uniform(0.6, 1.2)
         prof = [(-0.020, -0.034), (-0.020, -0.010), (-0.0165, -0.003), (-0.009, 0.0), (0.06, 0.0), (deep - 0.022, 0.0), (deep - 0.022, -0.034)]
+        if i == STEPS - 1:      # only the nosing: the floor above, or the landing, is the last tread
+            prof, hollow = prof[:4] + [(-0.0008, 0.0), (-0.0008, -0.034)], hollow * 0
         rings = [[(x, y + a, z + b - (h if b > -0.02 and a < 0.05 else h * 0.5 if b > -0.02 and a < 0.1 else 0)) for a, b in prof] for x, h in zip(X, hollow)]
         K.loft(rings, GRANITE, caps=True)
-        K.bx((-w, y, z - RISER - 0.001), (w, y + 0.02, z - 0.033), GRANITE, 0)
+        last = 0.004 * (i == STEPS - 1)      # it stands in front of the edge of the floor above
+        K.bx((-w, y - last, z - RISER - 0.001), (w, y + 0.02 - 5 * last, z - 0.033), GRANITE, 0)
         K.many([((-w + 0.03, y + 0.022 + 0.020 * j, z - 0.002), (w - 0.03, y + 0.032 + 0.020 * j, z + 0.0014)) for j in range(3)], TACTILE if i in (0, STEPS - 1) else MASK, 0.0008)
     # soffit slab; its top runs under the back edges of the treads, whose undersides lie at y / 2 - 0.034
     K.prism(np.array([(0.0, -0.001), (0.36, -0.001), (run + 0.30, 2.80), (run + 0.30, 2.962), (run + 0.012, 2.962), (run + 0.012, 2.812), (0.080, 0.0)]), "x", -w - 0.0, w + 0.0, CONCRETE, c=0)
@@ -62,12 +65,16 @@ def _(p):
                     q[:, 0] = face + sg * (0.0035 + K.rng.uniform(0, 0.0006))
                     r = q.copy(); r[:, 0] = face - sg * 0.002
                     K.loft([r, q * 1.0], GLAZE[4] if j == 4 else GLAZE[0], caps=True)
+        for face, sg in ((x0, -s), (x1, s)):      # one upright row between the end plate and the first sloping tiles
+            zz = [0.005, 0.165] + [0.165 + 0.178 * j for j in range(1, 6)]
+            for j in range(6):
+                K.bx((face - sg * 0.002, -0.1035, zz[j] + 0.0012), (face + sg * 0.0038, -0.0012, zz[j + 1] - 0.0012), GLAZE[4] if j == 5 else GLAZE[0], 0.001)
         cap = np.array([(-0.135, lift + 0.15), (0.0, lift + 0.15), (run, 3.0 + lift), (run + 0.30, 3.0 + lift)])
         K.sweep([(s * (w + 0.07), a, b + 0.018) for a, b in cap], fillet([(-0.086, -0.018), (0.086, -0.018), (0.086, 0.018), (-0.086, 0.018)], 0.008, 2), GRANITE)
         K.bx((min(x0, x1) - 0.004, -0.124, 0.0), (max(x0, x1) + 0.004, -0.105, lift + 0.15), STEEL, 0.003)
         for h, r in ((0.70, 0.021), (0.46, 0.019)):
             x = s * (w - 0.062)
-            K.tube([(x, -0.20, h - 0.02), (x, -0.14, h + 0.02), (x, 0.0, h + 0.15), (x, run, h + 3.0), (x, run + 0.14, h + 3.03), (x, run + 0.27, h + 3.03)], r, STEEL, 12)
+            K.tube([(x, -0.25, h + 0.03), (x, -0.17, h + 0.03), (x, 0.0, h + 0.15), (x, run, h + 3.0), (x, run + 0.14, h + 3.03), (x, run + 0.27, h + 3.03)], r, STEEL, 12)
             for k in range(6):
                 y = 0.2 + (run - 0.4) * k / 5
                 rail_bracket(K, (s * w, y, h + 0.15 + y * RISER / GOING - 0.045), s)
@@ -78,14 +85,17 @@ def _(p):
 def _(p):
     K = Kit(p)
     slabs(K, -1.2, 1.2, 0.0, 1.5, 4, 3, 0.0, GRANITE)
-    K.bx((-1.34, 0.0, -0.20), (1.34, 1.5, -0.028), CONCRETE, 0.004)
+    K.bx((-1.337, 0.006, -0.196), (1.337, 1.497, -0.028), CONCRETE, 0.004)
     for s in (-1, 1):
-        K.bx((s * 1.204, 0, -0.03), (s * 1.336, 1.5, 0.92), "metro_grout", 0)
+        # the parapet of the flight below reaches 30 cm in, and that of the flight above starts 12 cm before the end
+        K.bx((s * 1.2045, 0.302, -0.03), (s * 1.3355, 1.386, 0.92), "metro_grout", 0)
         for face, sg in ((1.2, -1), (1.34, 1)):
-            K.many([((s * (face - sg * 0.002), 0.30 * k + 0.0012, 0.005 + 0.183 * j + 0.0012), (s * (face + sg * 0.004), 0.30 * (k + 1) - 0.0012, 0.005 + 0.183 * (j + 1) - 0.0012)) for k in range(5) for j in range(5)], GLAZE[0], 0.0012)
-        K.prism(rrect(s * 1.27 - 0.086, s * 1.27 + 0.086, 0.92, 0.956, 0.008, 2), "y", 0.0, 1.5, GRANITE, c=0.002)
+            K.many([((s * (face - sg * 0.002), 0.275 * k + 0.0012, 0.005 + 0.183 * j + 0.0012), (s * (face + sg * 0.004), 0.275 * (k + 1) - 0.0012, 0.005 + 0.183 * (j + 1) - 0.0012)) for k in range(5) for j in range(5)], GLAZE[0], 0.0012)
+        K.prism(rrect(s * 1.27 - 0.086, s * 1.27 + 0.086, 0.92, 0.956, 0.008, 2), "y", 0.301, 1.376, GRANITE, c=0.002)
         for h, r in ((0.70, 0.021), (0.46, 0.019)):
-            K.cyl((s * 1.138, 0.0, h + 0.03), (s * 1.138, 1.5, h + 0.03), r, STEEL, 12)
+            K.cyl((s * 1.138, 0.268, h + 0.03), (s * 1.138, 1.252, h + 0.03), r, STEEL, 12)      # butts against the rails of both flights
+            for y in (0.27, 1.25):
+                K.cyl((s * 1.138, y - 0.022, h + 0.03), (s * 1.138, y + 0.022, h + 0.03), r + 0.0018, STEEL, 12)
             rail_bracket(K, (s * 1.2, 0.75, h - 0.015), s)
     finish(K)
 
@@ -126,14 +136,14 @@ def escalator(K, G):
     # steps: cast treads with cleats, curved cleated risers; level ones lie flush near the combs
     ribs = np.linspace(-w + 0.012, w - 0.012, 56)
     pattern = K.mark()
-    K.bx((-w + 0.004, 0.004, -0.030), (w - 0.004, STEP_D + 0.056, -0.0105), UNDER, 0)
-    K.many([((x - 0.0032, 0.004, -0.012), (x + 0.0032, STEP_D - 0.003, 0.0)) for x in ribs], "metro_step", 0)
+    K.many([((-w + 0.004, 0.009, -0.030), (w - 0.004, STEP_D - 0.002, -0.0105)), ((-w + 0.005, STEP_D - 0.003, -0.032), (w - 0.005, STEP_D + 0.056, -0.0135))], UNDER, 0)
+    K.many([((x - 0.0026, 0.0045, -0.012), (x + 0.0026, STEP_D - 0.003, 0.0)) for x in ribs], "metro_step", 0)
     riser = [(0.010, -0.012), (0.016, -0.07), (0.030, -0.15), (0.052, -0.247), (0.062, -0.247), (0.040, -0.15), (0.026, -0.07), (0.022, -0.012)]
     K.prism(np.array(riser), "x", -w + 0.004, w - 0.004, UNDER, c=0)
     for x in ribs[::2]:
-        K.many([((x - 0.0035, 0.004, -0.075), (x + 0.0035, 0.018, -0.006)), ((x - 0.0035, 0.012, -0.150), (x + 0.0035, 0.032, -0.074)), ((x - 0.0035, 0.028, -0.232), (x + 0.0035, 0.050, -0.149))], "metro_step", 0)
-    K.many([((s * (w - 0.004), 0.004, -0.010), (s * (w - 0.034), STEP_D - 0.003, 0.0012)) for s in (-1, 1)], TACTILE, 0.001)
-    K.bx((-w + 0.004, 0.0035, -0.010), (w - 0.004, 0.030, 0.0012), TACTILE, 0.001)
+        K.many([((x - 0.0035, 0.0055, -0.075), (x + 0.0035, 0.018, -0.006)), ((x - 0.0035, 0.012, -0.150), (x + 0.0035, 0.032, -0.074)), ((x - 0.0035, 0.028, -0.232), (x + 0.0035, 0.050, -0.149))], "metro_step", 0)
+    K.many([((s * (w - 0.004), 0.004, -0.010), (s * (w - 0.034), STEP_D - 0.004, 0.0009)) for s in (-1, 1)], TACTILE, 0.001)
+    K.bx((-w + 0.0035, 0.0032, -0.010), (w - 0.0035, 0.030, 0.0016), TACTILE, 0.001)
     moves = []
     y = 1.0
     while y < ESC_LEN - 1.0 - 0.05:
@@ -189,12 +199,12 @@ def escalator(K, G):
         q = [(inn, c[1] + r - 0.028)] + q + [(q[-1][0], z0 + 0.31), (inn, z0 + 0.31)]
         q = np.array(q)
         G.prism(q, "x", xg - 0.005, xg + 0.005, GLASS, c=0.0012)
-        K.prism(fillet([(y0 + sg * 0.42, z0 + 0.32), (y0 + sg * 0.42, z0 - 0.0), (y0 - sg * 0.45, z0 - 0.0), (y0 - sg * 0.45, z0 + 0.32)], 0.05, 4), "x", w + 0.004, w + 0.262, STEEL, c=0.004)
-        K.lathe([(0, 0.016), (0.020, 0.014), (0.026, 0.004), (0.036, 0.004), (0.036, 0.0), (0, 0.0)], BRICK, (w + 0.004, y0 + sg * 0.30, z0 + 0.20), (-1, 0, 0), 18)
+        K.prism(fillet([(y0 + sg * 0.42, z0 + 0.32), (y0 + sg * 0.42, z0 - 0.0), (y0 - sg * 0.45, z0 - 0.0), (y0 - sg * 0.45, z0 + 0.32)], 0.05, 4), "x", w + 0.0012, w + 0.262, STEEL, c=0.004)
+        K.lathe([(0, 0.016), (0.020, 0.014), (0.026, 0.004), (0.036, 0.004), (0.036, 0.0), (0, 0.0)], BRICK, (w + 0.0012, y0 + sg * 0.30, z0 + 0.20), (-1, 0, 0), 18)
     K.again(m, FLIP_X)
     G.again(0, FLIP_X)
     for y0, z0 in ((0.0, 0.0), (ESC_LEN, RISE)):     # end plates of the truss, inside the pit
-        K.bx((-w - 0.256, y0 - 0.006, z0 - 0.52), (w + 0.256, y0 + 0.006, z0 - 0.004), UNDER, 0.002)
+        K.bx((-w - 0.255, y0 - 0.006, z0 - 0.516), (w + 0.255, y0 + 0.006, z0 - 0.004), UNDER, 0.002)
     # closed underside
     K.grid(np.stack([up3(_track(-0.52), -w - 0.258), up3(_track(-0.52), w + 0.258)]), "metro_cladding", (0, 0.3, -1.0))
     # it is seen by everyone who walks beneath: sheets with cover strips across the joints and along the middle

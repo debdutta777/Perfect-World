@@ -307,11 +307,9 @@ def floor(K, x0, x1):
 
 def wear(K, x1):
     """Feet at the doors and along the aisle, shoes against the casing under the benches, hands on the walls beside the doors."""
-    k = 0
     for d in DOORS:
-        for _ in range(5):
-            k += 1
-            K.film((d + K.rng.normal(0, 0.22), np.clip(K.rng.normal(0, 0.40), -0.62, 0.62), FLOOR_Z + 0.0004 + 0.00006 * k), (1, 0, 0), (0, 1, 0), 0.20 + 0.25 * K.rng.random(), 0.14 + 0.16 * K.rng.random(), SCUFF, 22, 0.42)
+        for k in range(5):      # each patch lies clearly above the one before it, or they would flicker
+            K.film((d + K.rng.normal(0, 0.22), np.clip(K.rng.normal(0, 0.40), -0.62, 0.62), FLOOR_Z + 0.0005 + 0.0004 * k), (1, 0, 0), (0, 1, 0), 0.20 + 0.25 * K.rng.random(), 0.14 + 0.16 * K.rng.random(), SCUFF, 22, 0.42)
         for s in (-1, 1):
             for _ in range(7):
                 z = K.rng.random() * 0.18 + 1.18

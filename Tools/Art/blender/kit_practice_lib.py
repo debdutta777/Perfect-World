@@ -166,9 +166,11 @@ def slate(p, pts, thick, m=None, bite=0.010, flakes=2, step=0.016, mats=(SLATE, 
                 z += t
     if thick > 0.029:
         knock(bm, layer, pts, thick, size)
+        bmesh.ops.dissolve_degenerate(bm, dist=0.0005, edges=bm.edges)           # hair-short edges left by a cut would hold the whole bevel at nothing
     sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.link_faces[0].material_index != e.link_faces[1].material_index]
     if bevel:
         bmesh.ops.bevel(bm, geom=sharp, offset=min(bevel, thick * 0.09), segments=1, affect="EDGES", clamp_overlap=True, material=1)
+        bmesh.ops.dissolve_degenerate(bm, dist=2e-5, edges=bm.edges)
     if m is not None:
         bm.transform(m)
         if m.determinant() < 0:
@@ -272,6 +274,29 @@ def bamboo(p, a, b, r, mat=BAMBOO, nodes=None, bend=0.0, sides=20, taper=0.94):
     ob = bamboo_raw(p, 0.0, L, r, nodes, mat, bend, sides, taper)
     ob.data.transform(frame(a, b - a))
     return ob
+
+
+def coil(p, z0, z1, r, cord, mat=ROPE, seg=12):
+    """Cord wound tight round a grip. Only the outer half of the cord is round, since its inner side is never seen: half the triangles of wind()."""
+    pitch = cord * 2.02
+    turns = (z1 - z0) / pitch
+    n, bm, rows, ph = max(6, round(turns * seg)), bmesh.new(), [], p.rng.random() * 9
+    layer = bm.loops.layers.uv.new("UVMap")
+    for i in range(n + 1):
+        t = i / n
+        a = math.tau * turns * t
+        z = z0 + cord + (z1 - z0 - 2 * cord) * t + pitch * 0.05 * math.sin(a * 0.17 + ph)
+        k = r + 0.12 * cord * math.sin(a * 0.31 + ph)
+        rows.append([bm.verts.new(((k + dr * cord) * math.cos(a), (k + dr * cord) * math.sin(a), z + dz * cord)) for dr, dz in ((-0.3, -0.96), (0.95, -0.52), (0.95, 0.52), (-0.3, 0.96))])
+    step = (r + cord) * math.tau * turns / n
+    for i in range(n):
+        for j in range(4):
+            q = (j + 1) % 4
+            f = bm.faces.new((rows[i][j], rows[i + 1][j], rows[i + 1][q], rows[i][q]))
+            for loop, uv in zip(f.loops, ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i))):
+                loop[layer].uv = (uv[0] * cord * 1.2, uv[1] * step)
+    bm.faces.new(rows[0]), bm.faces.new(rows[-1][::-1])
+    return p._add(bm, mat, 0, 1, 66, None, None, None, 0.0)
 
 
 def lash(p, a, b, r, mat=ROPE, cord=0.0032):

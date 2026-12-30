@@ -3,14 +3,14 @@ import math
 
 from mathutils import Matrix, Vector
 
-from kit_practice_lib import (BAMBOO, BRASS, CANVAS, IRON, LEATHER, POLISH, ROPE, RUST, X, Y, Z, at, bamboo, bar, bolts, clean, hoop, knot, lash, pipe, place, strands, turn, wind)
+from kit_practice_lib import (BAMBOO, BRASS, CANVAS, IRON, LEATHER, POLISH, ROPE, RUST, X, Y, Z, at, bamboo, bar, bolts, clean, coil, hoop, knot, lash, pipe, place, strands, turn)
 from kit_tower_lib import dial_marks, loft
 from pwkit import piece
 
 RED = "practice_canvas_red"
 
 
-def pad(p, z0, z1, r, n=72):
+def pad(p, z0, z1, r, n=56):
     """Kapok under canvas: four sewn panels, gathered under the cord, round at the end and a little lumpy from use."""
     keys = [(0.0, 0.62), (0.05, 0.70), (0.10, 0.74), (0.14, 0.70), (0.20, 0.90), (0.32, 1.0), (0.55, 1.02), (0.74, 0.985)]
     keys += [(1 - 0.26 * (1 - math.sin(a)), 0.985 * math.cos(a)) for a in [math.radians(12 * i) for i in range(1, 8)]]
@@ -31,7 +31,7 @@ def pad(p, z0, z1, r, n=72):
 @piece("kit.practice.padded_bamboo", size="180 long, 3.6 across, pads 11 across", pivot="between the hands; points to +Z", grip_radius_cm=1.75, hands_cm=[[0, 0, -28], [0, 0, 28]], tip_cm=[0, 0, 90])
 def _(p):
     """A two-handed pole. Kapok under canvas at both ends, a longer pad on the striking end, cord where the hands go."""
-    bamboo(p, (0, 0, -0.80), (0, 0, 0.80), 0.0178, nodes=[0.17, 0.42, 0.66, 0.90, 1.14, 1.38], bend=0.004, sides=28)
+    bamboo(p, (0, 0, -0.80), (0, 0, 0.80), 0.0178, nodes=[0.17, 0.42, 0.66, 0.90, 1.14, 1.38], bend=0.004, sides=20)
     for s, long, r in ((1, 0.34, 0.056), (-1, 0.20, 0.048)):
         n = len(p.objects)
         pad(p, 0.90 - long, 0.90, r)
@@ -45,16 +45,16 @@ def _(p):
                 a = math.tau * i / 26
                 q = lambda b, dz: (r * 1.052 * math.cos(b), r * 1.052 * math.sin(b), z + dz)
                 st.append([q(a, -0.003), q(a + 0.10, 0.003)])
-            strands(p, st, 0.0011, ROPE, sides=5)
+            strands(p, st, 0.0011, ROPE, sides=3)
         for z in (0.90 - long * 0.93, 0.90 - long * 0.86):
-            wind(p, z - 0.009, z + 0.009, r * 0.735, 0.0046, 0.0022, ROPE, sides=6)
+            coil(p, z - 0.009, z + 0.009, r * 0.735, 0.0022, seg=24)
         knot(p, (r * 0.80, 0, 0.90 - long * 0.895), 0.0085, ROPE, axis=(1, 0, 0))
         if s < 0:
             place(p, n, Matrix.Rotation(math.pi, 4, "X"))
     for c in (-0.28, 0.28):
-        wind(p, c - 0.085, c + 0.085, 0.0178, 0.0046, 0.0023, ROPE, sides=6)
+        coil(p, c - 0.085, c + 0.085, 0.0178, 0.0029, seg=14)
         for e in (-0.092, 0.092):
-            wind(p, c + e - 0.006, c + e + 0.006, 0.0178, 0.0032, 0.0016, RED, sides=6)
+            coil(p, c + e - 0.006, c + e + 0.006, 0.0178, 0.0016, RED, seg=14)
 
 
 # ------------------------------------------------------------ lens lamp

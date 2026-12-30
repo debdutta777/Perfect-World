@@ -125,7 +125,7 @@ def runner_run(t):
 
 def runner_charge(t):
     """Head down, comb up, blades spread: it cannot turn now."""
-    pose, g = runner_gait(t, 0.36, 0.30, 0.86, 0.046, 17, 1.0, 0.03, 0.45)
+    pose, g = runner_gait(t, 0.36, 0.30, 0.86, 0.046, 12, 1.0, 0.03, 0.45)
     for s, k in (("l", -1), ("r", 1)):
         a, b = pose[f"shoulder_{s}"], pose[f"blade_{s}"]
         pose[f"shoulder_{s}"] = (a[0] - 6, k * 45, 0)
@@ -269,10 +269,10 @@ def ram_strike_arm(pose, lift, back, bend):
 def ram_tell(t):
     """1.20 s. The left fist steps across, the whole upper body winds to its right and the right fist goes up and back. Chalk runs from the joints."""
     k = track(t, [(0.10, 0.0), (0.85, 1.0), (0.95, 0.97), (1.20, 1.05)])
-    pose = {"pelvis@": (-0.040 * k, 0.040 * k, -0.030 - 0.040 * k), "waist": (-4 * k, 5 * k, 0)}
+    pose = {"pelvis@": (-0.040 * k, 0.040 * k, -0.030 - 0.040 * k), "waist": (-4 * k, -7 * k, 0)}
     ram_twist(pose, -66 * k)
     pose["head"] = (4 + 10 * k + 0.8 * shake(t, 9), 0, 24 * k)                    # turned back towards the target as far as the shoulder lets it
-    step = track(t, [(0.05, (0.0, 0.0, 0.0)), (0.22, (-0.22, -0.17, 0.14)), (0.42, (-0.40, -0.34, 0.0))])
+    step = track(t, [(0.05, (0.0, 0.0, 0.0)), (0.22, (-0.12, -0.17, 0.10)), (0.42, (-0.40, -0.34, 0.0))])
     a, b = CHAIN["arm_r"][:2]
     g = ram_plant(pose, {"arm_l": step}, skip=("arm_r",) if t > 0.12 else ())
     if t > 0.12:
@@ -290,9 +290,9 @@ def ram_tell(t):
 def ram_swing(t):
     """0.46 s. The fist sweeps from its right to its left at the height of a person's chest; 0.10 to 0.30 s can hit. Guard it."""
     y = track(t, [(0.0, -69.0), (0.06, -72.0), (0.30, 62.0), (0.46, 74.0)])
-    pose = {"pelvis@": (track(t, [(0, -0.042), (0.30, 0.050)]), 0.040 - 0.10 * ease(t / 0.3), -0.072 - 0.02 * math.sin(math.pi * t / 0.46)), "waist": (track(t, [(0, -4.0), (0.22, 7.0), (0.46, 5.0)]), track(t, [(0, 5.0), (0.3, -6.0)]), 0)}
+    pose = {"pelvis@": (track(t, [(0, -0.042), (0.30, 0.050)]), 0.040 - 0.10 * ease(t / 0.3), -0.072 - 0.02 * math.sin(math.pi * t / 0.46)), "waist": (track(t, [(0, -4.0), (0.22, 7.0), (0.46, 5.0)]), track(t, [(0, -7.0), (0.3, 3.0)]), 0)}
     ram_twist(pose, y)
-    pose["head"] = (track(t, [(0, 14.0), (0.2, 2.0), (0.46, 12)]), 0, track(t, [(0, 25.2), (0.30, -22), (0.46, -25)]))
+    pose["head"] = (track(t, [(0, 14.0), (0.2, 2.0), (0.46, 12)]), 0, track(t, [(0, 25.2), (0.14, -20), (0.46, -25)]))
     ram_strike_arm(pose, track(t, [(0, 78.0), (0.12, 72.0), (0.30, 58.0), (0.46, 46.0)]), track(t, [(0, 28.0), (0.12, 34.0), (0.24, -34.0), (0.46, -46.0)]), track(t, [(0, -61.0), (0.14, -40.0), (0.24, -8.0), (0.46, -22.0)]))
     m, b = dict(pose), ease((t - 0.03) / 0.20)                                    # the left fist leaves the floor where the tell put it
     ram_plant(m, {"arm_l": (-0.40, -0.34, 0.30 * ease(t / 0.14))}, skip=("arm_r", "leg_l", "leg_r"))
@@ -304,9 +304,9 @@ def ram_swing(t):
 def ram_recover(t):
     """1.10 s. Carried round by its own weight, it stands with its side open, then drags the arm back."""
     k = track(t, [(0.0, 1.0), (0.34, 1.06), (1.05, 0.0)])
-    pose = {"pelvis@": (0.050 * k, -0.060 * k, -0.030 - 0.042 * k), "waist": (5 * k, -6 * k, 0)}
+    pose = {"pelvis@": (0.050 * k, -0.060 * k, -0.030 - 0.042 * k), "waist": (5 * k, 3 * k, 0)}
     ram_twist(pose, 74 * k)
-    pose["head"] = (4 + 8 * k, 0, -25 * k)
+    pose["head"] = (4 + 8 * k, 0, -25 * min(1, 1.6 * k))
     e = track(t, [(0.26, 0.0), (0.72, 1.0)])
     m, high = dict(pose), track(t, [(0.66, 0.34), (1.05, 0.0)])                   # both fists come round above the floor and are set down last
     g = ram_plant(m, {"arm_l": (0, 0, high), "arm_r": (0, 0, high)})
@@ -326,7 +326,7 @@ def ram_recover(t):
 def ram_stagger(t):
     """0.80 s when a guard throws the swing back, or a heavy blow lands."""
     k = track(t, [(0, 0.0), (0.12, 1.0), (0.40, 0.55), (0.80, 0.0)])
-    pose = {"pelvis@": (0, 0.060 * k, -0.030 - 0.050 * k), "pelvis": (-3 * k, 0, 0), "waist": (-12 * k, 7 * k, -14 * k)}
+    pose = {"pelvis@": (0, 0.060 * k, -0.030 - 0.050 * k), "pelvis": (-3 * k, 0, 0), "waist": (-12 * k, 2 * k, -14 * k)}
     pose["head"] = (4 + 3 * shake(t, 6, 5), 0, 0)
     lift = lambda a, b: track(t, [(0, 0.0), (a, 1.0), (b, 0.0)])
     return pose, ram_plant(pose, {"arm_r": tuple(c * lift(0.14, 0.46) for c in (-0.06, 0.05, 0.24)), "arm_l": tuple(c * lift(0.18, 0.52) for c in (0.05, 0.04, 0.16))})

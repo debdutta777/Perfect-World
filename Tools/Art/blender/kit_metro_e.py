@@ -59,14 +59,14 @@ def head(name, half, use):
             a, b = sorted((s * half, s * 4.0))
             K.bx((-0.05, a, 0), (0.012, b, 0.15), GRANITE, 0.004)
             tiles(K, a, b, 0.15, 3.40, place, 1.15)
-            K.bx((-0.16, a, -0.24), (-0.07, b, 3.40), CONCRETE, 0)
+            K.bx((-0.158, a + 0.003, -0.236), (-0.072, b - 0.003, 3.397), CONCRETE, 0)
             # the back of it, seen from the stairs, and the steel edge round the opening
             tiles(K, *sorted((s * half, s * (HALF + 0.05))), 0.0, 3.40, lambda u, w, z: (-0.215 - w + 0.05, u, z), 1.15)
             K.bx((-0.225, s * (half - 0.006), 0.0), (0.018, s * (half + 0.045), 2.56), STEEL, 0.003)
         K.bx((-0.225, -half - 0.045, 2.55), (0.018, half + 0.045, 2.60), STEEL, 0.003)
         tiles(K, -half, half, 2.60, 3.40, place)
         tiles(K, -half, half, 2.60, 3.40, lambda u, w, z: (-0.215 - w + 0.05, u, z))
-        K.bx((-0.16, -half, 2.60), (-0.07, half, 3.40), CONCRETE, 0)
+        K.bx((-0.158, -half - 0.003, 2.603), (-0.072, half + 0.003, 3.397), CONCRETE, 0)
         K.prism(rrect(-half + 0.10, half - 0.10, 2.80, 3.16, 0.012, 3), "x", -0.002, 0.045, MASK, c=0.004)
         K.bx((0.044, -half + 0.13, 2.83), (0.0475, half - 0.13, 3.13), "metro_sign_lit", 0.001)
         K.bx((-0.229, -HALF - 0.04, 3.305), (-0.160, HALF + 0.04, 3.47), STEEL, 0.004)      # cornice over the ends of the hall lamp and planks

@@ -10,7 +10,7 @@ and dusters really touch. v runs up the picture and all numbers are metres.
   schoolroom_wall_c, practice_slate_c, practice_slate_edge_b, practice_drum_b, schoolroom_floor_b  the same places again; these are the ones the surface tables use
   schoolroom_print  tile 2.0  printed wall charts and pupils' drawings, places in its own note
   schoolroom_floor  tile 4.0  four panels of 2 x 2: plain, stained, chalk dust, walked on
-  practice_slate, practice_slate_edge, practice_chalk  ordinary tiles
+  practice_slate, practice_slate_edge, practice_chalk, practice_iron, practice_brass  ordinary tiles
   practice_drum     tile 4.4  v 0..1.8 the drum's skin (u once round), v 1.9..3.3 the two end discs at u 0..1.4 and 1.5..2.9
 
   python pw_schoolroom.py --out <dir> [--scans <dir>] [--only name,name] [--preview sheet.png]
@@ -748,6 +748,48 @@ def schoolroom_wall_c(k: Kit):
     return finish(k, colour, 0.0, h, np.clip(out["rough"] + 0.34 * first - 0.10 * polish, 0.28, 0.97), depth_mm=2.6, tile_m=tile, ao_strength=0.8)
 
 
+@texture(2048)
+def practice_iron(k: Kit):
+    """Black bar iron from a school workshop: blue-black forge scale, worn to grey metal along the lengths that rub, a brown bloom of rust in the damp places."""
+    big, mid, fine, grit = k.warp(k.fbm(2, 24, 1.4), 0.03), k.warp(k.fbm(9, 160, 1.1), 0.012), k.fbm(60, 900, 0.8), k.fbm(300, 1000, 0.4)
+    draw = k.fbm(26, 700, 0.8, aspect=14.0)                                     # drawn along the bar, which is v
+    scale = rgb(44, 44, 47)[None, None] * (0.80 + 0.40 * mid)[..., None]
+    lay(scale, rgb(66, 62, 58), smooth(0.45, 0.72, big) * 0.55)
+    worn = smooth(0.54, 0.74, 0.45 * mid + 0.35 * draw + 0.20 * big + 0.10 * (fine - 0.5)) * (0.5 + 0.6 * draw)
+    lay(scale, rgb(128, 125, 120), np.clip(worn, 0, 1) * 0.70)
+    rust = smooth(0.59, 0.74, 0.60 * k.warp(k.fbm(4, 90, 1.1), 0.02) + 0.40 * mid + 0.20 * (fine - 0.5)) * (1 - 0.6 * worn)
+    lay(scale, rgb(84, 60, 46), rust * (0.40 + 0.5 * fine))
+    lay(scale, rgb(122, 78, 50), rust * smooth(0.60, 0.80, fine) * 0.45)
+    nick = np.zeros((k.n, k.n), np.float32)
+    pen = Pen(0.6, 0.6, k.n / 0.6, k.rng)
+    for _ in range(90):
+        x, y, a = k.rng.uniform(0, 0.6), k.rng.uniform(0, 0.6), k.rng.normal(math.pi / 2, 0.7)
+        l = k.rng.uniform(0.004, 0.030)
+        pen.line([(x, y), (x + l * math.cos(a), y + l * math.sin(a))], k.rng.uniform(0.0004, 0.0011), k.rng.uniform(0.4, 1.0))
+    nick = np.clip(pen.m, 0, 1)
+    lay(scale, rgb(156, 153, 147), nick * 0.6)
+    pits = smooth(0.34, 0.22, fine)
+    lay(scale, rgb(24, 22, 21), pits * 0.5)
+    metal = np.clip(0.55 + 0.45 * worn + nick - 0.75 * rust, 0, 1)
+    rough = np.clip(0.60 - 0.22 * worn + 0.28 * rust + 0.10 * (grit - 0.5) + 0.08 * (big - 0.5), 0.28, 0.95)
+    h = np.clip(0.5 + 0.20 * (mid - 0.5) + 0.12 * (fine - 0.5) + 0.12 * rust * fine - 0.25 * pits - 0.20 * nick, 0, 1)
+    return finish(k, scale, 0.0, h, rough, metal=metal, depth_mm=0.9, tile_m=0.6, ao_strength=0.6)
+
+
+@texture(1024)
+def practice_brass(k: Kit):
+    """Cast brass that is handled but not polished: brown tarnish, bright where it is rubbed, a little green in the pits."""
+    big, mid, fine = k.warp(k.fbm(3, 40, 1.2), 0.03), k.warp(k.fbm(14, 200, 1.0), 0.01), k.fbm(90, 480, 0.6)
+    colour = rgb(120, 98, 62)[None, None] * (0.86 + 0.28 * fine)[..., None]
+    lay(colour, rgb(72, 57, 40), smooth(0.34, 0.74, 0.5 * big + 0.5 * mid) * 0.62)
+    rub = smooth(0.56, 0.74, 0.5 * mid + 0.5 * k.fbm(20, 400, 0.8, aspect=5.0))
+    lay(colour, rgb(186, 156, 98), rub * 0.60)
+    green = smooth(0.62, 0.74, k.warp(k.fbm(8, 120, 1.0), 0.02)) * smooth(0.46, 0.34, fine)
+    lay(colour, rgb(84, 104, 82), green * 0.60)
+    rough = np.clip(0.52 - 0.20 * rub + 0.24 * green + 0.10 * (fine - 0.5), 0.26, 0.9)
+    return finish(k, colour, 0.0, np.clip(0.5 + 0.2 * (mid - 0.5) + 0.1 * (fine - 0.5), 0, 1), rough, metal=np.clip(1 - green, 0, 1), depth_mm=0.4, tile_m=0.3, ao_strength=0.4)
+
+
 class Sheet:
     """A printed or crayoned sheet inside an atlas: colours laid through masks, in metres from the sheet's lower left corner."""
 
@@ -800,7 +842,8 @@ def oval(cx, cy, a, b, t0=0.0, t1=2 * math.pi, n=64, wob=0.0, f=5):
 @texture(4096)
 def schoolroom_print(k: Kit):
     """Wall charts and pupils' drawings, tile 2.0. Charts of 0.96 x 0.70 at (0, 0) water cycle, (1, 0) solids, (0, 0.72) a leaf cut open,
-    (1, 0.72) a river delta. Crayon sheets at v 1.5: (0) bridge .297 x .21, (0.32) tram .297 x .21, (0.64) tree in the rain .40 x .28."""
+    (1, 0.72) a river delta. Crayon sheets at v 1.5: (0) bridge .297 x .21, (0.32) tram .297 x .21, (0.64) tree in the rain .40 x .28.
+    Two pages of an exercise book at (1.10, 1.5) and (1.32, 1.5), .163 x .236 with a margin round them."""
     tile, r, n = 2.0, k.rng, k.n
     k.tooth = k.fbm(300, 1500, 0.3)
     age, fibre = k.fbm(2, 30, 1.3), k.fbm(100, 1200, 0.5)
@@ -1009,6 +1052,18 @@ def schoolroom_print(k: Kit):
         x, y = r.uniform(0.02, 0.38), r.uniform(0.14, 0.27)
         if math.hypot((x - 0.115) / 1.2, y - 0.19) > 0.066:
             s.crayon([(x, y), (x - 0.006, y - 0.020)], 0.0020, blue)
+    for x0, rows in ((1.10, 17), (1.32, 9)):                                      # exercise book: ruled in pale blue, written in ink, the second page half full
+        s = S(x0 - 0.02, 1.48, 0.203, 0.276)
+        s.fill([(0, 0), (0.203, 0), (0.203, 0.276), (0, 0.276)], (232, 230, 220))
+        s.line([(0.020 + (0.020 if rows > 9 else 0.022), 0.0), (0.020 + (0.020 if rows > 9 else 0.022), 0.276)], 0.0005, (188, 92, 88), 0.7)
+        pen = Pen(0.203, 0.276, s.px, r)
+        for i in range(17):
+            y = 0.020 + 0.236 * (0.90 - 0.052 * i)
+            s.line([(0.0, y), (0.203, y)], 0.0005, (132, 158, 186), 0.75)
+            if i < rows and i not in (5, 11):
+                pen.words(0.046, y + 0.0062, r.uniform(0.04, 0.09) if i in (4, 10, 16) else r.uniform(0.118, 0.128), 0.0062, 0.0005, 0.9)
+        m = pen.m[:s.H, :s.W]
+        lay(s.c[:m.shape[0], :m.shape[1]], rgb(38, 48, 96), m * 0.9)
     colour *= (0.97 + 0.05 * (fibre - 0.5) + 0.06 * (age - 0.5))[..., None]
     return finish(k, colour, 0.0, 0.5 + 0.3 * (fibre - 0.5) + 0.2 * (age - 0.5), 0.82 + 0.08 * (fibre - 0.5), depth_mm=0.8, tile_m=tile, ao_strength=0.3)
 

@@ -120,7 +120,7 @@ def platform_bay(K, stair=False):
         fitting(K, 1.5, s * 2.8, CLEAR, "sprinkler")
         fitting(K, -1.5, s * 2.8, CLEAR, "sprinkler")
         if stair:
-            K.bx((-3, s * 2.10, CLEAR - 0.012), (3, s * 2.16, CLEAR + 0.75), CEILING, 0.004)
+            K.bx((-3, s * 2.096, CLEAR - 0.012), (3, s * 2.16, CLEAR + 0.738), CEILING, 0.004)
             K.bx((-3, s * 2.085, CLEAR - 0.018), (3, s * 2.165, CLEAR + 0.004), STEEL, 0.002)
         else:
             fitting(K, 0.0, s * 0.55, CLEAR, "sprinkler")
@@ -319,7 +319,7 @@ def _(p):
     K = Kit(p)
     c = ring(0, RING_Z, RING_R + 0.02, 64)
     lo = hi = 3.0      # the same on both sides: the piece is turned round at the far end
-    K.prism(np.array([(-lo, BED - 0.80), (hi, BED - 0.80), (hi, 5.42), (-lo, 5.42)]), "x", 0.0, 0.25, CONCRETE, [c], c=0.01)
+    K.prism(np.array([(-lo, BED - 0.80), (hi, BED - 0.80), (hi, 5.42), (-lo, 5.42)]), "x", -0.004, 0.25, CONCRETE, [c], c=0.01)
     a = np.radians(np.linspace(-62, 242, 60))
     K.sweep(np.stack([np.zeros(60), (RING_R + 0.10) * np.cos(a), RING_Z + (RING_R + 0.10) * np.sin(a)], 1), fillet([(-0.10, -0.02), (0.10, -0.02), (0.10, 0.045), (-0.10, 0.045)], 0.012, 2), GRANITE, (-1, 0, 0))
     K.bx((-0.30, 1.62, 1.30), (-0.10, 1.84, 2.00), MASK, 0.012)
