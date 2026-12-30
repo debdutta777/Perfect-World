@@ -34,3 +34,7 @@ Weak for our use: `night_Kolkata_City_at_night.jpg` (blurred, another part of to
 ## Test
 
 Four pictures from the game, same viewpoint and hour as the four targets, side by side. The owner decides.
+
+## More free-licence photos (added 2026-12-30, 15:00)
+
+In `D:\PWWork\photos\commons`; credits in `CREDITS.json`, `CREDITS_2.json`, `CREDITS_3.json`. Folders `y_*` come from Kolkata-only albums: Mahakaran, buildings round Lal Dighi, Dharmatala crossing, northern streets, heritage houses, lit buildings, tram inside, trams on the Maidan. `x_lal_dighi_water_04.jpg` shows the whole tank with the post office dome behind it: palms and trees all round, low green banks, clear reflections. Check the title in the credits before trusting a photo's place.
