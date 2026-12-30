@@ -253,6 +253,12 @@ void UPWLaneLifeSubsystem::RegisterDoor(APWDoorActor& Door)
     const PerfectWorld::DoorDef* Def = PerfectWorld::FindDoor(Id);
     if (Def == nullptr)
     {
+        if (const PerfectWorld::DoorDef* Place = PerfectWorld::FindPlaceDoor(Id))
+        {
+            Door.SetOneWaySide(static_cast<int8>(Place->PreferredSwingSide));
+            Door.SetOpenImmediate(Place->bInitiallyOpen, 0);
+            return; // no save holds it: the leaf itself is the state
+        }
         if (!ReportedUnknownDoors.Contains(Door.GetDoorId()))
         {
             ReportedUnknownDoors.Add(Door.GetDoorId());
@@ -307,6 +313,20 @@ bool UPWLaneLifeSubsystem::IsDoorOpen(const FName DoorId, const bool bFallback) 
 void UPWLaneLifeSubsystem::RequestDoorToggle(APWDoorActor& Door, APawn* By)
 {
     const std::string Id = PWLaneLife::ToStd(Door.GetDoorId());
+    if (const PerfectWorld::DoorDef* Place = PerfectWorld::FindPlaceDoor(Id))
+    {
+        const bool bWant = !Door.IsOpen();
+        const PerfectWorld::DoorResult Why = PerfectWorld::EvaluateDoorOpen(*Place, !bWant, bWant, PerfectWorld::DoorMinuteOfDay(GetNow()), {});
+        if (Why != PerfectWorld::DoorResult::Ok)
+        {
+            ShowDoorRefusal(By, Why, Place);
+        }
+        else if (!Door.TryMoveTo(bWant, By))
+        {
+            ShowPlayerNotice(LOCTEXT("InTheWay", "Something is in the way."), By);
+        }
+        return;
+    }
     const PerfectWorld::DoorDef* Def = PerfectWorld::FindDoor(Id);
     const PerfectWorld::DoorEntry* Entry = Def != nullptr ? BrFindDoorEntry(Sim->State().Doors, Id) : nullptr;
     if (Entry == nullptr)

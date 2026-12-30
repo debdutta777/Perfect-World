@@ -7,10 +7,12 @@ Side walls are frames of their own (side_frame). The study says which parts are 
 import math
 
 import kit_landmark_mahakaran as mk
+import kit_landmark_mahakaran_hall as inside
+import kit_landmark_mahakaran_west as west_end
 import kit_landmark_sculpt as carved
 from kit_landmark_lib import PI, along, lerp, make, op, outline
 from kit_landmark_mahakaran import WOOD, flatcap, grille, pier, strips
-from kit_landmark_parts import (IRON_WHITE, RED, TRIM, architrave, band, ceiling_lamp, column, cornice, dentils, hang as hang_plain, modillion,
+from kit_landmark_parts import (IRON, IRON_WHITE, RED, TRIM, architrave, band, ceiling_lamp, column, cornice, dentils, hang as hang_plain, modillion,
                                 rail, rustic, scroll_rail, urn, wall_lamp)
 
 LIMEWALL, FLOOR, ROOF = "renew_lime_cream", "renew_oxide_floor", "landmark_roof_terrace"
@@ -20,6 +22,7 @@ PY, CY, WY = 1.7, 2.0, 7.5                                     # where the walls
 STRING, F1, F2, A1, C1 = 5.3, 5.55, 11.35, 15.88, 17.52        # string course, floors, underside and top of the main entablature
 DEEP, UPPER = 21.0, 9.9                                        # depth of a pavilion, and of its fourth floor
 A2P, C2P, A2C, C2C = 21.3, 22.8, 21.0, 22.6                    # upper entablature: pavilions, centre
+GATE_AT, OUT_N = 80.69, 1.2                                    # the carriage arch along the north front, and how far its blocks stand out
 STATES = ((0, 0),) * 9 + ((0, 78), (34, 34), (78, 78))
 
 
@@ -40,12 +43,13 @@ def sash(w, o, y, lit=.45, deep=.36, bars=3):
     hang_plain(w, o, y + deep, lit, wood=WOOD, bars=bars)
 
 
-def grid(w, o, y, deep=.30, step=.30, lit=.4):
+def grid(w, o, y, deep=.30, step=.30, lit=.4, card=True):
     """A white grid with old glass behind it."""
     w.put(grille(o["w"], o["h"], o["rise"], step), o["x"], y + deep, o["z"])
     for name, dy in hang_glass(o):
         w.put(name, o["x"], y + deep + .06, o["z"], group="glass")
-    w.room(o, y + deep + .22, lit)
+    if card:                                                        # no card where a real room is behind
+        w.room(o, y + deep + .22, lit)
 
 
 def hang_glass(o):
@@ -96,8 +100,18 @@ def string(w, path, carved_strip=True):
     dentils(w, path, 4.97, .10, .12, .10, .21, RED, .07)
 
 
-def base(w, path):
-    w.sweep(path, [(.20, 0), (.20, .42), (.14, .50), (.0, .56)], STONE)
+def base(w, path, gaps=(), tall=False):
+    """The stone foot of a wall. gaps: stretches of doors, (from, to) measured along x on walls that run along x. tall: the granite of the rear."""
+    line = [(.22, 0), (.22, 1.14), (.16, 1.22), (.0, 1.26)] if tall else [(.20, 0), (.20, .42), (.14, .50), (.0, .56)]
+    runs, now = [], [path[0]]
+    for p, q in zip(path, path[1:]):
+        for a, b in sorted(gaps):
+            if abs(p[1] - q[1]) < .01 and p[0] < a and b < q[0]:
+                runs.append(now + [(a, p[1])])
+                now = [(b, p[1])]
+        now.append(q)
+    for run in runs + [now]:
+        w.sweep(run, line, "renew_granite" if tall else STONE)
 
 
 def parapet(w, path, z, h, thick=.32):
@@ -282,7 +296,7 @@ def pavilion_front(w, x0):
             pavilion_wall(w, (c - 3.75, c + 3.75), ([g], f1, f2, f3), y)
             ground_arch(w, g, y)
             for a, b in ((c - 3.72, c - 2.0), (c + 2.0, c + 3.72)):
-                rustic(w, a, b, .56, 4.75, RED, .46, .08, y)
+                rustic(w, a, b, .56, 4.42, RED, .46, .08, y)
             w.put(mk.leafring(1.12, .40), c, y, 8.0)
             for d in (-3.25, -2.52, 2.52, 3.25):
                 pier(w, c + d, .48, 6.05, 9.75, .14, .60, .26, y=y)
@@ -354,7 +368,7 @@ def pavilion_front(w, x0):
             imposts(w, (c - 1.02, c + 1.02), 8.15, .46, 0, .36, .22)
             rail(w, [(c - .74, -.12), (c + .74, -.12)], 5.48, .57, TRIM, .24, 9, .10, piers=False)
             corner(w, mid + s * (mid - .66), 1.24)
-            rustic(w, *sorted((mid + s * (mid - 1.6), mid + s * mid)), .56, 4.75, RED, .46, .10)
+            rustic(w, *sorted((mid + s * (mid - 1.6), mid + s * mid)), .56, 4.42, RED, .46, .10)
             strips(w, *sorted((mid + s * 11.25, mid + s * (mid - 1.4))), 10.02, .30)
         # ---- the lines
         front = [(0, 0), (mid - 11.15, 0), (mid - 11.15, -.25), (mid - 3.65, -.25), (mid - 3.65, 0), (mid + 3.65, 0), (mid + 3.65, -.25), (mid + 11.15, -.25), (mid + 11.15, 0), (PAV, 0)]
@@ -406,6 +420,35 @@ def porch(w, x, g):
         w.box((x - 1.9 - .3 * (1 - i), y - .72 + .36 * i, 0), (x + 1.9 + .3 * (1 - i), y + .4, .08 * (i + 1)), STONE, .015, ("-z",))
 
 
+def pavilion_west(w):
+    """The outer side of the west pavilion, free for 9.1 m before the corner block: three carved twin arches over three arched windows (photo g6)."""
+    m = w.flip
+    at = [m(d) for d in (2.92, 5.52, 8.10)]
+    g = [op(at[0] * .5 + at[1] * .5, 3.0, .16, 2.35, 1.5), op(at[2], 1.5, .9, 1.7, .75)]
+    f1 = [op(x, 1.5, 5.66, 3.19, .75) for x in at]
+    f2 = [twin(w, x, 11.5, 14.10, 1.95) for x in at]
+    lo, hi = sorted((m(0), m(9.6)))
+    for (z0, z1), ops in zip(((0, STRING), (STRING, 10.7), (10.7, A1 + .02)), (g, f1, f2)):
+        w.wall(lo, hi, z0, z1, sorted(ops, key=lambda o: o["x"]), RED, .6, RED)
+    ground_arch(w, g[0], 0, door=True)
+    grid(w, g[1], 0)
+    for o in g[1:] + f1:
+        w.trim(ring_of(o), architrave(.30, .10), RED)
+        t = o["z"] + o["h"] + o["rise"]
+        w.prism([(o["x"] - .13, t - .02), (o["x"] + .13, t - .02), (o["x"] + .20, t + .62), (o["x"] - .20, t + .62)], -.24, .02, TRIM)
+    for o in f1:
+        sash(w, op(o["x"], 1.5, 6.40, 2.43), 0, .4, .40, 3)
+        w.put(arch_louvre(1.5), o["x"], .30, o["z"] + o["h"])
+        rail(w, [(o["x"] - .75, .10), (o["x"] + .75, .10)], 5.66, .76, TRIM, .25, 9, .11, piers=False)
+        w.box((o["x"] - .75, .24, 5.66), (o["x"] + .75, .42, 6.42), RED, 0, ("+y",))
+    imposts(w, [m(d) for d in (1.75, 4.22, 6.81, 9.2)], 8.85, .52, 0, .30, .16)
+    corner(w, m(.66), 1.24)
+    rustic(w, *sorted((m(.02), m(2.1))), .56, 4.42, RED, .46, .08)
+    strips(w, *sorted((m(1.5), m(9.1))), 10.02, .30)
+    strips(w, *sorted((m(.1), m(9.1))), 4.48, .28)
+    pavilion_upper(w, m)
+
+
 def pavilion_outer(w, L=DEEP):
     """The long outer side in a side frame whose left end is the front corner (mirrored by the caller through w.flip)."""
     m = w.flip
@@ -440,10 +483,14 @@ def pavilion_outer(w, L=DEEP):
         for q, z0, z1 in ((.14, 6.35, 6.55), (.07, 6.55, 6.95), (.12, 6.95, 7.10), (.03, 7.10, 7.30)):
             w.box((m(d) - .43 - q, -.22 - q, z0), (m(d) + .43 + q, .02, z1), TRIM, .03, ("+y",))
     for a, b in ((.02, 2.1), (5.65, 6.5), (8.7, 10.7), (12.8, 14.0), (16.1, 17.3), (19.4, 20.98)):
-        rustic(w, *sorted((m(a), m(b))), .56, 4.75, RED, .46, .08)
+        rustic(w, *sorted((m(a), m(b))), .56, 4.42, RED, .46, .08)
     strips(w, *sorted((m(1.5), m(9.2))), 10.02, .30)
     strips(w, *sorted((m(.1), m(20.9))), 4.48, .28)
-    # fourth floor
+    pavilion_upper(w, m)
+
+
+def pavilion_upper(w, m):
+    """The fourth floor over an outer side: five arched windows."""
     ops = sorted([op(m(d), .92, 18.15, 1.68, .46) for d in (2.35, 3.68, 5.01, 6.34, 7.67)], key=lambda o: o["x"])
     lo, hi = sorted((m(0), m(UPPER)))
     w.wall(lo, hi, C1 - .05, A2P + .02, ops, RED, .5, RED)
@@ -470,7 +517,7 @@ def pavilion_inner(w, L):
         w.trim(ring_of(o), architrave(.34, .10), RED)
         w.prism([(o["x"] - .15, t - .04), (o["x"] + .15, t - .04), (o["x"] + .22, t + .66), (o["x"] - .22, t + .66)], -.26, .02, TRIM)
     corner(w, m(.66), 1.24)
-    rustic(w, *sorted((m(0.02), m(2.1))), .56, 4.75, RED, .46, .10)
+    rustic(w, *sorted((m(0.02), m(2.1))), .56, 4.42, RED, .46, .10)
     strips(w, *sorted((m(1.5), m(L - .1))), 10.02, .30)
     lo, hi = sorted((m(0), m(UPPER)))
     w.wall(lo, hi, C1 - .05, A2P + .02, hooded(w, m(4.95), 0, True), RED, .5, RED)
@@ -489,7 +536,10 @@ def pavilion(w, x0, outer_right):
         length = DEEP if out else UPPER
         with side_frame(w, x0 + (PAV if right else 0), PY, right, length):
             w.flip = (lambda d: d) if right else (lambda d, q=length: q - d)
-            (pavilion_outer if out else pavilion_inner)(w, L)
+            if out and not right:
+                pavilion_west(w)
+            else:
+                (pavilion_outer if out else pavilion_inner)(w, L)
     with w.at(x0, PY):
         lines = [(x, y) for x, y in front]
         left, right = (DEEP, inner) if not outer_right else (inner, DEEP)
@@ -535,7 +585,7 @@ def pavilion(w, x0, outer_right):
         mk.crown(w, ring, top_z)
         # parapet with urns behind the fourth floor, on the free side
         back = [(PAV, UPPER), (PAV, DEEP)] if outer_right else [(0, DEEP), (0, UPPER)]
-        with w.at(0, 0):
+        if outer_right:                                            # on the west the corner block joins here
             wing_parapet(w, back, [2.6, 5.6, 8.6], ends=False)
 
 
@@ -549,28 +599,44 @@ def niches(w, x0, x1, y, z):
         w.put(make("niche", niche), lerp(x0, x1, (i + .5) / n), y, z + .36)
 
 
-def dormer(w, x, z, y):
-    """The red gable in the middle of a pavilion's roof: blind arch, two leafy piers, scrolls at its sides, a real gable."""
-    top = z + 2.72
-    w.box((x - 2.05, y, z), (x + 2.05, y + 3.2, top), RED, .02)
-    arch = [(x - .62, z + .62), (x + .62, z + .62)] + [(x + .62 * math.cos(PI * i / 16), z + 1.62 + .62 * math.sin(PI * i / 16)) for i in range(17)]
+def red_gable(w, x0, x1, z, rise, y, depth):
+    """The gable of a roof window: a red field inside slim cream mouldings under a red coping (photos g6 and m1)."""
+    mid, half = (x0 + x1) / 2, (x1 - x0) / 2
+    w.prism([(x0, z), (x1, z), (mid, z + rise)], y, y + depth, RED, back=True)
+    c = math.cos(math.atan2(rise, half))
+    for t0, t1, a, back, mat in ((-.20, -.10, .10, .1, TRIM), (0, .11, .22, .3, TRIM), (.11, .24, .30, depth, RED)):
+        q = (t0 + t1) / 2 / c
+        for e in (-1, 1):
+            p0, p1 = (mid + e * (half + .22), z - .22 * rise / half + q), (mid, z + rise + q)
+            p0, p1 = (p0, p1) if e < 0 else (p1, p0)
+            mk.bar(w, p0, p1, (t1 - t0) / 2, y - a, y + back, mat)
+
+
+def dormer(w, x, z, y, k=1.0, high=2.72):
+    """The red gable in the middle of a pavilion's roof: blind arch, two leafy piers, scrolls at its sides, a real gable. k narrows it for the corner block."""
+    top, r, mid, half = z + high, .62 if k == 1 else .52, z + high - 1.10, 2.05 * k
+    w.box((x - half, y, z), (x + half, y + 3.2, top), RED, .02)
+    arch = [(x - r, z + .62), (x + r, z + .62)] + [(x + r * math.cos(PI * i / 16), mid + r * math.sin(PI * i / 16)) for i in range(17)]
     w.poly([(a, y - .006, b) for a, b in arch], RED)
-    w.trim(op(x, 1.24, z + 1.62, 0, .62), architrave(.24, .16), TRIM, y=y)
+    w.trim(op(x, r * 2, mid, 0, r), architrave(.24 if k == 1 else .17, .16), TRIM, y=y)
     for s in (-1, 1):
-        w.box((x + s * .86 - .20, y - .20, z + 1.44), (x + s * .86 + .20, y + .02, z + 1.64), TRIM, .015, ("+y",))
-        pier(w, x + s * 1.62, .72, z + .1, top - .05, .16, .62, .2, y=y)
+        at = x + s * (r + .24 * k)
+        w.box((at - .20 * k, y - .20, mid - .18), (at + .20 * k, y + .02, mid + .02), TRIM, .015, ("+y",))
+        pier(w, x + s * 1.62 * k, .72 * k, z + .1, top - .05, .16, .62, .2, y=y)
 
         def side(b):                                               # the S-scroll that leans on the pier
             b.tube([(0, 0, 1.55), (.20, 0, 1.45), (.30, 0, 1.15), (.26, 0, .85), (.42, 0, .55), (.66, 0, .40)] + [(.62 + p, 0, .22 + q) for p, q in mk.spiral(0, 0, .20, .04, 1.2, -1.3, 14)], [.11] * 6 + [lerp(.11, .05, i / 14) for i in range(15)], TRIM, 8)
             b.tube([(.06 + p, 0, 1.52 + q) for p, q in mk.spiral(0, 0, .15, .04, -1.0, 1.2, 12)], .06, TRIM, 7)
         if s > 0:
-            w.put(make("dormer_scroll_e", side), x + 2.10, y + .12, z + .12)
+            w.put(make("dormer_scroll_e", side), x + half + .05, y + .12, z + .12)
         else:
-            w.put(make("dormer_scroll_w", lambda b: _mirror(b, side)), x - 2.10, y + .12, z + .12)
-    mk.gable(w, x - 2.25, x + 2.25, top + .06, 1.02, y, .34, 3.4)
-    w.sweep([(x - 2.05, y + 3.2), (x - 2.05, y), (x + 2.05, y), (x + 2.05, y + 3.2)], band(top - .06, .20, .24), TRIM)
-    for i in range(16):
-        w.box((x - 1.9 + i * .245, y - .14, top + .12), (x - 1.9 + i * .245 + .10, y + .0, top + .24), RED, 0, ("+y",))
+            w.put(make("dormer_scroll_w", lambda b: _mirror(b, side)), x - half - .05, y + .12, z + .12)
+    red_gable(w, x - half - .2, x + half + .2, top + .16, 1.02 * k, y, 3.4)
+    w.sweep([(x - half, y + 3.2), (x - half, y), (x + half, y), (x + half, y + 3.2)], band(top - .06, .20, .24), TRIM)
+    n = int(half * 1.9 / .245)
+    for i in range(n):
+        a = x - half + .15 + i * .245
+        w.box((a, y - .14, top + .12), (a + .10, y + .0, top + .24), RED, 0, ("+y",))
 
 
 def _mirror(b, fn):
@@ -737,7 +803,9 @@ def wing(w, x0, who):
         with w.at(b, 0):
             wing_block(w, WING - b, 7, 0, (3,))
         path = [(0, 0), (a, 0), (a, -out), (b, -out), (b, 0), (WING, 0)]
-        base(w, path)
+        base(w, path, [(x - 1.24, x + 1.24) for x in (3.5 * s, 8.5 * s, 13.5 * s)])
+        for x, y in ((3.5 * s, 0), (8.5 * s, -out), (13.5 * s, 0)):
+            w.box((x - 1.5, y - .42, 0), (x + 1.5, y + .5, .15), STONE, .015, ("-z",))
         string(w, path)
         w.sweep(path, [(0, 10.86), (.08, 10.90), (.16, 10.92), (.16, 11.02), (0, 11.08)], RED)
         entablature(w, path)
@@ -867,7 +935,7 @@ def centre(w, x0):
         y = -1.28
         path = [(0, back), (0, 0), (fl - .05, 0), (fl - .05, y), (W - fl + .05, y), (W - fl + .05, 0), (W, 0), (W, back)]
         low = [(0, back), (0, 0), (fl - .05, 0), (fl - .05, -1.55), (W - fl + .05, -1.55), (W - fl + .05, 0), (W, 0), (W, back)]
-        base(w, low)
+        base(w, low, [(W / 2 - 1.62, W / 2 + 1.62)])                # open at the front door
         string(w, low)
         entablature(w, path)
         w.poly([(-.3, -.4, C1 + .005), (W + .3, -.4, C1 + .005), (W + .3, depth, C1 + .005), (-.3, depth, C1 + .005)], ROOF, (0, 1))
@@ -957,10 +1025,10 @@ def portico(w, a, b, cols):
             w.wall(0, -y0, 0, STRING, [], RED)
     for i, o in enumerate(g):
         if i == 2:
-            w.put(make("doors_230x250", lambda q: teak_doors(q, 2.3, 2.5)), o["x"], y0 + .42, .16, group="door")
-            grid(w, op(o["x"], 2.3, 2.66, .02, 1.12), y0, .36, .3)
+            inside.entrance(w, "door.lal_dighi.secretariat_front", o["x"], y0 + .42, .16, 2.3, 2.5)
+            grid(w, op(o["x"], 2.3, 2.66, .02, 1.12), y0, .36, .3, card=False)
         else:
-            grid(w, o, y0, .36, .30)
+            grid(w, o, y0, .36, .30, card=False)
         w.trim(ring_of(o), architrave(.42, .10), RED, y=y0)
         t = o["z"] + o["h"] + o["rise"]
         w.prism([(o["x"] - .18, t - .04), (o["x"] + .18, t - .04), (o["x"] + .28, t + .66), (o["x"] - .28, t + .66)], y0 - .26, y0 + .02, TRIM)
@@ -1019,7 +1087,14 @@ def court_wall(w, p, q):
         mids = [(i + .5) * s for i in range(n)]
         wd = min(2.55, s - 1.1)
         k = wd / 2.55
+        through = abs(p[0] - 109.16) + abs(p[1] - 58.01) + abs(q[0] - 142.52) < 1.5      # the arch of the carriage way from the rear street
         g = [op(x, wd, .02 if i == n // 2 else .9, 2.75 if i == n // 2 else 1.87, .95 * k) for i, x in enumerate(mids)]
+        if through:
+            g[n // 2] = op(mids[n // 2], 3.2, .0, 2.9, .95)
+        hall = abs(p[0] - 143.4) + abs(p[1] - 14.5) + abs(q[0] - 110.1) < 3               # the other side of this wall is the passage from the front hall
+        if hall:
+            g[n // 2] = op(mids[n // 2], wd, .16, 2.61, .95 * k)
+            w.box((mids[n // 2] - 1.75, -.42, .02), (mids[n // 2] + 1.75, .02, .092), STONE, .012, ("-z",))
         f1 = [op(x, wd, F1 + .02, 3.05, 1.15 * k) for x in mids]
         f2 = [op(x, wd, 11.32, 3.0, .42) for x in mids]
         vents = [op(x + d * k, .46, 15.32, .52) for x in mids for d in (-.84, 0, .84)]
@@ -1028,8 +1103,11 @@ def court_wall(w, p, q):
         w.poly([(0, .31, 15.2), (L, .31, 15.2), (L, .31, 16.0), (0, .31, 16.0)], CARD)
         for i, o in enumerate(g):
             if i != n // 2:
-                grid(w, o, 0, .30, .32)
-            else:
+                grid(w, o, 0, .30, .32, card=not (hall and i > n // 2 - 1))
+            elif hall:
+                inside.entrance(w, "door.lal_dighi.secretariat_court", o["x"], .42, .16, wd, 2.61)
+                grid(w, op(o["x"], wd, o["z"] + o["h"], .02, o["rise"]), 0, .36, .32, card=False)
+            elif not through:
                 w.put(make(f"doors_{int(wd * 100)}x275", lambda b: teak_doors(b, wd, 2.75)), o["x"], .42, .02, group="door")
                 grid(w, op(o["x"], wd, o["z"] + o["h"], .02, o["rise"]), 0, .36, .32)
         for z0, z1 in ((F1 + .02, 10.4), (11.32, 15.05)):
@@ -1089,12 +1167,12 @@ def rear_wall(w, p, q, north=False):
             n += 1
         s, wood = L / n, "renew_teak_oiled" if north else WOOD
         mids = [(i + .5) * s for i in range(n)]
-        gate = n // 2 if north else -1
+        gate = min(range(n), key=lambda i: abs(mids[i] - GATE_AT)) if north else -1
         step = 9
         blocks = [i for i in range(gate % step, n, step) if 2 <= i <= n - 3] if north else []
         parts, at = [], 0
         for c in blocks:
-            parts += [(at, c - 1, 0.0), (c - 1, c + 2, .85)]
+            parts += [(at, c - 1, 0.0), (c - 1, c + 2, OUT_N)]
             at = c + 2
         parts.append((at, n, 0.0))
         path = []
@@ -1112,7 +1190,17 @@ def rear_wall(w, p, q, north=False):
         for o in f3:
             hang_plain(w, o, .30, .3, style="louvre", leaves=leaves(w), wood=wood, paint=wood, bars=2)
             w.trim(o, architrave(.12, .05), TRIM)
-        base(w, path)
+        base(w, path, [(mids[gate] - 2.36, mids[gate] + 2.36)] if north else (), north)
+        if north:
+            q0 = (GATE_AT + 1.45, 12.24)
+            west_end.carriage(w, (mids[gate], .5 - OUT_N), (q0[0], q0[1] - .5), 4.6, 3.2)
+            glass = west_end.canopy()
+            for i0, i1, out in parts:
+                if not out and i1 - i0 > 3:
+                    k = max(1, round((i1 - i0) * s / 5.6))
+                    f = (i1 - i0) * s / k
+                    for j in range(k):
+                        w.put(glass, (i0 * s + (j + .5) * f), -.02, 0, scale=(f / 5.6, 1, 1))
         string(w, path)
         entablature(w, path)
         top = [(0, 0), (L, 0)]
@@ -1123,40 +1211,50 @@ def rear_wall(w, p, q, north=False):
 def rear_part(w, mids, i0, i1, s, L, wood, gate):
     a, b = i0 * s, i1 * s
     some = range(i0, i1)
-    g, f1, f2 = ([op(mids[i], *o) for i in some] for o in ((1.9, .9, 1.9, .85), (1.5, 6.05, 2.7, .75), (1.5, 11.5, 2.5, .75)))
+    north = wood != WOOD
+    kinds = ((1.7, 1.55, 2.10, .42), (1.7, 6.05, 3.0, .44), (1.7, 11.5, 2.85, .44)) if north else ((1.9, .9, 1.9, .85), (1.5, 6.05, 2.7, .75), (1.5, 11.5, 2.5, .75))
+    g, f1, f2 = ([op(mids[i], *o) for i in some] for o in kinds)
     if gate in some:
-        g[gate - i0] = op(mids[gate], 2.7, .02, 2.85, 1.1)
+        g[gate - i0] = op(mids[gate], 4.6, .0, 2.9, 1.15)
     for (z0, z1), ops in zip(((0, STRING), (STRING, 10.7), (10.7, A1 + .02)), (g, f1, f2)):
         w.wall(a, b, z0, z1, ops, RED, .5, TRIM)
     for o in g:
         if o["w"] > 2:
-            ground_arch(w, o, 0, door=True)
-            w.box((o["x"] - 2.9, -1.15, 5.52), (o["x"] + 2.9, .02, 5.70), TRIM, .03, ("+y",))
-            w.box((o["x"] - 2.8, -1.05, 5.36), (o["x"] + 2.8, .02, 5.52), TRIM, .03, ("+y",))
-            for d in (-2.4, -1.9, 1.9, 2.4):
-                w.put(mk.bigbracket(.34, 1.0, .95), o["x"] + d, 0, 4.36)
-            for i in range(3):
-                w.put(scroll_rail(1.9, .95), o["x"] + (i - 1) * 1.9, -1.05, 5.70)
+            r, t = ring_of(o), o["h"] + o["rise"]
+            w.trim(r, [(0, 0), (0, .10), (.44, .10), (.48, .14), (.56, .14), (.56, 0)], TRIM)
+            w.prism([(o["x"] - .20, t - .06), (o["x"] + .20, t - .06), (o["x"] + .30, t + .74), (o["x"] - .30, t + .74)], -.26, .02, TRIM)
             for d in (-1, 1):
-                w.put(scroll_rail(1.9, .95), o["x"] + d * 2.84, -.53, 5.70, 90, scale=(.55, 1, 1))
-                wall_lamp(w, o["x"] + d * 2.15, 0, 3.0)
-        else:
+                lo, hi = sorted((o["x"] + d * 2.30, o["x"] + d * 2.90))
+                w.box((lo, -.17, 2.62), (hi, .02, 2.92), TRIM, .02, ("+y",))
+                wall_lamp(w, o["x"] + d * 2.62, -.02, 2.2, IRON, 900, .36)
+            c = 5.35                                                # half the length of the long iron balcony over the arch
+            w.box((o["x"] - c, -1.20, 5.52), (o["x"] + c, .02, 5.72), TRIM, .03, ("+y",))
+            w.box((o["x"] - c + .10, -1.10, 5.36), (o["x"] + c - .10, .02, 5.52), TRIM, .03, ("+y",))
+            for d in (-4.9, -2.45, 2.45, 4.9):
+                w.put(mk.bigbracket(.34, 1.0, .95), o["x"] + d, 0, 4.36)
+            m = 5
+            for i in range(m):
+                w.put(scroll_rail(1.9, .98, IRON), o["x"] - c + .08 + (i + .5) * (2 * c - .16) / m, -1.12, 5.72, scale=((2 * c - .16) / m / 1.9, 1, 1))
+            for d in (-1, 1):
+                w.put(scroll_rail(1.9, .98, IRON), o["x"] + d * (c - .06), -.57, 5.72, 90, scale=(.57, 1, 1))
+        elif not north:
             grid(w, o, 0)
-    for o in f1 + f2:
+    for o in f1 + f2 + ([o for o in g if o["w"] < 2] if north else []):
         low = op(o["x"], o["w"], o["z"], o["h"] - .02)
         hang_plain(w, low, .30, .3, style="louvre", leaves=leaves(w), wood=wood, paint=wood, bars=2)
         grid(w, op(o["x"], o["w"], o["z"] + o["h"], .02, o["rise"]), 0, .22, .25)
-        w.box((o["x"] - .92, -.18, o["z"] - .14), (o["x"] + .92, .02, o["z"]), TRIM, .02, ("+y",))
+        w.box((o["x"] - o["w"] / 2 - .17, -.18, o["z"] - .14), (o["x"] + o["w"] / 2 + .17, .02, o["z"]), TRIM, .02, ("+y",))
     for o in g + f1 + f2:
         if o["w"] < 2:
             t = o["z"] + o["h"] + o["rise"]
-            w.trim(ring_of(o), architrave(.30, .10), TRIM if wood != WOOD else RED)
+            w.trim(ring_of(o), [(0, 0), (0, .09), (.40, .09), (.40, 0)] if north else architrave(.30, .10), TRIM if north else RED)
             w.prism([(o["x"] - .13, t), (o["x"] + .13, t), (o["x"] + .20, t + .62), (o["x"] - .20, t + .62)], -.20, .02, TRIM)
     for i in range(i0, i1 + 1):
         x = min(max(i * s, a + .40), b - .40)
         pier(w, x, .74, 6.35, A1, .22, .84, .5, TRIM)
         w.box((x - .39, -.30, F1), (x + .39, .02, 6.35), RED, .025, ("+y",))
-        rustic(w, max(a, i * s - .7), min(b, i * s + .7), .56, 4.45, RED, .46, .08)
+        if i not in (gate, gate + 1):
+            rustic(w, max(a, i * s - .7), min(b, i * s + .7), 1.28 if north else .56, 4.45, RED, .46, .08)
     strips(w, a + .1, b - .1, 4.52, .28)
 
 
@@ -1167,12 +1265,10 @@ def rear(w):
         w.section(f"rear{i + 1}")
         rear_wall(w, p, q, i == 2)
     w.section("rear_join")
-    with w.front((-2.7, PY + DEEP), (0.0, PY + DEEP)) as L:        # the map's west side starts a little further out than the pavilion
-        w.wall(0, L, 0, A1 + .02, [], RED)
-        w.wall(0, L, C1 - .05, 21.4, [], RED)
-        entablature(w, [(0, 0), (L, 0)])
+    west_end.corner(w)
     with w.front((222.0, PY + DEEP - .02), (222.65, PY + DEEP - .02)) as L:
         w.wall(0, L, 0, A1 + .02, [], RED)
+        w.wall(0, L, C1 - .05, 22.6, [], RED)
     # inner side of the fourth-floor range
     inner = [(213.5, PY + DEEP), (213.7, 41.5), (200.4, 72.2), (2.9, 46.9), (6.0, PY + DEEP)]
     for p, q in zip(inner[1:], inner):
@@ -1185,8 +1281,13 @@ def rear(w):
                 w.trim(o, architrave(.12, .05), TRIM)
             w.sweep([(0, 0), (L, 0)], [(0, 21.7), (0, 22.5), (.06, 22.52), (.06, 22.62), (-.34, 22.62), (-.34, 21.7)], RED)
     for p, q in (((213.5, PY + DEEP), (222.0, PY + DEEP)), ((-2.7, PY + DEEP), (6.0, PY + DEEP))):
-        with w.front(p, q) as L:
-            w.wall(0, L, C1 - .05, 22.6, [], RED)
+        with w.front(p, q) as L:                                   # its end over the pavilion's roof: two windows and the same coping
+            ops = [op(x, 1.3, 18.4, 2.1) for x in (L * .27, L * .73)] if p[0] > 0 else []
+            w.wall(0, L, C1 - .05, 21.7, ops, RED, .35, TRIM)
+            for o in ops:
+                shutters(w, o, 0, .3)
+                w.trim(o, architrave(.12, .05), TRIM)
+            w.sweep([(0, 0), (L, 0)], [(0, 21.7), (0, 22.5), (.06, 22.52), (.06, 22.62), (-.34, 22.62), (-.34, 21.7)], RED)
     for i in range(4):
         w.poly([(*outer[i], 21.8), (*outer[i + 1], 21.8), (*inner[i + 1], 21.8), (*inner[i], 21.8)], ROOF, (0, 1))
 
@@ -1204,6 +1305,8 @@ def build_secretariat(w):
             w.section("pavilion_e")
             pavilion(w, FRONT - PAV, True)
             rear(w)
+            step = 33.312 / 9                                       # as court_wall() divides the wall behind the passage
+            inside.build_hall(w, [111 + (i - 2) * 3.9 for i in range(5)], [126.75 - step * i for i in range(5)])
             w.section("roof")
             d, n = ((east[0] - west[0]) / L, (east[1] - west[1]) / L), (-(east[1] - west[1]) / L, (east[0] - west[0]) / L)
             local = lambda p: ((p[0] - west[0]) * d[0] + (p[1] - west[1]) * d[1], (p[0] - west[0]) * n[0] + (p[1] - west[1]) * n[1])

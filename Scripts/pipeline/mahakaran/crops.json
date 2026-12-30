@@ -1,0 +1,65 @@
+{
+ "m1_corner_crossing": {
+  "photo": "y_mahakaran_all_12",
+  "box": [
+   243.85332824804982,
+   86.34649294416903,
+   1676.1466717519502,
+   1080.0
+  ]
+ },
+ "m2_centre_portico": {
+  "photo": "z_mahakaran_every_05",
+  "box": [
+   157.6915199254463,
+   0.0,
+   1762.3084800745537,
+   1069.744640099405
+  ]
+ },
+ "m3_centre_below": {
+  "photo": "y_mahakaran_all_13",
+  "box": [
+   242.3603969052731,
+   0.0,
+   1677.639603094727,
+   1076.4594046420902
+  ]
+ },
+ "m4_wing_balcony_height": {
+  "photo": "y_mahakaran_all_03",
+  "box": [
+   555.0,
+   0.0,
+   1365.0,
+   1080.0
+  ]
+ },
+ "m5_garden": {
+  "photo": "y_mahakaran_all_01",
+  "box": [
+   555.3714540721096,
+   0.0,
+   1364.6285459278904,
+   1079.0094558077078
+  ]
+ },
+ "m6_along_road": {
+  "photo": "y_mahakaran_all_11",
+  "box": [
+   188.0629998793712,
+   0.0,
+   1731.937000120629,
+   1068.6502845419955
+  ]
+ },
+ "m7_west_corner": {
+  "photo": "FROM:D:/PWWork/photos/from_owner/1_mahakaran_lal_dighi/02_west_side_gate6.jpg",
+  "box": [
+   240,
+   0,
+   1680,
+   1080
+  ]
+ }
+}

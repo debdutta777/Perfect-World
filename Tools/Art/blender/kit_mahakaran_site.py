@@ -67,22 +67,63 @@ def places():
     return dict(stage=mid, bank=along, garden=garden, front=(a, b))
 
 
+def spot(x, y):
+    """A point of the secretariat's front frame (x from its west end, y into the building) on the plan."""
+    a, b = Vector((-103.61, 39.83)), Vector((103.6, -39.82))
+    d = (b - a).normalized()
+    return a + d * (x * (b - a).length / 222.0) + Vector((-d.y, d.x)) * y
+
+
+def stripe(m, a, b, half, z, mat="mahakaran_line"):
+    """A flat painted line on the ground from a to b."""
+    d = (b - a).normalized()
+    n = Vector((-d.y, d.x)) * half
+    m.poly([(p.x, p.y, z) for p in (a - n, b - n, b + n, a + n)], mat, (0, 1))
+
+
+def west_ring(by=0.0):
+    """The eight-sided corner block on the plan, grown outwards."""
+    import kit_landmark_mahakaran_west as west_end
+    return grown([tuple(spot(*p)) for p in west_end.RING + [(0.0, 26.2)]], by)
+
+
 def ground(out):
     P = places()
     m = out("ground_road")
     far = [(-420, -470), (420, -470), (420, 330), (-420, 330)]
-    m.poly([(x, y, ROAD) for x, y in far], "renew_asphalt", (0, 1), [[(x, y, ROAD) for x, y in tank_ring(1.6)]])
+    m.poly([(x, y, ROAD) for x, y in far], "mahakaran_tar", (0, 1), [[(x, y, ROAD) for x, y in tank_ring(1.6)]])
     a, b = P["front"]
     paths = [north(l["ring"]) for l in MAP["land"] if l["kind"] in (12, 13)]
     m = out("ground_paths")
     for ring in paths:
         slab(m, ring, 0, "renew_sandstone_flag")
-    # the front road: setts between the two kerbs, laid 1 cm over the asphalt
+    slab(m, west_ring(3.4), .008, "renew_sandstone_flag")
+    # the lane behind the building: tar laid level with the flags between two granite edges
+    a0, b0 = spot(198, 80.0 + 3.6), spot(2, 54.88 + 3.6)
+    lane = (b0 - a0).normalized()
+    side = Vector((lane.y, -lane.x))
+    side = side if side.y > 0 else -side
+    m = out("ground_lane")
+    stripe(m, a0 + side * 2.6, b0 + side * 2.6, 2.6, .012, "mahakaran_tar")
+    for q in (-.12, 5.32):
+        stripe(m, a0 + side * q, b0 + side * q, .15, .016, KERB)
+    # the front road: tar with its lane marks, as in the photos y11 and y12
     m = out("ground_setts")
     d = (b - a).normalized()
     n = Vector((-d.y, d.x))
     c = [a - d * 2 + n * .2, b + d * 2 + n * .2, b + d * 2 + n * 30, a - d * 2 + n * 30]
-    m.poly([(p.x, p.y, ROAD + .01) for p in c], "renew_sett", (0, 1))
+    m.poly([(p.x, p.y, ROAD + .01) for p in c], "mahakaran_tar", (0, 1))
+    wide = 18.0                                                # kerb to kerb at the middle of the front
+    for q in (.35, wide - .35):
+        stripe(m, a + d * 6 + n * q, b - d * 6 + n * q, .06, ROAD + .016)
+    for k in range(int((b - a).length / 6) - 4):
+        for q in (wide / 3, wide * 2 / 3):
+            p = a + d * (14 + k * 6) + n * q
+            stripe(m, p, p + d * 2.4, .07, ROAD + .016)
+    for at in (a + d * 8, b - d * 11):                         # a zebra crossing at each end of the front
+        for k in range(int(wide / 1.1) - 1):
+            p = at + n * (1.2 + k * 1.1)
+            stripe(m, p, p + d * 3.6, .27, ROAD + .018)
     # the garden with a flagged walk along the road and round the tank, and the broad walk to the steps
     m = out("ground_garden")
     g = P["garden"]
@@ -223,9 +264,18 @@ PLANTS = {
 }
 
 
+def _rear(p):
+    """Between the rear wall and the far side of its lane."""
+    a, b = spot(206, 81.1), spot(-7, 53.8)
+    d = (b - a).normalized()
+    return 0 < (p - a).dot(d) < (b - a).length and abs((p - a).dot(Vector((-d.y, d.x)))) < 9.5
+
+
 def layout(P, listed):
     """Instances: (asset, x, y, z, yaw in degrees as Blender turns, scale)."""
     rng, rows = random.Random(9), []
+    e_side = Vector((.9334, -.3588))
+    face_in = math.degrees(math.atan2(.9334, .3588))
 
     def put(what, p, yaw=None, s=1.0, z=.0):
         rows.append((what, round(p[0], 3), round(p[1], 3), z, round(rng.uniform(0, 360) if yaw is None else yaw, 1), round(s, 3)))
@@ -274,7 +324,7 @@ def layout(P, listed):
     pick = {"slim": "SM_renewtrees_debdaru_l0", "rain": "SM_renewtrees_rain_tree_l0", "neem": "SM_renewtrees_neem_l0", "radha": "SM_renewtrees_radhachura_l0"}
     for x, y in MAP["trees"]:
         p = Vector((x, -y))
-        if any(_inside(p, north(q["ring"])) for q in MAP["buildings"]) or _inside(p, tank_ring(6.5)) or _inside(p, lib.outline("secretariat")):
+        if any(_inside(p, north(q["ring"])) for q in MAP["buildings"]) or _inside(p, tank_ring(6.5)) or _inside(p, lib.outline("secretariat")) or _inside(p, west_ring(15.0)) or _rear(p):
             continue
         u, v = (p - Vector((0, 0))).dot(Vector((.9334, -.3588))), p.dot(OUT)
         if abs((p - top).dot(side)) < 13 and 20 < v < 115:
@@ -314,6 +364,37 @@ def layout(P, listed):
     for u in (-17.6, -6.9, 6.9, 17.6):
         put("pot", e * u + OUT * 1.7, None, 1.25)
         put("bush_low", e * u + OUT * 1.7, None, .55, .52)
+    # behind the building: raised beds along the wall under the glass roof, round shrubs beside the carriage way
+    p0, p1 = spot(205.76, 81.01), spot(-6.4, 53.82)
+    back = (p1 - p0).normalized()
+    out_n = Vector((back.y, -back.x))
+    out_n = out_n if out_n.y > 0 else -out_n
+    turned = math.degrees(math.atan2(back.y, back.x))
+    s0 = 213.9 / 57
+    for c in range(3, 54, 9):                                  # the straight parts between the blocks
+        for k in (2.9, 4.9):
+            put("bed", p0 + back * ((c + .5 + k) * s0) + out_n * 1.05, turned)
+    for q in (-3.6, 3.6):
+        put("pot", p0 + back * (21.5 * s0 + q) + out_n * 1.75, None, 1.1)
+        put("bush_low", p0 + back * (21.5 * s0 + q) + out_n * 1.75, None, .5, .46)
+    # the four courts: a planted square with a small tree at each end, benches round it
+    for ring in range(1, 5):
+        h = lib.outline("secretariat", ring)
+        c = Vector((sum(q[0] for q in h) / len(h), sum(q[1] for q in h) / len(h)))
+        ax = Vector((.3588, .9334))                            # into the building
+        if ring == 4:
+            c -= ax * 3
+        for f in (-1, 1):
+            put(pick["radha"], c + ax * (f * 6.2), None, .34, .0)
+            for u in (-1, 1):
+                put("bed", c + ax * (f * 5.0) + e_side * (u * 5.6), face_in)
+                put("bush_flower", c + ax * (f * 9.3) + e_side * (u * 3.0), None, .9)
+                put("bush_low", c + ax * (f * 9.6) + e_side * (u * 1.2), None, .9)
+                put("bench", c + ax * (f * 1.9) + e_side * (u * 5.6), face_in + (0 if u < 0 else 180))
+        for k in range(12):
+            w = 2 * math.pi * k / 12
+            put(("bush_low", "bush_flower", "bush_low")[k % 3], c + ax * (2.6 * math.sin(w)) + e_side * (2.6 * math.cos(w)), None, rng.uniform(.75, 1.0))
+        put("bush_round", c, None, 1.4)
     # benches look at the water from the walk round the tank and stand along the broad walk; a pair of bins now and then
     for i in range(-3, 4):
         if i:

@@ -226,6 +226,8 @@ def mesh_plan(row):
             plan.update(distance_field=2.0, cards=32)
     elif max(size) > LONG_CM:
         plan.update(cards=32, open_shell=True)
+    if "_solid_" in row["asset"]:                                  # never drawn: triangles for bodies, no Nanite, no light
+        plan.update(nanite=False, distance_field=0.0, cards=0, lods=[[1.0, 1.0]], solid=True)
     return plan
 
 

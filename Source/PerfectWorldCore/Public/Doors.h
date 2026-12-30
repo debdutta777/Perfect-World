@@ -244,4 +244,11 @@ struct DoorStateParse
 
 /** The rosters DeserialiseDoorState accepts, oldest first; the last is today's table under "pw.doors/2". */
 [[nodiscard]] PERFECTWORLDCORE_API std::span<const DoorRosterEdition> DoorRosterEditions() noexcept;
+
+/**
+ * Doors of public places that stand in a level of their own, not in the lane. Same definitions, same rule (EvaluateDoorOpen), but no
+ * save holds them: a place is loaded with its doors as authored here. FindDoor never returns one, and no id is in both tables.
+ */
+[[nodiscard]] PERFECTWORLDCORE_API std::span<const DoorDef> PlaceDoors() noexcept;
+[[nodiscard]] PERFECTWORLDCORE_API const DoorDef* FindPlaceDoor(std::string_view id) noexcept;
 } // namespace PerfectWorld

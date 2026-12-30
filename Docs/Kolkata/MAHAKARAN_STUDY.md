@@ -81,9 +81,29 @@ part a block with a carved round and scrolls carries a group of three figures.
   surround and scroll railing, three small square vents over each, cornice, then a set-back open gallery behind a red parapet.
 * East side beyond the pavilion (y12, S): the same main cornice, cream giant pilasters, a plain red fourth floor with flat shuttered windows.
 * As built: a beam at the springing of the first-floor arches, arches 3.75 apart, the gallery roof at 20.7 (E); the south range has no gallery.
-* As built, north front (E): the map's straight line kept, shallow three-bay blocks every nine bays, 0.85 forward like the wing gables, brown
-  shutters, and a rear door under an iron balcony in the middle. Finish taken from the owner's rear picture, shape not.
-* No photo shows the west side, the north front or the join of the blocks: these repeat the court bay and the east side (**E**).
+* North front: see "Rear, sides and court as built". No photo shows it; the photo `03_back_street_unverified_corner` is another street until proven.
+
+## West corner (added 2026-12-30, evening)
+
+Photo `g6` = `from_owner/1_mahakaran_lal_dighi/02_west_side_gate6.jpg` ("Writers' Building 6", Tarunsamanta, CC BY-SA 4.0), reference only. Its camera
+was solved on nine points of the west pavilion (most within 7 px). `02_west_side_west_corner.jpg` ("Writerskolkata1", CC BY 2.0) looks east along the front from
+the same crossing, with the far spire at its other end: this is the **west** end. The first study missed it.
+
+* An eight-sided block stands beside the west pavilion. On the plan, x along the front from its west end, y into the building (**M**): the pavilion's
+  side is free for 9.1; a narrow bay runs from (0, 10.9) to (-2.7, 10.9); then faces to (-8.5, 5.2), (-17.9, 5.2) and (-23.7, 11.1).
+* Main cornice at the same 17.5 as the front (**M**, the lines run through). Two bays to a face, as in the wings, but glazed on the second floor with a scroll panel below (**S**).
+* Top (**M** within half a metre): red parapet with cream panels to 19.1, posts higher, balustrade behind to 20.9, gabled windows 2.8 wide to 23.5, slate dome
+  7.4 in radius to 29, iron crown to 31. A gabled window over every second face: two are visible in the second photo (**S**).
+* The faces no photo shows (west, north-west, north) repeat the seen ones (**E**). A plain red upper floor with a small hooded window joins dome and pavilion (**S**).
+* **The map does not have this block.** It reaches 21 m beyond the mapped outline into the mapped road; about 14 m of road remain. The photos lead here.
+  Whoever puts the building into the city has to move that kerb.
+
+## Rear, sides and court as built (2026-12-30, evening)
+
+* North range after the owner's rear pictures: granite foot 1.2 high, flat cream arches with keystones, brown louvred shutters on all floors, three-bay blocks 1.2 forward, a glass
+  and steel roof over the footpath, planted beds. The map leaves about 11 m to the opposite houses, so the deep garden courts of the owner's view from above do not fit.
+* Carriage way: arch 4.6 wide under a long iron balcony, through the range (13 m) into the third court from the west, where the arch is 3.2 wide.
+* The end of the upper range over the east pavilion is closed and coped; before, the sky showed through a slit.
 
 ## Owner's pictures for the parts no photo shows (added by the head, 2026-12-30 17:30)
 
@@ -94,3 +114,13 @@ In `D:\PWWork\photos\from_owner\1_mahakaran_lal_dighi`. Computer-made, so not ev
 * `gen_pw_mahakaran_corridor_2046.png`: ground-floor passage. Patterned tile floor with border, teak louvred doors with fan lights, beamed ceiling, fans, brass wall lamps, benches, palms in brass pots. **Model for the playable passage from front to back.**
 * `gen_pw_mahakaran_iron_stair_2046.png`: black iron stair with brass posts and lift. `gen_pw_mahakaran_rotunda_2046.png`: round council room under a glass dome (later, not needed now).
 * `gen_pw_mahakaran_rear_street_rain_2046.png`: rear street on a rainy evening, target for the wet night look.
+
+## A place to walk in
+
+The level `/Game/_Staging/Mahakaran/L_Mahakaran` plays with the game's own character, cameras and doors (`APWPlaceGameMode`), without a life or a title.
+
+- **Inside** (`Tools/Art/blender/kit_landmark_mahakaran_hall.py`): entrance hall, passage to the third court, reading room, enquiry room. No photo shows them; they follow the owner's two pictures of the hall and the corridor. Estimate.
+- **Doors that work**: front entrance, reading room, enquiry room, court door, iron gates in the carriage way to the rear street. They are in the core as place doors (`PlaceDoors()` in `Doors.h`): the common rule, no save. Every other door is drawn shut with a padlock and answers "This door is locked".
+- **What a body meets** (`Tools/Art/blender/kit_mahakaran_solid.py`): the ground, steps and stone round the tank are the drawn triangles. Walls, columns and piers are cut from the drawn model at body height on a 4 cm grid, with nooks narrower than a body rounded. Trees, lamps, beds, hedges, benches and furniture are simple shapes. None of it is drawn.
+- **Lal Dighi** is knee deep, and two steps under water on every side lead out.
+- **The walk test**: `Scripts/pipeline/mahakaran/route.py` writes the route, `walk.ps1` plays it with real key presses in an offscreen game run and writes `walk.json`, `walk.csv` and pictures. `play.ps1` starts the level in a window.

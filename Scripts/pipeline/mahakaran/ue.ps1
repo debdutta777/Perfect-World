@@ -8,11 +8,13 @@ $env:PW_ART = "$w\Tools\Art"; $env:PW_TEX = 'D:\PWWork\artlab\tex'; $env:PW_FBX 
 $env:PW_FORCE = '0'; $env:PW_FAMILY = 'mahakaran,renewtrees'; $env:PW_SURFACES = ''; $env:PW_SHOTS = 'D:/PWWork/results/mahakaran'
 foreach ($e in $Extra.Split(';')) { if ($e) { $k, $v = $e.Split('=', 2); Set-Item "env:$k" $v } }
 $s = "$w/Tools/Art/unreal" -replace '\\', '/'
-$c = "`"$w\PerfectWorld.uproject`"", '-unattended', '-nosplash', '-nosound', '-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities', "-abslog=$log"
+$c = "`"$w\PerfectWorld.uproject`"", '-unattended', '-nosplash', '-nosound', '-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities', "-abslog=$log", '-ini:EditorSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bDisableRealtimeViewportsInRemoteSessions=False'
+$env:PW_QUADS = 'D:/PWWork/mahakaran/fxquads'
 switch ($What) {
+  'fx' { if (-not $env:PW_FX_STAGE) { $env:PW_FX_STAGE = 'particles,relief' }; $c += '-run=pythonscript', "-script=$s/mahakaran_fx.py", '-AllowCommandletRendering' }
   'surfaces' { $env:PW_STAGE = 'surfaces'; $c += '-run=pythonscript', "-script=$s/bake_kit.py", '-AllowCommandletRendering' }
   'meshes' { $env:PW_STAGE = 'meshes,verify'; $c += "-ExecutePythonScript=$s/bake_kit.py", '-nullrhi' }
-  'level' { $c += "-ExecutePythonScript=$s/mahakaran_level.py", '-RenderOffscreen' }
+  { $_ -in 'level', 'dusk' } { if ($What -eq 'dusk') { $env:PW_HOUR = 'dusk' };  $c += "-ExecutePythonScript=$s/mahakaran_level.py", '-RenderOffscreen' }
 }
 $t = Get-Date
 $p = Start-Process $ue -ArgumentList $c -NoNewWindow -PassThru -Wait

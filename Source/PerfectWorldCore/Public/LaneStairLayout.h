@@ -41,7 +41,7 @@ struct StairScale
     int BodyHeightCm = 165;       // PWPlayer::CapsuleHalfHeight * 2
     int EyeHeightCm = 155;        // PWPlayer::EyeHeightAboveFloor
     int CapsuleRadiusCm = 34;     // PWPlayer::CapsuleRadius
-    int MaxStepUpCm = 45;         // PWPlayer::MaxStepHeight
+    int MaxStepUpCm = 35;         // PWPlayer::MaxStepHeight
     int WalkableSlopePermille = 965; // tan 44 degrees (UE default walkable floor angle 44.765, left unchanged)
     int TargetRiserMm = 175;      // reference riser 17.5 cm
     int MinRiserMm = 150;

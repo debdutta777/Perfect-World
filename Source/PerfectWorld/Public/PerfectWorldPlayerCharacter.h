@@ -32,8 +32,12 @@ constexpr float CapsuleHalfHeight = 82.5f;       // a 165 cm tall standing body
 constexpr float EyeHeightAboveFloor = 155.0f;    // first-person camera height above the floor
 constexpr float WalkSpeed = 140.0f;              // 1.4 m/s
 constexpr float RunSpeed = 400.0f;               // 4 m/s, a brisk jog
-constexpr float MaxStepHeight = 45.0f;           // clears the 15 cm kerb and 17.5 cm stairs
-constexpr float JumpSpeed = 420.0f;              // about 90 cm of height
+constexpr float MaxStepHeight = 35.0f;           // clears the 15 cm kerb and 17.5 cm stairs, and never walks up onto a 42 to 45 cm seat
+// A jump that feels like a person: 62 cm high and over in 0.56 s. It was 90 cm and 0.86 s (420 cm/s, gravity 1.0), which floated.
+constexpr float GravityScale = 1.6f;
+constexpr float JumpSpeed = 440.0f;
+constexpr float AirControl = 0.18f;              // a small correction in the air, not a change of mind (was 0.25, doubled when slow)
+constexpr float StepSmoothPerSecond = 14.0f;     // the view follows a kerb or a stair in about 0.15 s instead of in one frame
 constexpr float BoomLengthDefault = 300.0f;      // third person: boom length
 constexpr float BoomLengthMin = 120.0f;
 constexpr float BoomLengthMax = 600.0f;
@@ -152,6 +156,8 @@ public:
 
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
+    /** The active camera's view, with a kerb or a stair smoothed. Only the picture is smoothed: the body, the eye point and every rule are where they are. */
+    virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
     virtual void NotifyControllerChanged() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
@@ -318,6 +324,10 @@ private:
     float FacingYaw = 0.0f;
     bool bMoveInputThisFrame = false;
     bool bMoveReleasedSinceSeated = false;
+
+    float StepViewOffset = 0.0f; // cm the picture is still behind the body after a step
+    double LastViewZ = 0.0;
+    bool bLastViewGrounded = false;
 
     EPWCameraMode CameraMode = EPWCameraMode::FirstPerson;
     bool bRunHeldThisFrame = false;

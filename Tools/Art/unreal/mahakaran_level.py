@@ -29,6 +29,8 @@ SIZE = int(os.environ.get("PW_SIZE", "2"))                         # editor pict
 SETTLE, LONGEST = float(os.environ.get("PW_SETTLE", "10")), 1500.0
 EAL, MP = unreal.EditorAssetLibrary, unreal.MaterialProperty
 PROBLEMS = []
+HALL_GAIN = float(os.environ.get("PW_HALL_GAIN", "2.0"))
+INSIDE_EV = tuple(float(x) for x in os.environ.get("PW_INSIDE_EV", "8.0,10.5,0.3").split(","))
 LAMP_GAIN, GRAZE_GAIN = (float(x) for x in os.environ.get("PW_LAMP_GAIN", "1.6,1.0").split(","))
 TUNE = [x for x in os.environ.get("PW_TUNE", "").split("|") if x]
 DAY = {"room_lit": "landmark_room", "room_dim": "landmark_room", "lamp_glow": "renew_marble_white"}  # by day no room or lamp glows
@@ -36,7 +38,7 @@ DAY = {"room_lit": "landmark_room", "room_dim": "landmark_room", "lamp_glow": "r
 SUN = dict(pitch=3.2, yaw=-12.0) if DUSK else dict(pitch=-41.0, yaw=-36.0)
 GLOW = {"landmark_lamp_globe": 260.0, "landmark_room_lit": 14.0, "landmark_room_dim": 5.0}  # candela a square metre, for an eye at dusk
 # after the rain: surface -> (how much darker, roughness taken off, share of the bumps left)
-WET = {"renew_sandstone_flag": (.46, .56, .30), "renew_sett": (.42, .52, .55), "renew_asphalt": (.45, .55, .40), "renew_granite": (.55, .45, .5), "renew_sandstone_cut": (.62, .40, .6)}
+WET = {"renew_sandstone_flag": (.46, .56, .30), "renew_sett": (.42, .52, .55), "renew_asphalt": (.45, .55, .40), "mahakaran_tar": (.62, .55, .40), "mahakaran_line": (.75, .45, .5), "renew_granite": (.55, .45, .5), "renew_sandstone_cut": (.62, .40, .6)}
 
 
 def at(along, out, z):
@@ -52,9 +54,14 @@ CAMERAS = {  # name: (place, point looked at, horizontal field of view[, roll]).
     "m4_wing_balcony_height": (at(-81.08, -3.65, 12.98), at(-61.619, -8.124, 14.093), 97.05, -0.08),
     "m5_garden": (at(59.54, 74.85, 3.00), at(67.546, 56.529, 3.388), 57.48, 0.34),
     "m6_along_road": (at(137.83, 25.83, 1.61), at(119.021, 19.668, 4.475), 45.00, 0.19),
-    "b1_rear_entrance": (at(11.00, -77.50, 1.7), at(-7.00, -68.20, 6.5), 84),
-    "b2_rear_corner": (at(150, -100, 2.0), at(80, -50, 9.0), 74),
+    "m7_west_corner": (at(-132.31, 28.87, 1.61), at(-122.863, 13.610, 10.434), 82.2, 0.55),
+    "b1_rear_entrance": (at(26.0, -80.6, 1.7), at(12.0, -70.5, 5.2), 84),
+    "b2_rear_corner": (at(88, -86.6, 1.8), at(50, -77, 7.5), 78),
+    "b2_rear_street": (at(-60, -69.5, 1.8), at(14, -73.5, 7.5), 74),
+    "b2_rear_passage": (at(15.0, -69.0, 1.65), at(16.0, -40, 3.2), 84),
+    "b2_west_side": (at(-153, -14, 1.7), at(-121, -17, 12.5), 96),
     "b3_court": (at(16, -48, 1.7), at(30, -10, 10.0), 80),
+    "b3_court_north": (at(20, -20, 1.7), at(10, -58, 8.0), 84),
     "b4_from_above": (at(150, -150, 75), at(5, -25, 5.0), 60),
     "b5_side": (at(121.99, 9.00, 1.7), at(111.49, -16.00, 9.5), 80),
     "1_across_the_water": (at(9, 150, 2.2), at(2, 0, 10.5), 74),
@@ -65,6 +72,14 @@ CAMERAS = {  # name: (place, point looked at, horizontal field of view[, roll]).
     "6_along_the_road": (at(62, 16.5, 1.7), at(-30, 5.5, 6.2), 70),
     "7_across_the_water_left": (at(-46, 140, 2.0), at(10, 0, 9.0), 62),
 }
+ROOM = lambda x, y, z: at(x - 111.0, -y, z)                       # a point inside, in the front frame of the model
+CAMERAS.update({
+    "i1_hall": (ROOM(111, 1.7, 1.75), ROOM(111, 8, 2.0), 88),
+    "i2_hall_side": (ROOM(118.9, 7.4, 1.75), ROOM(103, 3.2, 1.9), 88),
+    "i3_passage": (ROOM(103.2, 10.9, 1.75), ROOM(128, 10.7, 1.9), 86),
+    "i4_reading": (ROOM(100.5, 3.6, 1.75), ROOM(94, 8.5, 1.4), 88),
+    "i5_enquiry": (ROOM(121.5, 3.5, 1.75), ROOM(127, 8.5, 1.4), 88),
+})
 SHARP = {"3_footpath": (4200.0, 2.0), "6_along_the_road": (3600.0, 2.0), "4_wall_2m": (320.0, 2.8)}  # focus in cm and f-number; the rest is sharp
 
 
@@ -180,11 +195,62 @@ class Builder:
             look.set_editor_property("mega_lights", True)
         grade.set_editor_property("settings", look)
 
-    def lamps(self):
-        """The lamps the models ask for: lanterns, veranda bowls and the soft light that grazes the front."""
+    def solids(self):
+        """The invisible set a body meets (kit_mahakaran_solid.py)."""
+        names = []
+        for item in plan.read_json(os.path.join(ART, "landmarks", "mahakaran_place_solid.json"))["items"]:
+            mesh = EAL.load_asset(f"{plan.ROOT}/Kit/{item['asset']}")
+            if mesh is None:
+                problem(f"{item['asset']} is not in the project")
+                continue
+            actor = self.spawn(unreal.StaticMeshActor, item["asset"][3:])
+            actor.set_folder_path("solid")
+            shape = actor.get_component_by_class(unreal.StaticMeshComponent)
+            shape.set_static_mesh(mesh)
+            shape.set_collision_profile_name("BlockAll")
+            shape.set_editor_properties(dict(visible=False, hidden_in_game=True, cast_shadow=False, affect_distance_field_lighting=False, affect_dynamic_indirect_lighting=False))
+            names.append(item["asset"])
+        return names
+
+    def doors(self):
+        """Doors that open and close are the game's own door actors; the others answer that they are locked."""
+        data = plan.read_json(os.path.join(ART, "landmarks", "mahakaran_place_doors.json"))
+        for d in data["doors"]:
+            r = d["at"]
+            actor = self.spawn(unreal.PWDoorActor, d["id"].replace(".", "_"), r[:3], turn(0.0, r[3]))
+            actor.set_folder_path("doors")
+            art = EAL.load_asset(f"{plan.ROOT}/Kit/{d['art']}")
+            if art is None:
+                problem(f"{d['art']} is not in the project")
+            # The leaf runs along +X from the hinge in both programs. Unreal turns the other way round, which swaps the sides of the wall, not the jambs.
+            actor.set_editor_properties(dict(door_id=d["id"], two_way=True, double=True, leaf_width_cm=d["leaf"], leaf_height_cm=d["high"], leaf_thickness_cm=d["thick"], leaf_art=art))
+        for i, r in enumerate(data["locked"]):
+            actor = self.spawn(unreal.PWLockedDoorActor, f"Locked_{i}", r[:3], turn(0.0, r[3]))
+            actor.set_folder_path("doors")
+        return dict(doors=len(data["doors"]), locked=len(data["locked"]))
+
+    def indoors(self):
+        """An eye used to a room: the picture opens up when one steps in."""
+        for name, a, b in (("Look_hall", (101.0, 1.0), (129.6, 13.4)), ("Look_reading", (94.0, 3.0), (101.0, 8.6))):
+            c = ROOM((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 2.4)
+            box = self.spawn(unreal.PostProcessVolume, name, c, turn(0.0, math.degrees(math.asin(.3588))))
+            box.set_actor_scale3d(vec(((b[0] - a[0]) / 2, (b[1] - a[1]) / 2, 2.6)))
+            box.set_editor_properties(dict(unbound=False, priority=2.0, blend_radius=120.0))
+            look = box.get_editor_property("settings").copy()
+            for key, value in dict(auto_exposure_min_brightness=INSIDE_EV[0], auto_exposure_max_brightness=INSIDE_EV[1], auto_exposure_bias=INSIDE_EV[2],
+                                   auto_exposure_speed_up=4.0, auto_exposure_speed_down=3.0).items():
+                look.set_editor_property("override_" + key, True)
+                look.set_editor_property(key, value)
+            box.set_editor_property("settings", look)
+
+    def lamps(self, only=None):
+        """The lamps the models ask for: lanterns, veranda bowls and the soft light that grazes the front. By day only those indoors (only="hall")."""
         made = 0
         for part in ("secretariat", "tank", "site"):
             for i, l in enumerate(plan.read_json(os.path.join(ART, "landmarks", f"mahakaran_place_{part}.json")).get("lights", [])):
+                if only and l["group"] != only:
+                    continue
+                indoors = l["group"] == "hall"
                 spot = l["kind"] == "graze"
                 d = l["aim"]
                 rot = turn(math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))), math.degrees(math.atan2(d[1], d[0])))
@@ -193,9 +259,9 @@ class Builder:
                 c = actor.get_component_by_class(unreal.SpotLightComponent if spot else unreal.PointLightComponent)
                 c.set_mobility(unreal.ComponentMobility.MOVABLE)
                 street = not spot and l["lumens"] == 2400
-                c.set_editor_properties(dict(intensity_units=unreal.LightUnits.LUMENS, intensity=l["lumens"] * (LAMP_GAIN if not spot else GRAZE_GAIN), use_temperature=True,
+                c.set_editor_properties(dict(intensity_units=unreal.LightUnits.LUMENS, intensity=l["lumens"] * (HALL_GAIN if indoors else LAMP_GAIN if not spot else GRAZE_GAIN), use_temperature=True,
                                              temperature=float(l["kelvin"]), attenuation_radius=l["reach_m"] * (130.0 if street else 100.0), source_radius=9.0 if not spot else 6.0,
-                                             cast_shadows=True, volumetric_scattering_intensity=1.2 if street else 0.4))
+                                             cast_shadows=not indoors or l["lumens"] > 2000, volumetric_scattering_intensity=1.2 if street else 0.4))
                 if spot:
                     c.set_editor_properties(dict(outer_cone_angle=float(l["cone"]), inner_cone_angle=float(l["cone"]) * .3))
                 made += 1
@@ -304,8 +370,10 @@ class Builder:
             raise RuntimeError(f"cannot make {LEVEL}")
         self.light()
         facts = self.place(water)
-        if DUSK:
-            facts["lamps"] = self.lamps()
+        facts["lamps"] = self.lamps(None if DUSK else "hall")
+        facts["solids"] = self.solids()
+        facts.update(self.doors())
+        self.indoors()
         for name, (place, look, fov, *roll) in CAMERAS.items():
             d = [b - a for a, b in zip(place, look)]
             rot = turn(math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))), math.degrees(math.atan2(d[1], d[0])))
@@ -320,9 +388,9 @@ class Builder:
                     lens.set_editor_property(key, value)
                 eye.set_editor_property("post_process_settings", lens)
         place, look = CAMERAS["5_front_walk"][:2]
-        self.spawn(unreal.PlayerStart, "Start", place, turn(0.0, math.degrees(math.atan2(look[1] - place[1], look[0] - place[0]))))
+        self.spawn(unreal.PlayerStart, "Start", (place[0], place[1], 100.0), turn(0.0, math.degrees(math.atan2(look[1] - place[1], look[0] - place[0]))))
         world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-        world.get_world_settings().set_editor_property("default_game_mode", unreal.GameModeBase)  # Play here means flying round, not the game's own start
+        world.get_world_settings().set_editor_property("default_game_mode", unreal.PWPlaceGameMode)  # the game's own player and doors, without a life or a title
         if not self.levels.save_current_level():
             problem("the level could not be saved")
         return facts
@@ -398,6 +466,13 @@ class Photographer:
 
 def main():
     os.makedirs(SHOTS, exist_ok=True)
+    # Over a remote desktop the editor's view stands still, and then has no temporal anti-aliasing: thin cornices came out as dashed lines.
+    performance = unreal.get_default_object(unreal.load_class(None, "/Script/UnrealEd.EditorPerformanceSettings"))
+    try:                                                       # the class is not exposed to Python, so only the C++ name can work; ue.ps1 also sets it on the command line
+        performance.set_editor_property("bDisableRealtimeViewportsInRemoteSessions", False)
+        unreal.log("PWART REMOTE_REALTIME allowed")
+    except Exception as error:
+        unreal.log_warning(f"PWART REMOTE_REALTIME not set from Python: {error}")
     unreal.EditorPythonScripting.set_keep_python_script_alive(True)
     builder = Builder()
     if os.environ.get("PW_LEVEL") == "keep":

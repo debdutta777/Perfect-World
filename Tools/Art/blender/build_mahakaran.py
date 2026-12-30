@@ -83,6 +83,168 @@ def finish(part, a, work, at=(0, 0), extra=None):
     return objects, pieces
 
 
+def locks(w):
+    """A padlock on every door that is drawn shut, and the list of them, so that trying one is answered."""
+    import kit_landmark_mahakaran_hall as hall
+    w.locked = []
+    for n, m, _ in list(w.items):
+        if (n.startswith("doors_") and m.translation.z < 2) or (n.startswith("hall_shut_") and m.translation.z < .5):
+            for turn in ((0, 180) if n.startswith("hall") else (0,)):
+                t = m @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Translation((0, -.052 if n.startswith("hall") else -.066, 1.18))
+                w.items.append((hall.padlock(), t, ""))
+                if turn == 0 or "300" in n:
+                    w.locked.append(t @ Matrix.Translation((0, -.05, 0)))
+
+
+def doors_file(w, objects):
+    """Doors that work (hinge, leaf, art) and doors that are locked (the padlock), in game axes."""
+    rows = [dict(id=d["id"], at=game(d["m"]), leaf=round(d["leaf"] * 100, 2), high=round(d["high"] * 100, 1), thick=d["thick"] * 100, art="SM_landmarkpart_" + d["art"]) for d in w.doors]
+    save(os.path.join(HERE, "..", "landmarks", "mahakaran_place_doors.json"), dict(doors=rows, locked=[game(m)[:4] for m in w.locked]))
+    print("DOORS", [(r["id"].split("_")[-1], r["at"][:4], r["leaf"]) for r in rows], "locked", len(w.locked), flush=True)
+
+
+def solid_works(site):
+    """The models once more, not exported: secretariat, tank, site."""
+    import kit_landmark_secretariat as sec
+    import kit_landmark_tank as tank
+    w, t = lib.Work("secretariat"), lib.Work("tank")
+    sec.build(w)
+    tank.build(t)
+    meshes = {}
+    P = site.ground(lambda name, far=False: meshes.setdefault(name, lib.Mesh(far)))
+    return w, t, meshes, P
+
+
+def solid_raw(a, site):
+    import numpy as np
+    import kit_mahakaran_solid as ks
+    w, t, _, _ = solid_works(site)
+
+    def parts(n):
+        m = lib.Mesh()
+        lib.PARTS[n](m)
+        return m
+    inside = ("hall_bench", "hall_chair", "hall_desk", "hall_table", "hall_palm", "hall_shelves", "hall_counter", "hall_flowers", "hall_lantern", "hall_padlock")
+    skip = ("glass", "room_", "lamp_", "figure", "lion") + inside
+    low = [i for i in w.items if i[1].translation.z < 2.6 and not i[0].startswith(skip)]
+    building = ks.triangles(w.sections.values(), low, parts)
+    move = Matrix.Translation((*site.TANK_AT, 0))
+    tank = ks.triangles(t.sections.values(), [i for i in t.items if not i[0].startswith("lamp_glow")], parts) + np.array([*site.TANK_AT, 0])
+    open_ = []
+    for d in w.doors:                                             # from post to post, through the wall
+        deep = {"front": (.42, .34), "court": (.42, .95), "rear": (.5, .5)}.get(d["id"].split("_")[-1], (.24, .24))
+        wide = 2 * d["leaf"]
+        open_.append([tuple((d["m"] @ Vector((x, y, 0)))[:2]) for x, y in ((-.02, -deep[0]), (wide + .02, -deep[0]), (wide + .02, deep[1]), (-.02, deep[1]))])
+    keep = dict(shapes=w.solids, seen=len(low))
+    meta = dict(bands=dict(building=(ks.LOW, ks.HIGH), tank=(.30, 1.0)), open=dict(building=open_), seeds=dict(tank=[(site.TANK_AT[0], site.TANK_AT[1])]), keep=keep)
+    np.savez(os.path.join(a.out, "solid_raw.npz"), building=building, tank=tank, meta=json.dumps(meta))
+    print("SOLID_RAW", len(building), len(tank), "shapes", len(w.solids), flush=True)
+
+
+def solid_meshes(a, site):
+    """SM_mahakaran_solid_*: see kit_mahakaran_solid.py."""
+    import kit_mahakaran_solid as ks
+    pwkit.reset()
+    plan = json.load(open(os.path.join(a.out, "solid_plan.json")))
+    w, t, drawn, P = solid_works(site)
+    trees = {k: ks.trunk(f"D:/PWWork/artlab/fbx/renewtrees/{k}.fbx") for k in ("SM_renewtrees_neem_l0", "SM_renewtrees_radhachura_l0", "SM_renewtrees_rain_tree_l0")}
+    print("TRUNKS", trees, flush=True)
+    out = {n: lib.Mesh() for n in ("ground", "steps", "building", "roof", "tank", "furniture", "planting", "near", "edge")}
+
+    def copy(m, src, keep=lambda pts, n: True, move=None):
+        for f in src.f:
+            pts = [Vector(src.v[i]) for i in f]
+            if move:
+                pts = [move @ p for p in pts]
+            n = (pts[1] - pts[0]).cross(pts[2] - pts[0])
+            if n.length > 1e-9 and keep(pts, n.normalized()):
+                m.add([tuple(p) for p in pts], [tuple(range(len(pts)))], "mahakaran_line", [[(0, 0)] * len(pts)])
+    for name, m in drawn.items():
+        if name.startswith("ground"):
+            copy(out["ground"], m)
+    # floors and steps of the building: whatever looks up below the knee, with the risers under it
+    low = lambda pts, n: max(p.z for p in pts) < .36 and min(p.z for p in pts) > -.5 and (n.z > .7 or abs(n.z) < .1)
+    for name in ("portico", "hall", "passage", "hall_rooms", "roof", "forecourt", "rear3"):
+        copy(out["steps"], w.sections[name], low)
+    for n, m in w.sections.items():
+        if n.startswith("rear") and n != "rear3":
+            copy(out["steps"], m, low)
+    # the bottom of the doorways: one sill from the outer step to the floor of the room
+    for d in w.doors:
+        deep = {"front": (.45, .40), "court": (.45, 1.0)}.get(d["id"].split("_")[-1])
+        if deep:
+            c, wide = d["m"], 2 * d["leaf"]
+            z = c.translation.z
+            ring = [tuple((c @ Vector((x, y, 0)))[:2]) for x, y in ((-.3, -deep[0]), (wide + .3, -deep[0]), (wide + .3, deep[1]), (-.3, deep[1]))]
+            ks.prism(out["steps"], ring, -.2, z)
+    for r in plan["building"]:
+        ks.prism(out["building"], r["ring"], -.4, 17.5, r["holes"])
+    # ceilings, so that the camera behind the player stays in the room
+    with out["roof"].at(-103.61, 39.83, 0, math.degrees(math.atan2(-79.65, 207.21))):
+        for x0, y0, x1, y1, z in ((94, 1.2, 129.6, 13.3, 4.95),):
+            out["roof"].box((x0, y0, z), (x1, y1, z + .5), "mahakaran_line", 0)
+    for s in plan["shapes"]:
+        ks.prism(out["furniture"], s["ring"], s["z0"], s["z1"])
+    tank = Matrix.Translation((*site.TANK_AT, 0))
+    copy(out["ground"], t.sections["steps"], lambda pts, n: True, tank)
+    for n, m in t.sections.items():
+        if n.startswith("side"):
+            copy(out["ground"], m, lambda pts, n: max(p.z for p in pts) < .32, tank)
+    for r in plan["tank"]:
+        ks.prism(out["tank"], r["ring"], -1.5, 1.12, r["holes"])
+    # The way out of the water: it is knee deep, and from the bed two steps under water, no higher than a stair, lead to the lowest stone step
+    # on every side. (The drawn stone drops 65 cm there, unseen below the surface.)
+    m, bed, rings = out["ground"], -1.25, (site.tank_ring(-.72), site.tank_ring(-1.6))
+    m.poly([(x, y, bed) for x, y in site.tank_ring(-.6)], "mahakaran_line", (0, 1))
+    m.poly([(x, y, -.95) for x, y in rings[0]], "mahakaran_line", (0, 1), [[(x, y, -.95) for x, y in rings[1]]])
+    for p, q in zip(rings[1], rings[1][1:] + rings[1][:1]):
+        m.add([(*p, bed), (*q, bed), (*q, -.95), (*p, -.95)], [(0, 1, 2, 3)], "mahakaran_line", [[(0, 0)] * 4])
+    ring = site.tank_ring(0)
+    sides = list(zip(ring, ring[1:] + ring[:1]))
+    for p, q in sorted(sides, key=lambda e: -math.dist(*e))[:2]:
+        p, q = Vector(p), Vector(q)
+        d, c, half = (q - p).normalized(), (p + q) / 2, (13 if p.y + q.y > -300 else 4.5)
+        n = Vector((-d.y, d.x))                                   # anticlockwise ring: the water is on the left
+        ks.prism(m, [tuple(c + d * u + n * v) for u, v in ((-half, 2.2), (half, 2.2), (half, 3.5), (-half, 3.5))], -1.5, -1.03)
+    # planting, street pieces, lamps, trees
+    m = out["planting"]
+    circle = lambda x, y, r, k=10: [(x + r * math.cos(2 * math.pi * i / k), y + r * math.sin(2 * math.pi * i / k)) for i in range(k)]
+    for what, x, y, z, yaw, s in site.layout(P, None):
+        if what in trees:
+            ks.prism(m, circle(x, y, max(.10, trees[what] * s)), z - .3, z + 7 * s)
+            continue
+        kind, size, high = ks.SIZES[what]
+        if what.startswith("bush") and z > .2:                    # the shrub in a pot: the pot stands for both
+            continue
+        if kind == "disc":
+            ks.prism(m, circle(x, y, size * s), z - .1, z + high * max(.9, min(1.3, s)))
+            continue
+        c, q = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        rect = lambda x0, y0, x1, y1: [(x + p * c - r * q, y + p * q + r * c) for p, r in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        u, v = size
+        ks.prism(m, rect(-u, -v, u, v), z - .1, z + high)
+        if kind == "bench":
+            ks.prism(m, rect(-u, .12, u, .26), z, z + .87)
+    lamps = lib.Work("site")
+    site.lamps(lamps, P)
+    for n, t0, _ in lamps.items + [(n, tank @ q, g) for n, q, g in t.items]:
+        if n.startswith("lamp_post"):
+            p = t0.translation
+            ks.prism(m, circle(p.x, p.y, .20, 8), p.z - .2, p.z + 5)
+    # neighbours: the mapped walls, grown to their sills and lowest string
+    for b in site.MAP["buildings"]:
+        ring = site.north(b["ring"])
+        c = [sum(p[i] for p in ring) / len(ring) for i in (0, 1)]
+        if math.hypot(c[0] + 20, c[1] + 70) <= 330 and b["h"] >= 5:
+            ks.prism(out["near"], site.grown(ring, .13), -.5, b["h"] + .9)
+    # the end of the modelled world
+    x0, y0, x1, y1 = -400, -450, 400, 310
+    for r in ((x0 - 2, y0 - 2, x1 + 2, y0), (x0 - 2, y1, x1 + 2, y1 + 2), (x0 - 2, y0, x0, y1), (x1, y0, x1 + 2, y1)):
+        ks.prism(out["edge"], [(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])], -2, 40)
+    objects = [m.object("SM_mahakaran_solid_" + n) for n, m in out.items() if m.f]
+    write("solid", a, objects, {o.name: [game(Matrix.Identity(4))] for o in objects})
+
+
 def check(work, objects, pieces, views):
     """Which surfaces does a viewer in the street see from behind?"""
     sc = bpy.context.scene
@@ -119,16 +281,23 @@ def main():
     ap.add_argument("--out", default="D:/PWWork/artlab/fbx/mahakaran")
     ap.add_argument("--only", default="secretariat,tank,site,plants")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--solid", action="store_true", help="only write what the collision plan needs")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
     os.makedirs(a.out, exist_ok=True)
     only = a.only.split(",")
     import kit_mahakaran_site as site
+    if a.solid:
+        return solid_raw(a, site)
+    if "solid" in only:
+        solid_meshes(a, site)
     if "secretariat" in only:
         pwkit.reset()
         import kit_landmark_secretariat as sec
         w = lib.Work("secretariat")
         sec.build(w)
+        locks(w)
         objects, pieces = finish("secretariat", a, w)
+        doors_file(w, objects)
         if a.check:
             check(w, objects, pieces, {k: sec.VIEWS[k] for k in ("water", "close", "centre")})
     if "tank" in only:

@@ -8,6 +8,7 @@
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class USceneComponent;
+class UStaticMesh;
 class UStaticMeshComponent;
 class UPWDoorGuardComponent;
 
@@ -32,6 +33,11 @@ constexpr float ClosedToleranceDegrees = 0.25f;
 inline int32 SubStepCount(float FromAngle, float ToAngle)
 {
     return FMath::Max(1, FMath::CeilToInt(FMath::Abs(ToAngle - FromAngle) / MaxSubStepDegrees));
+}
+/** The same for a leaf of another width: the tip of a wide gate leaf travels further for each degree. */
+inline int32 SubStepCount(float FromAngle, float ToAngle, float WidthCm)
+{
+    return FMath::Max(1, FMath::CeilToInt(FMath::Abs(ToAngle - FromAngle) * FMath::Max(WidthCm, 1.0f) / (MaxTipStepCm * 57.2957795f)));
 }
 
 /** -1, 0 (closed) or +1: the side of the hinge line the leaf is on at a signed angle. */
@@ -80,6 +86,15 @@ public:
 
     /** Stable id, e.g. door.nabapara.home_front. PreferredSwing is +1 or -1: the side (local +Y or -Y) the leaf swings to by default. */
     void Configure(FName InDoorId, float InPreferredSwing, bool bInTwoWay);
+
+    /**
+     * Another size than the 90 x 210 leaf, and optionally a pair: the second leaf hangs at the far jamb, two widths along +X, and both swing to
+     * the same side. Art is the leaf's own mesh (pivot on the hinge at floor level, leaf along +X, seen from -Y); null keeps the kit's leaf. Set before
+     * the actor begins play; a door placed in a level carries the same values as properties.
+     */
+    void ConfigureLeaf(float InWidthCm, float InHeightCm, float InThicknessCm, bool bInDouble, UStaticMesh* InArt);
+    bool IsDouble() const { return bDouble; }
+    float GetLeafWidth() const { return LeafWidthCm; }
 
     FName GetDoorId() const { return DoorId; }
 
@@ -143,6 +158,7 @@ public:
 
     virtual void PostInitializeComponents() override;
     virtual void BeginPlay() override;
+    virtual void OnConstruction(const FTransform& Transform) override;
     virtual void Destroyed() override;
     virtual void Tick(float DeltaSeconds) override;
 
@@ -150,6 +166,10 @@ private:
     /** Starts moving to a signed angle (0 closed). */
     void BeginMove(float NewTargetAngle);
     void ApplyAngle();
+    /** Gives both leaves their size and, for a pair, their places. */
+    void SizeLeaves();
+    /** Seconds a full swing takes: wide leaves are slower. */
+    float SwingSeconds() const;
     /** Draws the kit's door leaf in place of the block leaf and handles, or the blocks when that mesh is not installed. */
     void ShowArt();
     /** True if nothing that blocks the Pawn channel stands in the volume the leaf sweeps between the two signed angles. */
@@ -192,9 +212,33 @@ private:
     /** F5: the bell beside a private dwelling's door, spawned at BeginPlay. */
     TWeakObjectPtr<AActor> BellActor;
 
+    /** The far leaf of a pair, mirrored by turning it half round: hidden and without collision on a single door. */
+    UPROPERTY()
+    TObjectPtr<USceneComponent> FarPivot;
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> FarLeaf;
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> FarLeafMesh;
+
+    UPROPERTY(EditAnywhere, Category = "Door")
     FName DoorId;
+    UPROPERTY(EditAnywhere, Category = "Door")
     float PreferredSwing = 1.0f;
+    UPROPERTY(EditAnywhere, Category = "Door")
     bool bTwoWay = true;
+    UPROPERTY(EditAnywhere, Category = "Door")
+    float LeafWidthCm = PWDoor::LeafWidth;
+    UPROPERTY(EditAnywhere, Category = "Door")
+    float LeafHeightCm = PWDoor::LeafHeight;
+    UPROPERTY(EditAnywhere, Category = "Door")
+    float LeafThicknessCm = PWDoor::LeafThickness;
+    UPROPERTY(EditAnywhere, Category = "Door")
+    bool bDouble = false;
+    /** The leaf's own mesh; null: the kit's flush or panelled leaf. The far leaf uses FarLeafArt, or this one turned round. */
+    UPROPERTY(EditAnywhere, Category = "Door")
+    TObjectPtr<UStaticMesh> LeafArt;
+    UPROPERTY(EditAnywhere, Category = "Door")
+    TObjectPtr<UStaticMesh> FarLeafArt;
     int8 OneWaySide = 0;         // the core's name for a one-way leaf's open side; 0 until the door is registered
     bool bOpen = false;          // target state
     bool bMoving = false;
