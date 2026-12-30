@@ -118,11 +118,11 @@ passing works without a strike; results stay inside bounds; ten thousand random-
 | Topic | Rule |
 |---|---|
 | Who moves whom | Unreal moves the player's body with its normal collision and reports where it really is. The core returns `PlayerMotion`: a walking-speed share (permille) and, for lunges and dodges, a push in mm for this tick. Opponents are moved by the core, inside arena bounds and around round or square blockers listed in the encounter; Unreal places them there |
-| Dodge distance | 2600 mm over ticks 1 to 18, less if a wall stops the body. Directional steps, not rolls |
+| Dodge distance | 2600 mm over ticks 1 to 18, less if a wall stops the body. Directional steps, not rolls. No opponent begins a tell in the first two ticks of a dodge **[default]** |
 | Sampling | The presenter keeps a fixed 20 ms accumulator, at most 5 ticks a frame. Presses are held until the next tick takes them. A hit pause stops the accumulator, so rules and picture pause together |
 | Contact | Swept between ticks, against a body circle of 340 mm. One hit per target per swing |
 | Opponent movement | Every opponent has walk speed, lunge distance and a turn rate, stops turning 6 ticks before its strike, and closes distance when the player backs away. The coach walks 1700 mm/s and has a 1500 mm advancing jab. Leaving the ring for 100 ticks costs a touch |
-| Guard | Raising it costs 3000 stamina. A parry needs the guard to have been down for 20 ticks. Stamina does not return while guarding. A guarded strike never counts as a touch; a broken guard lets the next one count Between strikes a guard stays up only while the stamina for a dodge (20000) is left; below that it sinks, stamina returns, and the button must be pressed again **[default]** |
+| Guard | Raising it costs 3000 stamina. A parry needs the guard to have been down for 20 ticks. Stamina does not return while guarding. A guarded strike never counts as a touch; a broken guard lets the next one count. Between strikes a guard stays up only while the stamina for a dodge (20000) is left; below that it sinks, stamina returns, and the button must be pressed again **[default]** |
 | Latch | One strike per opening counts |
 | Linked pair | A parry drops the barrier for 250 ticks. Putting either sentinel in standby ends the link and wins |
 | Buffer and hold | A press is remembered for 12 ticks. The presenter sends Heavy when the button is held 12 ticks, Light when it is released sooner |
