@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""Paper check for Docs/CLASSES_AND_STATUS.md: class data, awakening offers and growth over 200 seeds.
+
+Standard library only, one process, a few seconds. Integers for every rule; floats only in the simulated people.
+  python Tools/Classes/class_growth_check.py            check everything and print the results
+  python Tools/Classes/class_growth_check.py --tables   print the class tables used in the document
+This is a model. It is not the game's rules code, and its players are simple invented policies.
+"""
+import random
+import statistics as st
+import sys
+
+DIMS = ["output", "precision", "range", "duration", "perception", "coordination"]
+SIGNALS = ["study", "craft", "bodywork", "people", "order", "making", "resolve", "senses",
+           "care", "steadfastness", "restraint", "resourcefulness", "attentiveness"]
+P, J, A, V, K = "prithvi", "jala", "agni", "vayu", "akasha"
+TATTVA = [P, J, A, V, K]
+
+# id: (name, family, two tattvas, dimension points per level, [signal weights, sum 10], three skills)
+# skill: (name, charge k, stamina k, cooldown s, startup, active, recovery ticks, reach m, damage k, protect k, control k)
+C = {
+ "bastukar": ("Bastukar", "karigar", (P, K), (6, 6, 4, 8, 5, 7), dict(craft=4, study=2, order=1, steadfastness=3), [
+   ("Raise Buttress", 15, 0, 8, 12, 6, 14, 6, 0, 50, 10), ("Load Line", 25, 0, 15, 18, 10, 18, 10, 30, 0, 60), ("Keystone Ward", 45, 0, 50, 30, 10, 24, 4, 0, 200, 20)]),
+ "ispatkar": ("Ispatkar", "karigar", (A, P), (8, 6, 4, 6, 4, 8), dict(craft=4, bodywork=3, resolve=1, resourcefulness=2), [
+   ("Quench Blow", 15, 9, 8, 14, 5, 18, 2, 60, 0, 0), ("Crucible Spill", 25, 0, 15, 20, 8, 20, 5, 60, 0, 30), ("Folded Steel", 45, 0, 50, 28, 6, 22, 8, 120, 90, 0)]),
+ "tanabana": ("Tanabana", "karigar", (V, K), (5, 7, 7, 4, 6, 7), dict(making=5, craft=1, senses=1, resourcefulness=3), [
+   ("Shuttle Drone", 15, 0, 8, 10, 6, 12, 14, 45, 0, 12), ("Weft Net", 25, 0, 15, 18, 6, 18, 12, 0, 0, 90), ("Sky Loom", 45, 0, 50, 30, 10, 24, 16, 140, 0, 65)]),
+ "sluicewright": ("Sluicewright", "karigar", (J, P), (7, 5, 7, 6, 4, 7), dict(craft=3, order=4, bodywork=1, steadfastness=2), [
+   ("Open Valve", 15, 0, 8, 12, 12, 16, 9, 50, 0, 8), ("Counterflow", 25, 0, 15, 16, 10, 18, 8, 30, 0, 60), ("Flood Gate", 45, 0, 50, 32, 14, 26, 14, 150, 0, 60)]),
+ "taritkar": ("Taritkar", "karigar", (V, A), (8, 6, 6, 4, 6, 6), dict(study=3, craft=2, senses=2, attentiveness=3), [
+   ("Earth Fault", 15, 0, 8, 10, 4, 14, 10, 58, 0, 0), ("Relay Step", 25, 10, 15, 8, 6, 14, 12, 55, 15, 20), ("Load Shed", 45, 0, 50, 30, 6, 26, 14, 180, 0, 30)]),
+ "splintwright": ("Splintwright", "karigar", (J, P), (4, 8, 4, 7, 6, 7), dict(craft=3, study=2, people=2, care=3), [
+   ("Quick Brace", 15, 0, 8, 10, 4, 12, 8, 0, 58, 0), ("Pacer Pulse", 25, 0, 15, 14, 6, 14, 10, 0, 45, 45), ("Walking Frame", 45, 0, 50, 26, 6, 20, 6, 90, 120, 0)]),
+ "gatikar": ("Gatikar", "karigar", (V, P), (7, 5, 6, 6, 4, 8), dict(craft=3, bodywork=2, order=3, resourcefulness=2), [
+   ("Ratchet Rush", 15, 10, 8, 12, 8, 18, 7, 55, 0, 6), ("Flywheel", 25, 0, 15, 14, 20, 16, 2, 50, 45, 0), ("Last Tram", 45, 0, 50, 34, 16, 24, 14, 175, 0, 40)]),
+ "lathi_hand": ("Lathi Hand", "rakshi", (V, P), (7, 7, 6, 6, 5, 5), dict(bodywork=3, resolve=4, restraint=3), [
+   ("Long Arc", 12, 12, 8, 12, 6, 16, 3, 58, 0, 0), ("Twirl Guard", 20, 10, 15, 8, 40, 12, 2, 30, 60, 0), ("Hundred Steps", 40, 20, 50, 22, 60, 26, 4, 215, 0, 0)]),
+ "dhalbahak": ("Dhalbahak", "rakshi", (P, J), (5, 4, 4, 8, 7, 8), dict(bodywork=2, resolve=2, people=2, steadfastness=4), [
+   ("Shield Step", 12, 10, 8, 8, 8, 14, 3, 25, 33, 0), ("Stand Behind Me", 20, 0, 15, 8, 50, 12, 4, 0, 95, 0), ("Rooted Wall", 40, 0, 50, 24, 10, 20, 6, 0, 180, 40)]),
+ "kushtigir": ("Kushtigir", "rakshi", (P, V), (8, 6, 4, 7, 5, 6), dict(bodywork=6, resolve=2, restraint=2), [
+   ("Clinch", 12, 10, 8, 8, 5, 16, 2, 20, 0, 38), ("Throw Through", 20, 15, 15, 14, 8, 20, 2, 70, 0, 25), ("Ring of Dust", 40, 20, 50, 24, 12, 28, 5, 150, 0, 70)]),
+ "ribbonblade": ("Ribbonblade", "rakshi", (V, A), (8, 7, 7, 4, 5, 5), dict(bodywork=4, making=2, senses=2, attentiveness=2), [
+   ("Uncoil", 12, 10, 8, 10, 6, 18, 4, 60, 0, 0), ("Silver Circle", 20, 15, 15, 12, 24, 18, 3, 70, 22, 0), ("Storm Ribbon", 40, 20, 50, 26, 50, 30, 5, 220, 0, 0)]),
+ "pulsekeeper": ("Pulsekeeper", "arogya", (J, K), (4, 8, 5, 6, 8, 5), dict(study=3, people=2, senses=2, care=3), [
+   ("Read the Pulse", 15, 0, 8, 10, 4, 12, 10, 0, 50, 8), ("Steady Hands", 25, 0, 15, 20, 6, 14, 6, 0, 92, 0), ("Second Breath", 50, 0, 50, 40, 6, 24, 3, 0, 215, 0)]),
+ "bheshajbid": ("Bheshajbid", "arogya", (J, A), (6, 7, 6, 6, 6, 5), dict(study=5, order=2, craft=1, attentiveness=2), [
+   ("Bitter Draught", 15, 0, 8, 12, 4, 14, 10, 35, 22, 0), ("Leaf Smoke", 25, 0, 15, 16, 10, 16, 6, 0, 42, 48), ("Three Vessels", 45, 0, 50, 28, 6, 22, 10, 100, 105, 0)]),
+ "krishibid": ("Krishibid", "arogya", (P, J), (5, 5, 7, 8, 5, 6), dict(order=3, resolve=3, senses=1, care=3), [
+   ("Quickroot", 15, 0, 8, 14, 6, 14, 10, 10, 0, 48), ("Shelter Belt", 25, 0, 15, 18, 8, 16, 8, 0, 80, 10), ("Harvest Day", 45, 0, 50, 32, 12, 24, 10, 120, 85, 0)]),
+ "tirandaz": ("Tirandaz", "pathik", (V, K), (7, 8, 8, 4, 5, 4), dict(senses=5, bodywork=2, restraint=3), [
+   ("Marked Arrow", 12, 8, 8, 16, 2, 12, 30, 55, 0, 0), ("Whistling Shaft", 20, 8, 15, 18, 2, 14, 30, 50, 0, 38), ("Rain of Reeds", 40, 10, 50, 34, 40, 22, 25, 210, 0, 0)]),
+ "nakshabid": ("Nakshabid", "pathik", (K, P), (4, 7, 6, 5, 8, 6), dict(senses=3, study=2, order=2, attentiveness=3), [
+   ("Plumb Line", 15, 0, 8, 12, 4, 14, 12, 40, 0, 18), ("Folded Map", 25, 0, 15, 14, 4, 14, 20, 25, 20, 45), ("True North", 45, 0, 50, 26, 8, 22, 20, 45, 0, 165)]),
+ "roofrunner": ("Roofrunner", "pathik", (V, A), (7, 6, 6, 6, 6, 5), dict(bodywork=4, senses=2, making=1, resourcefulness=3), [
+   ("Line Kick", 12, 12, 8, 10, 6, 16, 9, 56, 0, 0), ("Blind Side", 20, 12, 15, 10, 5, 16, 6, 80, 10, 0), ("Parapet Dance", 40, 20, 50, 20, 50, 24, 8, 180, 30, 0)]),
+ "ganitbid": ("Ganitbid", "vidya", (K, A), (7, 8, 6, 4, 7, 4), dict(study=6, resolve=1, senses=1, attentiveness=2), [
+   ("Tangent", 15, 0, 8, 12, 4, 14, 18, 56, 0, 0), ("Zero Point", 25, 0, 15, 18, 6, 18, 12, 0, 0, 90), ("Infinite Series", 45, 0, 50, 32, 60, 22, 18, 215, 0, 0)]),
+ "rasayanbid": ("Rasayanbid", "vidya", (A, J), (8, 6, 6, 6, 5, 5), dict(study=4, craft=2, making=1, resourcefulness=3), [
+   ("Fulminate Flask", 15, 0, 8, 14, 4, 16, 14, 60, 0, 0), ("Precipitate", 25, 0, 15, 18, 8, 18, 10, 15, 0, 72), ("Chain Reaction", 45, 0, 50, 30, 30, 24, 14, 210, 0, 0)]),
+ "meghbid": ("Meghbid", "vidya", (V, J), (7, 4, 8, 7, 5, 5), dict(study=3, senses=3, making=1, restraint=3), [
+   ("Squall Line", 15, 0, 8, 14, 10, 16, 14, 40, 0, 18), ("Low Pressure", 25, 0, 15, 20, 14, 18, 12, 30, 0, 60), ("Kalbaisakhi", 45, 0, 50, 36, 60, 26, 20, 180, 0, 30)]),
+ "alokbid": ("Alokbid", "vidya", (A, K), (6, 8, 7, 4, 7, 4), dict(study=3, making=4, attentiveness=3), [
+   ("Scatter", 15, 0, 8, 10, 3, 14, 20, 48, 0, 8), ("Blue Hour", 25, 0, 15, 16, 8, 16, 8, 0, 35, 55), ("Zenith", 45, 0, 50, 36, 20, 26, 25, 215, 0, 0)]),
+ "taalkar": ("Taalkar", "sabha", (V, K), (5, 6, 5, 6, 6, 8), dict(making=4, people=3, attentiveness=3), [
+   ("First Beat", 15, 0, 8, 10, 4, 12, 8, 25, 32, 0), ("Off-Beat", 25, 0, 15, 14, 4, 16, 8, 0, 0, 90), ("Sixteen", 45, 0, 50, 20, 100, 20, 10, 110, 105, 0)]),
+ "sanchalak": ("Sanchalak", "sabha", (K, V), (4, 6, 7, 6, 6, 7), dict(order=5, people=2, steadfastness=3), [
+   ("Green Lamp", 15, 0, 8, 10, 4, 12, 20, 0, 45, 12), ("Red Lamp", 25, 0, 15, 16, 6, 16, 18, 0, 0, 90), ("Clear the Line", 45, 0, 50, 26, 10, 20, 20, 0, 170, 45)]),
+ "madhyastha": ("Madhyastha", "sabha", (J, K), (4, 6, 6, 7, 7, 6), dict(people=5, order=1, care=2, restraint=2), [
+   ("Hear Me", 15, 0, 8, 10, 6, 12, 12, 0, 12, 45), ("Common Table", 25, 0, 15, 16, 8, 14, 10, 0, 92, 0), ("Cease", 45, 0, 50, 34, 10, 24, 10, 0, 40, 175)]),
+}
+# Basic attacks: id: (what the hand does, reach m, damage k of one full chain, ticks of that chain, charge k the chain returns)
+BASIC = {
+ "bastukar": ("hammer ring, three swings", 2, 54, 100, 9), "ispatkar": ("two slow hot blows", 2, 56, 104, 9),
+ "tanabana": ("needle shuttle out and back", 8, 48, 94, 9), "sluicewright": ("held jet in three pushes", 7, 48, 94, 9),
+ "taritkar": ("throw a pin, throw a pin, spark", 10, 48, 96, 9), "splintwright": ("piston punch, left, right, press", 2, 53, 98, 9),
+ "gatikar": ("lance thrusts that speed up", 3, 53, 98, 9), "lathi_hand": ("low sweep, high sweep, butt", 3, 51, 95, 9),
+ "dhalbahak": ("baton, baton, shield edge", 2, 53, 98, 9), "kushtigir": ("palm, elbow, shoulder", 1, 50, 90, 9),
+ "ribbonblade": ("unbroken figure of eight", 4, 49, 94, 9), "pulsekeeper": ("glove tap on the beat, third beat rings", 6, 50, 95, 9),
+ "bheshajbid": ("sling pellets, third bursts", 9, 48, 95, 9), "krishibid": ("thorn throw, staff plant", 8, 48, 95, 9),
+ "tirandaz": ("draw and loose; full draw hits harder", 30, 47, 94, 9), "nakshabid": ("brass pins that fall where you point", 12, 47, 94, 9),
+ "roofrunner": ("fast batons, five touches", 1, 50, 88, 9), "ganitbid": ("counting rods, each half as late", 14, 47, 94, 9),
+ "rasayanbid": ("small flasks in an arc", 11, 48, 96, 9), "meghbid": ("gust, gust, crack", 12, 47, 94, 9),
+ "alokbid": ("lens beam that sharpens while held", 18, 47, 95, 9), "taalkar": ("drum strokes; on the beat they carry", 7, 49, 96, 9),
+ "sanchalak": ("lamp flash, baton point", 10, 48, 95, 9), "madhyastha": ("staff knock that travels along the floor", 6, 49, 96, 9),
+}
+BOSS_RESOLVE, BOSS_BULK, STRIKE = 300, .080, .35      # three phases, share of damage that gets through, share of time striking
+SKILL_USE, RETURNED = .70, .60                        # share of cooldowns used well; worth of protection and control that returns as force
+SOLO_MIN, SOLO_MAX, SOLO_RATIO = 150, 300, 1.6        # seconds, seconds, slowest over quickest
+STAGGER, RESIST = 60, 500                             # ticks a boss is stopped when its balance breaks, then ticks it cannot be stopped
+MASTERY_BLOCKS, MASTERY_STEPS = 2, 10                 # changing class: two-hour blocks for a step, steps
+FIXED, FREE = 36, 12                          # points a level: by class, and placed by the player
+THRESH = [0, 150, 300, 450, 600, 750, 900]    # unchanged: AwakenedProgression.cpp
+FLOOR = [0, 60, 120, 180, 250, 330, 420]      # unchanged
+WEEKCAP = [12, 10, 8, 6, 4, 3, 2]             # unchanged, now for practice only
+GRADES = "FEDCBAS"
+TRIAL = [0, 20, 60, 90, 120, 160, 190]        # Tower route: this boss floor cleared (ENDLESS_TOWER 3.6)
+WORKS = [0, 20, 120, 280, 500, 800, 1200]     # work route: this many assessed two-hour blocks
+
+# 1.2 x total weight / sqrt(sum of squared weights), in thousandths: a fixed integer table over what was observed
+SPREAD = {(t, n): round(1200 * t / n ** .5) for t in range(1, 11) for n in range(1, 101)}
+
+
+def need(level): return 150 + 46 * level                                # class XP from level to level + 1
+def par(n): return (n + 1) // 2                                         # level a Tower floor is made for (ENDLESS_TOWER 3.5)
+def floor_xp(n): return 80 + 21 * par(n)                                # first clear, per person; a tier boss floor pays three times
+def gap_permille(level, p): return min(1500, 1000 + 50 * (p - level)) if p >= level else max(100, 1000 - 100 * max(0, level - p - 1))
+def win_chance(level, p, skill, boss): return 0 if p - level > 10 else max(.02, min(.97, .75 + .05 * (level - p) + skill - (.10 if boss else 0)))
+def work_xp(level): return 10 + 3 * level // 2                          # one assessed two-hour work block
+def visit_blocks(n): return 1 if n <= 30 else 2 if n <= 100 else 3      # two-hour blocks a floor costs (ENDLESS_TOWER 3.7)
+def bias(dims, d): return max(700, min(1300, dims[d] * 6000 // max(1, sum(dims))))   # share of one dimension, 1000 = even
+
+
+def check_data(out):
+    bad = []
+    names = set()
+    for key, (name, family, tat, w, sig, skills) in C.items():
+        if sum(w) != FIXED or min(w) < 4 or max(w) > 8: bad.append(f"{key}: weights {w} sum {sum(w)}")
+        if sum(sig.values()) != 10 or any(s not in SIGNALS for s in sig): bad.append(f"{key}: signals")
+        if len(skills) != 3: bad.append(f"{key}: skills")
+        value = drain = 0
+        for (s, ch, stam, cd, su, ac, rec, reach, dmg, prot, ctl) in skills:
+            if s in names: bad.append(f"{key}: duplicate skill {s}")
+            names.add(s)
+            value += (dmg + prot + ctl) / cd
+            drain += ch / cd
+            if su < 8 or cd * 50 <= su + ac + rec: bad.append(f"{key}: timing of {s}")
+        if not 15.5 <= value <= 18.5: bad.append(f"{key}: value {value:.1f} k/s outside 15.5 to 18.5")
+        if not 3.0 <= drain <= 5.0: bad.append(f"{key}: charge {drain:.1f} k/s")
+    fam = {}
+    for v in C.values(): fam[v[1]] = fam.get(v[1], 0) + 1
+    out.append(f"classes {len(C)}, skills {len(names)}, families {fam}")
+    vals = [sum((k[8] + k[9] + k[10]) / k[3] for k in v[5]) for v in C.values()]
+    out.append(f"paper value of three skills: {min(vals):.1f} to {max(vals):.1f} k a second")
+    return bad
+
+
+def solo_seconds(key):
+    """Paper time for one climber at an even level to beat a three-phase boss, class skills included."""
+    _, _, dmg, ticks, _ = BASIC[key]
+    basic = dmg / ticks * 50 * STRIKE
+    skills = sum((k[8] + RETURNED * (k[9] + k[10])) / k[3] for k in C[key][5]) * SKILL_USE
+    return BOSS_RESOLVE / (BOSS_BULK * (basic + skills))
+
+
+def check_bosses(out):
+    t = {k: solo_seconds(k) for k in C}
+    lo, hi = min(t, key=t.get), max(t, key=t.get)
+    held = STAGGER / (STAGGER + RESIST)
+    out.append(f"boss alone, skills included: {t[lo]:.0f} s ({lo}) to {t[hi]:.0f} s ({hi}), ratio {t[hi]/t[lo]:.2f}; "
+               f"first three classes: " + ", ".join(f"{k} {t[k]:.0f} s" for k in ("taritkar", "lathi_hand", "pulsekeeper")))
+    out.append(f"basic strikes only against the same boss: {BOSS_RESOLVE / (BOSS_BULK * 51 / 95 * 50 * STRIKE):.0f} s; "
+               f"in the class-less first build (bulk 0.150): {BOSS_RESOLVE / (.150 * 51 / 95 * 50 * STRIKE):.0f} s; "
+               f"a boss can be held still at most {held:.1%} of a fight, by any team")
+    bad = []
+    if t[lo] < SOLO_MIN or t[hi] > SOLO_MAX or t[hi] / t[lo] > SOLO_RATIO: bad.append("boss times outside the limits")
+    if held > .20: bad.append("a boss can be held still too long")
+    rates = [v[2] / v[3] for v in BASIC.values()]
+    if set(BASIC) != set(C) or max(rates) / min(rates) > 1.15: bad.append("basic attacks missing or uneven")
+    return bad
+
+
+def life(r, kind="ordinary"):
+    """An invented life: every reading 0..1000, two or three habits stronger, a little conduct evidence.
+    absent: no conduct seen at all. quiet: low readings, one habit. busy: high everywhere. year only: conduct from the school year alone."""
+    s = {n: r.randint(40, 420) for n in SIGNALS}
+    if kind == "quiet": s = {n: r.randint(10, 160) for n in SIGNALS}
+    if kind == "busy": s = {n: r.randint(350, 700) for n in SIGNALS}
+    for n in r.sample(SIGNALS[:8], r.choice([2, 2, 3])): s[n] = min(1000, s[n] + r.randint(150, 420))
+    for n in r.sample(SIGNALS[8:], 2): s[n] = min(1000, s[n] + r.randint(150, 420))
+    if kind == "year only":
+        for n in SIGNALS[8:]: s[n] = s[n] // 2
+    if kind == "absent":
+        for n in SIGNALS[8:]: del s[n]
+    aff = [r.randint(8, 40) for _ in TATTVA]
+    total = sum(aff)
+    return s, {t: a * 100 // total for t, a in zip(TATTVA, aff)}
+
+
+def fit(key, s, aff, wish):
+    name, family, tat, w, sig, _ = C[key]
+    mean = sum(s.values()) // len(s)
+    seen = {k: v for k, v in sig.items() if k in s}          # only what was observed counts, in the reading and in the mean
+    if not seen: return 500 * 80 // 100
+    total = sum(seen.values())
+    reading = sum(seen[k] * s[k] for k in seen) // total     # 0..1000
+    spread = SPREAD[total, sum(v * v for v in seen.values())]    # narrow and broad classes get an equal chance
+    shape = max(0, min(1000, 500 + (reading - mean) * spread // 1000))   # what stands out in THIS life, not how good it was
+    tattva = min(1000, (aff[tat[0]] * 2 + aff[tat[1]]) * 10)
+    return shape * 80 // 100 + tattva * 20 // 100
+
+
+def offers(s, aff, wish):
+    ranked = sorted(C, key=lambda k: (-fit(k, s, aff, wish), k))
+    picks = ranked[:2]
+    picks.append(next(k for k in ranked if C[k][1] not in {C[p][1] for p in picks}))
+    if wish not in picks: picks.append(wish)
+    return picks, ranked
+
+
+def start_ratings(r):
+    # Same range as Awakening.h: latent 0..100 plus a conduct budget of exactly 60 over six dimensions.
+    extra = [0] * 6
+    for _ in range(24): extra[r.randrange(6)] += 1
+    return [min(130, r.randint(15, 70) + 6 + extra[d]) for d in range(6)]
+
+
+def eff_rating(practice, level, w, free):
+    return [practice[d] + (level - 1) * w[d] + free[d] for d in range(6)]
+
+
+def top4(x): return sum(sorted(x)[-4:]) // 4
+
+
+def simulate(seed, mode, weeks=52 * 14):
+    r = random.Random(f"{seed}/{mode}")
+    w = C[r.choice(sorted(C))][3]
+    practice, free, level, xp = start_ratings(r), [0] * 6, 1, 0
+    skill = max(-0.12, min(0.12, r.gauss(0, 0.06)))
+    grade, cleared, hours, retake, reached, spare = 0, 0, 0, 0, {0: 0}, 0
+    tower, blocks = {"all in": (8, 2), "mixed": (4, 4), "works only": (0, 8), "practice only": (0, 0)}[mode]
+    left, behind, done, at, ahead, falls = 0, 0, 0, {}, [], 0
+    for week in range(1, weeks + 1):
+        gain = 0
+        left += tower
+        while tower and left >= visit_blocks(cleared + 1):               # first clears only: repeats are never needed
+            n = cleared + 1
+            left -= visit_blocks(n)
+            boss = n % 10 == 0
+            g = floor_xp(n) * gap_permille(level, par(n)) // 1000 * (3 if boss else 1)
+            if r.random() < win_chance(level, par(n), skill, boss):
+                cleared = n
+                xp += g
+                while xp >= need(level): xp, level, spare = xp - need(level), level + 1, spare + FREE
+                ahead.append(level - par(n + 1))
+            else:
+                falls += 1
+                left -= tower * 2 / 7                                    # the third fall: two nights without the Tower
+            behind = max(behind, par(n) - level)
+        gain += blocks * work_xp(level)
+        now = eff_rating(practice, level, w, free)
+        aim = FLOOR[min(6, grade + 1)]
+        focus = sorted(range(6), key=lambda d: (now[d] >= aim, now[d] if now[d] < aim or mode == "practice only" else -w[d]))[:4]
+        xp += gain
+        while xp >= need(level): xp, level, spare = xp - need(level), level + 1, spare + FREE
+        if spare:
+            target = FLOOR[min(6, grade + 1)]
+            now = eff_rating(practice, level, w, free)
+            for _ in range(spare):
+                low = min(range(6), key=lambda d: now[d])
+                d = low if now[low] < target and level * 9 > THRESH[min(6, grade + 1)] - 60 else max(range(6), key=lambda d: (w[d], -d))
+                free[d] += 1; now[d] += 1
+            spare = 0
+        cap = THRESH[min(6, grade + 1)] + 100
+        for d in focus: practice[d] = min(cap, 1000, practice[d] + WEEKCAP[grade] * r.randint(5, 9) // 10)
+        hours += 6 + tower
+        done += blocks
+        now = eff_rating(practice, level, w, free)
+        while grade < 6 and week >= retake and top4(now) >= THRESH[grade + 1] and min(now) >= FLOOR[grade + 1] and hours >= 20 and (
+                cleared >= TRIAL[grade + 1] or done >= WORKS[grade + 1] or mode == "practice only"):
+            if r.random() < .85: grade += 1; reached[grade] = week; at[grade] = (level, cleared)
+            else: retake = week + 1
+    return reached, level, cleared, behind, at, ahead, falls
+
+
+def pct(v, q): v = sorted(v); return v[min(len(v) - 1, int(q * len(v)))]
+
+
+def main():
+    out = []
+    bad = check_data(out)
+    bad += check_bosses(out)
+    print("\n".join(out))
+    for b in bad: print("BAD", b)
+    first, seen, own, tops = {}, {}, 0, []
+    N = 200
+    for seed in range(N):
+        r = random.Random(f"life/{seed}")
+        s, aff = life(r)
+        wish = r.choice(sorted(C))
+        picks, ranked = offers(s, aff, wish)
+        if wish in picks and len({C[p][1] for p in picks}) >= 2: own += 1
+        first[picks[0]] = first.get(picks[0], 0) + 1
+        for p in picks[:3]: seen[p] = seen.get(p, 0) + 1
+    print(f"offers over {N} lives: wish and two families always offered {own}/{N}; "
+          f"distinct first offers {len(first)}/24, most common {max(first.values())/N:.1%}; "
+          f"classes seen in the first three offers {len(seen)}/24, rarest {min(seen.get(k,0) for k in C)} times")
+    wide = {}
+    for seed in range(5000):
+        r = random.Random(f"wide/{seed}")
+        s, aff = life(r)
+        k = offers(s, aff, "bastukar")[0][0]
+        wide[k] = wide.get(k, 0) + 1
+    print(f"5000 lives: first offer {len(wide)}/24 classes, {min(wide.values())/50:.1f}% ({min(wide, key=wide.get)}) to {max(wide.values())/50:.1f}% ({max(wide, key=wide.get)})")
+    for kind in ("absent", "quiet", "busy", "year only"):
+        tops, low = {}, {}
+        for seed in range(5000):
+            r = random.Random(f"{kind}/{seed}")
+            s, aff = life(r, kind)
+            k = offers(s, aff, "bastukar")[0][0]
+            tops[k] = tops.get(k, 0) + 1
+        lo, hi = min(C, key=lambda k: tops.get(k, 0)), max(C, key=lambda k: tops.get(k, 0))
+        print(f"5000 {kind} lives: first offer from {tops.get(lo, 0)/50:.1f}% ({lo}) to {tops[hi]/50:.1f}% ({hi})")
+        if tops.get(lo, 0) < 50 or tops[hi] > 600: bad.append(f"offers for {kind} lives outside 1% to 12%")
+    turn = MASTERY_BLOCKS * MASTERY_STEPS
+    print(f"changing class: {turn} two-hour blocks to full mastery: {turn/10:.1f} weeks at ten blocks a week, {turn/8:.1f} at eight, {turn/5:.1f} at five")
+    if turn / 5 > 4: bad.append("changing class takes too long")
+    for mode in ["all in", "mixed", "works only", "practice only"]:
+        runs = [simulate(seed, mode) for seed in range(N)]
+        row = []
+        for g in range(1, 7):
+            got = [run[0][g] for run in runs if g in run[0]]
+            row.append(f"{GRADES[g]} {pct(got,.1)}/{pct(got,.5)}/{pct(got,.9)}w ({len(got)})" if got else f"{GRADES[g]} -")
+        lv = [run[1] for run in runs]
+        med = [f"{GRADES[g]} L{pct([x[4][g][0] for x in runs if g in x[4]], .5)} floor {pct([x[4][g][1] for x in runs if g in x[4]], .5)}" for g in range(1, 7)]
+        print(f"{mode:14s} weeks to grade p10/p50/p90 (lives of {N}): " + "; ".join(row))
+        print(f"{'':14s} after 14 years: level {pct(lv,.1)}/{pct(lv,.5)}/{pct(lv,.9)}, floor {pct([x[2] for x in runs],.5)}; most levels ever behind the floor being climbed: median {pct([x[3] for x in runs],.5)}, worst {max(x[3] for x in runs)}")
+        print(f"{'':14s} median level and floor at each grade: " + ", ".join(med))
+        a = [x for run in runs for x in run[5][20:]]
+        if a: print(f"{'':14s} levels ahead of the next floor, from floor 20 on: {pct(a,.1)}/{pct(a,.5)}/{pct(a,.9)}; lost visits for each floor cleared {sum(r_[6] for r_ in runs)/sum(r_[2] for r_ in runs):.2f}")
+        if mode in ("all in", "mixed") and (min(x[2] for x in runs) < 190 or pct(a, .5) < 1): bad.append(f"{mode}: stuck, or not ahead")
+    for L in (1, 10, 25, 50, 85, 100, 150, 300):
+        lo = [top4([60 + (L - 1) * x for x in v[3]]) for v in C.values()]
+        full = [top4([60 + (L - 1) * x + (L - 1) * (2.5 if x >= 6 else .5) for x in v[3]]) for v in C.values()]
+        print(f"level {L:3d}: need {need(L)} xp, its floor pays {floor_xp(2 * L)}, rating at even play about {st.median(full):.0f}, "
+              f"class spread {min(lo)}..{max(lo)}; two floors with their share of the boss bonus pay {floor_xp(2 * L) * 24 // 10}")
+    b = [bias([60 + 49 * x for x in v[3]], d) for v in C.values() for d in range(6)]
+    print(f"dimension shares at level 50 with free points even: {min(b)} to {max(b)} thousandths")
+    big = 1_000_000
+    print("largest numbers at level and floor one million:", need(big), floor_xp(big) * 1500 * 3, "fit in 64 bits:", floor_xp(big) * 4500 < 2**63)
+    for b in bad: print("BAD", b)
+    print("PASS" if not bad and own == N and len(wide) == 24 else "FAIL")
+    return bool(bad)
+
+
+def tables():
+    for key, (does, reach, dmg, ticks, charge) in BASIC.items():
+        print(f"| {C[key][0]} | {does} | {reach} m | {dmg} / {ticks} | {solo_seconds(key):.0f} s |")
+    print()
+    for key, (name, family, tat, w, sig, skills) in C.items():
+        print(f"| **{name}** | " + " | ".join(f"{s}: {ch}/{stam}, {cd} s, {su}/{ac}/{rec}, {reach} m, {d}/{p}/{c}" for s, ch, stam, cd, su, ac, rec, reach, d, p, c in skills) + " |")
+    print()
+    for key, (name, family, tat, w, sig, skills) in C.items():
+        print(f"| {name} | {tat[0].title()}, {tat[1].title()} | " + " | ".join(map(str, w)) + " | " + ", ".join(f"{k} {v}" for k, v in sig.items()) + " |")
+
+
+if __name__ == "__main__":
+    sys.exit(tables() if "--tables" in sys.argv else main())
