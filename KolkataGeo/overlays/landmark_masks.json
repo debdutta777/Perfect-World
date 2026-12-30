@@ -1,7 +1,7 @@
 {
  "about": "Where a landmark model takes the place of map geometry. Positions are worked out from the map (ODbL), so this file belongs to the KolkataGeo database. It is not part of the pack.",
  "frame": "EN: metres in the city projection. Game: X = (E - originE) x 100, Y = (originN - N) x 100, Y south.",
- "packManifestSha256": "0d7c75dde606e881f15fe9b0607662ab95821a4208f070f99ee6398589e685d8",
+ "packManifestSha256": "cdd3a6280c2cd7a43cad8565ef0c12afe652146abd82eeced775eb19758c2249",
  "masks": [
   {
    "id": "landmark.kolkata.howrah_bridge",
@@ -102,6 +102,108 @@
       "insideShare": 1.0
      }
     ],
+    "trees": [
+     {
+      "tile": "t25_20",
+      "tree": 216,
+      "heightCm": 1100,
+      "gameXY_cm": [
+       -262201,
+       275671
+      ]
+     },
+     {
+      "tile": "t25_20",
+      "tree": 217,
+      "heightCm": 1000,
+      "gameXY_cm": [
+       -260216,
+       275671
+      ]
+     },
+     {
+      "tile": "t25_20",
+      "tree": 218,
+      "heightCm": 900,
+      "gameXY_cm": [
+       -260657,
+       275890
+      ]
+     },
+     {
+      "tile": "t25_20",
+      "tree": 219,
+      "heightCm": 400,
+      "gameXY_cm": [
+       -253706,
+       276001
+      ]
+     },
+     {
+      "tile": "t25_20",
+      "tree": 221,
+      "heightCm": 1100,
+      "gameXY_cm": [
+       -255030,
+       276879
+      ]
+     },
+     {
+      "tile": "t25_20",
+      "tree": 222,
+      "heightCm": 800,
+      "gameXY_cm": [
+       -253817,
+       277098
+      ]
+     },
+     {
+      "tile": "t25_20",
+      "tree": 223,
+      "heightCm": 700,
+      "gameXY_cm": [
+       -253045,
+       277866
+      ]
+     },
+     {
+      "tile": "t25_20",
+      "tree": 224,
+      "heightCm": 1100,
+      "gameXY_cm": [
+       -254369,
+       277976
+      ]
+     },
+     {
+      "tile": "t25_20",
+      "tree": 225,
+      "heightCm": 600,
+      "gameXY_cm": [
+       -251831,
+       278086
+      ]
+     },
+     {
+      "tile": "t26_21",
+      "tree": 30,
+      "heightCm": 1500,
+      "gameXY_cm": [
+       -200530,
+       291806
+      ]
+     },
+     {
+      "tile": "t26_21",
+      "tree": 33,
+      "heightCm": 700,
+      "gameXY_cm": [
+       -199758,
+       293232
+      ]
+     }
+    ],
+    "treesNote": "every tree inside the outline: it would stand through the deck. The number is its place in the tile's own list",
     "note": "bridge road pieces wholly inside the outline: the model's deck replaces drawing and collision; keep them in the street net, with the model's deck height"
    },
    "trimAtOutline": {
@@ -176,7 +278,16 @@
       "insideShare": 0.03
      }
     ],
-    "note": "ground streets under the deck stay"
+    "rails": [
+     {
+      "tile": "t26_21",
+      "rail": 1,
+      "cls": "rail",
+      "layer": 0,
+      "metresInside": 30.8
+     }
+    ],
+    "note": "ground streets and tracks under the deck stay; check their headroom against the deck height"
    },
    "housesInOutline": {
     "houses": [],

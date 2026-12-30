@@ -38,6 +38,7 @@ public:
 
     virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
     virtual void Deinitialize() override;
+    virtual bool IsTickable() const override { return Streamer.IsValid(); }
     virtual void Tick(float DeltaTime) override;
     virtual TStatId GetStatId() const override { RETURN_QUICK_DECLARE_CYCLE_STAT(UPWCitySubsystem, STATGROUP_Tickables); }
 

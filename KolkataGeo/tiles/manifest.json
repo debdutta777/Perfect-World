@@ -4,9 +4,9 @@
  "gridNorthN": 14080,
  "gridWestE": -15616,
  "inputs": {
-  "building_heights.jsonl.zst": "abfc257ce4f470caec9f565abfe170dc61b3b47a1f62f20a563a921fd69f78df",
-  "gap_outlines.jsonl.zst": "2aac8a22d5b5695984822c922c768f32f2eeabd1ae73e1badc5f6f5146287727",
-  "ground_trees.jsonl.zst": "d5121c6930b65d88e687a35d5fa30b090a9568b5f6a038baee909268d89f14be",
+  "building_heights.jsonl.zst": "a8cb7cb01f5b472143572626381a76614e91e563f28e0d9376ff3f3e9aea2fbe",
+  "gap_outlines.jsonl.zst": "7f3b4ce1fa9c2dd521b20fa64e513ab7d06dc01e9e501502f6643e58b268c28b",
+  "ground_trees.jsonl.zst": "01c00198b300aff31862f4fe017a10cc9fa7de53720c5ab59bb75f29b5d1cb03",
   "osm_extract.jsonl.zst": "e2bd33bb144d0b8553c044c4187f7198972caf365d70cc9820daed89a6d0c460"
  },
  "licence": "ODbL-1.0",
@@ -26,26 +26,26 @@
   },
   "t29_16.pwtile": {
    "buildings": 365,
-   "bytes": 13723,
+   "bytes": 13566,
    "edges": 58,
-   "sha256": "f8ed35f3cc5efe90326d19ed0441b03077d69d68e03b0d75be94296cd54f3b0e",
-   "trees": 141,
+   "sha256": "26bb69083fe1b0c815e8d3f5a477a1bb30c1b392c5d7a3ef876ce85dc17c8072",
+   "trees": 109,
    "water": 2
   },
   "t30_15.pwtile": {
    "buildings": 427,
-   "bytes": 17232,
+   "bytes": 17175,
    "edges": 110,
-   "sha256": "51e2edf0b78ff0475c04e29a05ec22bfb97334fb96ffa1ee65f8ec4d0e29c2db",
-   "trees": 179,
+   "sha256": "4e1feae79baa3287c2d40eb7d1dad71106a69f9d871fe67808fb2016f6760d90",
+   "trees": 167,
    "water": 2
   },
   "t30_16.pwtile": {
    "buildings": 952,
-   "bytes": 32478,
+   "bytes": 32258,
    "edges": 191,
-   "sha256": "d0a13158570213b17906adca9eac94b2a29c3400ad1789c0313253c5817966b1",
-   "trees": 295,
+   "sha256": "58023abbc6bba536163bf6e3a4d06f115933b57145382a0e4a0335dc234b628e",
+   "trees": 245,
    "water": 3
   }
  }

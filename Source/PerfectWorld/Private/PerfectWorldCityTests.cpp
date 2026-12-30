@@ -493,6 +493,38 @@ bool FPWCityEntranceTest::RunTest(const FString&)
     TestTrue(TEXT("beside the road the boundary stays"), PWNsTest::SolidAt(Open, Exit.X + ExitWidth(), Exit.Y + 30.0, PWNsTest::CapsuleRadius, PWNsTest::WalkLo, PWNsTest::WalkHi) &&
                                                               PWNsTest::SolidAt(Open, Exit.X - ExitWidth(), Exit.Y + 30.0, PWNsTest::CapsuleRadius, PWNsTest::WalkLo, PWNsTest::WalkHi));
 
+    // The join: right across the opening the lane's paving reaches the parcel's edge and the city's ground goes on there, without a step the
+    // player could not take.
+    const PerfectWorld::CityTile* const Tile = PWCityTest::Built().Find(PWCityTest::ExitTile);
+    if (TestNotNull(TEXT("the tile at the exit"), Tile))
+    {
+        const PerfectWorld::CityTileMesh& Ground = Tile->Level(PerfectWorld::CityTileDetail::Near).Ground;
+        const FVector Origin = TileOrigin(PWCityTest::ExitTile);
+        double WorstStep = 0.0;
+        int32 Holes = 0;
+        for (double X = Exit.X - ExitWidth() * 0.5 + 40.0; X <= Exit.X + ExitWidth() * 0.5 - 40.0; X += 20.0)
+        {
+            double Paving = -1.0e9;
+            for (const PWNs::FNsBox& Box : Open)
+            {
+                const bool bPaving = Box.Colour == PWLane::ELaneColour::Asphalt || Box.Colour == PWLane::ELaneColour::Footpath;
+                if (bPaving && X >= Box.Min.X && X <= Box.Max.X && Exit.Y - 1.0 >= Box.Min.Y && Exit.Y - 1.0 <= Box.Max.Y)
+                {
+                    Paving = FMath::Max(Paving, Box.Max.Z);
+                }
+            }
+            const FSheetHit City = SheetAt(Ground, 0, MAX_uint32, X - Origin.X, Exit.Y + 1.0 - Origin.Y);
+            if (Paving < -1.0e8 || !City.bHit)
+            {
+                ++Holes;
+                continue;
+            }
+            WorstStep = FMath::Max(WorstStep, FMath::Abs(Paving - City.Z));
+        }
+        TestEqual(TEXT("holes in the join of lane and city"), Holes, 0);
+        TestTrue(FString::Printf(TEXT("the step at the join is walkable (%.0f cm)"), WorstStep), WorstStep < 40.0);
+    }
+
     // Nothing visible of the lane stands on the city's ground.
     const FBox2D Parcel = ParcelBounds();
     int32 Outside = 0;

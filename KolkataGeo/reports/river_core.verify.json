@@ -4,6 +4,7 @@
   "mapped and mapped": 4,
   "more than half of the smaller one": 0
  },
+ "treesInCarriagewayOrOnTrack": 0,
  "streets": {
   "metres": 1000596,
   "largestPieceMetres": 996864,
@@ -18,9 +19,9 @@
   },
   "cutOffUnexplained": 0,
   "notJoinedInTheWholeCityMetres": 1300,
-  "coveredPassagePieces": 532,
-  "coveredPassageMetres": 20610,
-  "tightMetres": 118244,
+  "coveredPassagePieces": 546,
+  "coveredPassageMetres": 21336,
+  "tightMetres": 118558,
   "tight": {
    "t20_16 way 164999492 primary": 261,
    "t22_15 way 1043343040 residential": 258,
@@ -83,33 +84,44 @@
    "t20_24 way 377848959 unclassified": 148,
    "t20_15 way 1050942804 residential": 148
   },
+  "tightEntries": 2376,
+  "tightEntriesNotShownHere": 2316,
+  "tightFreeWidth": {
+   "note": "Widest open stretch across the packed width, measured every metre; the least value of each piece. The full list is the .tight.csv file next to this report.",
+   "pieces": 3032,
+   "mainStreetPieces": 563,
+   "mainStreetLeastFreeCm": 150,
+   "mainStreetPiecesUnder120Cm": 0,
+   "minorPiecesUnder60Cm": 0,
+   "minorPiecesUnder60CmMetres": 0
+  },
   "mainStreetsUnderTheirFloorWidth": {},
-  "note": "A minor street drawn through or within 20 cm of a house is packed as a covered passage; a street with a mapped house inside its least width is marked tight. Both are left out of the next number, so look at them.",
+  "note": "A minor street drawn through or within 20 cm of a house is packed as a covered passage; a street with a mapped house inside its least width is marked tight. Both are left out of the next number, so look at them. Every other street that is not a bridge or tunnel is tested, whatever its map layer.",
   "streetsThroughBuildings": 0,
   "examples": []
  },
  "counts": {
   "machine outlines": 85688,
-  "split plots": 44968,
+  "split plots": 44938,
   "tall unknown": 1,
-  "buildings": 150819,
-  "edges": 26243,
+  "buildings": 150798,
+  "edges": 26293,
   "rails": 1123,
   "water": 239,
-  "trees": 48632,
+  "trees": 44539,
   "street metres": 1000596,
-  "passage pieces": 532,
+  "passage pieces": 546,
   "island metres": 1300,
-  "vehicle street metres under 2 m wide": 110671,
+  "vehicle street metres under 2 m wide": 111090,
   "vehicle street metres under 1 m wide": 0,
-  "tight street metres": 118244,
-  "passage metres": 20610,
+  "tight street metres": 118558,
+  "passage metres": 21336,
   "street ends joined at tile edges": 2234
  },
  "heightRules": {
   "raster": 139983,
   "default": 10430,
-  "osm_floors": 223,
+  "osm_floors": 202,
   "osm_height": 182,
   "hand_list": 1
  },
@@ -136,7 +148,7 @@
    "mirroredNorthSouth": 0.132
   },
   "road": {
-   "asIs": 0.866,
+   "asIs": 0.865,
    "mirroredEastWest": 0.029,
    "mirroredNorthSouth": 0.034
   },
@@ -327,7 +339,7 @@
    "tight street metres": 117
   },
   "t22_19": {
-   "tight street metres": 1341
+   "tight street metres": 1424
   },
   "t22_20": {
    "tight street metres": 2682
@@ -427,10 +439,10 @@
    "tight street metres": 891
   },
   "t25_17": {
-   "tight street metres": 745
+   "tight street metres": 857
   },
   "t25_18": {
-   "tight street metres": 1335
+   "tight street metres": 1339
   },
   "t25_19": {
    "houses under or beside a main bridge deck": 1,
@@ -464,13 +476,16 @@
    "tight street metres": 605
   },
   "t26_22": {
-   "tight street metres": 632
+   "tight street metres": 742
   },
   "t26_23": {
    "tight street metres": 80
   },
   "t26_24": {
    "tight street metres": 450
+  },
+  "t26_26": {
+   "tight street metres": 33
   },
   "t26_27": {
    "street metres not joined to the city": 169,
@@ -507,13 +522,13 @@
    "tight street metres": 1033
   },
   "t27_23": {
-   "tight street metres": 1285
+   "tight street metres": 1344
   },
   "t27_24": {
-   "tight street metres": 1033
+   "tight street metres": 1056
   },
   "t27_25": {
-   "tight street metres": 281
+   "tight street metres": 260
   },
   "t27_26": {
    "street metres not joined to the city": 70,
@@ -544,7 +559,7 @@
    "tight street metres": 792
   },
   "t28_20": {
-   "tight street metres": 2850
+   "tight street metres": 2875
   },
   "t28_21": {
    "tight street metres": 1284
@@ -566,7 +581,7 @@
    "tight street metres": 690
   },
   "t28_27": {
-   "tight street metres": 1125
+   "tight street metres": 1099
   },
   "t28_28": {
    "tight street metres": 306
@@ -742,7 +757,7 @@
    "tight street metres": 185
   },
   "t32_22": {
-   "tight street metres": 1007
+   "tight street metres": 899
   },
   "t32_23": {
    "tight street metres": 454
@@ -763,7 +778,7 @@
    "tight street metres": 494
   },
   "t32_29": {
-   "tight street metres": 687
+   "tight street metres": 707
   }
  },
  "problems": []

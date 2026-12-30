@@ -24,9 +24,11 @@
   "facts": {
    "duplicate_outlines_dropped": 0,
    "outlines": 49580,
-   "outlines_split": 5528,
-   "plots_from_split": 14666,
-   "buildings": 58718
+   "outlines_split": 5527,
+   "plots_from_split": 14663,
+   "houses_cut_back_from_main_street": 3,
+   "m2_cut_from_main_street": 21,
+   "buildings": 58716
   }
  },
  "22.6,88.37": {
@@ -91,6 +93,6 @@
  },
  "inputs": {
   "osm_extract.jsonl.zst": "e2bd33bb144d0b8553c044c4187f7198972caf365d70cc9820daed89a6d0c460",
-  "gap_outlines.jsonl.zst": "2aac8a22d5b5695984822c922c768f32f2eeabd1ae73e1badc5f6f5146287727"
+  "gap_outlines.jsonl.zst": "7f3b4ce1fa9c2dd521b20fa64e513ab7d06dc01e9e501502f6643e58b268c28b"
  }
 }

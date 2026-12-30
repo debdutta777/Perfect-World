@@ -102,7 +102,7 @@ def mask(pack, m):
             (replaced if inside > 0.98 else cut).append(row)
         elif not e["flags"] & pf.R_TUNNEL:
             under.append(row)
-    trees = [dict(tile=g.tile_name(*key), tree=i, heightCm=h, gameXY_cm=game((p.x, p.y))) for key, i, h, p in pack.trees if p.within(area)]
+    trees = [dict(tile=g.tile_name(*key), tree=i, heightCm=h * 10, gameXY_cm=game((p.x, p.y))) for key, i, h, p in pack.trees if p.within(area)]
     rails = [dict(tile=g.tile_name(*key), rail=i, cls=pf.RAIL_CLASSES[e["class"]], layer=e["layer"], metresInside=round(line.intersection(area).length / 100, 1))
              for key, i, e, line in pack.rails if line.intersects(area) and not e["flags"] & (pf.L_BRIDGE | pf.L_TUNNEL) and pf.RAIL_CLASSES[e["class"]] != "subway"]
     houses = [dict(id=building_id(pack.house_of[i][1]), tile=g.tile_name(*pack.house_of[i][0]), heightCm=pack.house_of[i][1]["height"],

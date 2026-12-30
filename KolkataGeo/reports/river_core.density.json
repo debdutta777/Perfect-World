@@ -4,45 +4,45 @@
  "km2": 54.53,
  "renderTiles": 832,
  "renderTilesWith20HousesOrMore": 682,
- "houses": 150819,
+ "houses": 150798,
  "housesPerKm2": 2766,
  "bytesPerTile": {
-  "median": 25701,
-  "p95": 44471,
-  "max": 47850,
-  "sum": 5083582
+  "median": 25603,
+  "p95": 44333,
+  "max": 47738,
+  "sum": 5066301
  },
  "largestFiles": [
   [
-   47850,
+   47738,
    "t21_21"
   ],
   [
-   47228,
+   47084,
    "t21_22"
   ],
   [
-   47131,
+   47064,
    "t22_15"
   ],
   [
-   46821,
+   46753,
    "t20_24"
   ],
   [
-   46053,
-   "t29_19"
-  ],
-  [
-   45991,
+   45923,
    "t22_20"
   ],
   [
-   45947,
+   45881,
+   "t29_19"
+  ],
+  [
+   45829,
    "t28_18"
   ],
   [
-   44781,
+   44643,
    "t21_20"
   ]
  ],
@@ -51,29 +51,29 @@
    "median": 185,
    "p95": 381,
    "max": 521,
-   "sum": 150819
+   "sum": 150798
   },
   "wallPanels": {
    "median": 4714,
    "p95": 8984,
    "max": 12605,
-   "sum": 3703740
+   "sum": 3703594
   },
   "corners": {
    "median": 928,
    "p95": 1860,
    "max": 2482,
-   "sum": 740724
+   "sum": 740643
   },
   "trees": {
-   "median": 64,
-   "p95": 99,
-   "max": 171,
-   "sum": 48632
+   "median": 57,
+   "p95": 93,
+   "max": 170,
+   "sum": 44539
   },
   "street m": {
    "median": 1286,
-   "p95": 2143,
+   "p95": 2144,
    "max": 2834,
    "sum": 1000595
   }
@@ -83,13 +83,13 @@
    "median": 229,
    "p95": 389,
    "max": 521,
-   "sum": 150338
+   "sum": 150317
   },
   "wallPanels": {
    "median": 5651,
    "p95": 9271,
    "max": 12605,
-   "sum": 3679448
+   "sum": 3679302
   }
  },
  "overTheCapOf20000": {
@@ -97,14 +97,14 @@
   "byWallPanels": 0,
   "byHalfOfCapInWallPanels": 18
  },
- "blindWallShare": 0.25,
+ "blindWallShare": 0.249,
  "worstByWallPanels": [
   {
    "tile": "t24_19/NE",
    "houses": 229,
    "wallPanels": 12605,
    "corners": 1102,
-   "trees": 53,
+   "trees": 49,
    "street m": 1405,
    "machine": 94,
    "over 10 floors": 3,
@@ -115,7 +115,7 @@
    "houses": 387,
    "wallPanels": 12483,
    "corners": 1886,
-   "trees": 66,
+   "trees": 62,
    "street m": 1221,
    "machine": 124,
    "over 10 floors": 0,
@@ -126,7 +126,7 @@
    "houses": 284,
    "wallPanels": 12050,
    "corners": 1284,
-   "trees": 49,
+   "trees": 42,
    "street m": 1852,
    "machine": 108,
    "over 10 floors": 0,
@@ -137,7 +137,7 @@
    "houses": 309,
    "wallPanels": 11792,
    "corners": 1450,
-   "trees": 49,
+   "trees": 42,
    "street m": 1186,
    "machine": 107,
    "over 10 floors": 0,
@@ -148,7 +148,7 @@
    "houses": 37,
    "wallPanels": 11618,
    "corners": 205,
-   "trees": 27,
+   "trees": 21,
    "street m": 1221,
    "machine": 5,
    "over 10 floors": 1,
@@ -159,7 +159,7 @@
    "houses": 289,
    "wallPanels": 10958,
    "corners": 1388,
-   "trees": 39,
+   "trees": 37,
    "street m": 1535,
    "machine": 123,
    "over 10 floors": 0,
@@ -170,7 +170,7 @@
    "houses": 291,
    "wallPanels": 10921,
    "corners": 1379,
-   "trees": 53,
+   "trees": 50,
    "street m": 1321,
    "machine": 118,
    "over 10 floors": 0,
@@ -181,7 +181,7 @@
    "houses": 218,
    "wallPanels": 10911,
    "corners": 1079,
-   "trees": 54,
+   "trees": 45,
    "street m": 1997,
    "machine": 69,
    "over 10 floors": 0,
@@ -192,7 +192,7 @@
    "houses": 237,
    "wallPanels": 10779,
    "corners": 1159,
-   "trees": 49,
+   "trees": 44,
    "street m": 1925,
    "machine": 55,
    "over 10 floors": 0,
@@ -203,7 +203,7 @@
    "houses": 86,
    "wallPanels": 10770,
    "corners": 406,
-   "trees": 45,
+   "trees": 39,
    "street m": 1674,
    "machine": 43,
    "over 10 floors": 4,
@@ -214,7 +214,7 @@
    "houses": 215,
    "wallPanels": 10715,
    "corners": 1113,
-   "trees": 35,
+   "trees": 32,
    "street m": 1719,
    "machine": 105,
    "over 10 floors": 0,
@@ -225,7 +225,7 @@
    "houses": 250,
    "wallPanels": 10538,
    "corners": 1189,
-   "trees": 49,
+   "trees": 48,
    "street m": 945,
    "machine": 83,
    "over 10 floors": 0,
@@ -238,7 +238,7 @@
    "houses": 521,
    "wallPanels": 6265,
    "corners": 2482,
-   "trees": 80,
+   "trees": 75,
    "street m": 1458,
    "machine": 204,
    "over 10 floors": 0,
@@ -249,7 +249,7 @@
    "houses": 456,
    "wallPanels": 6732,
    "corners": 2276,
-   "trees": 95,
+   "trees": 86,
    "street m": 1967,
    "machine": 408,
    "over 10 floors": 0,
@@ -260,7 +260,7 @@
    "houses": 442,
    "wallPanels": 6167,
    "corners": 2226,
-   "trees": 104,
+   "trees": 99,
    "street m": 748,
    "machine": 244,
    "over 10 floors": 0,
@@ -271,7 +271,7 @@
    "houses": 436,
    "wallPanels": 7544,
    "corners": 2126,
-   "trees": 88,
+   "trees": 80,
    "street m": 1969,
    "machine": 382,
    "over 10 floors": 0,
@@ -282,7 +282,7 @@
    "houses": 431,
    "wallPanels": 7125,
    "corners": 2072,
-   "trees": 106,
+   "trees": 93,
    "street m": 2040,
    "machine": 285,
    "over 10 floors": 0,
@@ -293,7 +293,7 @@
    "houses": 429,
    "wallPanels": 7266,
    "corners": 2038,
-   "trees": 91,
+   "trees": 78,
    "street m": 1864,
    "machine": 200,
    "over 10 floors": 0,
@@ -304,7 +304,7 @@
    "houses": 428,
    "wallPanels": 6074,
    "corners": 2158,
-   "trees": 78,
+   "trees": 66,
    "street m": 1989,
    "machine": 338,
    "over 10 floors": 0,
@@ -315,7 +315,7 @@
    "houses": 427,
    "wallPanels": 6759,
    "corners": 2076,
-   "trees": 96,
+   "trees": 88,
    "street m": 1201,
    "machine": 283,
    "over 10 floors": 0,
@@ -326,7 +326,7 @@
    "houses": 426,
    "wallPanels": 6166,
    "corners": 1959,
-   "trees": 98,
+   "trees": 81,
    "street m": 2070,
    "machine": 245,
    "over 10 floors": 0,
@@ -337,7 +337,7 @@
    "houses": 424,
    "wallPanels": 7602,
    "corners": 2022,
-   "trees": 124,
+   "trees": 112,
    "street m": 1574,
    "machine": 345,
    "over 10 floors": 0,
@@ -348,7 +348,7 @@
    "houses": 421,
    "wallPanels": 6184,
    "corners": 2025,
-   "trees": 98,
+   "trees": 91,
    "street m": 1094,
    "machine": 222,
    "over 10 floors": 0,
@@ -359,7 +359,7 @@
    "houses": 421,
    "wallPanels": 6762,
    "corners": 2072,
-   "trees": 99,
+   "trees": 91,
    "street m": 1481,
    "machine": 278,
    "over 10 floors": 0,
@@ -372,7 +372,7 @@
    "houses": 45,
    "wallPanels": 1283,
    "corners": 263,
-   "trees": 171,
+   "trees": 170,
    "street m": 363,
    "machine": 36,
    "over 10 floors": 0,
@@ -390,26 +390,26 @@
    "x140": 6720
   },
   {
-   "tile": "t32_29/SW",
-   "houses": 65,
-   "wallPanels": 1477,
-   "corners": 296,
-   "trees": 156,
-   "street m": 1620,
-   "machine": 30,
-   "over 10 floors": 0,
-   "x140": 9100
-  },
-  {
    "tile": "t31_29/SE",
    "houses": 107,
    "wallPanels": 2449,
    "corners": 476,
-   "trees": 154,
+   "trees": 153,
    "street m": 924,
    "machine": 42,
    "over 10 floors": 0,
    "x140": 14980
+  },
+  {
+   "tile": "t32_29/SW",
+   "houses": 65,
+   "wallPanels": 1477,
+   "corners": 296,
+   "trees": 151,
+   "street m": 1620,
+   "machine": 30,
+   "over 10 floors": 0,
+   "x140": 9100
   },
   {
    "tile": "t29_29/NW",
@@ -423,5 +423,247 @@
    "x140": 11480
   }
  ],
- "packManifestSha256": "0d7c75dde606e881f15fe9b0607662ab95821a4208f070f99ee6398589e685d8"
+ "mappedHeightFarFromRaster": [
+  {
+   "tile": "t28_29",
+   "id": "bldg.kolkata.t28_29.6e55e0d4ad3b",
+   "source": "osm:w359028104",
+   "packedCm": 6200,
+   "rasterCm": 500,
+   "m2": 302
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.a4b4c4d4b70d",
+   "source": "osm:w771992682#0",
+   "packedCm": 1550,
+   "rasterCm": 150,
+   "m2": 189
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.a6d1bbf611a9",
+   "source": "osm:w771992682#1",
+   "packedCm": 1550,
+   "rasterCm": 150,
+   "m2": 193
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.f0f3459e74bf",
+   "source": "osm:w771992677",
+   "packedCm": 4650,
+   "rasterCm": 500,
+   "m2": 267
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.9c08125bbb81",
+   "source": "osm:w771992676",
+   "packedCm": 6200,
+   "rasterCm": 700,
+   "m2": 128
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.5b6ca2c8b2dc",
+   "source": "osm:w771992682#2",
+   "packedCm": 1550,
+   "rasterCm": 200,
+   "m2": 181
+  },
+  {
+   "tile": "t29_23",
+   "id": "bldg.kolkata.t29_23.b2bbcd459c12",
+   "source": "osm:w383928062",
+   "packedCm": 2170,
+   "rasterCm": 300,
+   "m2": 211
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.8b9b04f15e22",
+   "source": "osm:w771992675",
+   "packedCm": 4650,
+   "rasterCm": 650,
+   "m2": 118
+  },
+  {
+   "tile": "t31_29",
+   "id": "bldg.kolkata.t31_29.5cc1b171acc8",
+   "source": "osm:w359151224",
+   "packedCm": 7750,
+   "rasterCm": 1300,
+   "m2": 201
+  },
+  {
+   "tile": "t28_28",
+   "id": "bldg.kolkata.t28_28.2397faee671e",
+   "source": "osm:w359117873#0",
+   "packedCm": 2000,
+   "rasterCm": 350,
+   "m2": 65
+  },
+  {
+   "tile": "t31_29",
+   "id": "bldg.kolkata.t31_29.d46314a259e6",
+   "source": "osm:w359151167",
+   "packedCm": 7750,
+   "rasterCm": 1450,
+   "m2": 205
+  },
+  {
+   "tile": "t24_18",
+   "id": "bldg.kolkata.t24_18.5f65be6cd4d3",
+   "source": "osm:w988042825",
+   "packedCm": 2000,
+   "rasterCm": 450,
+   "m2": 976
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.308c87c13d09",
+   "source": "osm:w771992679",
+   "packedCm": 3100,
+   "rasterCm": 700,
+   "m2": 57
+  },
+  {
+   "tile": "t28_28",
+   "id": "bldg.kolkata.t28_28.680221b17c4c",
+   "source": "osm:w359117873#1",
+   "packedCm": 2000,
+   "rasterCm": 500,
+   "m2": 76
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.0b36239bbd3d",
+   "source": "osm:w771992674",
+   "packedCm": 2000,
+   "rasterCm": 500,
+   "m2": 185
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.a6ac89e8ae0d",
+   "source": "osm:w359136190#0",
+   "packedCm": 1500,
+   "rasterCm": 6000,
+   "m2": 238
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.fbe76d455d04",
+   "source": "osm:w771911868#4",
+   "packedCm": 800,
+   "rasterCm": 200,
+   "m2": 50
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.2d7b8bfb6cfa",
+   "source": "osm:w359117770",
+   "packedCm": 1200,
+   "rasterCm": 4650,
+   "m2": 1948
+  },
+  {
+   "tile": "t32_29",
+   "id": "bldg.kolkata.t32_29.8f0d27db3647",
+   "source": "osm:w1334436023",
+   "packedCm": 1550,
+   "rasterCm": 400,
+   "m2": 96
+  },
+  {
+   "tile": "t25_24",
+   "id": "bldg.kolkata.t25_24.9ecdfb9917f4",
+   "source": "osm:w363261615",
+   "packedCm": 620,
+   "rasterCm": 2250,
+   "m2": 4924
+  },
+  {
+   "tile": "t26_29",
+   "id": "bldg.kolkata.t26_29.eaa0aa6cd0fe",
+   "source": "osm:w359065507",
+   "packedCm": 5580,
+   "rasterCm": 1550,
+   "m2": 3662
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.00bc81f303d0",
+   "source": "osm:w771934203#0",
+   "packedCm": 900,
+   "rasterCm": 250,
+   "m2": 88
+  },
+  {
+   "tile": "t20_29",
+   "id": "bldg.kolkata.t20_29.cc5f3a761a38",
+   "source": "osm:w1463076648#2",
+   "packedCm": 310,
+   "rasterCm": 1025,
+   "m2": 122
+  },
+  {
+   "tile": "t24_29",
+   "id": "bldg.kolkata.t24_29.2bd84b323476",
+   "source": "osm:w36165294",
+   "packedCm": 620,
+   "rasterCm": 2050,
+   "m2": 4889
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.61b5d621f6b7",
+   "source": "osm:w771911868#1",
+   "packedCm": 800,
+   "rasterCm": 250,
+   "m2": 73
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.c0595a5c44e2",
+   "source": "osm:w771911868#3",
+   "packedCm": 800,
+   "rasterCm": 250,
+   "m2": 81
+  },
+  {
+   "tile": "t29_28",
+   "id": "bldg.kolkata.t29_28.2d413159f738",
+   "source": "osm:w359136190#1",
+   "packedCm": 1500,
+   "rasterCm": 4775,
+   "m2": 190
+  },
+  {
+   "tile": "t27_29",
+   "id": "bldg.kolkata.t27_29.0ef63d7f7551",
+   "source": "osm:w358852556#2",
+   "packedCm": 310,
+   "rasterCm": 950,
+   "m2": 134
+  },
+  {
+   "tile": "t27_29",
+   "id": "bldg.kolkata.t27_29.d9b60754e59d",
+   "source": "osm:w358852556#1",
+   "packedCm": 310,
+   "rasterCm": 950,
+   "m2": 118
+  },
+  {
+   "tile": "t25_24",
+   "id": "bldg.kolkata.t25_24.111c1edde00e",
+   "source": "osm:w101966451",
+   "packedCm": 930,
+   "rasterCm": 2800,
+   "m2": 10821
+  }
+ ],
+ "packManifestSha256": "cdd3a6280c2cd7a43cad8565ef0c12afe652146abd82eeced775eb19758c2249"
 }

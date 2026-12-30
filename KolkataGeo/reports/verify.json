@@ -1,6 +1,7 @@
 {
  "tiles": 4,
  "overlappingHousesOver1m2": {},
+ "treesInCarriagewayOrOnTrack": 0,
  "streets": {
   "metres": 14849,
   "largestPieceMetres": 14641,
@@ -29,8 +30,19 @@
    "t29_16 way 104789486 service": 26,
    "t30_16 way 105015979 residential": 21
   },
+  "tightEntries": 14,
+  "tightEntriesNotShownHere": 0,
+  "tightFreeWidth": {
+   "note": "Widest open stretch across the packed width, measured every metre; the least value of each piece. The full list is the .tight.csv file next to this report.",
+   "pieces": 17,
+   "mainStreetPieces": 7,
+   "mainStreetLeastFreeCm": 281,
+   "mainStreetPiecesUnder120Cm": 0,
+   "minorPiecesUnder60Cm": 0,
+   "minorPiecesUnder60CmMetres": 0
+  },
   "mainStreetsUnderTheirFloorWidth": {},
-  "note": "A minor street drawn through or within 20 cm of a house is packed as a covered passage; a street with a mapped house inside its least width is marked tight. Both are left out of the next number, so look at them.",
+  "note": "A minor street drawn through or within 20 cm of a house is packed as a covered passage; a street with a mapped house inside its least width is marked tight. Both are left out of the next number, so look at them. Every other street that is not a bridge or tunnel is tested, whatever its map layer.",
   "streetsThroughBuildings": 0,
   "examples": []
  },
@@ -39,7 +51,7 @@
   "edges": 359,
   "rails": 26,
   "water": 9,
-  "trees": 616,
+  "trees": 522,
   "machine outlines": 1160,
   "split plots": 373,
   "tall unknown": 0,
