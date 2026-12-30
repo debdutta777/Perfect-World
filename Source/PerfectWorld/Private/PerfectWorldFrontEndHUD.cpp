@@ -9,6 +9,7 @@
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Misc/CommandLine.h"
 #include "PerfectWorldBlockTestGameMode.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "PerfectWorldLaneLifeSubsystem.h"
@@ -21,6 +22,7 @@
 #include "UI/PWDelegates.h"
 #include "UI/PWStartAcknowledgement.h"
 #include "UI/PWQuestText.h"
+#include "UI/PWStatusModel.h"
 #include "UI/SPWFrontEndRoot.h"
 #include "UI/SPWQuestTracker.h"
 #include "Widgets/SWeakWidget.h"
@@ -83,6 +85,12 @@ void APerfectWorldFrontEndHUD::BeginPlay()
     Root->ShowTitle();
     ApplyMenuInput();
     FaceTitleView();
+#if !UE_BUILD_SHIPPING
+    if (PWStatus::IsDemoOnCommandLine(FCommandLine::Get()))
+    {
+        Root->ShowStatusDemo(); // a test view over the title; closing it leaves the title as it was
+    }
+#endif
 }
 
 void APerfectWorldFrontEndHUD::EndPlay(const EEndPlayReason::Type EndPlayReason)

@@ -31,6 +31,8 @@ public:
     /** Opens the creation flow on a step, as PWUI::ECreationStep. */
     void ShowCreation(int32 Step);
     void ShowPause();
+    /** The status windows on a sample person (-PWStatusDemo, or the test row on the title). Not in a Shipping build. */
+    void ShowStatusDemo();
     void OpenSaveChooser();
     /** Removes every screen so the world shows through. A notice, if any, stays up. */
     void Hide();
@@ -53,7 +55,8 @@ private:
         Load,
         Settings,
         Creation,
-        Pause
+        Pause,
+        StatusDemo
     };
 
     void SetScreen(EScreen NewScreen, const TSharedRef<SWidget>& Content);

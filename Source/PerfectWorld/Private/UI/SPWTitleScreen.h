@@ -27,6 +27,8 @@ public:
         SLATE_EVENT(FPWSlotDelegate, OnLoadSlot)
         SLATE_EVENT(FSimpleDelegate, OnSettings)
         SLATE_EVENT(FSimpleDelegate, OnQuit)
+        /** A test view, not part of a life. The row appears only when this is bound. */
+        SLATE_EVENT(FSimpleDelegate, OnStatusDemo)
         /** Test seam: the saves to show instead of reading the slots from disk. Copied; may be freed afterwards. */
         SLATE_ARGUMENT(const PWTitleR5::FTitleSaves*, Saves)
     SLATE_END_ARGS()
@@ -91,6 +93,7 @@ private:
     FPWSlotDelegate OnLoadSlot;
     FSimpleDelegate OnSettings;
     FSimpleDelegate OnQuit;
+    FSimpleDelegate OnStatusDemo;
     PWTitleR5::FTitleSaves Saves;
     TSharedPtr<SWidgetSwitcher> ViewSwitcher;
     TWeakPtr<SWidget> MainFocusTarget;

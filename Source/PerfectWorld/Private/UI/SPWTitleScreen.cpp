@@ -137,6 +137,7 @@ void SPWTitleScreen::Construct(const FArguments& InArgs, UPerfectWorldCharacterC
     OnLoadSlot = InArgs._OnLoadSlot;
     OnSettings = InArgs._OnSettings;
     OnQuit = InArgs._OnQuit;
+    OnStatusDemo = InArgs._OnStatusDemo;
     Saves = InArgs._Saves != nullptr ? *InArgs._Saves : PWTitleR5::ReadTitleSaves();
 
     const TSharedRef<SWidget> MainView = BuildMainView();
@@ -234,6 +235,12 @@ TSharedRef<SWidget> SPWTitleScreen::BuildMainView()
     [MakeRow(LOCTEXT("Credits", "Credits"), PWUI::EButtonKind::TextRow, FOnClicked::CreateSP(this, &SPWTitleScreen::ShowCredits))];
     Menu->AddSlot().AutoHeight()
     [MakeRow(LOCTEXT("Quit", "Quit"), PWUI::EButtonKind::TextRow, FOnClicked::CreateLambda([Quit]() { Quit.ExecuteIfBound(); return FReply::Handled(); }))];
+    if (OnStatusDemo.IsBound())
+    {
+        const FSimpleDelegate Demo = OnStatusDemo;
+        Menu->AddSlot().AutoHeight().Padding(0, 2, 0, 0)
+        [MakeRow(LOCTEXT("StatusDemo", "Test: status windows"), PWUI::EButtonKind::TextRow, FOnClicked::CreateLambda([Demo]() { Demo.ExecuteIfBound(); return FReply::Handled(); }))];
+    }
     Menu->AddSlot().AutoHeight().Padding(12, 8, 0, 0)
     [PWUI::MakeText(TAttribute<FText>::CreateLambda([this]() { return Status; }), 16, Style.Danger, false, true)];
 

@@ -1,3 +1,4 @@
+#include "PerfectWorldAcceptanceStatus.h"
 #include "PerfectWorldAcceptanceSubsystem.h"
 #include "PerfectWorldAcceptanceCommerce.h" // R88
 #include "PerfectWorldAcceptanceSchool.h" // S03
@@ -503,6 +504,7 @@ bool BuildScenario(const FString& Name, TArray<FStepDef>& OutSteps)
         {TEXT("countdown_ordinary_round9"), P39AppendOrdinarySteps},
         {TEXT("lesson_interrupted_round9"), P39AppendInterruptedSteps},
         {TEXT("countdown_ten_days_round9"), P312AppendCountdownSteps},
+        {TEXT("status_windows"), AppendStatusWindowSteps},
         {TEXT("traffic_round7"), AppendTrafficRound7Steps},
         {TEXT("crowd_round7"), AppendCrowdRound7Steps},
         {TEXT("stationery_shift"), AppendStationeryShiftSteps}};

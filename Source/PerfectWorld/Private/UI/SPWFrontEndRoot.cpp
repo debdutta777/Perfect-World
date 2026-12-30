@@ -3,6 +3,9 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Input/Events.h"
 #include "InputCoreTypes.h"
+#include "Engine/GameInstance.h"
+#include "Misc/CommandLine.h"
+#include "PerfectWorldContentSubsystem.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "UI/PWDelegates.h"
 #include "UI/PWStyle.h"
@@ -12,6 +15,7 @@
 #include "UI/SPWLoadPanel.h"
 #include "UI/SPWPauseMenu.h"
 #include "UI/SPWSettingsPanel.h"
+#include "UI/SPWStatusWindow.h"
 #include "UI/SPWTitleScreen.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
@@ -137,6 +141,9 @@ void SPWFrontEndRoot::ShowTitle()
                   return Target != nullptr ? Target->LoadSlot(Slot) : FText::GetEmpty();
               }))
               .OnSettings(FSimpleDelegate::CreateSP(this, &SPWFrontEndRoot::ShowSettings))
+#if !UE_BUILD_SHIPPING
+              .OnStatusDemo(FSimpleDelegate::CreateSP(this, &SPWFrontEndRoot::ShowStatusDemo))
+#endif
               .OnQuit(FSimpleDelegate::CreateSPLambda(this, [this]()
               {
                   if (APerfectWorldFrontEndHUD* Target = Hud.Get())
@@ -167,6 +174,22 @@ void SPWFrontEndRoot::ShowSettings()
 {
     SetScreen(EScreen::Settings,
               SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SPWSettingsPanel).OnBack(FSimpleDelegate::CreateSP(this, &SPWFrontEndRoot::ShowTitle))]);
+}
+
+void SPWFrontEndRoot::ShowStatusDemo()
+{
+#if !UE_BUILD_SHIPPING
+    APerfectWorldFrontEndHUD* Owner = Hud.Get();
+    const UGameInstance* Game = Owner != nullptr ? Owner->GetGameInstance() : nullptr;
+    const UPWContentSubsystem* Content = Game != nullptr ? Game->GetSubsystem<UPWContentSubsystem>() : nullptr;
+    bChooserOpen = false;
+    // The window reads the class data and nothing else: no slot, no life, no clock.
+    SetScreen(EScreen::StatusDemo,
+              SNew(SPWStatusWindow)
+              .Content(Content != nullptr ? Content->GetDb() : nullptr)
+              .TextScale(PWStatus::TextScaleFromCommandLine(FCommandLine::Get()))
+              .OnClose(FSimpleDelegate::CreateSP(this, &SPWFrontEndRoot::ShowTitle)));
+#endif
 }
 
 void SPWFrontEndRoot::ShowPause()
