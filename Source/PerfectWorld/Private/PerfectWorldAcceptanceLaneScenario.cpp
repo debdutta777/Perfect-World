@@ -1,4 +1,6 @@
 #include "PerfectWorldAcceptanceSubsystem.h"
+
+#include "PerfectWorldHallScenario.h"
 #include "PerfectWorldAcceptanceCommerce.h" // R88
 #include "PerfectWorldAcceptanceSchool.h" // S03
 #include "PerfectWorldAcceptanceHomework.h" // P36U
@@ -505,6 +507,8 @@ bool BuildScenario(const FString& Name, TArray<FStepDef>& OutSteps)
         {TEXT("countdown_ten_days_round9"), P312AppendCountdownSteps},
         {TEXT("traffic_round7"), AppendTrafficRound7Steps},
         {TEXT("crowd_round7"), AppendCrowdRound7Steps},
+        {TEXT("practice_hall"), AppendPracticeHallSteps},
+        {TEXT("practice_hall_lamp"), AppendPracticeHallLampSteps},
         {TEXT("stationery_shift"), AppendStationeryShiftSteps}};
     for (const auto& R88Scenario : R88Scenarios)
         if (Name == R88Scenario.Name) { R88Scenario.Append(OutSteps); return true; }

@@ -4,6 +4,7 @@
 #include "Input/Events.h"
 #include "InputCoreTypes.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
+#include "PerfectWorldHallMode.h"
 #include "UI/PWDelegates.h"
 #include "UI/PWStyle.h"
 #include "UI/PWWidgets.h"
@@ -137,6 +138,13 @@ void SPWFrontEndRoot::ShowTitle()
                   return Target != nullptr ? Target->LoadSlot(Slot) : FText::GetEmpty();
               }))
               .OnSettings(FSimpleDelegate::CreateSP(this, &SPWFrontEndRoot::ShowSettings))
+              .OnPracticeHall(FSimpleDelegate::CreateSPLambda(this, [this]()
+              {
+                  if (const APerfectWorldFrontEndHUD* Target = Hud.Get())
+                  {
+                      PWHall::Enter(*Target);
+                  }
+              }))
               .OnQuit(FSimpleDelegate::CreateSPLambda(this, [this]()
               {
                   if (APerfectWorldFrontEndHUD* Target = Hud.Get())

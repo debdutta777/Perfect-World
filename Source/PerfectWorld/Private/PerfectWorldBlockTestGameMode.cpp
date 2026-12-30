@@ -9,10 +9,12 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "PerfectWorldFrontEndHUD.h"
+#include "PerfectWorldHallMode.h"
 #include "PerfectWorldKolkataLane.h"
 #include "PerfectWorldLaneBlocks.h"
 #include "PerfectWorldLaneCareInterior.h"
@@ -87,8 +89,23 @@ APawn* APerfectWorldBlockTestGameMode::SpawnDefaultPawnAtTransform_Implementatio
     return Super::SpawnDefaultPawnAtTransform_Implementation(NewPlayer, FTransform(Facing, Location));
 }
 
+void APerfectWorldBlockTestGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
+{
+    Super::InitGame(MapName, Options, ErrorMessage);
+    if (PWHall::IsHallWorld(GetWorld()))
+    {
+        DefaultPawnClass = nullptr;
+        HUDClass = AHUD::StaticClass();
+    }
+}
+
 void APerfectWorldBlockTestGameMode::StartPlay()
 {
+    if (PWHall::IsHallWorld(GetWorld()) && PWHall::Enter(*this))
+    {
+        Super::StartPlay();
+        return;
+    }
     BuildSkyAndSun();
     BuildLane();
     Super::StartPlay();

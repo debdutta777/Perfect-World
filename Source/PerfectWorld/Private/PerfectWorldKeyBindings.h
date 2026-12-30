@@ -31,6 +31,12 @@ enum class EKbAction : uint8
     Quests,
     Pause,
     Inventory, // R88: append, preserving existing numeric action values and saved string ids
+    // The practice hall. These keys only work there, so they may be the same as a walking key; see KbShareKeys.
+    FightAttack,
+    FightGuard,
+    FightDodge,
+    FightTool,
+    FightLock,
     Count
 };
 
@@ -46,7 +52,8 @@ enum class EKbGroup : uint8
     Movement,
     Actions,
     Camera,
-    Interface
+    Interface,
+    Fight // the practice hall
 };
 
 /** What happened to a request to bind. Applied also means "this key may be bound" when returned by Judge. */
@@ -80,6 +87,12 @@ const FKbActionInfo& KbInfo(EKbAction Action);
 
 /** The action with this stable id, if any. */
 bool KbFindAction(const FString& Id, EKbAction& OutAction);
+
+/**
+ * Two actions that are never read at the same time may hold the same key: one of the fight and one of walking, except the steps and the
+ * camera key, which the practice hall uses too.
+ */
+bool KbShareKeys(EKbAction A, EKbAction B);
 
 /** The left and right stick directions Slate synthesises for menu navigation; never bindable. */
 bool KbIsStickDirection(const FKey& Key);

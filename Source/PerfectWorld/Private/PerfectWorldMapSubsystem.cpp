@@ -1,5 +1,6 @@
 #include "PerfectWorldMapSubsystem.h"
 
+#include "PerfectWorldHallMode.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -27,7 +28,7 @@ bool UPWMapSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 {
     // Only worlds being played; the editor's own worlds have no lane to map.
     const UWorld* World = Cast<UWorld>(Outer);
-    return Super::ShouldCreateSubsystem(Outer) && World != nullptr && World->IsGameWorld();
+    return Super::ShouldCreateSubsystem(Outer) && World != nullptr && World->IsGameWorld() && !PWHall::IsHallWorld(World);
 }
 
 void UPWMapSubsystem::Initialize(FSubsystemCollectionBase& Collection)

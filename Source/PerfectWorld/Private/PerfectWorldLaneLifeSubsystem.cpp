@@ -1,4 +1,5 @@
 #include "PerfectWorldLaneLifeSubsystem.h"
+#include "PerfectWorldHallMode.h"
 #include "PerfectWorldGuardNotice.h"
 
 #include "Engine/GameInstance.h"
@@ -138,7 +139,7 @@ bool UPWLaneLifeSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 {
     // Only worlds being played; the editor's own worlds have no doors to keep or people to talk to.
     const UWorld* World = Cast<UWorld>(Outer);
-    return Super::ShouldCreateSubsystem(Outer) && World != nullptr && World->IsGameWorld();
+    return Super::ShouldCreateSubsystem(Outer) && World != nullptr && World->IsGameWorld() && !PWHall::IsHallWorld(World);
 }
 
 void UPWLaneLifeSubsystem::Initialize(FSubsystemCollectionBase& Collection)

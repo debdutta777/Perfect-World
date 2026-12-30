@@ -32,6 +32,11 @@ FText KbActionLabel(EKbAction Action)
     case EKbAction::Map: return LOCTEXT("Map", "Map");
     case EKbAction::Quests: return LOCTEXT("Quests", "Quests");
     case EKbAction::Inventory: return LOCTEXT("Inventory", "Inventory"); // R88
+    case EKbAction::FightAttack: return LOCTEXT("FightAttack", "Strike (hold: heavy), or light the lamp");
+    case EKbAction::FightGuard: return LOCTEXT("FightGuard", "Guard and parry");
+    case EKbAction::FightDodge: return LOCTEXT("FightDodge", "Dodge");
+    case EKbAction::FightTool: return LOCTEXT("FightTool", "Lay the wedge, or change tools");
+    case EKbAction::FightLock: return LOCTEXT("FightLock", "Keep the eyes on it");
     case EKbAction::Pause: return LOCTEXT("Pause", "Pause menu");
     default: return FText::GetEmpty();
     }
@@ -45,6 +50,7 @@ FText KbGroupLabel(EKbGroup Group)
     case EKbGroup::Actions: return LOCTEXT("GroupActions", "ACTIONS");
     case EKbGroup::Camera: return LOCTEXT("GroupCamera", "CAMERA");
     case EKbGroup::Interface: return LOCTEXT("GroupInterface", "MENUS AND SCREENS");
+    case EKbGroup::Fight: return LOCTEXT("GroupFight", "PRACTICE HALL");
     default: return FText::GetEmpty();
     }
 }

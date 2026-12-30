@@ -37,6 +37,11 @@ const TArray<FKbActionInfo>& KbTable()
         Add(EKbAction::Quests, TEXT("quests"), EKbGroup::Interface, EKeys::J, EKeys::Gamepad_DPad_Right, true, true);
         Add(EKbAction::Pause, TEXT("pause"), EKbGroup::Interface, EKeys::Escape, EKeys::Gamepad_Special_Right, false, false);
         Add(EKbAction::Inventory, TEXT("inventory"), EKbGroup::Interface, EKeys::I, EKeys::Gamepad_DPad_Down, true, true); // R88
+        Add(EKbAction::FightAttack, TEXT("fight_attack"), EKbGroup::Fight, EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger, true, true);
+        Add(EKbAction::FightGuard, TEXT("fight_guard"), EKbGroup::Fight, EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger, true, true);
+        Add(EKbAction::FightDodge, TEXT("fight_dodge"), EKbGroup::Fight, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom, true, true);
+        Add(EKbAction::FightTool, TEXT("fight_tool"), EKbGroup::Fight, EKeys::E, EKeys::Gamepad_FaceButton_Left, true, true);
+        Add(EKbAction::FightLock, TEXT("fight_lock"), EKbGroup::Fight, EKeys::Q, EKeys::Gamepad_RightThumbstick, true, true);
         return Built;
     }();
     return Table;
@@ -71,6 +76,18 @@ bool KbFindAction(const FString& Id, EKbAction& OutAction)
         }
     }
     return false;
+}
+
+bool KbShareKeys(const EKbAction A, const EKbAction B)
+{
+    const bool bFightA = KbInfo(A).Group == EKbGroup::Fight;
+    if (bFightA == (KbInfo(B).Group == EKbGroup::Fight))
+    {
+        return false;
+    }
+    const EKbAction Walking = bFightA ? B : A;
+    return Walking != EKbAction::MoveForward && Walking != EKbAction::MoveBack && Walking != EKbAction::MoveLeft && Walking != EKbAction::MoveRight
+        && Walking != EKbAction::Run && Walking != EKbAction::ToggleCamera && Walking != EKbAction::Pause;
 }
 
 bool KbIsStickDirection(const FKey& Key)
@@ -148,8 +165,9 @@ EKbSetResult FKbBindingSet::Judge(EKbAction Action, EKbDevice Device, const FKey
     }
     if (Device == EKbDevice::Keyboard)
     {
-        // The left mouse button is how the menus are clicked, the tilde key opens the console, and axes are not buttons.
-        if (Key.IsGamepadKey() || Key.IsTouch() || Key.IsGesture() || Key.IsAnalog() || Key == EKeys::LeftMouseButton
+        // The left mouse button is how the menus are clicked, so only the fight may have it; the tilde key opens the console, and axes
+        // are not buttons.
+        if (Key.IsGamepadKey() || Key.IsTouch() || Key.IsGesture() || Key.IsAnalog() || (Key == EKeys::LeftMouseButton && Info.Group != EKbGroup::Fight)
             || Key == EKeys::Tilde || Key == EKeys::AnyKey)
         {
             return EKbSetResult::NotAllowed;
@@ -176,7 +194,7 @@ bool FKbBindingSet::FindHolder(EKbAction Except, EKbDevice Device, const FKey& K
     for (int32 Index = 0; Index < KbActionCount; ++Index)
     {
         const EKbAction Other = static_cast<EKbAction>(Index);
-        if (Other != Except && Get(Other, Device) == Key)
+        if (Other != Except && Get(Other, Device) == Key && !KbShareKeys(Except, Other))
         {
             OutHolder = Other;
             return true;

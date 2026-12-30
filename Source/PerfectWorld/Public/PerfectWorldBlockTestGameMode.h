@@ -26,6 +26,8 @@ class PERFECTWORLD_API APerfectWorldBlockTestGameMode : public AGameModeBase
 public:
     APerfectWorldBlockTestGameMode();
 
+    /** A start with -PWPracticeHall goes straight on to the practice hall: no title, no lane and no pawn are made here. */
+    virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
     virtual void StartPlay() override;
 
     /** Called only on world entry, after creation/load; the title camera keeps its road hold. */

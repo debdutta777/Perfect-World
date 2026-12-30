@@ -15,7 +15,7 @@
 namespace
 {
 /** The groups in the order they are listed. */
-const EKbGroup KbUiGroups[] = {EKbGroup::Movement, EKbGroup::Actions, EKbGroup::Camera, EKbGroup::Interface};
+const EKbGroup KbUiGroups[] = {EKbGroup::Movement, EKbGroup::Actions, EKbGroup::Camera, EKbGroup::Interface, EKbGroup::Fight};
 
 bool KbUiIsCancelKey(const FKey& Key)
 {

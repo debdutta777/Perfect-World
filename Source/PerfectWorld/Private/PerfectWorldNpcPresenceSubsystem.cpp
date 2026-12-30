@@ -1,5 +1,6 @@
 #include "PerfectWorldNpcPresenceSubsystem.h"
 
+#include "PerfectWorldHallMode.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -113,7 +114,7 @@ void UaApplyMovement(FNpPresenceRecord& Record, const FPWNpcIntentView& View, co
 bool UPWNpcPresenceSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 {
     const UWorld* World = Cast<UWorld>(Outer);
-    return Super::ShouldCreateSubsystem(Outer) && World != nullptr && World->IsGameWorld();
+    return Super::ShouldCreateSubsystem(Outer) && World != nullptr && World->IsGameWorld() && !PWHall::IsHallWorld(World);
 }
 
 void UPWNpcPresenceSubsystem::Initialize(FSubsystemCollectionBase& Collection)

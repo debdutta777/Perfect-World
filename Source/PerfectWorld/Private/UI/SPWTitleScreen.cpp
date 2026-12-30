@@ -137,6 +137,7 @@ void SPWTitleScreen::Construct(const FArguments& InArgs, UPerfectWorldCharacterC
     OnLoadSlot = InArgs._OnLoadSlot;
     OnSettings = InArgs._OnSettings;
     OnQuit = InArgs._OnQuit;
+    OnPracticeHall = InArgs._OnPracticeHall;
     Saves = InArgs._Saves != nullptr ? *InArgs._Saves : PWTitleR5::ReadTitleSaves();
 
     const TSharedRef<SWidget> MainView = BuildMainView();
@@ -227,6 +228,13 @@ TSharedRef<SWidget> SPWTitleScreen::BuildMainView()
     {
         Menu->AddSlot().AutoHeight().Padding(18, 0, 8, 10)
         [SNew(SBox).Tag(TEXT("TitleR5LoadNote")).WidthOverride_Lambda(CardWidth)[PWUI::MakeText(LoadNote, 14, Style.TextMuted, false, true)]];
+    }
+    if (OnPracticeHall.IsBound())
+    {
+        const FSimpleDelegate Hall = OnPracticeHall;
+        Menu->AddSlot().AutoHeight().Padding(0, 0, 0, 2)
+        [SNew(SBox).Tag(TEXT("TitlePracticeHall"))
+            [MakeRow(LOCTEXT("PracticeHall", "Practice hall (test mode)"), PWUI::EButtonKind::TextRow, FOnClicked::CreateLambda([Hall]() { Hall.ExecuteIfBound(); return FReply::Handled(); }))]];
     }
     Menu->AddSlot().AutoHeight().Padding(0, 0, 0, 2)
     [MakeRow(LOCTEXT("Settings", "Settings"), PWUI::EButtonKind::TextRow, FOnClicked::CreateLambda([Settings]() { Settings.ExecuteIfBound(); return FReply::Handled(); }))];
