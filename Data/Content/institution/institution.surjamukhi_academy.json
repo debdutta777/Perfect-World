@@ -1,0 +1,14 @@
+{
+  "type": "institution",
+  "id": "institution.surjamukhi_academy",
+  "name": "Surjamukhi Academy",
+  "kind": "school",
+  "schoolType": "school_type.private_budget",
+  "stages": [
+    "stage.secondary",
+    "stage.higher_secondary"
+  ],
+  "city": "city.kolkata",
+  "district": "district.kolkata.apartment_belt",
+  "tutorialDungeon": true
+}

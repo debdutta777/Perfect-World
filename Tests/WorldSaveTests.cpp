@@ -293,10 +293,10 @@ void TestMigration()
         CheckMigrated(LegacyText(version, true, scholarRanks), version, true, false, "a started creation-only file migrates");
         CheckMigrated(LegacyText(version, false, noRanks), version, false, true, "an unstarted draft in care migrates to the children's home");
     }
-    // The current creation writer's output is the newest creation-only file (v5); the hand-written v5 fixture above pins its layout.
+    // The current creation writer's output is the creation-only file for a Nabapara life (v5; v6 is in SchoolDirectoryTests); the hand-written v5 fixture above pins its layout.
     CharacterCreationSave current = MakeCreation("appointed_guardian", "Ananya");
     const std::string currentText = SerializeCreationSave(current);
-    CheckMigrated(currentText, SaveSchemaVersion, true, false, "a file from the current creation writer migrates", false);
+    CheckMigrated(currentText, SaveSchemaVersionWithoutSchool, true, false, "a file from the current creation writer migrates", false);
     Check(SaveSchemaVersion <= WorldSaveLastCreationOnlyVersion, "creation-only versions stay below the world envelope");
     Check(current.Identity.Birth == DefaultDateOfBirth && current.School.StreamId == "science" && !current.IdentityMigrated,
           "a creation made in this build is not flagged as migrated");

@@ -77,15 +77,28 @@ struct IdentityProfile
     DateOfBirth Birth;
 };
 
-/** The school stream and the player's own words about why. The reason may be empty. */
+/** The school a record written before creation schema v6 belongs to. A fresh draft starts here too. */
+constexpr std::string_view DefaultSchoolInstitutionId = "institution.nabapara_vidyalaya";
+constexpr std::size_t SelectableSchoolCount = 12;
+
+/** The school stream, the player's own words about why (may be empty), and the school itself by institution ID. */
 struct SchoolChoice
 {
     std::string StreamId{DefaultSchoolStreamId};
     std::string Reason;
+    std::string InstitutionId{DefaultSchoolInstitutionId};
 };
 
 [[nodiscard]] PERFECTWORLDCORE_API const std::array<SchoolStreamDefinition, SchoolStreamCount>& SchoolStreams() noexcept;
 [[nodiscard]] PERFECTWORLDCORE_API const SchoolStreamDefinition* FindSchoolStream(std::string_view streamId) noexcept;
+
+/**
+ * The institution IDs a player may choose (Docs/SCHOOLS.md), in list order. The IDs are a save
+ * contract: never rename or remove one. What each school is lives in its school_profile record,
+ * and the content validator requires exactly one record per ID here.
+ */
+[[nodiscard]] PERFECTWORLDCORE_API const std::array<std::string_view, SelectableSchoolCount>& SelectableSchools() noexcept;
+[[nodiscard]] PERFECTWORLDCORE_API bool IsSelectableSchool(std::string_view institutionId) noexcept;
 
 /**
  * Whole years the person has lived on 2 June 2042, counted by birthdays. A

@@ -33,6 +33,7 @@ APWCrowdPresenter* SpawnCrowdPresenter(UWorld& World)
         UE_LOG(LogR75PCrowd, Error, TEXT("Crowd unavailable: loaded lane world/content missing."));
         return nullptr;
     }
+    // The physical site's own record. Every school shares this timetable (SchoolDirectory.h: ResolveSchoolSite, ResolveSchoolTimetable).
     const auto Calendars = PerfectWorld::LoadSchoolCalendars(*Db);
     const auto* Calendar = Calendars.Ok() ? Calendars.Set.Find(
         PerfectWorld::NeighbourhoodSchoolInstitutionId, "stage.higher_secondary") : nullptr;

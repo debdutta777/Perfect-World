@@ -1,0 +1,14 @@
+{
+  "type": "institution",
+  "id": "institution.chhobighar_arts",
+  "name": "Chhobighar School of Arts",
+  "kind": "school",
+  "schoolType": "school_type.private_budget",
+  "stages": [
+    "stage.secondary",
+    "stage.higher_secondary"
+  ],
+  "city": "city.kolkata",
+  "district": "district.kolkata.north_core",
+  "tutorialDungeon": true
+}

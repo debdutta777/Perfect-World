@@ -126,6 +126,7 @@ bool FScSchoolContent::Load(const PerfectWorld::ContentDb& Db, const FString& St
         return false;
     }
     const FTCHARToUTF8 StreamUtf8(*Stream);
+    // The physical site's own record. Every school shares this timetable (SchoolDirectory.h: ResolveSchoolSite, ResolveSchoolTimetable).
     School = Bells.Set.Find(PerfectWorld::NeighbourhoodSchoolInstitutionId, std::string_view(StreamUtf8.Get(), StreamUtf8.Length()));
     if (School == nullptr)
     {

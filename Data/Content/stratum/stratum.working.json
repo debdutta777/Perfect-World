@@ -4,5 +4,6 @@
   "householdResourcesRank": 2,
   "name": "Working",
   "housing": "small_flat",
-  "buffer": "small"
+  "buffer": "small",
+  "monthlySchoolBudgetRupees": 2500
 }

@@ -62,6 +62,12 @@ const TypeSchema* FindTopLevel(std::string_view type);
  */
 void CheckFairness(const JsonValue& root, const std::string& file, std::vector<ContentIssue>& issues);
 
+/** The schools a player can choose (SchoolDirectory.cpp) and their grounds (CampusPlanContent.cpp); Docs/SCHOOLS.md. */
+const TypeSchema& SchoolProfileSchema();
+void ValidateSchoolProfileSemantics(const ContentDb& db, std::vector<ContentIssue>& issues);
+const TypeSchema& CampusLayoutSchema();
+void ValidateCampusLayoutSemantics(const ContentDb& db, std::vector<ContentIssue>& issues);
+
 /** The activity record type (ContentActivitySchemas.cpp, ROADMAP M2-03). */
 const TypeSchema& ActivitySchema();
 

@@ -1,0 +1,55 @@
+{
+  "type": "campus_layout",
+  "id": "campus_layout.purbasha_sports",
+  "name": "Purbasha Sports School campus",
+  "institution": "institution.purbasha_sports",
+  "style": "stadium_ring",
+  "sizeClass": "public",
+  "idea": "The running track is the centre of the school, and every building stands round it like a seat in a stadium.",
+  "seed": 55,
+  "boundary": [100, 0, 340, 0, 440, 165, 340, 330, 100, 330, 0, 165],
+  "gates": [
+    {"id": "main_gate", "role": "main", "x": 206, "y": 0, "width": 9},
+    {"id": "bus_gate", "role": "bus", "x": 306, "y": 0, "width": 8},
+    {"id": "west_gate", "role": "side", "x": 40, "y": 99, "width": 4}
+  ],
+  "buildings": [
+    {"id": "north_stand", "name": "North Stand Block", "floors": 3, "wings": [168, 236, 136, 15], "uses": ["medical_room", "library", "offices", "staff_room", "science_lab", "computer_lab", "art_room", "music_room", "classroom"], "counts": [1, 1, 2, 2, 3, 2, 1, 1, 20]},
+    {"id": "east_stand", "name": "East Stand Block", "floors": 2, "turn": 120, "wings": [324, 214, 64, 15], "uses": ["classroom", "staff_room", "art_room"], "counts": [8, 1, 1]},
+    {"id": "west_stand", "name": "West Stand Block", "floors": 2, "turn": 60, "wings": [94, 228, 64, 15], "uses": ["classroom", "seminar_room", "music_room"], "counts": [8, 2, 1]},
+    {"id": "practice_hall", "name": "Practice hall", "hall": true, "turn": 60, "wings": [331, 89, 54, 34], "uses": ["practice_hall"], "counts": [1]},
+    {"id": "sports_hall", "name": "Sports hall and gym", "hall": true, "wings": [142, 60, 56, 38], "uses": ["indoor_sports_hall", "gym"], "counts": [1, 1]},
+    {"id": "auditorium", "name": "Auditorium", "hall": true, "wings": [216, 64, 44, 30], "uses": ["auditorium"], "counts": [1]},
+    {"id": "canteen", "name": "Canteen", "hall": true, "wings": [270, 68, 36, 24], "uses": ["canteen"], "counts": [1]},
+    {"id": "workshop", "name": "Workshop", "hall": true, "wings": [176, 264, 40, 18], "uses": ["workshop"], "counts": [3]},
+    {"id": "hostel", "name": "Hostel", "floors": 3, "wings": [160, 296, 140, 14], "uses": ["hostel_room"], "counts": [110]}
+  ],
+  "grounds": [
+    {"id": "forecourt", "use": "forecourt", "shape": "rect", "box": [184, 4, 44, 24]},
+    {"id": "assembly_ground", "use": "assembly_ground", "shape": "rect", "box": [218, 32, 50, 27]},
+    {"id": "running_track", "use": "running_track", "shape": "stadium", "box": [148, 119, 177, 93]},
+    {"id": "cricket_ground", "use": "cricket_ground", "shape": "oval", "box": [17, 113, 104, 104]},
+    {"id": "courts", "use": "courts", "shape": "rect", "box": [114, 12, 62, 36]},
+    {"id": "swimming_pool", "use": "swimming_pool", "shape": "rect", "box": [87, 68, 54, 28], "turn": 120},
+    {"id": "pond", "use": "pond", "shape": "oval", "box": [108, 284, 42, 32]},
+    {"id": "garden", "use": "garden", "shape": "rect", "box": [226, 262, 66, 24]},
+    {"id": "bus_stand", "use": "bus_stand", "shape": "rect", "box": [276, 8, 58, 30]},
+    {"id": "archery_ground", "use": "archery_ground", "shape": "rect", "box": [302, 272, 60, 16], "turn": 120}
+  ],
+  "paths": [
+    {"id": "avenue", "kind": "avenue", "width": 6, "points": [206, 0, 206, 106]},
+    {"id": "stadium_walk", "kind": "walk", "width": 6, "ring": [236, 165, 103, 60]},
+    {"id": "north_walk", "kind": "walk", "width": 4, "points": [152, 257, 300, 257, 322, 262]},
+    {"id": "bus_walk", "kind": "walk", "width": 4, "points": [276, 16, 227, 16]},
+    {"id": "bus_road", "kind": "road", "width": 7, "points": [306, 0, 306, 10]}
+  ],
+  "landmarkTree": "neem",
+  "landmarkAt": [243, 46],
+  "avenueTrees": "krishnachura",
+  "boundaryTrees": "neem",
+  "groves": [
+    {"box": [228, 264, 62, 20], "species": "neem", "spacing": 9},
+    {"box": [386, 140, 40, 50], "species": "krishnachura", "spacing": 10},
+    {"box": [150, 254, 22, 40], "species": "neem", "spacing": 9}
+  ]
+}

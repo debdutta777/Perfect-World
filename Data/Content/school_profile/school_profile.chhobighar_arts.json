@@ -1,0 +1,75 @@
+{
+  "type": "school_profile",
+  "id": "school_profile.chhobighar_arts",
+  "institution": "institution.chhobighar_arts",
+  "order": 7,
+  "area": "Old north core, by the canal",
+  "character": "Painters, musicians and set builders. The corridors are never quiet.",
+  "strengths": [
+    "Painting and sculpture",
+    "Music",
+    "Theatre and set design",
+    "Public exhibitions"
+  ],
+  "drawbacks": [
+    "Small science groups",
+    "Equipment depends on donations"
+  ],
+  "clubs": [
+    "Theatre",
+    "Band",
+    "Printmaking",
+    "Film"
+  ],
+  "opportunity": "First-Friday show: a new public show every month, built and lit by students.",
+  "opportunityElsewhere": "Shows take painters, builders and musicians from any school.",
+  "founded": 1984,
+  "upkeep": "good",
+  "pupils": 900,
+  "classSize": 28,
+  "feePayingPercent": 57,
+  "monthlyFeeRupees": 3200,
+  "uniform": {
+    "description": "White kurta or shirt, indigo trousers or salwar, ochre sash",
+    "main": "F7F5F0",
+    "second": "33407A"
+  },
+  "daily": {
+    "travelMinutes": 26,
+    "travelBy": "tram",
+    "laboratoryWaitMinutes": 15,
+    "libraryWaitMinutes": 5,
+    "sportsWaitMinutes": 15,
+    "homeworkMinutes": 80,
+    "pressure": "steady"
+  },
+  "routes": [
+    {
+      "id": "trial",
+      "name": "Trial place",
+      "award": false,
+      "monthlyRupees": 3200,
+      "minCreative": 55,
+      "places": "Everyone who passes the trial and can pay."
+    },
+    {
+      "id": "bursary",
+      "name": "Bursary",
+      "award": true,
+      "monthlyRupees": 1200,
+      "maxHouseholdRank": 2,
+      "minCreative": 70,
+      "places": "About a third of the pupils."
+    },
+    {
+      "id": "scholarship",
+      "name": "Full scholarship",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 1,
+      "minCreative": 85,
+      "places": "Very few each year."
+    }
+  ],
+  "timetableFrom": "institution.nabapara_vidyalaya"
+}

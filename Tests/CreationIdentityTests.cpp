@@ -456,7 +456,7 @@ void TestResumePoints()
 
 int main()
 {
-    Check(SaveSchemaVersion == 5, "the creation schema is version 5");
+    Check(SaveSchemaVersion == 6 && SaveSchemaVersionWithoutSchool == 5, "the creation schema is version 6, written as 5 for a Nabapara life");
     CharacterCreator creator;
     Check(creator.Identity().Birth == DefaultDateOfBirth && creator.School().StreamId == DefaultSchoolStreamId && !creator.IdentityNeedsConfirmation(),
           "a fresh draft has the defaults and is not flagged");

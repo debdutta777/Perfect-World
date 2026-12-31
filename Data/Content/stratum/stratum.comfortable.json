@@ -4,5 +4,6 @@
   "householdResourcesRank": 4,
   "name": "Comfortable",
   "housing": "property_with_help",
-  "buffer": "large"
+  "buffer": "large",
+  "monthlySchoolBudgetRupees": 65000
 }

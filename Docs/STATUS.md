@@ -1,3 +1,11 @@
+# 2026-12-31: twelve schools and their campuses, rules only (`core/schools`)
+
+| Work | Rung reached |
+|---|---|
+| Twelve school records, open entry rules, the chosen school in creation and saves (creation version 6; a Nabapara life is still written as 5), one shared timetable, twelve campus plans with an independent step-free check (`SCHOOLS.md`) | Portable CTest, fresh build: **256 of 256** |
+
+**Not done:** no choice screen, no campus built in Unreal; every school is still played at the Nabapara site. Travel, waiting, homework and fees are recorded but not charged.
+
 # 2026-12-31: the title and New Life screens in the new look
 
 | Work | Rung reached |

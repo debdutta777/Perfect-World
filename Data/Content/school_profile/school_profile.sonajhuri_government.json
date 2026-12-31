@@ -1,0 +1,63 @@
+{
+  "type": "school_profile",
+  "id": "school_profile.sonajhuri_government",
+  "institution": "institution.sonajhuri_government",
+  "order": 3,
+  "area": "Beside the old rail yard",
+  "character": "Bright, new and friendly. Many students are the first in their family to reach Class XI.",
+  "strengths": [
+    "New buildings",
+    "Commerce and accounts",
+    "Volunteering"
+  ],
+  "drawbacks": [
+    "The largest classes in the city",
+    "A crowded canteen"
+  ],
+  "clubs": [
+    "Student cooperative",
+    "Kabaddi",
+    "Gardening",
+    "First aid"
+  ],
+  "opportunity": "Student cooperative shop: run a real stall with real books every week.",
+  "opportunityElsewhere": "Shops in every market take students for the same work.",
+  "founded": 2034,
+  "upkeep": "excellent",
+  "pupils": 2200,
+  "classSize": 52,
+  "feePayingPercent": 66,
+  "monthlyFeeRupees": 40,
+  "uniform": {
+    "description": "Pale yellow shirt or kurta, brown trousers or salwar",
+    "main": "EFDF9A",
+    "second": "6B4A2F"
+  },
+  "daily": {
+    "travelMinutes": 32,
+    "travelBy": "bus",
+    "laboratoryWaitMinutes": 15,
+    "libraryWaitMinutes": 15,
+    "sportsWaitMinutes": 10,
+    "homeworkMinutes": 75,
+    "pressure": "steady"
+  },
+  "routes": [
+    {
+      "id": "open",
+      "name": "Open place",
+      "award": false,
+      "monthlyRupees": 40,
+      "places": "Every student who applies."
+    },
+    {
+      "id": "free_place",
+      "name": "Free place",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 1,
+      "places": "Every student who applies from a household with little money or from a children's home."
+    }
+  ],
+  "timetableFrom": "institution.nabapara_vidyalaya"
+}

@@ -1,0 +1,59 @@
+{
+  "type": "campus_layout",
+  "id": "campus_layout.lalkuthi_government",
+  "name": "Lalkuthi Government School campus",
+  "institution": "institution.lalkuthi_government",
+  "style": "closed_quadrangle",
+  "sizeClass": "public",
+  "idea": "One straight line runs from the gate through two arches and a closed quadrangle to a round library.",
+  "seed": 22,
+  "boundary": [0, 0, 300, 0, 300, 380, 0, 380],
+  "gates": [
+    {"id": "main_gate", "role": "main", "x": 150, "y": 0, "width": 9},
+    {"id": "bus_gate", "role": "bus", "x": 268, "y": 0, "width": 8},
+    {"id": "field_gate", "role": "side", "x": 0, "y": 236, "width": 4}
+  ],
+  "buildings": [
+    {"id": "quadrangle", "name": "The Quadrangle", "floors": 3, "wings": [85, 55, 55, 16, 160, 55, 55, 16, 85, 71, 16, 78, 199, 71, 16, 78, 85, 149, 55, 16, 160, 149, 55, 16], "arcades": [140, 55, 20, 16, 140, 149, 20, 16], "uses": ["medical_room", "offices", "staff_room", "science_lab", "computer_lab", "classroom"], "counts": [1, 3, 3, 4, 3, 43]},
+    {"id": "library", "name": "Round Library", "round": true, "floors": 2, "wings": [131, 180, 38, 38], "uses": ["library", "seminar_room"], "counts": [2, 3]},
+    {"id": "auditorium", "name": "Assembly Hall", "hall": true, "wings": [22, 60, 44, 30], "uses": ["auditorium"], "counts": [1]},
+    {"id": "canteen", "name": "Canteen", "hall": true, "wings": [24, 106, 40, 20], "uses": ["canteen"], "counts": [1]},
+    {"id": "practice_hall", "name": "Practice hall", "hall": true, "wings": [12, 140, 54, 34], "uses": ["practice_hall"], "counts": [1]},
+    {"id": "hostel", "name": "Hostel", "floors": 4, "wings": [8, 188, 62, 14], "uses": ["hostel_room"], "counts": [70]},
+    {"id": "sports_hall", "name": "Sports hall and gym", "hall": true, "wings": [230, 60, 56, 38], "uses": ["indoor_sports_hall", "gym"], "counts": [1, 1]},
+    {"id": "workshop", "name": "Workshop", "hall": true, "wings": [234, 112, 44, 18], "uses": ["workshop"], "counts": [3]},
+    {"id": "arts_block", "name": "Arts Block", "floors": 2, "wings": [230, 146, 56, 14], "uses": ["art_room", "music_room"], "counts": [3, 3]},
+    {"id": "masters_lodge", "name": "Boarders' House", "floors": 3, "wings": [230, 180, 56, 14], "uses": ["hostel_room"], "counts": [40]}
+  ],
+  "grounds": [
+    {"id": "forecourt", "use": "forecourt", "shape": "rect", "box": [122, 4, 56, 28]},
+    {"id": "assembly_ground", "use": "assembly_ground", "shape": "rect", "box": [112, 82, 76, 56]},
+    {"id": "running_track", "use": "running_track", "shape": "stadium", "box": [6, 274, 177, 93]},
+    {"id": "cricket_ground", "use": "cricket_ground", "shape": "oval", "box": [189, 264, 104, 108]},
+    {"id": "courts", "use": "courts", "shape": "rect", "box": [14, 224, 72, 34]},
+    {"id": "swimming_pool", "use": "swimming_pool", "shape": "rect", "box": [222, 222, 58, 32]},
+    {"id": "pond", "use": "pond", "shape": "oval", "box": [116, 228, 72, 26]},
+    {"id": "garden", "use": "garden", "shape": "rect", "box": [14, 10, 94, 38]},
+    {"id": "bus_stand", "use": "bus_stand", "shape": "rect", "box": [226, 14, 64, 26]}
+  ],
+  "paths": [
+    {"id": "avenue", "kind": "avenue", "width": 7, "points": [150, 0, 150, 82]},
+    {"id": "axis", "kind": "walk", "width": 6, "points": [150, 138, 150, 178]},
+    {"id": "west_walk", "kind": "walk", "width": 4, "points": [150, 44, 76, 52, 76, 214]},
+    {"id": "east_walk", "kind": "walk", "width": 4, "points": [150, 44, 222, 44, 222, 214]},
+    {"id": "cross_walk", "kind": "walk", "width": 4, "points": [74, 172, 222, 172]},
+    {"id": "north_walk", "kind": "walk", "width": 4, "points": [6, 214, 128, 214]},
+    {"id": "north_walk_east", "kind": "walk", "width": 4, "points": [172, 214, 294, 214]},
+    {"id": "bus_walk", "kind": "walk", "width": 4, "points": [226, 24, 178, 24]},
+    {"id": "bus_road", "kind": "road", "width": 7, "points": [268, 0, 268, 16]}
+  ],
+  "landmarkTree": "rain_tree",
+  "landmarkAt": [150, 110],
+  "avenueTrees": "palm",
+  "boundaryTrees": "debdaru",
+  "groves": [
+    {"box": [16, 12, 90, 34], "species": "krishnachura", "spacing": 12},
+    {"box": [94, 222, 20, 40], "species": "neem", "spacing": 9},
+    {"box": [190, 222, 28, 40], "species": "neem", "spacing": 9}
+  ]
+}

@@ -4,5 +4,6 @@
   "householdResourcesRank": 3,
   "name": "Middle",
   "housing": "own_flat",
-  "buffer": "one_emergency"
+  "buffer": "one_emergency",
+  "monthlySchoolBudgetRupees": 10000
 }

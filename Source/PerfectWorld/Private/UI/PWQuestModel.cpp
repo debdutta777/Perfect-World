@@ -49,6 +49,7 @@ PerfectWorld::QuestLogContext QwContextFor(const UObject* WorldContext)
     }
     if (!QwSchoolCache.Bells.Schedules.empty())
     {
+        // The physical site's own record. Every school shares this timetable (SchoolDirectory.h: ResolveSchoolSite, ResolveSchoolTimetable).
         Context.School = &QwSchoolCache.Bells.Schedules.front();
         Context.Calendar = QwSchoolCache.Calendars.Find(Context.School->InstitutionId, Context.School->StageId);
     }

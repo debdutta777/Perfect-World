@@ -1,0 +1,53 @@
+{
+  "type": "campus_layout",
+  "id": "campus_layout.nabapara_vidyalaya",
+  "name": "Nabapara Vidyalaya campus",
+  "institution": "institution.nabapara_vidyalaya",
+  "style": "open_court",
+  "sizeClass": "public",
+  "idea": "Three wings hold a court that opens to the lane, with the rain tree in the middle of it.",
+  "seed": 11,
+  "boundary": [0, 0, 360, 0, 360, 258, 24, 258, 0, 238],
+  "gates": [
+    {"id": "main_gate", "role": "main", "x": 92, "y": 0, "width": 8},
+    {"id": "bus_gate", "role": "bus", "x": 0, "y": 104, "width": 8},
+    {"id": "field_gate", "role": "side", "x": 360, "y": 136, "width": 4}
+  ],
+  "buildings": [
+    {"id": "main_block", "name": "Main block", "floors": 3, "wings": [34, 45, 14, 113, 136, 45, 14, 113, 48, 144, 34, 14, 102, 144, 34, 14], "arcades": [82, 144, 20, 14], "uses": ["medical_room", "library", "offices", "staff_room", "science_lab", "computer_lab", "art_room", "music_room", "classroom"], "counts": [1, 1, 2, 2, 3, 2, 2, 1, 30]},
+    {"id": "auditorium", "name": "Auditorium", "hall": true, "wings": [30, 172, 44, 30], "uses": ["auditorium"], "counts": [1]},
+    {"id": "canteen", "name": "Canteen", "hall": true, "wings": [84, 174, 32, 22], "uses": ["canteen"], "counts": [1]},
+    {"id": "workshop", "name": "Workshop", "hall": true, "wings": [124, 172, 38, 20], "uses": ["workshop"], "counts": [3]},
+    {"id": "practice_hall", "name": "Practice hall", "hall": true, "wings": [20, 212, 54, 34], "uses": ["practice_hall"], "counts": [1]},
+    {"id": "hostel", "name": "Hostel", "floors": 3, "wings": [84, 228, 78, 14], "uses": ["hostel_room"], "counts": [60]},
+    {"id": "sports_hall", "name": "Sports hall and gym", "hall": true, "wings": [176, 104, 56, 38], "uses": ["indoor_sports_hall", "gym"], "counts": [1, 1]}
+  ],
+  "grounds": [
+    {"id": "forecourt", "use": "forecourt", "shape": "rect", "box": [70, 4, 44, 22]},
+    {"id": "assembly_ground", "use": "assembly_ground", "shape": "rect", "box": [60, 78, 64, 50]},
+    {"id": "running_track", "use": "running_track", "shape": "stadium", "box": [176, 157, 177, 93]},
+    {"id": "cricket_ground", "use": "cricket_ground", "shape": "oval", "box": [246, 12, 106, 108]},
+    {"id": "courts", "use": "courts", "shape": "rect", "box": [174, 16, 62, 36]},
+    {"id": "swimming_pool", "use": "swimming_pool", "shape": "rect", "box": [176, 62, 56, 32]},
+    {"id": "pond", "use": "pond", "shape": "oval", "box": [258, 128, 66, 22]},
+    {"id": "garden", "use": "garden", "shape": "rect", "box": [84, 203, 78, 18]},
+    {"id": "bus_stand", "use": "bus_stand", "shape": "rect", "box": [5, 82, 20, 46]}
+  ],
+  "paths": [
+    {"id": "avenue", "kind": "avenue", "width": 6, "points": [92, 0, 92, 78]},
+    {"id": "north_walk", "kind": "walk", "width": 4, "points": [92, 128, 92, 166, 168, 166, 168, 100]},
+    {"id": "field_walk", "kind": "walk", "width": 4, "points": [168, 150, 240, 150, 240, 8]},
+    {"id": "bus_walk", "kind": "walk", "width": 4, "points": [15, 82, 27, 40, 92, 34]},
+    {"id": "bus_road", "kind": "road", "width": 7, "points": [0, 104, 12, 104]},
+    {"id": "south_walk", "kind": "walk", "width": 4, "points": [92, 34, 168, 34, 168, 100]}
+  ],
+  "landmarkTree": "rain_tree",
+  "landmarkAt": [92, 110],
+  "avenueTrees": "debdaru",
+  "boundaryTrees": "neem",
+  "groves": [
+    {"box": [6, 135, 22, 60], "species": "mango", "spacing": 9},
+    {"box": [328, 122, 28, 30], "species": "krishnachura", "spacing": 9},
+    {"box": [4, 6, 60, 34], "species": "krishnachura", "spacing": 12}
+  ]
+}

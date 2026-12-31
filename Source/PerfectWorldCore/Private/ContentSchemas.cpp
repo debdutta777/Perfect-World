@@ -115,7 +115,8 @@ const TypeSchema& Stratum()
 {
     static const TypeSchema s{"stratum", "stratum.", Base({
         Int("householdResourcesRank", true, 0, 4), Str("name", true), Str("housing", true),
-        OneOf("buffer", true, {"none", "small", "one_emergency", "large"}), Int("leavingCareAge", false, 16, 21)})};
+        OneOf("buffer", true, {"none", "small", "one_emergency", "large"}), Int("leavingCareAge", false, 16, 21),
+        Int("monthlySchoolBudgetRupees", false, 0, 1'000'000)})};
     return s;
 }
 
@@ -231,7 +232,7 @@ const std::vector<const TypeSchema*>& TopLevelSchemas()
                                                        &R82CommerceItemSchema(), &R82CommerceShopSchema(), &R82CommerceFundingSchema(),
                                                        &R93TutorialSchema(), &SchoolSceneSchema(), &TowerScenarioSchema(),
                                                         &SchoolFollowupSchema(), &SchoolLessonSchema(), &SchoolWorkBriefSchema(),
-                                                       &AwakenedClassSchema()};
+                                                       &AwakenedClassSchema(), &SchoolProfileSchema(), &CampusLayoutSchema()};
     return all;
 }
 
@@ -306,6 +307,8 @@ void CheckSemantics(const ContentDb& db, std::vector<ContentIssue>& issues)
     ValidateTutorialContentSemantics(db, issues);
     ValidateSchoolLessonSemantics(db, issues);
     ValidateSchoolWorkBriefSemantics(db, issues);
+    ValidateSchoolProfileSemantics(db, issues);
+    ValidateCampusLayoutSemantics(db, issues);
     for (const ContentRecord* skill : db.OfType("skill"))
         SeedCheck(issues, *skill, "xpByRank");
     const std::vector<const ContentRecord*> attributes = db.OfType("attribute");

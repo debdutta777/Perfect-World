@@ -16,6 +16,8 @@
 
 namespace PerfectWorld
 {
+struct SchoolCatalogue;
+
 constexpr std::int32_t CreationAge = 16;
 constexpr std::int32_t CreationBudget = 1000;
 // Version 1 stored trait ranks only. Version 2 added the household template
@@ -29,8 +31,15 @@ constexpr std::int32_t CreationBudget = 1000;
 // birth, additional languages, the school stream with its reason, and a flag
 // marking a record whose date of birth and stream were filled in by migration
 // (decision R2) rather than chosen; a record older than 5 migrates to the
-// documented defaults and sets that flag.
-constexpr std::int32_t SaveSchemaVersion = 5;
+// documented defaults and sets that flag. Version 6 adds the chosen school. The
+// writer states the lowest version that can hold the record: a life at Nabapara
+// Vidyalaya is still written as version 5, byte for byte, and only a life at
+// another school is written as version 6, so an older build refuses exactly the
+// saves it cannot understand, as newer rather than as damaged. A record older
+// than 6 belongs to Nabapara Vidyalaya.
+constexpr std::int32_t SaveSchemaVersion = 6;
+/** The version written for a record whose school is DefaultSchoolInstitutionId. */
+constexpr std::int32_t SaveSchemaVersionWithoutSchool = 5;
 constexpr std::int32_t MinSupportedSaveVersion = 1;
 constexpr std::size_t TraitCount = 20;
 /** The doc's seven trait domains; the groups themselves are in CreationPresentation.h. */
@@ -99,7 +108,9 @@ enum class CreationError
     InvalidDateOfBirth,
     UnknownSchoolStream,
     InvalidSchoolReason,
-    NothingToConfirm
+    NothingToConfirm,
+    UnknownSchool,
+    SchoolNotAdmitted
 };
 
 struct PERFECTWORLDCORE_API OperationResult
@@ -210,6 +221,8 @@ struct CreationReview
     std::string_view HomeKitId;
     /** Shown on review. The stream changes no cost and no stat. */
     std::string_view SchoolStreamId = DefaultSchoolStreamId;
+    /** The chosen school; its name and answer come from SchoolDirectory.h and SchoolAdmissions.h. */
+    std::string_view SchoolInstitutionId = DefaultSchoolInstitutionId;
     std::vector<TraitAllocation> Allocations;
 };
 
@@ -265,7 +278,13 @@ public:
     [[nodiscard]] OperationResult SetTraitRank(std::string_view traitId, std::int32_t rank);
     [[nodiscard]] OperationResult SetHouseholdTemplate(std::string_view householdId);
     [[nodiscard]] OperationResult ApplyPreset(std::string_view presetId);
+    /**
+     * Starts life at Nabapara Vidyalaya, which admits everyone. A draft that chose another school is refused
+     * here (SchoolNotAdmitted): only StartLife(schools) can ask that school.
+     */
     [[nodiscard]] OperationResult StartLife();
+    /** Asks the chosen school's admission rule with the traits as they stand, then starts life. In SchoolAdmissions.cpp. */
+    [[nodiscard]] OperationResult StartLife(const SchoolCatalogue& schools);
     void Reset();
 
     /**
@@ -332,6 +351,9 @@ public:
     /** A stable stream ID from SchoolStreams() and a reason of at most MaxSchoolReasonCharacters. Costs nothing and changes no stat. */
     [[nodiscard]] OperationResult SetSchoolStream(std::string_view streamId, std::string reason);
 
+    /** Sets the school by ID without asking whether it admits the character; the interface uses ChooseSchool (SchoolAdmissions.h). */
+    [[nodiscard]] OperationResult SetSchoolInstitution(std::string_view institutionId);
+
     [[nodiscard]] const SchoolChoice& School() const noexcept { return School_; }
     /** True while the date of birth and stream are migration defaults the player has not confirmed (R2). */
     [[nodiscard]] bool IdentityNeedsConfirmation() const noexcept { return IdentityMigrated_; }
@@ -350,6 +372,7 @@ public:
     [[nodiscard]] OperationResult RestoreSave(const CharacterCreationSave& save);
 
 private:
+    [[nodiscard]] OperationResult BeginLife();
     [[nodiscard]] static std::int32_t FindTraitIndex(std::string_view traitId) noexcept;
     [[nodiscard]] static OperationResult ValidateRanks(const std::array<std::int32_t, TraitCount>& ranks,
                                                        bool requireFullBudget);

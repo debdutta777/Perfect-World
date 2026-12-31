@@ -237,6 +237,16 @@ OperationResult CharacterCreator::ApplyPreset(std::string_view presetId)
 
 OperationResult CharacterCreator::StartLife()
 {
+    if (!HasStarted_ && School_.InstitutionId != DefaultSchoolInstitutionId)
+    {
+        return OperationResult::Failure(CreationError::SchoolNotAdmitted,
+                                        "The chosen school has not been asked whether it can offer a place.");
+    }
+    return BeginLife();
+}
+
+OperationResult CharacterCreator::BeginLife()
+{
     if (HasStarted_)
     {
         return OperationResult::Failure(CreationError::CreationAlreadyStarted, "Life has already begun.");
@@ -288,6 +298,14 @@ CreationReview CharacterCreator::Review() const
     if (const SchoolStreamDefinition* stream = FindSchoolStream(School_.StreamId); stream != nullptr)
     {
         review.SchoolStreamId = stream->Id;
+    }
+    // Points into the static ID table, so the review may outlive the creator.
+    for (const std::string_view school : SelectableSchools())
+    {
+        if (school == School_.InstitutionId)
+        {
+            review.SchoolInstitutionId = school;
+        }
     }
     review.Allocations.reserve(TraitCount);
     for (std::size_t index = 0; index < TraitCount; ++index)

@@ -1,0 +1,84 @@
+{
+  "type": "school_profile",
+  "id": "school_profile.shalbon_heights",
+  "institution": "institution.shalbon_heights",
+  "order": 10,
+  "area": "Eastern apartment belt",
+  "character": "Green, polished and well staffed, in its own sal wood.",
+  "strengths": [
+    "Small groups",
+    "Languages",
+    "Swimming",
+    "Music"
+  ],
+  "drawbacks": [
+    "Parents expect results",
+    "Money shows"
+  ],
+  "clubs": [
+    "Swimming",
+    "Model assembly",
+    "Orchestra",
+    "Forest watch"
+  ],
+  "opportunity": "Model assembly: students run a mock city council that the real one sometimes answers.",
+  "opportunityElsewhere": "The council gallery and youth seat are open to any school.",
+  "founded": 2006,
+  "upkeep": "excellent",
+  "pupils": 1800,
+  "classSize": 28,
+  "feePayingPercent": 81,
+  "monthlyFeeRupees": 24000,
+  "uniform": {
+    "description": "White shirt or kurta, forest-green trousers or salwar",
+    "main": "F7F7F2",
+    "second": "24503A"
+  },
+  "daily": {
+    "travelMinutes": 42,
+    "travelBy": "school bus",
+    "laboratoryWaitMinutes": 5,
+    "libraryWaitMinutes": 5,
+    "sportsWaitMinutes": 5,
+    "homeworkMinutes": 110,
+    "pressure": "high"
+  },
+  "routes": [
+    {
+      "id": "paying",
+      "name": "Ordinary place",
+      "award": false,
+      "monthlyRupees": 24000,
+      "minMarks": 60,
+      "places": "Everyone who reaches the mark and can pay."
+    },
+    {
+      "id": "bursary",
+      "name": "Bursary",
+      "award": true,
+      "monthlyRupees": 8000,
+      "maxHouseholdRank": 3,
+      "minMarks": 84,
+      "places": "About one class in ten."
+    },
+    {
+      "id": "merit",
+      "name": "Merit scholarship",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 2,
+      "minMarks": 88,
+      "places": "Very few each year."
+    },
+    {
+      "id": "sports",
+      "name": "Sports scholarship",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 3,
+      "minPhysical": 88,
+      "places": "Very few each year."
+    }
+  ],
+  "timetableFrom": "institution.nabapara_vidyalaya"
+}

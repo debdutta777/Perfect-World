@@ -233,6 +233,7 @@ struct CreationTextProfile
 {
     bool SawDateOfBirth = false;
     bool SawSchoolStream = false;
+    bool SawSchoolInstitution = false;
 };
 
 /** Writes `"identity": {...}, "school": {...}, "identityMigrated": ...,` and a trailing newline-indent for the next key. */
@@ -241,6 +242,6 @@ void CreationTextAppendProfile(std::string& out, const CharacterCreationSave& sa
 /** Reads the identity object: the five original strings plus additionalLanguages and dateOfBirth. */
 bool CreationTextReadIdentity(CreationTextReader& reader, CharacterCreationSave& save, CreationTextProfile& seen);
 
-/** Reads the school object: streamId and reason. */
+/** Reads the school object: streamId, reason and, from schema v6, institutionId. */
 bool CreationTextReadSchool(CreationTextReader& reader, CharacterCreationSave& save, CreationTextProfile& seen);
 } // namespace PerfectWorld

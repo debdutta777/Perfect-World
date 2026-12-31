@@ -1,0 +1,13 @@
+{
+  "type": "institution",
+  "id": "institution.rajhansa_house",
+  "name": "Rajhansa House School",
+  "kind": "school",
+  "schoolType": "school_type.private_premium",
+  "stages": [
+    "stage.secondary",
+    "stage.higher_secondary"
+  ],
+  "city": "city.kolkata",
+  "tutorialDungeon": true
+}

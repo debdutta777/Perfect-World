@@ -1,0 +1,73 @@
+{
+  "type": "school_profile",
+  "id": "school_profile.surjamukhi_academy",
+  "institution": "institution.surjamukhi_academy",
+  "order": 8,
+  "area": "Apartment belt",
+  "character": "Orderly, clean and ambitious for its price.",
+  "strengths": [
+    "Examination practice",
+    "English",
+    "Computing"
+  ],
+  "drawbacks": [
+    "Many tests",
+    "Little free time"
+  ],
+  "clubs": [
+    "Coding",
+    "Spelling and speech",
+    "Badminton",
+    "Chess"
+  ],
+  "opportunity": "Practice interview week: strangers from offices interview every student once a term.",
+  "opportunityElsewhere": "The apartment belt employment office offers the same to anyone aged 16.",
+  "founded": 2011,
+  "upkeep": "good",
+  "pupils": 1600,
+  "classSize": 38,
+  "feePayingPercent": 84,
+  "monthlyFeeRupees": 1500,
+  "uniform": {
+    "description": "Cream shirt or kurta, leaf-green trousers or salwar, yellow tie",
+    "main": "F3EBD3",
+    "second": "3F7A3A"
+  },
+  "daily": {
+    "travelMinutes": 34,
+    "travelBy": "metro",
+    "laboratoryWaitMinutes": 10,
+    "libraryWaitMinutes": 10,
+    "sportsWaitMinutes": 15,
+    "homeworkMinutes": 100,
+    "pressure": "high"
+  },
+  "routes": [
+    {
+      "id": "paying",
+      "name": "Ordinary place",
+      "award": false,
+      "monthlyRupees": 1500,
+      "places": "Everyone who can pay."
+    },
+    {
+      "id": "bursary",
+      "name": "Bursary",
+      "award": true,
+      "monthlyRupees": 300,
+      "maxHouseholdRank": 1,
+      "minMarks": 62,
+      "places": "About one class in ten."
+    },
+    {
+      "id": "scholarship",
+      "name": "Full scholarship",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 1,
+      "minMarks": 74,
+      "places": "Very few each year."
+    }
+  ],
+  "timetableFrom": "institution.nabapara_vidyalaya"
+}

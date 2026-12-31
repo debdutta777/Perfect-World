@@ -1,0 +1,13 @@
+{
+  "type": "institution",
+  "id": "institution.purbasha_sports",
+  "name": "Purbasha Sports School",
+  "kind": "school",
+  "schoolType": "school_type.government",
+  "stages": [
+    "stage.secondary",
+    "stage.higher_secondary"
+  ],
+  "city": "city.kolkata",
+  "tutorialDungeon": true
+}

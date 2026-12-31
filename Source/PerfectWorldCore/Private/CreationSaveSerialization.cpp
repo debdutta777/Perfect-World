@@ -152,7 +152,8 @@ std::string SerializeCreationSave(const CharacterCreationSave& save)
     std::string out;
     out.reserve(1024);
     out += "{\n  \"schemaVersion\": ";
-    out += std::to_string(SaveSchemaVersion);
+    // The lowest version that can hold this record (CharacterCreation.h).
+    out += std::to_string(save.School.InstitutionId == DefaultSchoolInstitutionId ? SaveSchemaVersionWithoutSchool : SaveSchemaVersion);
     out += ",\n  \"age\": ";
     out += std::to_string(save.Age);
     out += ",\n  \"hasStarted\": ";
@@ -334,6 +335,16 @@ OperationResult DeserializeCreationSave(std::string_view text, CharacterCreation
     if (hasProfile && !seenProfile.SawSchoolStream)
     {
         return Malformed("it does not state a school stream.");
+    }
+    // The school is stated exactly when the version can hold it, so a damaged file never moves a life to another school.
+    const bool statesSchool = parsed.SchemaVersion >= 6 && parsed.SchemaVersion <= SaveSchemaVersion;
+    if (statesSchool && !seenProfile.SawSchoolInstitution)
+    {
+        return Malformed("it does not state a school.");
+    }
+    if (parsed.SchemaVersion < 6 && seenProfile.SawSchoolInstitution)
+    {
+        return Malformed("it states a school in a version that has none.");
     }
     if (traitRanks.size() != TraitCount)
     {

@@ -96,7 +96,15 @@ void CreationTextAppendProfile(std::string& out, const CharacterCreationSave& sa
 
     out += "  \"school\": {\n    ";
     CreationTextAppendStringField(out, "streamId", save.School.StreamId, ",\n    ");
-    CreationTextAppendStringField(out, "reason", save.School.Reason, "\n  },\n");
+    if (save.School.InstitutionId == DefaultSchoolInstitutionId)
+    {
+        CreationTextAppendStringField(out, "reason", save.School.Reason, "\n  },\n");
+    }
+    else
+    {
+        CreationTextAppendStringField(out, "reason", save.School.Reason, ",\n    ");
+        CreationTextAppendStringField(out, "institutionId", save.School.InstitutionId, "\n  },\n");
+    }
     out += "  \"identityMigrated\": ";
     out += save.IdentityMigrated ? "true" : "false";
     out += ",\n";
@@ -176,6 +184,11 @@ bool CreationTextReadSchool(CreationTextReader& reader, CharacterCreationSave& s
             seen.SawSchoolStream = true;
         }
         else if (key == "reason") { if (!reader.ReadString(save.School.Reason)) return false; }
+        else if (key == "institutionId")
+        {
+            if (!reader.ReadString(save.School.InstitutionId)) return false;
+            seen.SawSchoolInstitution = true;
+        }
         else
         {
             return false;

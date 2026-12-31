@@ -16,6 +16,21 @@ constexpr std::array<SchoolStreamDefinition, SchoolStreamCount> IdentityStreams{
     {"humanities", "Humanities", "A timetable of history, political science, literature and geography, heavy on discussion."},
 }};
 
+constexpr std::array<std::string_view, SelectableSchoolCount> IdentitySchools{{
+    DefaultSchoolInstitutionId,
+    "institution.lalkuthi_government",
+    "institution.sonajhuri_government",
+    "institution.ghatkinara_technical",
+    "institution.purbasha_sports",
+    "institution.jonaki_vidyapith",
+    "institution.chhobighar_arts",
+    "institution.surjamukhi_academy",
+    "institution.anweshan_science",
+    "institution.shalbon_heights",
+    "institution.dighirpar_international",
+    "institution.rajhansa_house",
+}};
+
 bool IdentityTextIsContinuation(unsigned char byte) noexcept
 {
     return (byte & 0xC0U) == 0x80U;
@@ -125,6 +140,16 @@ const SchoolStreamDefinition* FindSchoolStream(std::string_view streamId) noexce
     const auto found = std::find_if(IdentityStreams.begin(), IdentityStreams.end(),
                                     [streamId](const SchoolStreamDefinition& stream) { return stream.Id == streamId; });
     return found == IdentityStreams.end() ? nullptr : &*found;
+}
+
+const std::array<std::string_view, SelectableSchoolCount>& SelectableSchools() noexcept
+{
+    return IdentitySchools;
+}
+
+bool IsSelectableSchool(std::string_view institutionId) noexcept
+{
+    return std::find(IdentitySchools.begin(), IdentitySchools.end(), institutionId) != IdentitySchools.end();
 }
 
 std::int64_t AgeOnCampaignStart(const DateOfBirth& birth) noexcept
@@ -327,6 +352,20 @@ OperationResult CharacterCreator::SetSchoolStream(std::string_view streamId, std
     return OperationResult::Success();
 }
 
+OperationResult CharacterCreator::SetSchoolInstitution(std::string_view institutionId)
+{
+    if (HasStarted_)
+    {
+        return IdentityLocked("The school");
+    }
+    if (!IsSelectableSchool(institutionId))
+    {
+        return OperationResult::Failure(CreationError::UnknownSchool, "Unknown school: " + std::string(institutionId));
+    }
+    School_.InstitutionId = std::string(institutionId);
+    return OperationResult::Success();
+}
+
 OperationResult CharacterCreator::ConfirmMigratedIdentity(const DateOfBirth& birth, std::string_view streamId,
                                                           std::string reason)
 {
@@ -373,8 +412,18 @@ OperationResult CharacterCreator::ResolveRestoredIdentity(const CharacterCreatio
         {
             return OperationResult::Failure(CreationError::InvalidSave, std::move(problem));
         }
+        // Version 6 added the school. An older life was lived at Nabapara Vidyalaya, whatever the struct carries.
+        if (save.SchemaVersion >= 6 && !IsSelectableSchool(save.School.InstitutionId))
+        {
+            return OperationResult::Failure(CreationError::InvalidSave,
+                                            "The creation save names an unknown school: " + save.School.InstitutionId);
+        }
         identity = save.Identity;
         school = save.School;
+        if (save.SchemaVersion < 6)
+        {
+            school.InstitutionId = std::string(DefaultSchoolInstitutionId);
+        }
         migrated = save.IdentityMigrated;
         return OperationResult::Success();
     }

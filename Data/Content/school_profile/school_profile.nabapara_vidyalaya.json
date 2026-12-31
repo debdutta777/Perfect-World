@@ -1,0 +1,63 @@
+{
+  "type": "school_profile",
+  "id": "school_profile.nabapara_vidyalaya",
+  "institution": "institution.nabapara_vidyalaya",
+  "order": 1,
+  "area": "Nabapara, in the north of the city",
+  "character": "The neighbourhood's own school. The teachers know every lane and most of the families.",
+  "strengths": [
+    "Close to home",
+    "Patient teachers",
+    "Drama and football"
+  ],
+  "drawbacks": [
+    "Big classes",
+    "One set of laboratories, so there is a queue"
+  ],
+  "clubs": [
+    "Drama",
+    "Football",
+    "Wall magazine",
+    "Debate"
+  ],
+  "opportunity": "Saturday reading table: read with younger children in the para and be known there.",
+  "opportunityElsewhere": "Any student can join the neighbourhood club's reading table.",
+  "founded": 1958,
+  "upkeep": "good",
+  "pupils": 1400,
+  "classSize": 48,
+  "feePayingPercent": 71,
+  "monthlyFeeRupees": 250,
+  "uniform": {
+    "description": "Sky blue shirt or kurta, navy trousers or salwar",
+    "main": "9CC4E4",
+    "second": "1F2F55"
+  },
+  "daily": {
+    "travelMinutes": 9,
+    "travelBy": "on foot",
+    "laboratoryWaitMinutes": 20,
+    "libraryWaitMinutes": 10,
+    "sportsWaitMinutes": 15,
+    "homeworkMinutes": 75,
+    "pressure": "steady"
+  },
+  "routes": [
+    {
+      "id": "open",
+      "name": "Neighbourhood place",
+      "award": false,
+      "monthlyRupees": 250,
+      "places": "Every student who applies."
+    },
+    {
+      "id": "free_place",
+      "name": "Free place",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 1,
+      "places": "Every student who applies from a household with little money or from a children's home."
+    }
+  ],
+  "timetableFrom": "institution.nabapara_vidyalaya"
+}

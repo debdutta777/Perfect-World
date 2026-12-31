@@ -1,0 +1,63 @@
+{
+  "type": "school_profile",
+  "id": "school_profile.jonaki_vidyapith",
+  "institution": "institution.jonaki_vidyapith",
+  "order": 6,
+  "area": "Market belt",
+  "character": "Small, kind and open until eight in the evening, for students who work or care for someone.",
+  "strengths": [
+    "Evening study",
+    "Counselling",
+    "Flexible homework for working students"
+  ],
+  "drawbacks": [
+    "The oldest laboratories",
+    "Little space for big matches"
+  ],
+  "clubs": [
+    "Evening study circle",
+    "Choir",
+    "Carrom",
+    "Sewing and repair"
+  ],
+  "opportunity": "Night kitchen: cook and eat together on Thursdays, then study until eight.",
+  "opportunityElsewhere": "The community hall kitchen runs the same evening.",
+  "founded": 1937,
+  "upkeep": "fair",
+  "pupils": 1250,
+  "classSize": 46,
+  "feePayingPercent": 58,
+  "monthlyFeeRupees": 300,
+  "uniform": {
+    "description": "Mint shirt or kurta, dark green trousers or salwar",
+    "main": "A9D8C0",
+    "second": "1F4D3A"
+  },
+  "daily": {
+    "travelMinutes": 18,
+    "travelBy": "bus",
+    "laboratoryWaitMinutes": 25,
+    "libraryWaitMinutes": 5,
+    "sportsWaitMinutes": 20,
+    "homeworkMinutes": 60,
+    "pressure": "low"
+  },
+  "routes": [
+    {
+      "id": "open",
+      "name": "Open place",
+      "award": false,
+      "monthlyRupees": 300,
+      "places": "Every student who applies."
+    },
+    {
+      "id": "free_place",
+      "name": "Free place",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 1,
+      "places": "Every student who applies from a household with little money or from a children's home."
+    }
+  ],
+  "timetableFrom": "institution.nabapara_vidyalaya"
+}

@@ -1,0 +1,14 @@
+{
+  "type": "institution",
+  "id": "institution.jonaki_vidyapith",
+  "name": "Jonaki Vidyapith",
+  "kind": "school",
+  "schoolType": "school_type.government_aided",
+  "stages": [
+    "stage.secondary",
+    "stage.higher_secondary"
+  ],
+  "city": "city.kolkata",
+  "district": "district.kolkata.market_belt",
+  "tutorialDungeon": true
+}

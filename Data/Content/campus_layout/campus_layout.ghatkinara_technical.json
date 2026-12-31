@@ -1,0 +1,59 @@
+{
+  "type": "campus_layout",
+  "id": "campus_layout.ghatkinara_technical",
+  "name": "Ghatkinara Government Technical School campus",
+  "institution": "institution.ghatkinara_technical",
+  "style": "river_workshops",
+  "sizeClass": "public",
+  "idea": "Four saw-toothed workshops turn one by one to face the bend of the river, and a street of classrooms leads to them.",
+  "seed": 44,
+  "boundary": [0, 0, 252, 0, 292, 60, 312, 130, 302, 212, 264, 292, 208, 346, 0, 346],
+  "gates": [
+    {"id": "main_gate", "role": "main", "x": 0, "y": 170, "width": 9},
+    {"id": "bus_gate", "role": "bus", "x": 0, "y": 122, "width": 8},
+    {"id": "ferry_gate", "role": "side", "x": 307, "y": 171, "width": 5}
+  ],
+  "buildings": [
+    {"id": "north_row", "name": "North Row", "floors": 3, "wings": [56, 186, 124, 14], "uses": ["medical_room", "library", "offices", "staff_room", "science_lab", "computer_lab", "art_room", "music_room", "classroom"], "counts": [1, 1, 1, 2, 3, 3, 2, 1, 20]},
+    {"id": "south_row", "name": "South Row", "floors": 3, "wings": [56, 140, 124, 14], "uses": ["offices", "staff_room", "science_lab", "computer_lab", "classroom"], "counts": [2, 1, 1, 1, 24]},
+    {"id": "river_shed_1", "name": "Boat Shed", "hall": true, "turn": 345, "wings": [239, 90, 46, 19], "uses": ["boathouse", "workshop"], "counts": [1, 2]},
+    {"id": "river_shed_2", "name": "Machine Shed", "hall": true, "wings": [245, 160, 46, 19], "uses": ["workshop"], "counts": [3]},
+    {"id": "river_shed_3", "name": "Wood Shed", "hall": true, "turn": 30, "wings": [226, 226, 46, 19], "uses": ["workshop"], "counts": [3]},
+    {"id": "river_shed_4", "name": "Electric Shed", "hall": true, "turn": 45, "wings": [194, 280, 46, 19], "uses": ["workshop"], "counts": [3]},
+    {"id": "auditorium", "name": "Auditorium", "hall": true, "wings": [206, 14, 44, 30], "uses": ["auditorium"], "counts": [1]},
+    {"id": "canteen", "name": "Canteen", "hall": true, "wings": [206, 54, 34, 20], "uses": ["canteen"], "counts": [1]},
+    {"id": "practice_hall", "name": "Practice hall", "hall": true, "wings": [124, 252, 54, 34], "uses": ["practice_hall"], "counts": [1]},
+    {"id": "sports_hall", "name": "Sports hall and gym", "hall": true, "wings": [116, 299, 56, 38], "uses": ["indoor_sports_hall", "gym"], "counts": [1, 1]},
+    {"id": "hostel", "name": "Hostel", "floors": 3, "wings": [12, 210, 104, 14], "uses": ["hostel_room"], "counts": [80]}
+  ],
+  "grounds": [
+    {"id": "forecourt", "use": "forecourt", "shape": "rect", "box": [4, 154, 34, 32]},
+    {"id": "assembly_ground", "use": "assembly_ground", "shape": "rect", "box": [192, 150, 44, 40]},
+    {"id": "running_track", "use": "running_track", "shape": "stadium", "box": [18, 9, 177, 93]},
+    {"id": "cricket_ground", "use": "cricket_ground", "shape": "oval", "box": [8, 234, 106, 106]},
+    {"id": "courts", "use": "courts", "shape": "rect", "box": [128, 210, 56, 34]},
+    {"id": "swimming_pool", "use": "swimming_pool", "shape": "rect", "box": [60, 109, 52, 23]},
+    {"id": "kitchen_garden", "use": "kitchen_garden", "shape": "rect", "box": [122, 109, 60, 22]},
+    {"id": "pond", "use": "pond", "shape": "oval", "box": [196, 100, 38, 36]},
+    {"id": "garden", "use": "garden", "shape": "rect", "box": [192, 200, 32, 40]},
+    {"id": "bus_stand", "use": "bus_stand", "shape": "rect", "box": [5, 109, 44, 26]}
+  ],
+  "paths": [
+    {"id": "avenue", "kind": "avenue", "width": 7, "points": [0, 170, 192, 170]},
+    {"id": "quay", "kind": "walk", "width": 5, "points": [286, 64, 304, 130, 295, 209, 258, 287, 206, 337]},
+    {"id": "ferry_walk", "kind": "walk", "width": 5, "points": [307, 171, 298, 171]},
+    {"id": "shed_walk", "kind": "walk", "width": 4, "points": [240, 190, 228, 214, 190, 246, 184, 256, 184, 338]},
+    {"id": "south_walk", "kind": "walk", "width": 4, "points": [188, 150, 188, 96, 200, 90, 200, 8]},
+    {"id": "bus_walk", "kind": "walk", "width": 4, "points": [20, 134, 20, 155]},
+    {"id": "bus_road", "kind": "road", "width": 7, "points": [0, 122, 8, 122]}
+  ],
+  "landmarkTree": "banyan",
+  "landmarkAt": [214, 170],
+  "avenueTrees": "jarul",
+  "boundaryTrees": "palm",
+  "groves": [
+    {"box": [194, 202, 28, 36], "species": "mango", "spacing": 9},
+    {"box": [8, 192, 44, 14], "species": "neem", "spacing": 8},
+    {"box": [242, 30, 24, 40], "species": "palm", "spacing": 8}
+  ]
+}

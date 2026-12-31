@@ -1,0 +1,68 @@
+{
+  "type": "school_profile",
+  "id": "school_profile.lalkuthi_government",
+  "institution": "institution.lalkuthi_government",
+  "order": 2,
+  "area": "Old north core",
+  "character": "Old, proud and public. A demanding academic school that no fee can open.",
+  "strengths": [
+    "Demanding academic teaching",
+    "Debate and quizzing",
+    "A great library",
+    "Former pupils who come back to help"
+  ],
+  "drawbacks": [
+    "Heavy homework",
+    "Hot top-floor classrooms in May and June",
+    "Evening clubs run late"
+  ],
+  "clubs": [
+    "Debate",
+    "Quiz",
+    "Astronomy",
+    "Cricket",
+    "Bengali literature"
+  ],
+  "opportunity": "Open case evening: every month a former pupil brings a real problem from work for students to argue over.",
+  "opportunityElsewhere": "The city library holds the same evening for all schools once a term.",
+  "founded": 1871,
+  "upkeep": "good",
+  "pupils": 1800,
+  "classSize": 42,
+  "feePayingPercent": 64,
+  "monthlyFeeRupees": 60,
+  "uniform": {
+    "description": "White shirt or kurta, brick-red trousers or salwar",
+    "main": "F4F1E8",
+    "second": "9A3B2C"
+  },
+  "daily": {
+    "travelMinutes": 28,
+    "travelBy": "tram and a walk",
+    "laboratoryWaitMinutes": 10,
+    "libraryWaitMinutes": 5,
+    "sportsWaitMinutes": 15,
+    "homeworkMinutes": 120,
+    "pressure": "high"
+  },
+  "routes": [
+    {
+      "id": "marks",
+      "name": "Marks place",
+      "award": false,
+      "monthlyRupees": 60,
+      "minMarks": 80,
+      "places": "Everyone who reaches the mark."
+    },
+    {
+      "id": "free_place",
+      "name": "Access place",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 1,
+      "minMarks": 74,
+      "places": "Everyone from a household with little money who reaches the mark."
+    }
+  ],
+  "timetableFrom": "institution.nabapara_vidyalaya"
+}

@@ -1,7 +1,7 @@
 {
   "schema": "pw.content_manifest/1",
-  "fileCount": 344,
-  "recordCount": 669,
+  "fileCount": 378,
+  "recordCount": 703,
   "files": [
     {
       "path": "/ability_recipe/ability_recipe.agni_assay_flame.json",
@@ -612,6 +612,78 @@
       ]
     },
     {
+      "path": "/campus_layout/campus_layout.anweshan_science.json",
+      "records": [
+        { "id": "campus_layout.anweshan_science", "kind": "campus_layout" }
+      ]
+    },
+    {
+      "path": "/campus_layout/campus_layout.chhobighar_arts.json",
+      "records": [
+        { "id": "campus_layout.chhobighar_arts", "kind": "campus_layout" }
+      ]
+    },
+    {
+      "path": "/campus_layout/campus_layout.dighirpar_international.json",
+      "records": [
+        { "id": "campus_layout.dighirpar_international", "kind": "campus_layout" }
+      ]
+    },
+    {
+      "path": "/campus_layout/campus_layout.ghatkinara_technical.json",
+      "records": [
+        { "id": "campus_layout.ghatkinara_technical", "kind": "campus_layout" }
+      ]
+    },
+    {
+      "path": "/campus_layout/campus_layout.jonaki_vidyapith.json",
+      "records": [
+        { "id": "campus_layout.jonaki_vidyapith", "kind": "campus_layout" }
+      ]
+    },
+    {
+      "path": "/campus_layout/campus_layout.lalkuthi_government.json",
+      "records": [
+        { "id": "campus_layout.lalkuthi_government", "kind": "campus_layout" }
+      ]
+    },
+    {
+      "path": "/campus_layout/campus_layout.nabapara_vidyalaya.json",
+      "records": [
+        { "id": "campus_layout.nabapara_vidyalaya", "kind": "campus_layout" }
+      ]
+    },
+    {
+      "path": "/campus_layout/campus_layout.purbasha_sports.json",
+      "records": [
+        { "id": "campus_layout.purbasha_sports", "kind": "campus_layout" }
+      ]
+    },
+    {
+      "path": "/campus_layout/campus_layout.rajhansa_house.json",
+      "records": [
+        { "id": "campus_layout.rajhansa_house", "kind": "campus_layout" }
+      ]
+    },
+    {
+      "path": "/campus_layout/campus_layout.shalbon_heights.json",
+      "records": [
+        { "id": "campus_layout.shalbon_heights", "kind": "campus_layout" }
+      ]
+    },
+    {
+      "path": "/campus_layout/campus_layout.sonajhuri_government.json",
+      "records": [
+        { "id": "campus_layout.sonajhuri_government", "kind": "campus_layout" }
+      ]
+    },
+    {
+      "path": "/campus_layout/campus_layout.surjamukhi_academy.json",
+      "records": [
+        { "id": "campus_layout.surjamukhi_academy", "kind": "campus_layout" }
+      ]
+    },
+    {
       "path": "/city/city.bengaluru.json",
       "records": [
         { "id": "city.bengaluru", "kind": "city" },
@@ -1074,6 +1146,12 @@
       ]
     },
     {
+      "path": "/institution/institution.anweshan_science.json",
+      "records": [
+        { "id": "institution.anweshan_science", "kind": "institution" }
+      ]
+    },
+    {
       "path": "/institution/institution.aravalli_gate_academy.json",
       "records": [
         { "id": "institution.aravalli_gate_academy", "kind": "institution" }
@@ -1095,6 +1173,12 @@
       "path": "/institution/institution.chandrabindu_primary.json",
       "records": [
         { "id": "institution.chandrabindu_primary", "kind": "institution" }
+      ]
+    },
+    {
+      "path": "/institution/institution.chhobighar_arts.json",
+      "records": [
+        { "id": "institution.chhobighar_arts", "kind": "institution" }
       ]
     },
     {
@@ -1122,6 +1206,18 @@
       ]
     },
     {
+      "path": "/institution/institution.dighirpar_international.json",
+      "records": [
+        { "id": "institution.dighirpar_international", "kind": "institution" }
+      ]
+    },
+    {
+      "path": "/institution/institution.ghatkinara_technical.json",
+      "records": [
+        { "id": "institution.ghatkinara_technical", "kind": "institution" }
+      ]
+    },
+    {
       "path": "/institution/institution.harbourline_university.json",
       "records": [
         { "id": "institution.harbourline_university", "kind": "institution" }
@@ -1134,6 +1230,12 @@
       ]
     },
     {
+      "path": "/institution/institution.jonaki_vidyapith.json",
+      "records": [
+        { "id": "institution.jonaki_vidyapith", "kind": "institution" }
+      ]
+    },
+    {
       "path": "/institution/institution.kadal_polytechnic.json",
       "records": [
         { "id": "institution.kadal_polytechnic", "kind": "institution" }
@@ -1143,6 +1245,12 @@
       "path": "/institution/institution.konkan_gate_university.json",
       "records": [
         { "id": "institution.konkan_gate_university", "kind": "institution" }
+      ]
+    },
+    {
+      "path": "/institution/institution.lalkuthi_government.json",
+      "records": [
+        { "id": "institution.lalkuthi_government", "kind": "institution" }
       ]
     },
     {
@@ -1182,6 +1290,18 @@
       ]
     },
     {
+      "path": "/institution/institution.purbasha_sports.json",
+      "records": [
+        { "id": "institution.purbasha_sports", "kind": "institution" }
+      ]
+    },
+    {
+      "path": "/institution/institution.rajhansa_house.json",
+      "records": [
+        { "id": "institution.rajhansa_house", "kind": "institution" }
+      ]
+    },
+    {
       "path": "/institution/institution.sagar_kinara_school.json",
       "records": [
         { "id": "institution.sagar_kinara_school", "kind": "institution" }
@@ -1191,6 +1311,18 @@
       "path": "/institution/institution.shalbon_heights.json",
       "records": [
         { "id": "institution.shalbon_heights", "kind": "institution" }
+      ]
+    },
+    {
+      "path": "/institution/institution.sonajhuri_government.json",
+      "records": [
+        { "id": "institution.sonajhuri_government", "kind": "institution" }
+      ]
+    },
+    {
+      "path": "/institution/institution.surjamukhi_academy.json",
+      "records": [
+        { "id": "institution.surjamukhi_academy", "kind": "institution" }
       ]
     },
     {
@@ -1809,6 +1941,78 @@
       "path": "/school_lesson/p2.science.json",
       "records": [
         { "id": "p2.science", "kind": "school_lesson" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.anweshan_science.json",
+      "records": [
+        { "id": "school_profile.anweshan_science", "kind": "school_profile" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.chhobighar_arts.json",
+      "records": [
+        { "id": "school_profile.chhobighar_arts", "kind": "school_profile" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.dighirpar_international.json",
+      "records": [
+        { "id": "school_profile.dighirpar_international", "kind": "school_profile" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.ghatkinara_technical.json",
+      "records": [
+        { "id": "school_profile.ghatkinara_technical", "kind": "school_profile" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.jonaki_vidyapith.json",
+      "records": [
+        { "id": "school_profile.jonaki_vidyapith", "kind": "school_profile" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.lalkuthi_government.json",
+      "records": [
+        { "id": "school_profile.lalkuthi_government", "kind": "school_profile" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.nabapara_vidyalaya.json",
+      "records": [
+        { "id": "school_profile.nabapara_vidyalaya", "kind": "school_profile" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.purbasha_sports.json",
+      "records": [
+        { "id": "school_profile.purbasha_sports", "kind": "school_profile" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.rajhansa_house.json",
+      "records": [
+        { "id": "school_profile.rajhansa_house", "kind": "school_profile" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.shalbon_heights.json",
+      "records": [
+        { "id": "school_profile.shalbon_heights", "kind": "school_profile" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.sonajhuri_government.json",
+      "records": [
+        { "id": "school_profile.sonajhuri_government", "kind": "school_profile" }
+      ]
+    },
+    {
+      "path": "/school_profile/school_profile.surjamukhi_academy.json",
+      "records": [
+        { "id": "school_profile.surjamukhi_academy", "kind": "school_profile" }
       ]
     },
     {

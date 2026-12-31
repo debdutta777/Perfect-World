@@ -245,7 +245,7 @@ bool PsPersistenceLegacy::RunTest(const FString& Parameters)
     const auto Current = Slot.Capture();
     if (!TestTrue(TEXT("create directory"), PsStorage::WriteWorldSlot(Slot.Path, Current.Text).Ok)) { return false; }
     const std::string CreatorText = PsCore::SerializeCreationSave(Slot.Creator.CaptureSave());
-    for (int32 Version = 1; Version <= PsCore::WorldSaveLastCreationOnlyVersion; ++Version)
+    for (int32 Version = 1; Version <= PsCore::SaveSchemaVersionWithoutSchool; ++Version) // v6 states a school: Tests/SchoolDirectoryTests.cpp
     {
         std::string Legacy = CreatorText;
         const auto Schema = Legacy.find("\"schemaVersion\": 5");

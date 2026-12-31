@@ -154,8 +154,11 @@ constexpr std::int32_t WorldSaveLastWithoutSchoolVersion = 10;
 constexpr std::int32_t WorldSaveLastWithoutCommerceVersion = 9;
 /** The last schema whose world record has no day loop; it still loads, and gets a fresh day. */
 constexpr std::int32_t WorldSaveLastWithoutDayLoopVersion = 6;
-/** Files at or below this version are creation-only and migrate. */
-constexpr std::int32_t WorldSaveLastCreationOnlyVersion = 5;
+/**
+ * The newest creation-only file. A creation-only file is told from a world save by the missing "format" key, never by
+ * its number, so creation v6 (the chosen school) and world v6 can share one.
+ */
+constexpr std::int32_t WorldSaveLastCreationOnlyVersion = 6;
 constexpr std::string_view WorldSaveFormatId = "perfectworld.save";
 
 /** Positions are whole centimetres, within +-100,000 km of the world origin. */

@@ -102,6 +102,11 @@ add_library(PerfectWorldCore STATIC
     Source/PerfectWorldCore/Private/AptitudeProjectionProject.cpp
     Source/PerfectWorldCore/Private/AptitudeProjectionText.cpp
     Source/PerfectWorldCore/Private/ContentCalendarSchemas.cpp
+    Source/PerfectWorldCore/Private/SchoolDirectory.cpp
+    Source/PerfectWorldCore/Private/SchoolAdmissions.cpp
+    Source/PerfectWorldCore/Private/CampusGrid.cpp
+    Source/PerfectWorldCore/Private/CampusPlan.cpp
+    Source/PerfectWorldCore/Private/CampusPlanRules.cpp
     Source/PerfectWorldCore/Private/SchoolCalendar.cpp
     Source/PerfectWorldCore/Private/SchoolCalendarRules.cpp
     Source/PerfectWorldCore/Private/ContentAssessmentSchemas.cpp
@@ -1131,3 +1136,14 @@ add_executable(PerfectWorldRenewStyleTests Tests/RenewStyleTests.cpp)
 target_link_libraries(PerfectWorldRenewStyleTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldRenewStyleTests COMMAND PerfectWorldRenewStyleTests
     ${CMAKE_SOURCE_DIR}/Data/Content/city_style/city_style.kolkata_renewed.json.draft ${CMAKE_SOURCE_DIR}/Tools/Art/surfaces_renew.json)
+
+# Schools the player can choose, who they admit and their campuses (Docs/SCHOOLS.md).
+add_executable(pwcampus Tools/CampusPlan/main.cpp)
+target_link_libraries(pwcampus PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldCampusPlanData COMMAND pwcampus check ${CMAKE_SOURCE_DIR}/Data/Content)
+add_executable(PerfectWorldSchoolDirectoryTests Tests/SchoolDirectoryTests.cpp)
+target_link_libraries(PerfectWorldSchoolDirectoryTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldSchoolDirectoryTests COMMAND PerfectWorldSchoolDirectoryTests ${CMAKE_SOURCE_DIR}/Data/Content)
+add_executable(PerfectWorldCampusPlanTests Tests/CampusPlanTests.cpp)
+target_link_libraries(PerfectWorldCampusPlanTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldCampusPlanTests COMMAND PerfectWorldCampusPlanTests ${CMAKE_SOURCE_DIR}/Data/Content)

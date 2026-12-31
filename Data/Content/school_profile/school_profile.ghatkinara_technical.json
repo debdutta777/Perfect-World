@@ -1,0 +1,83 @@
+{
+  "type": "school_profile",
+  "id": "school_profile.ghatkinara_technical",
+  "institution": "institution.ghatkinara_technical",
+  "order": 4,
+  "area": "Riverfront",
+  "character": "Real machines and real repairs. Lessons smell of sawdust and river water.",
+  "strengths": [
+    "Workshops",
+    "Electronics",
+    "Boat building",
+    "Links to paid work"
+  ],
+  "drawbacks": [
+    "A small library",
+    "The ferry stops in bad weather"
+  ],
+  "clubs": [
+    "Boat building",
+    "Electronics",
+    "Rowing",
+    "Radio"
+  ],
+  "opportunity": "Repair bay: townspeople bring broken things every Friday and students mend them.",
+  "opportunityElsewhere": "The Nabapara repair workshop takes any student who asks.",
+  "founded": 1949,
+  "upkeep": "good",
+  "pupils": 1500,
+  "classSize": 40,
+  "feePayingPercent": 63,
+  "monthlyFeeRupees": 80,
+  "uniform": {
+    "description": "Grey-blue shirt or kurta, charcoal trousers or salwar",
+    "main": "8FA6B8",
+    "second": "34393F"
+  },
+  "daily": {
+    "travelMinutes": 36,
+    "travelBy": "ferry and a walk",
+    "laboratoryWaitMinutes": 10,
+    "libraryWaitMinutes": 15,
+    "sportsWaitMinutes": 20,
+    "homeworkMinutes": 80,
+    "pressure": "steady"
+  },
+  "routes": [
+    {
+      "id": "technical",
+      "name": "Technical place",
+      "award": false,
+      "monthlyRupees": 80,
+      "minTechnical": 60,
+      "places": "Everyone who passes the trial."
+    },
+    {
+      "id": "marks",
+      "name": "Marks place",
+      "award": false,
+      "monthlyRupees": 80,
+      "minMarks": 65,
+      "places": "Everyone who reaches the mark."
+    },
+    {
+      "id": "free_technical",
+      "name": "Free technical place",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 1,
+      "minTechnical": 60,
+      "places": "Everyone from a household with little money who passes the trial."
+    },
+    {
+      "id": "free_marks",
+      "name": "Free marks place",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 1,
+      "minMarks": 65,
+      "places": "Everyone from a household with little money who reaches the mark."
+    }
+  ],
+  "timetableFrom": "institution.nabapara_vidyalaya"
+}

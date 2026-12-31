@@ -1,0 +1,58 @@
+{
+  "type": "school_profile",
+  "id": "school_profile.purbasha_sports",
+  "institution": "institution.purbasha_sports",
+  "order": 5,
+  "area": "Eastern edge of the city",
+  "character": "The state's sports school. Lessons fit around training, and nobody pays.",
+  "strengths": [
+    "Coaching in many sports",
+    "Physiotherapy",
+    "Free meals planned for training"
+  ],
+  "drawbacks": [
+    "Very early mornings",
+    "Tired evenings",
+    "Few clubs outside sport"
+  ],
+  "clubs": [
+    "Athletics",
+    "Football",
+    "Swimming",
+    "Wrestling",
+    "Archery"
+  ],
+  "opportunity": "Open track morning: every Sunday the city's runners race here, students against adults.",
+  "opportunityElsewhere": "The race is open to every student in the city.",
+  "founded": 1996,
+  "upkeep": "good",
+  "pupils": 1100,
+  "classSize": 36,
+  "feePayingPercent": 0,
+  "monthlyFeeRupees": 0,
+  "uniform": {
+    "description": "White shirt or kurta, orange-red trousers or salwar",
+    "main": "F5F3EE",
+    "second": "D2502B"
+  },
+  "daily": {
+    "travelMinutes": 48,
+    "travelBy": "metro and bus",
+    "laboratoryWaitMinutes": 15,
+    "libraryWaitMinutes": 15,
+    "sportsWaitMinutes": 0,
+    "homeworkMinutes": 60,
+    "pressure": "high"
+  },
+  "routes": [
+    {
+      "id": "trial",
+      "name": "Trial place",
+      "award": false,
+      "monthlyRupees": 0,
+      "minPhysical": 70,
+      "places": "Everyone who passes the trial."
+    }
+  ],
+  "timetableFrom": "institution.nabapara_vidyalaya"
+}

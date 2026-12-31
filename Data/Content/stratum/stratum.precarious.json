@@ -4,5 +4,6 @@
   "householdResourcesRank": 1,
   "name": "Precarious",
   "housing": "one_room_or_shared_flat",
-  "buffer": "none"
+  "buffer": "none",
+  "monthlySchoolBudgetRupees": 400
 }

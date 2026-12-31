@@ -1,0 +1,61 @@
+{
+  "type": "campus_layout",
+  "id": "campus_layout.chhobighar_arts",
+  "name": "Chhobighar School of Arts campus",
+  "institution": "institution.chhobighar_arts",
+  "style": "studio_fan",
+  "sizeClass": "private",
+  "idea": "Seven studio wings open like a hand-fan round an outdoor stage, so every class ends in front of an audience.",
+  "seed": 77,
+  "boundary": [0, 0, 372, 0, 372, 300, 312, 362, 0, 362],
+  "gates": [
+    {"id": "main_gate", "role": "main", "x": 112, "y": 0, "width": 9},
+    {"id": "bus_gate", "role": "bus", "x": 222, "y": 0, "width": 8},
+    {"id": "canal_gate", "role": "side", "x": 0, "y": 262, "width": 4}
+  ],
+  "buildings": [
+    {"id": "wing_1", "name": "Music Wing", "floors": 2, "wings": [148, 150, 46, 16], "uses": ["music_room", "classroom"], "counts": [6, 5]},
+    {"id": "wing_2", "name": "Print Wing", "floors": 2, "turn": 45, "wings": [131, 192, 46, 16], "uses": ["studio", "classroom"], "counts": [3, 4]},
+    {"id": "wing_3", "name": "Paint Wing", "floors": 2, "turn": 90, "wings": [89, 209, 46, 16], "uses": ["studio", "art_room", "classroom"], "counts": [2, 3, 3]},
+    {"id": "wing_4", "name": "Clay Wing", "floors": 2, "turn": 135, "wings": [47, 192, 46, 16], "uses": ["studio", "art_room", "classroom"], "counts": [2, 3, 3]},
+    {"id": "wing_5", "name": "Science Wing", "floors": 2, "turn": 180, "wings": [30, 150, 46, 16], "uses": ["science_lab", "computer_lab", "classroom"], "counts": [3, 2, 4]},
+    {"id": "wing_6", "name": "Word Wing", "floors": 2, "turn": 225, "wings": [47, 108, 46, 16], "uses": ["medical_room", "classroom"], "counts": [1, 11]},
+    {"id": "wing_7", "name": "Office Wing", "floors": 2, "turn": 315, "wings": [131, 108, 46, 16], "uses": ["offices", "staff_room", "classroom"], "counts": [2, 2, 4]},
+    {"id": "auditorium", "name": "Theatre", "hall": true, "wings": [20, 26, 44, 30], "uses": ["auditorium"], "counts": [1]},
+    {"id": "canteen", "name": "Canteen", "hall": true, "wings": [150, 28, 36, 24], "uses": ["canteen"], "counts": [1]},
+    {"id": "library", "name": "Round Library", "round": true, "floors": 2, "wings": [80, 270, 36, 36], "uses": ["library", "seminar_room"], "counts": [1, 4]},
+    {"id": "practice_hall", "name": "Practice hall", "hall": true, "wings": [12, 316, 54, 34], "uses": ["practice_hall"], "counts": [1]},
+    {"id": "hostel", "name": "Hostel", "floors": 3, "wings": [78, 336, 90, 14], "uses": ["hostel_room"], "counts": [70]},
+    {"id": "workshop", "name": "Scene Shop", "hall": true, "wings": [14, 270, 46, 22], "uses": ["workshop"], "counts": [4]},
+    {"id": "sports_hall", "name": "Sports hall and gym", "hall": true, "turn": 90, "wings": [210, 47, 56, 38], "uses": ["indoor_sports_hall", "gym"], "counts": [1, 1]}
+  ],
+  "grounds": [
+    {"id": "forecourt", "use": "forecourt", "shape": "rect", "box": [90, 4, 44, 26]},
+    {"id": "assembly_ground", "use": "assembly_ground", "shape": "oval", "box": [88, 134, 48, 48]},
+    {"id": "running_track", "use": "running_track", "shape": "stadium", "box": [230, 66, 177, 93], "turn": 90},
+    {"id": "cricket_ground", "use": "cricket_ground", "shape": "oval", "box": [214, 224, 108, 108]},
+    {"id": "courts", "use": "courts", "shape": "rect", "box": [218, 170, 40, 40]},
+    {"id": "swimming_pool", "use": "swimming_pool", "shape": "rect", "box": [210, 118, 56, 32], "turn": 90},
+    {"id": "pond", "use": "pond", "shape": "oval", "box": [136, 262, 58, 40]},
+    {"id": "garden", "use": "garden", "shape": "rect", "box": [176, 312, 40, 40]},
+    {"id": "bus_stand", "use": "bus_stand", "shape": "rect", "box": [192, 6, 62, 22]}
+  ],
+  "paths": [
+    {"id": "avenue", "kind": "avenue", "width": 6, "points": [112, 0, 112, 134]},
+    {"id": "fan_walk", "kind": "walk", "width": 5, "ring": [112, 158, 89, 89]},
+    {"id": "north_walk", "kind": "walk", "width": 4, "points": [6, 262, 112, 256, 204, 250, 204, 346]},
+    {"id": "field_walk", "kind": "walk", "width": 4, "points": [201, 166, 266, 166, 266, 14, 250, 14]},
+    {"id": "bus_walk", "kind": "walk", "width": 4, "points": [193, 14, 133, 14]},
+    {"id": "bus_road", "kind": "road", "width": 7, "points": [222, 0, 222, 10]}
+  ],
+  "landmarkTree": "banyan",
+  "landmarkAt": [112, 174],
+  "avenueTrees": "krishnachura",
+  "boundaryTrees": "jarul",
+  "groves": [
+    {"box": [178, 314, 36, 36], "species": "krishnachura", "spacing": 10},
+    {"box": [4, 74, 36, 40], "species": "jarul", "spacing": 10},
+    {"box": [4, 210, 40, 44], "species": "jarul", "spacing": 10},
+    {"box": [334, 206, 34, 80], "species": "neem", "spacing": 11}
+  ]
+}

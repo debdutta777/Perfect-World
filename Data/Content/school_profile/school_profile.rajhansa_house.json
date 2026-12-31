@@ -1,0 +1,75 @@
+{
+  "type": "school_profile",
+  "id": "school_profile.rajhansa_house",
+  "institution": "institution.rajhansa_house",
+  "order": 12,
+  "area": "Far eastern edge of the city",
+  "character": "Old manners, new buildings and four Houses. Most families here have known money for a long time.",
+  "strengths": [
+    "Very small classes",
+    "Riding",
+    "Student leadership",
+    "Formal events"
+  ],
+  "drawbacks": [
+    "A closed circle",
+    "Constant pressure to belong",
+    "The longest ride home"
+  ],
+  "clubs": [
+    "Riding",
+    "House council",
+    "String quartet",
+    "Fencing"
+  ],
+  "opportunity": "House council: each House spends a real budget and answers for it in public.",
+  "opportunityElsewhere": "The Sonajhuri cooperative and the neighbourhood club also spend real money and answer for it.",
+  "founded": 1988,
+  "upkeep": "excellent",
+  "pupils": 1000,
+  "classSize": 18,
+  "feePayingPercent": 95,
+  "monthlyFeeRupees": 60000,
+  "uniform": {
+    "description": "Ivory shirt or kurta, midnight-blue trousers or salwar, gold trim",
+    "main": "F6F0DF",
+    "second": "18213F"
+  },
+  "daily": {
+    "travelMinutes": 66,
+    "travelBy": "school bus",
+    "laboratoryWaitMinutes": 0,
+    "libraryWaitMinutes": 0,
+    "sportsWaitMinutes": 0,
+    "homeworkMinutes": 110,
+    "pressure": "very_high"
+  },
+  "routes": [
+    {
+      "id": "paying",
+      "name": "House place",
+      "award": false,
+      "monthlyRupees": 60000,
+      "places": "Almost every place, for families who can pay."
+    },
+    {
+      "id": "merit",
+      "name": "Founders' scholarship",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 3,
+      "minMarks": 92,
+      "places": "A handful each year."
+    },
+    {
+      "id": "sports",
+      "name": "Sports scholarship",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 3,
+      "minPhysical": 94,
+      "places": "A handful each year."
+    }
+  ],
+  "timetableFrom": "institution.nabapara_vidyalaya"
+}

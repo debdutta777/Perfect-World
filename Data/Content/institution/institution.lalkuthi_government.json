@@ -1,0 +1,14 @@
+{
+  "type": "institution",
+  "id": "institution.lalkuthi_government",
+  "name": "Lalkuthi Government School",
+  "kind": "school",
+  "schoolType": "school_type.government",
+  "stages": [
+    "stage.secondary",
+    "stage.higher_secondary"
+  ],
+  "city": "city.kolkata",
+  "district": "district.kolkata.north_core",
+  "tutorialDungeon": true
+}

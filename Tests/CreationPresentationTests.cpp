@@ -435,7 +435,7 @@ void TestOtherDraftPartsUntouched()
 
 void TestSaveUnchanged()
 {
-    Check(SaveSchemaVersion == 5, "save schema version is unchanged");
+    Check(SaveSchemaVersionWithoutSchool == 5, "the version written for a Nabapara life is unchanged");
 
     CharacterCreator fresh = Balanced();
     Check(fresh.SetTraitRank("strength", 0).Succeeded(), "edit");

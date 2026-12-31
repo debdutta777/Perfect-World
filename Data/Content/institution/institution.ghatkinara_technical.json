@@ -1,0 +1,14 @@
+{
+  "type": "institution",
+  "id": "institution.ghatkinara_technical",
+  "name": "Ghatkinara Government Technical School",
+  "kind": "school",
+  "schoolType": "school_type.government",
+  "stages": [
+    "stage.secondary",
+    "stage.higher_secondary"
+  ],
+  "city": "city.kolkata",
+  "district": "district.kolkata.riverfront",
+  "tutorialDungeon": true
+}

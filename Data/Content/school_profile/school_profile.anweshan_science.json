@@ -1,0 +1,75 @@
+{
+  "type": "school_profile",
+  "id": "school_profile.anweshan_science",
+  "institution": "institution.anweshan_science",
+  "order": 9,
+  "area": "Southern edge of the city",
+  "character": "A school that behaves like a research institute, observatory included.",
+  "strengths": [
+    "Physics and mathematics",
+    "Robotics",
+    "An observatory"
+  ],
+  "drawbacks": [
+    "The heaviest homework",
+    "Far from home for day pupils"
+  ],
+  "clubs": [
+    "Robotics",
+    "Observatory",
+    "Mathematics circle",
+    "Model rockets"
+  ],
+  "opportunity": "Observatory nights: a clear-sky rota on the big telescope.",
+  "opportunityElsewhere": "The observatory opens to every school on one night a month.",
+  "founded": 2019,
+  "upkeep": "excellent",
+  "pupils": 1100,
+  "classSize": 26,
+  "feePayingPercent": 61,
+  "monthlyFeeRupees": 9000,
+  "uniform": {
+    "description": "White shirt or kurta, graphite trousers or salwar, cyan trim",
+    "main": "F6F7F8",
+    "second": "3C4147"
+  },
+  "daily": {
+    "travelMinutes": 55,
+    "travelBy": "metro and bus",
+    "laboratoryWaitMinutes": 0,
+    "libraryWaitMinutes": 0,
+    "sportsWaitMinutes": 10,
+    "homeworkMinutes": 130,
+    "pressure": "very_high"
+  },
+  "routes": [
+    {
+      "id": "paying",
+      "name": "Marks place",
+      "award": false,
+      "monthlyRupees": 9000,
+      "minMarks": 78,
+      "places": "Everyone who reaches the mark and can pay."
+    },
+    {
+      "id": "bursary",
+      "name": "Young engineer bursary",
+      "award": true,
+      "monthlyRupees": 2000,
+      "maxHouseholdRank": 2,
+      "minMarks": 80,
+      "minTechnical": 60,
+      "places": "About one class in ten."
+    },
+    {
+      "id": "scholarship",
+      "name": "Full scholarship",
+      "award": true,
+      "monthlyRupees": 0,
+      "maxHouseholdRank": 3,
+      "minMarks": 86,
+      "places": "About a quarter of the pupils."
+    }
+  ],
+  "timetableFrom": "institution.nabapara_vidyalaya"
+}

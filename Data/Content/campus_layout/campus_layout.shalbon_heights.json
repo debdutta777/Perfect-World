@@ -1,0 +1,68 @@
+{
+  "type": "campus_layout",
+  "id": "campus_layout.shalbon_heights",
+  "name": "Shalbon Heights School campus",
+  "institution": "institution.shalbon_heights",
+  "style": "sal_terraces",
+  "sizeClass": "private",
+  "idea": "Two zigzag terraces fold through a sal wood, so every classroom looks into trees and not at another classroom.",
+  "seed": 110,
+  "boundary": [30, 0, 480, 0, 480, 330, 400, 402, 60, 402, 0, 300, 0, 80],
+  "gates": [
+    {"id": "main_gate", "role": "main", "x": 200, "y": 0, "width": 9},
+    {"id": "bus_gate", "role": "bus", "x": 286, "y": 0, "width": 8},
+    {"id": "wood_gate", "role": "side", "x": 0, "y": 200, "width": 4}
+  ],
+  "buildings": [
+    {"id": "upper_1", "name": "Languages", "floors": 2, "turn": 30, "wings": [43, 282, 58, 16], "uses": ["classroom"], "counts": [14]},
+    {"id": "lower_1", "name": "Music", "floors": 2, "turn": 30, "wings": [43, 210, 58, 16], "uses": ["music_room", "classroom"], "counts": [5, 7]},
+    {"id": "upper_2", "name": "Humanities", "floors": 2, "turn": 330, "wings": [102, 282, 58, 16], "uses": ["classroom"], "counts": [14]},
+    {"id": "lower_2", "name": "Junior Terrace", "floors": 2, "turn": 330, "wings": [102, 210, 58, 16], "uses": ["classroom"], "counts": [14]},
+    {"id": "upper_3", "name": "Library", "floors": 2, "turn": 30, "wings": [161, 282, 58, 16], "uses": ["library", "seminar_room", "computer_lab"], "counts": [1, 6, 1]},
+    {"id": "lower_3", "name": "Front House", "floors": 2, "turn": 30, "wings": [161, 210, 58, 16], "uses": ["medical_room", "offices", "staff_room"], "counts": [1, 3, 4]},
+    {"id": "upper_4", "name": "Commerce", "floors": 2, "turn": 330, "wings": [220, 282, 58, 16], "uses": ["classroom"], "counts": [14]},
+    {"id": "lower_4", "name": "Fine Arts", "floors": 2, "turn": 330, "wings": [220, 210, 58, 16], "uses": ["art_room", "classroom"], "counts": [5, 5]},
+    {"id": "upper_5", "name": "Sciences", "floors": 2, "turn": 30, "wings": [279, 282, 58, 16], "uses": ["science_lab", "computer_lab"], "counts": [6, 2]},
+    {"id": "lower_5", "name": "Computing", "floors": 2, "turn": 30, "wings": [279, 210, 58, 16], "uses": ["computer_lab", "science_lab", "classroom"], "counts": [3, 1, 3]},
+    {"id": "auditorium", "name": "Concert Hall", "hall": true, "wings": [62, 112, 44, 30], "uses": ["auditorium"], "counts": [1]},
+    {"id": "practice_hall", "name": "Practice hall", "hall": true, "wings": [56, 40, 54, 34], "uses": ["practice_hall"], "counts": [1]},
+    {"id": "sports_hall", "name": "Sports hall and gym", "hall": true, "wings": [226, 80, 56, 38], "uses": ["indoor_sports_hall", "gym"], "counts": [1, 1]},
+    {"id": "canteen", "name": "Dining Hall", "hall": true, "wings": [226, 138, 44, 26], "uses": ["canteen"], "counts": [1]},
+    {"id": "workshop", "name": "Workshop", "hall": true, "wings": [290, 140, 46, 20], "uses": ["workshop"], "counts": [3]},
+    {"id": "hostel", "name": "West Boarding House", "floors": 3, "wings": [72, 352, 90, 14], "uses": ["hostel_room"], "counts": [80]},
+    {"id": "hostel_east", "name": "East Boarding House", "floors": 3, "wings": [214, 352, 90, 14], "uses": ["hostel_room"], "counts": [80]}
+  ],
+  "grounds": [
+    {"id": "forecourt", "use": "forecourt", "shape": "rect", "box": [178, 4, 44, 28]},
+    {"id": "assembly_ground", "use": "assembly_ground", "shape": "rect", "box": [124, 142, 84, 44]},
+    {"id": "running_track", "use": "running_track", "shape": "stadium", "box": [338, 66, 177, 93], "turn": 90},
+    {"id": "cricket_ground", "use": "cricket_ground", "shape": "oval", "box": [354, 214, 116, 116]},
+    {"id": "courts", "use": "courts", "shape": "rect", "box": [296, 40, 72, 38]},
+    {"id": "swimming_pool", "use": "swimming_pool", "shape": "rect", "box": [298, 90, 60, 34]},
+    {"id": "pond", "use": "pond", "shape": "oval", "box": [124, 72, 62, 44]},
+    {"id": "garden", "use": "garden", "shape": "rect", "box": [62, 242, 250, 22]},
+    {"id": "bus_stand", "use": "bus_stand", "shape": "rect", "box": [248, 8, 78, 26]},
+    {"id": "west_pond", "use": "pond", "shape": "oval", "box": [14, 160, 36, 28]}
+  ],
+  "paths": [
+    {"id": "avenue", "kind": "avenue", "width": 7, "points": [200, 0, 202, 60, 212, 100, 200, 142]},
+    {"id": "court_walk", "kind": "walk", "width": 5, "points": [160, 186, 160, 192, 346, 192, 346, 320, 40, 324, 40, 192, 160, 192]},
+    {"id": "garden_walk", "kind": "walk", "width": 4, "points": [40, 253, 346, 253]},
+    {"id": "wood_walk", "kind": "walk", "width": 4, "points": [0, 200, 40, 200]},
+    {"id": "field_walk", "kind": "walk", "width": 4, "points": [202, 60, 290, 60, 290, 34]},
+    {"id": "house_walk", "kind": "walk", "width": 4, "points": [188, 322, 188, 380]},
+    {"id": "bus_walk", "kind": "walk", "width": 4, "points": [249, 20, 221, 20]},
+    {"id": "bus_road", "kind": "road", "width": 7, "points": [286, 0, 286, 10]}
+  ],
+  "landmarkTree": "banyan",
+  "landmarkAt": [136, 164],
+  "avenueTrees": "sal",
+  "boundaryTrees": "sal",
+  "groves": [
+    {"box": [4, 200, 32, 120], "species": "sal", "spacing": 7},
+    {"box": [20, 326, 380, 72], "species": "sal", "spacing": 7},
+    {"box": [26, 80, 34, 80], "species": "sal", "spacing": 7},
+    {"box": [66, 244, 240, 18], "species": "sal", "spacing": 8},
+    {"box": [30, 6, 140, 32], "species": "sal", "spacing": 7}
+  ]
+}
