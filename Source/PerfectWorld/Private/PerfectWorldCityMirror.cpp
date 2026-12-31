@@ -131,6 +131,10 @@ bool FMirror::Draw(AActor& Root, const FMinimalViewInfo& View, const FIntPoint& 
         Show.SetTranslucency(false);
         Show.SetAntiAliasing(false);
         Show.SetTemporalAA(false);
+        Show.SetCloud(false); // the sky dome has its own; volumetric ones cost 0.7 ms here
+        Show.SetDecals(false);
+        Show.SetDynamicShadows(false);
+        Show.SetInstancedGrass(false);
         Capture->LODDistanceFactor = 1.5f;
         Capture->SetupAttachment(Root.GetRootComponent());
         Capture->RegisterComponent();
@@ -147,6 +151,7 @@ bool FMirror::Draw(AActor& Root, const FMinimalViewInfo& View, const FIntPoint& 
     MirrorView(View.Location, View.Rotation, WaterZ, From, Look);
     Capture->SetWorldLocationAndRotation(From, Look);
     Capture->FOVAngle = View.FOV;
+    Capture->HiddenActors = LeftOut;
     Capture->MaxViewDistanceOverride = Level >= 3 ? -1.0f : 150000.0f;
     Capture->bCaptureEveryFrame = true;
     return true;

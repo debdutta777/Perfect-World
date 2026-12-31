@@ -1,7 +1,7 @@
 {
  "about": "Vehicle paints, trims and lamps. The game swaps or drives the vehicle_lamp_* slots at night. vehicle_glass must be truly see-through: the interiors are modelled.",
  "surfaces": [
-  {"id": "vehicle_paint_yellow", "kind": "plain", "tint": [238, 170, 18], "roughness": 0.45, "metallic": 0.0, "clear_coat": 1.0, "clear_coat_roughness": 0.04},
+  {"id": "vehicle_paint_yellow", "kind": "plain", "tint": [226, 150, 12], "roughness": 0.30, "metallic": 0.0, "clear_coat": 1.0, "clear_coat_roughness": 0.02},
   {"id": "vehicle_paint_green", "kind": "plain", "tint": [22, 98, 54], "roughness": 0.45, "metallic": 0.0, "clear_coat": 1.0, "clear_coat_roughness": 0.04},
   {"id": "vehicle_paint_blue", "kind": "plain", "tint": [30, 66, 128], "roughness": 0.45, "metallic": 0.0, "clear_coat": 1.0, "clear_coat_roughness": 0.04},
   {"id": "vehicle_paint_red", "kind": "plain", "tint": [158, 32, 28], "roughness": 0.45, "metallic": 0.0, "clear_coat": 1.0, "clear_coat_roughness": 0.04},

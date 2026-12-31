@@ -1,7 +1,7 @@
 view first first_view
 shot -69 5 01_start
 walk -350 3100 to_front_kerb
-walk -230 1920 front_road
+walk -732 2183 front_road
 shot 201 4 02_front_road_west
 shot 21 4 03_front_road_east
 run -10177 -1395 front_road_west
@@ -26,7 +26,7 @@ walk 12985 5460 church_portico
 shot 90 2 09_from_church
 walk 12870 5815 church_steps_down
 walk 12795 6060 church_gate_out
-walk 11400 8050 tram_corner
+walk 11400 8200 tram_corner
 walk 9780 9100 tram_yard_in
 shot 130 2 10_tram_yard
 walk 8000 10200 tram_yard

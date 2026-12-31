@@ -1,0 +1,13 @@
+at -252 653 0 21 jump_place_0
+jumps 40 21 jumps_0
+at -539 1400 -15 21 jump_place_1
+jumps 40 21 jumps_1
+at 129 -337 16 21 jump_place_2
+jumps 40 21 jumps_2
+at 1729 -2550 2 -69 jump_place_3
+jumps 30 -69 jumps_3
+at -58 149 0 21 jump_place_4
+jumps 25 21 jumps_4
+at -1140 5885 4 111 jump_place_5
+jumps 25 111 jumps_5
+leave esc leave_the_game

@@ -487,6 +487,8 @@ def pavilion_outer(w, L=DEEP):
     strips(w, *sorted((m(1.5), m(9.2))), 10.02, .30)
     strips(w, *sorted((m(.1), m(20.9))), 4.48, .28)
     pavilion_upper(w, m)
+    for d in (1.5, 5.2, 9.75, 13.35, 16.72, 20.25):                # the wall lights go round the corner into the side street
+        w.light("graze", m(d), -1.4, .15, 2300, 2700, (0, .13, 1), 38, 22, "graze")
 
 
 def pavilion_upper(w, m):
@@ -541,6 +543,8 @@ def pavilion(w, x0, outer_right):
             else:
                 (pavilion_outer if out else pavilion_inner)(w, L)
     with w.at(x0, PY):
+        for i in range(8):
+            w.light("graze", 1.6 + i * (PAV - 3.2) / 7, -1.5, .15, 2300, 2700, (0, .13, 1), 38, 22, "graze")
         lines = [(x, y) for x, y in front]
         left, right = (DEEP, inner) if not outer_right else (inner, DEEP)
         path = [(0, left)] + lines + [(PAV, right)]
@@ -1264,10 +1268,16 @@ def rear(w):
     for i, (p, q) in enumerate(zip(outer, outer[1:])):
         w.section(f"rear{i + 1}")
         rear_wall(w, p, q, i == 2)
+        if i < 2:                                                  # the east side street
+            with w.front(p, q) as L:
+                n = max(2, round(L / 5.5))
+                for k in range(n):
+                    w.light("graze", (k + .5) * L / n, -1.5, .15, 2100, 2700, (0, .13, 1), 38, 22, "graze")
     w.section("rear_join")
     west_end.corner(w)
     with w.front((222.0, PY + DEEP - .02), (222.65, PY + DEEP - .02)) as L:
         w.wall(0, L, 0, A1 + .02, [], RED)
+        w.wall(0, L, A1, C1, [], TRIM)                             # behind the two ends of the main cornice: without it the sky shows through
         w.wall(0, L, C1 - .05, 22.6, [], RED)
     # inner side of the fourth-floor range
     inner = [(213.5, PY + DEEP), (213.7, 41.5), (200.4, 72.2), (2.9, 46.9), (6.0, PY + DEEP)]

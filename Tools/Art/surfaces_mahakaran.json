@@ -386,6 +386,127 @@
    "metallic": 0.0
   },
   {
+   "id": "mahakaran_book_brown",
+   "kind": "plain",
+   "tint": [
+    74,
+    48,
+    32
+   ],
+   "roughness": 0.72,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_book_red",
+   "kind": "plain",
+   "tint": [
+    92,
+    34,
+    28
+   ],
+   "roughness": 0.72,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_book_green",
+   "kind": "plain",
+   "tint": [
+    44,
+    58,
+    44
+   ],
+   "roughness": 0.72,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_book_blue",
+   "kind": "plain",
+   "tint": [
+    42,
+    52,
+    72
+   ],
+   "roughness": 0.72,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_book_black",
+   "kind": "plain",
+   "tint": [
+    38,
+    34,
+    32
+   ],
+   "roughness": 0.72,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_book_tan",
+   "kind": "plain",
+   "tint": [
+    128,
+    98,
+    64
+   ],
+   "roughness": 0.72,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_book_buff",
+   "kind": "plain",
+   "tint": [
+    166,
+    146,
+    110
+   ],
+   "roughness": 0.72,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_book_gilt",
+   "kind": "plain",
+   "tint": [
+    150,
+    118,
+    62
+   ],
+   "roughness": 0.5,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_print_paper",
+   "kind": "plain",
+   "tint": [
+    206,
+    194,
+    162
+   ],
+   "roughness": 0.85,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_print_ink",
+   "kind": "plain",
+   "tint": [
+    58,
+    48,
+    40
+   ],
+   "roughness": 0.85,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_print_wash",
+   "kind": "plain",
+   "tint": [
+    152,
+    136,
+    106
+   ],
+   "roughness": 0.85,
+   "metallic": 0.0
+  },
+  {
    "id": "mahakaran_turf",
    "set": "renew_turf",
    "tile_m": 1.5,
@@ -399,8 +520,7 @@
     "Streaks": 0,
     "GroundSplash": 0,
     "MacroVariation": 0.16,
-    "RoughnessBias": 0.4,
-    "WetResponse": 0.2
+    "RoughnessBias": 0.4
    }
   },
   {
@@ -456,20 +576,16 @@
    "set": "footpath_slab",
    "tile_m": 2.0,
    "tint": [
-    150,
-    144,
-    132
+    140,
+    134,
+    123
    ],
    "scalars": {
     "UseMeshUV": 0.0,
     "Streaks": 0,
     "GroundSplash": 0,
     "MacroVariation": 0.12
-   },
-   "relief": [
-    0.3,
-    1.25
-   ]
+   }
   },
   {
    "id": "mahakaran_bank_stone",
@@ -581,11 +697,7 @@
     "Streaks": 0.08,
     "GroundSplash": 0.05,
     "MacroVariation": 0.08
-   },
-   "relief": [
-    0.8,
-    1.33
-   ]
+   }
   },
   {
    "id": "mahakaran_roof_grit",

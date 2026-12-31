@@ -80,8 +80,8 @@ float Swing = Time * (1.6 + 1.5 * SeedB.y) + SeedB.x * 40.0;
 C += float3(sin(Swing), cos(Swing * 0.8), 0.0) * 22.0;
 if (Obj.z + C.z < Ground + 2.0) return float3(0.0, 0.0, 0.0);
 float3 A = normalize(float3(cos(Swing * 1.3), sin(Swing * 1.1), 0.8 * sin(Swing)));
-float3 X = normalize(cross(A, float3(0.13, 0.2, 1.0))) * 1.7;
-float3 Y = A * (3.0 + 2.0 * SeedB.y);
+float3 X = normalize(cross(A, float3(0.13, 0.2, 1.0))) * 3.0;
+float3 Y = A * (5.0 + 3.0 * SeedB.y);
 """ + OUT
 
 DUST = WRAP + """
@@ -177,7 +177,7 @@ NODES.update({
     f"{MARK} Ring": ("float R = length(Corner * 2.0 - 1.0); float Age = frac(Time * (3.0 + SeedB.y) + SeedB.x * 7.0);\n"
                      "return saturate(1.0 - abs(R - 0.78) / 0.20) * (1.0 - Age) * 0.42;", 1, dict(Corner=2, SeedB=2, Time=1)),
     f"{MARK} LeafShape": ("float2 Q = Corner * 2.0 - 1.0; return 1.0 - abs(Q.x) / max(0.02, 0.95 * (1.0 - Q.y * Q.y) * (0.75 - 0.25 * Q.y));", 1, dict(Corner=2)),
-    f"{MARK} LeafColour": ("float3 Tone = lerp(float3(0.16, 0.13, 0.035), float3(0.075, 0.10, 0.026), step(0.55, SeedB.y));\n"
+    f"{MARK} LeafColour": ("float3 Tone = lerp(float3(0.52, 0.34, 0.06), float3(0.55, 0.06, 0.03), step(0.6, SeedB.y));\n"
                            "return Tone * (1.0 - 0.35 * saturate(1.0 - abs(Corner.x - 0.5) * 22.0));", 3, dict(Corner=2, SeedB=2)),
     f"{MARK} Speck": (SOFT + " * 0.55;", 1, dict(Corner=2)),
     f"{MARK} Fog": ("float2 Q = float2(Corner.x * 2.0 - 1.0, Corner.y);\n"
@@ -274,7 +274,7 @@ def particle(name, noise, lit=True):
     solid = name == "Leaf"
     m.set_editor_properties(dict(
         blend_mode=unreal.BlendMode.BLEND_MASKED if solid else unreal.BlendMode.BLEND_ADDITIVE if name == "Mote" else unreal.BlendMode.BLEND_TRANSLUCENT,
-        shading_model=unreal.MaterialShadingModel.MSM_DEFAULT_LIT if lit else unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True, tangent_space_normal=True,
+        shading_model=unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE if solid else unreal.MaterialShadingModel.MSM_DEFAULT_LIT if lit else unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True, tangent_space_normal=True,
         translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL, enable_responsive_aa=name in ("Rain", "Splash", "Dust")))
     g = pm.Graph(m)
     uvs = [g.node(unreal.MaterialExpressionTextureCoordinate, -1800, 120 * i, coordinate_index=i) for i in range(4)]
@@ -317,7 +317,9 @@ def particle(name, noise, lit=True):
         colour(0.80, 0.85, 0.90)
         g.to(g.custom(f"{MARK} Ring", {"Corner": corner, "SeedB": seed, "Time": clock}, -600, 200), "", MP.MP_OPACITY)
     elif name == "Leaf":
-        g.to(g.custom(f"{MARK} LeafColour", {"Corner": corner, "SeedB": seed}, -600, -200), "", MP.MP_BASE_COLOR)
+        tone = g.custom(f"{MARK} LeafColour", {"Corner": corner, "SeedB": seed}, -600, -200)
+        g.to(tone, "", MP.MP_BASE_COLOR)
+        g.to(tone, "", MP.MP_SUBSURFACE_COLOR)                   # the side away from the sun glows instead of turning black
         g.to(g.custom(f"{MARK} LeafShape", {"Corner": corner}, -600, 200), "", MP.MP_OPACITY_MASK)
         g.to(g.node(unreal.MaterialExpressionConstant, -500, 300, r=0.75), "", MP.MP_ROUGHNESS)
     elif name == "Dust":

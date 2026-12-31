@@ -1,0 +1,40 @@
+view first first_view
+exec pw.Place.Mood 1 set_1
+at 3130 1130 1 12 wall
+push -69 3 to_wall
+wait 3 settle
+exec pw.Place.Fx.Displacement 1 d1
+shot -12 -4 brick_golden_ON
+exec pw.Place.Fx.Displacement 0 d0
+shot -12 -4 brick_golden_OFF
+exec pw.Place.Fx.Displacement 1 d2
+at 1199 2454 -15 -69 taxi
+wait 3 settle_t
+exec pw.Place.Fx.ClearCoat 1 c1
+shot -69 -14 taxi_golden_ON
+exec pw.Place.Fx.ClearCoat 0 c0
+shot -69 -14 taxi_golden_OFF
+exec pw.Place.Fx.ClearCoat 1 c2
+exec pw.Place.Mood 0 set_0
+wait 3 settle_d
+shot -69 -14 taxi_day_ON
+exec pw.Place.Fx.ClearCoat 0 c3
+shot -69 -14 taxi_day_OFF
+exec pw.Place.Fx.ClearCoat 1 c4
+at 3130 1130 1 12 wall_d
+push -69 3 to_wall_d
+wait 3 settle_w
+shot -12 -4 brick_day_ON
+exec pw.Place.Fx.Displacement 0 d3
+shot -12 -4 brick_day_OFF
+exec pw.Place.Fx.Displacement 1 d4
+exec pw.Place.Mood 2 set_2
+at 10962 7200 5 -116 corner
+wait 2 n2
+shot -116 9 night_corner_a
+wait 6 n8
+shot -116 9 night_corner_b
+wait 8 n16
+shot -116 9 night_corner_c
+wait 8 n24
+shot -116 9 night_corner_d

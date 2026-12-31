@@ -1,0 +1,110 @@
+view first first_view
+exec pw.Place.Mood 0 day_set
+wait 5 day_settle
+at -597 4471 5 -69 day1_start
+walk 26 3088 day1_garden
+run -600 1698 day1_road
+walk -216 560 day1_kerb
+walk -18 44 day1_front
+door door.lal_dighi.secretariat_front open day1_open
+walk 83 -217 day1_enter
+walk 435 -326 day1_hall
+walk 933 -145 day1_hall2
+walk 435 -326 day1_hall3
+walk 83 -217 day1_hall4
+walk -18 44 day1_leave
+door door.lal_dighi.secretariat_front close day1_close
+walk -216 560 day1_kerb2
+run -600 1698 day1_road2
+at -2685 9819 5 -80 day1_steps0
+walk -1548 6946 day1_gardenwalk
+at -597 4471 5 -69 day2_start
+walk 26 3088 day2_garden
+run -600 1698 day2_road
+walk -216 560 day2_kerb
+walk -18 44 day2_front
+door door.lal_dighi.secretariat_front open day2_open
+walk 83 -217 day2_enter
+walk 435 -326 day2_hall
+walk 933 -145 day2_hall2
+walk 435 -326 day2_hall3
+walk 83 -217 day2_hall4
+walk -18 44 day2_leave
+door door.lal_dighi.secretariat_front close day2_close
+walk -216 560 day2_kerb2
+run -600 1698 day2_road2
+at -2685 9819 5 -80 day2_steps0
+walk -1548 6946 day2_gardenwalk
+exec pw.Place.Mood 1 golden_set
+wait 5 golden_settle
+at -597 4471 5 -69 golden1_start
+walk 26 3088 golden1_garden
+run -600 1698 golden1_road
+walk -216 560 golden1_kerb
+walk -18 44 golden1_front
+door door.lal_dighi.secretariat_front open golden1_open
+walk 83 -217 golden1_enter
+walk 435 -326 golden1_hall
+walk 933 -145 golden1_hall2
+walk 435 -326 golden1_hall3
+walk 83 -217 golden1_hall4
+walk -18 44 golden1_leave
+door door.lal_dighi.secretariat_front close golden1_close
+walk -216 560 golden1_kerb2
+run -600 1698 golden1_road2
+at -2685 9819 5 -80 golden1_steps0
+walk -1548 6946 golden1_gardenwalk
+at -597 4471 5 -69 golden2_start
+walk 26 3088 golden2_garden
+run -600 1698 golden2_road
+walk -216 560 golden2_kerb
+walk -18 44 golden2_front
+door door.lal_dighi.secretariat_front open golden2_open
+walk 83 -217 golden2_enter
+walk 435 -326 golden2_hall
+walk 933 -145 golden2_hall2
+walk 435 -326 golden2_hall3
+walk 83 -217 golden2_hall4
+walk -18 44 golden2_leave
+door door.lal_dighi.secretariat_front close golden2_close
+walk -216 560 golden2_kerb2
+run -600 1698 golden2_road2
+at -2685 9819 5 -80 golden2_steps0
+walk -1548 6946 golden2_gardenwalk
+exec pw.Place.Mood 2 night_set
+wait 5 night_settle
+at -597 4471 5 -69 night1_start
+walk 26 3088 night1_garden
+run -600 1698 night1_road
+walk -216 560 night1_kerb
+walk -18 44 night1_front
+door door.lal_dighi.secretariat_front open night1_open
+walk 83 -217 night1_enter
+walk 435 -326 night1_hall
+walk 933 -145 night1_hall2
+walk 435 -326 night1_hall3
+walk 83 -217 night1_hall4
+walk -18 44 night1_leave
+door door.lal_dighi.secretariat_front close night1_close
+walk -216 560 night1_kerb2
+run -600 1698 night1_road2
+at -2685 9819 5 -80 night1_steps0
+walk -1548 6946 night1_gardenwalk
+at -597 4471 5 -69 night2_start
+walk 26 3088 night2_garden
+run -600 1698 night2_road
+walk -216 560 night2_kerb
+walk -18 44 night2_front
+door door.lal_dighi.secretariat_front open night2_open
+walk 83 -217 night2_enter
+walk 435 -326 night2_hall
+walk 933 -145 night2_hall2
+walk 435 -326 night2_hall3
+walk 83 -217 night2_hall4
+walk -18 44 night2_leave
+door door.lal_dighi.secretariat_front close night2_close
+walk -216 560 night2_kerb2
+run -600 1698 night2_road2
+at -2685 9819 5 -80 night2_steps0
+walk -1548 6946 night2_gardenwalk
+leave esc leave

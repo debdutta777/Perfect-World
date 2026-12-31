@@ -1,0 +1,19 @@
+view third third_view
+at 4308 2448 0 -159 stand
+wait 1 settle
+shot -159 -8 t_stand
+act -159 -8 W 1.4 t_walk
+act -159 -8 W+LeftShift 1.4 t_run
+act -159 -8 W+LeftShift+SpaceBar 1.6 t_jump
+act 21 -10 D 1.2 t_side
+act 21 -10 S 1.2 t_back
+act 21 -8 SpaceBar 1.0 t_jump_still
+at 1000 6000 5 21 lawn
+shot 21 -8 t_garden
+at 435 -326 16 -165 hall
+shot -165 -6 t_hall
+act -165 -6 W 1.0 t_hall_walk
+exec pw.Place.Mood 2 set_night
+at 4308 2448 0 -159 stand_n
+shot -159 -8 t_night
+leave esc leave

@@ -816,3 +816,33 @@ def build(w):
             house(w, i, ring, h, kind, rng, seen)
     print("AROUND", len(P), count, "seen sides", sum(seen.values()), "of", len(seen), flush=True)
     return P
+
+
+def ends(w):
+    """What closes the view at the ends of the streets: four plain rows of houses along the edge of the modelled ground. Invented, never nearer than 80 m."""
+    rng = random.Random(77)
+    x0, y0, x1, y1 = -401.0, -451.0, 401.0, 311.0
+    walls = ("mahakaran_cream_wash", "mahakaran_grey_wash", "mahakaran_ochre_wash", "renew_lime_concrete", "mahakaran_grey_wash", "mahakaran_cream_wash", WHITE)
+    for name, p, q in (("end_n", (x1, y1), (x0, y1)), ("end_s", (x0, y0), (x1, y0)), ("end_w", (x0, y1), (x0, y0)), ("end_e", (x1, y0), (x1, y1))):
+        w.section(name)
+        # front() looks to the right of its line: turned so that every row looks into the square
+        with w.front(q, p) as L:
+            x = 0.0
+            while x < L - 6:
+                wide = min(rng.uniform(9, 22), L - x)
+                h, wall = rng.choice((9.5, 12.8, 13.4, 16.5, 17.2, 20.5, 24)), rng.choice(walls)
+                floors = int((h - 1.2) / 3.7)
+                w.box((x, 0, -.4), (x + wide, 13, h), wall, 0, ("-z", "+y"))
+                w.box((x - .1, -.35, h - .15), (x + wide + .1, 0, h + .25), WHITE, 0, ("+y",))
+                w.box((x + wide * .3, 4, h), (x + wide * .3 + 3.4, 8, h + 2.8), wall, 0, ("-z", "+y"))
+                n = max(2, int(wide / 3.1))
+                for f in range(floors):
+                    z = .9 + f * 3.7
+                    if f == 1:
+                        w.box((x, -.9, z - .55), (x + wide, 0, z - .35), WHITE, 0, ("+y",))
+                    for i in range(n):
+                        c, hw = x + (i + .5) * wide / n, .55 if f else .95
+                        o = rng.choice((GREEN, BROWN, "landmark_room", "landmark_room")) if f else rng.choice((GREEN, BROWN, "renew_shutter_oxide"))
+                        w.poly([(c - hw, -.03, z), (c + hw, -.03, z), (c + hw, -.03, z + 2.0), (c - hw, -.03, z + 2.0)], o)
+                        w.box((c - hw - .15, -.4, z + 2.05), (c + hw + .15, 0, z + 2.15), WHITE, 0, ("+y",))
+                x += wide

@@ -1,0 +1,156 @@
+view first first_view
+exec pw.Place.Mood 0 set_0
+at 685 -113 16 21 bench
+wait 2 settle
+exec pw.Place.Fx.ClearCoat 1 ClearCoat_1
+shot 8 -14 02_clear_coat_ON
+exec pw.Place.Fx.ClearCoat 0 ClearCoat_0
+shot 8 -14 02_clear_coat_OFF
+exec pw.Place.Fx.ClearCoat 1 ClearCoat_back
+at -3553 3669 5 150 lawn
+wait 2 settle
+exec pw.Place.Fx.Scatter 1 Scatter_1
+shot 152 -14 11_scatter_ON
+exec pw.Place.Fx.Scatter 0 Scatter_0
+shot 152 -14 11_scatter_OFF
+exec pw.Place.Fx.Scatter 1 Scatter_back
+at -216 560 1 -20 foot
+wait 2 settle
+exec pw.Place.Fx.Pbr 1 Pbr_1
+shot -20 6 12_pbr_ON
+exec pw.Place.Fx.Pbr 0 Pbr_0
+shot -20 6 12_pbr_OFF
+exec pw.Place.Fx.Pbr 1 Pbr_back
+at -597 4471 5 -69 garden
+wait 2 settle
+exec pw.Place.Fx.MotionBlur 1 MotionBlur_1
+turnshot -69 6 120 14_motion_blur_ON
+exec pw.Place.Fx.MotionBlur 0 MotionBlur_0
+turnshot -69 6 120 14_motion_blur_OFF
+exec pw.Place.Fx.MotionBlur 1 MotionBlur_back
+at -597 4471 5 -69 garden
+wait 2 settle
+exec pw.Place.Fx.All 1 All_1
+shot -69 6 00_everything_day_ON
+exec pw.Place.Fx.All 0 All_0
+shot -69 6 00_everything_day_OFF
+exec pw.Place.Fx.All 1 All_back
+exec pw.Place.Mood 1 set_1
+exec pw.Place.Lens 1 lens
+at 3130 1130 1 12 wall
+wait 2 settle
+exec pw.Place.Fx.Displacement 1 Displacement_1
+shot 12 0 01_displacement_ON
+exec pw.Place.Fx.Displacement 0 Displacement_0
+shot 12 0 01_displacement_OFF
+exec pw.Place.Fx.Displacement 1 Displacement_back
+exec pw.Place.Lens 0 lens
+at 10400 9000 -13 130 setts
+wait 2 settle
+exec pw.Place.Fx.Displacement 1 Displacement_1
+shot 130 -32 01b_displacement_setts_ON
+exec pw.Place.Fx.Displacement 0 Displacement_0
+shot 130 -32 01b_displacement_setts_OFF
+exec pw.Place.Fx.Displacement 1 Displacement_back
+at -216 560 1 -20 foot
+wait 2 settle
+exec pw.Place.Fx.AmbientOcclusion 1 AmbientOcclusion_1
+shot -20 6 03_ambient_occlusion_ON
+exec pw.Place.Fx.AmbientOcclusion 0 AmbientOcclusion_0
+shot -20 6 03_ambient_occlusion_OFF
+exec pw.Place.Fx.AmbientOcclusion 1 AmbientOcclusion_back
+at -597 4471 5 -69 garden
+wait 2 settle
+exec pw.Place.Fx.HdriSky 1 HdriSky_1
+shot -69 6 04_hdri_sky_ON
+exec pw.Place.Fx.HdriSky 0 HdriSky_0
+shot -69 6 04_hdri_sky_OFF
+exec pw.Place.Fx.HdriSky 1 HdriSky_back
+at -6286 22101 5 -80 tank
+wait 2 settle
+exec pw.Place.Fx.PlanarReflection 1 PlanarReflection_1
+shot -82 1 06_planar_reflection_ON
+exec pw.Place.Fx.PlanarReflection 0 PlanarReflection_0
+shot -82 1 06_planar_reflection_OFF
+exec pw.Place.Fx.PlanarReflection 1 PlanarReflection_back
+at -8695 1907 1 -5 tree
+wait 2 settle
+exec pw.Place.Fx.Particles 1 Particles_1
+shot -5 10 07b_particles_leaves_ON
+exec pw.Place.Fx.Particles 0 Particles_0
+shot -5 10 07b_particles_leaves_OFF
+exec pw.Place.Fx.Particles 1 Particles_back
+at -600 1698 -14 -146 road
+wait 2 settle
+exec pw.Place.Fx.LightShafts 1 LightShafts_1
+shot -146 2 08_light_shafts_ON
+exec pw.Place.Fx.LightShafts 0 LightShafts_0
+shot -146 2 08_light_shafts_OFF
+exec pw.Place.Fx.LightShafts 1 LightShafts_back
+exec pw.Place.Lens 1 lens
+at -216 560 0 60 post
+wait 2 settle
+exec pw.Place.Fx.DepthOfField 1 DepthOfField_1
+shot 58 -6 09_depth_of_field_ON
+exec pw.Place.Fx.DepthOfField 0 DepthOfField_0
+shot 58 -6 09_depth_of_field_OFF
+exec pw.Place.Fx.DepthOfField 1 DepthOfField_back
+exec pw.Place.Lens 0 lens
+at -597 4471 5 -69 garden
+wait 2 settle
+exec pw.Place.Fx.Grading 1 Grading_1
+shot -69 6 10_grading_ON
+exec pw.Place.Fx.Grading 0 Grading_0
+shot -69 6 10_grading_OFF
+exec pw.Place.Fx.Grading 1 Grading_back
+at -600 1698 -14 -146 road
+wait 2 settle
+exec pw.Place.Fx.All 1 All_1
+shot -146 2 00_everything_golden_ON
+exec pw.Place.Fx.All 0 All_0
+shot -146 2 00_everything_golden_OFF
+exec pw.Place.Fx.All 1 All_back
+exec pw.Place.Mood 2 set_2
+at 1750 2850 -14 -120 taxi
+wait 2 settle
+exec pw.Place.Fx.ClearCoat 1 ClearCoat_1
+shot -125 -10 02b_clear_coat_taxi_ON
+exec pw.Place.Fx.ClearCoat 0 ClearCoat_0
+shot -125 -10 02b_clear_coat_taxi_OFF
+exec pw.Place.Fx.ClearCoat 1 ClearCoat_back
+at -600 1698 -14 -146 road
+wait 2 settle
+exec pw.Place.Fx.Roughness 1 Roughness_1
+shot -146 2 05_roughness_ON
+exec pw.Place.Fx.Roughness 0 Roughness_0
+shot -146 2 05_roughness_OFF
+exec pw.Place.Fx.Roughness 1 Roughness_back
+at -600 1698 -14 -100 lamp
+wait 2 settle
+exec pw.Place.Fx.Particles 1 Particles_1
+shot -100 14 07_particles_rain_ON
+exec pw.Place.Fx.Particles 0 Particles_0
+shot -100 14 07_particles_rain_OFF
+exec pw.Place.Fx.Particles 1 Particles_back
+at -600 1698 -14 20 roadeast
+wait 2 settle
+exec pw.Place.Fx.LightShafts 1 LightShafts_1
+shot 20 3 08b_light_shafts_lamps_ON
+exec pw.Place.Fx.LightShafts 0 LightShafts_0
+shot 20 3 08b_light_shafts_lamps_OFF
+exec pw.Place.Fx.LightShafts 1 LightShafts_back
+at -597 4471 5 -69 garden
+wait 2 settle
+exec pw.Place.Fx.Emissive 1 Emissive_1
+shot -69 6 13_emissive_ON
+exec pw.Place.Fx.Emissive 0 Emissive_0
+shot -69 6 13_emissive_OFF
+exec pw.Place.Fx.Emissive 1 Emissive_back
+at -600 1698 -14 -146 road
+wait 2 settle
+exec pw.Place.Fx.All 1 All_1
+shot -146 2 00_everything_night_ON
+exec pw.Place.Fx.All 0 All_0
+shot -146 2 00_everything_night_OFF
+exec pw.Place.Fx.All 1 All_back
+leave esc leave

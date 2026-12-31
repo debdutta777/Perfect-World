@@ -1,0 +1,86 @@
+view first first_view
+exec pw.Place.Mood 0 set_day
+wait 4 settle
+at -597 4471 5 -69 garden
+shot -69 6 day_garden
+at -600 1698 -14 -146 road
+shot -146 2 day_road
+at -600 1698 -14 20 roadeast
+shot 20 3 day_roadeast
+at -216 560 1 -20 foot
+shot -20 6 day_foot
+at -6286 22101 5 -80 tank
+shot -82 1 day_tank
+at -248 -471 16 21 hall
+shot 21 0 day_hall
+at 3130 1130 1 12 wall
+shot 12 0 day_wall
+at 10400 9000 -13 130 setts
+shot 130 -32 day_setts
+at 1750 2850 -14 -120 taxi
+shot -125 -10 day_taxi
+at -3553 3669 5 150 lawn
+shot 152 -14 day_lawn
+at -600 1698 -14 -100 lamp
+shot -100 14 day_lamp
+at 230 700 1 -40 pot
+shot -40 -12 day_pot
+at -8695 1907 1 -5 tree
+shot -5 10 day_tree
+exec pw.Place.Mood 1 set_golden
+wait 4 settle
+at -597 4471 5 -69 garden
+shot -69 6 golden_garden
+at -600 1698 -14 -146 road
+shot -146 2 golden_road
+at -600 1698 -14 20 roadeast
+shot 20 3 golden_roadeast
+at -216 560 1 -20 foot
+shot -20 6 golden_foot
+at -6286 22101 5 -80 tank
+shot -82 1 golden_tank
+at -248 -471 16 21 hall
+shot 21 0 golden_hall
+at 3130 1130 1 12 wall
+shot 12 0 golden_wall
+at 10400 9000 -13 130 setts
+shot 130 -32 golden_setts
+at 1750 2850 -14 -120 taxi
+shot -125 -10 golden_taxi
+at -3553 3669 5 150 lawn
+shot 152 -14 golden_lawn
+at -600 1698 -14 -100 lamp
+shot -100 14 golden_lamp
+at 230 700 1 -40 pot
+shot -40 -12 golden_pot
+at -8695 1907 1 -5 tree
+shot -5 10 golden_tree
+exec pw.Place.Mood 2 set_night
+wait 4 settle
+at -597 4471 5 -69 garden
+shot -69 6 night_garden
+at -600 1698 -14 -146 road
+shot -146 2 night_road
+at -600 1698 -14 20 roadeast
+shot 20 3 night_roadeast
+at -216 560 1 -20 foot
+shot -20 6 night_foot
+at -6286 22101 5 -80 tank
+shot -82 1 night_tank
+at -248 -471 16 21 hall
+shot 21 0 night_hall
+at 3130 1130 1 12 wall
+shot 12 0 night_wall
+at 10400 9000 -13 130 setts
+shot 130 -32 night_setts
+at 1750 2850 -14 -120 taxi
+shot -125 -10 night_taxi
+at -3553 3669 5 150 lawn
+shot 152 -14 night_lawn
+at -600 1698 -14 -100 lamp
+shot -100 14 night_lamp
+at 230 700 1 -40 pot
+shot -40 -12 night_pot
+at -8695 1907 1 -5 tree
+shot -5 10 night_tree
+leave esc leave

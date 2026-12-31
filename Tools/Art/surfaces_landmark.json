@@ -1,8 +1,8 @@
 {
  "about": "Surfaces only the landmark models need (Docs/Kolkata/RENEWED_CITY.md section 8). Everything else in those models uses renew_* rows. landmark_room_* are the cards behind windows; Unreal should switch landmark_room_lit, landmark_room_dim, landmark_clock_face and landmark_lamp_globe with the hour: strength here is the night value.",
  "surfaces": [
-  {"id": "landmark_brick_red", "relief": [0.8, 1.33], "set": "renew_brickpaint", "tile_m": 2.3, "tint": [108, 32, 29], "scalars": {"UseMeshUV": 1.0, "NormalStrength": 1.0, "Streaks": 0.06, "GroundSplash": 0.04, "MacroVariation": 0.06}},
-  {"id": "landmark_dressing", "set": "renew_stucco", "tile_m": 2.0, "tint": [228, 213, 177], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "landmark_brick_red", "relief": [0.85, 1.55], "set": "renew_brickpaint", "tile_m": 2.3, "tint": [108, 32, 29], "scalars": {"UseMeshUV": 1.0, "NormalStrength": 1.5, "Streaks": 0.17, "GroundSplash": 0.04, "MacroVariation": 0.06}},
+  {"id": "landmark_dressing", "set": "renew_stucco", "tile_m": 2.0, "tint": [228, 213, 177], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.30, "GroundSplash": 0.12, "MacroVariation": 0.05}},
   {"id": "landmark_white", "set": "renew_stucco", "tile_m": 2.0, "tint": [220, 212, 194], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.05}},
   {"id": "landmark_dome", "set": "renew_lime", "tile_m": 3.0, "tint": [212, 208, 196], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.1, "GroundSplash": 0.0, "MacroVariation": 0.06, "RoughnessBias": -0.18}},
   {"id": "landmark_stone_red", "set": "renew_stucco", "tile_m": 2.0, "tint": [158, 92, 72], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.06, "GroundSplash": 0.0, "MacroVariation": 0.09}},
@@ -22,9 +22,9 @@
   {"id": "mahakaran_hedge_dark", "kind": "plain", "tint": [22, 32, 16], "roughness": 0.95, "metallic": 0.0},
   {"id": "mahakaran_water", "kind": "plain", "tint": [38, 50, 40], "roughness": 0.04, "metallic": 0.0},
   {"id": "mahakaran_wall_red", "set": "renew_lime", "tile_m": 3.0, "tint": [158, 50, 38], "scalars": {"UseMeshUV": 0.0, "Streaks": 0.02, "GroundSplash": 0.0, "MacroVariation": 0.05}},
-  {"id": "mahakaran_tile_black", "set": "renew_oxide", "tile_m": 2.0, "tint": [34, 31, 30], "clear_coat": 0.45, "clear_coat_roughness": 0.16, "scalars": {"UseMeshUV": 1.0, "Streaks": 0, "GroundSplash": 0, "MacroVariation": 0.04}},
-  {"id": "mahakaran_tile_ochre", "set": "renew_oxide", "tile_m": 2.0, "tint": [186, 100, 50], "clear_coat": 0.45, "clear_coat_roughness": 0.16, "scalars": {"UseMeshUV": 1.0, "Streaks": 0, "GroundSplash": 0, "MacroVariation": 0.05}},
-  {"id": "mahakaran_tile_cream", "set": "renew_oxide", "tile_m": 2.0, "tint": [206, 186, 148], "clear_coat": 0.45, "clear_coat_roughness": 0.16, "scalars": {"UseMeshUV": 1.0, "Streaks": 0, "GroundSplash": 0, "MacroVariation": 0.05}},
+  {"id": "mahakaran_tile_black", "set": "renew_oxide", "tile_m": 2.0, "tint": [34, 31, 30], "clear_coat": 1.0, "clear_coat_roughness": 0.05, "scalars": {"RoughnessBias": 0.2, "UseMeshUV": 1.0, "Streaks": 0, "GroundSplash": 0, "MacroVariation": 0.04}},
+  {"id": "mahakaran_tile_ochre", "set": "renew_oxide", "tile_m": 2.0, "tint": [186, 100, 50], "clear_coat": 1.0, "clear_coat_roughness": 0.05, "scalars": {"RoughnessBias": 0.2, "UseMeshUV": 1.0, "Streaks": 0, "GroundSplash": 0, "MacroVariation": 0.05}},
+  {"id": "mahakaran_tile_cream", "set": "renew_oxide", "tile_m": 2.0, "tint": [206, 186, 148], "clear_coat": 1.0, "clear_coat_roughness": 0.05, "scalars": {"RoughnessBias": 0.2, "UseMeshUV": 1.0, "Streaks": 0, "GroundSplash": 0, "MacroVariation": 0.05}},
   {"id": "mahakaran_glow_warm", "kind": "emissive", "tint": [255, 176, 92], "strength": 60.0},
   {"id": "mahakaran_glow_teal", "kind": "emissive", "tint": [96, 232, 214], "strength": 40.0},
   {"id": "landmark_room", "kind": "plain", "tint": [44, 38, 33], "roughness": 0.9, "metallic": 0.0},

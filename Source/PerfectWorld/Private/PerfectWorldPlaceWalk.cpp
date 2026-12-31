@@ -134,12 +134,14 @@ void APWPlaceWalk::Finish(const bool bOk, const FString& Note)
             Sum += Ms;
         }
         Result.MeanMs = Sum / FrameMs.Num();
+        Result.PartMs = PartMs / FrameMs.Num();
         Result.P99Ms = FrameMs[FMath::Min(FrameMs.Num() - 1, FMath::FloorToInt32(FrameMs.Num() * 0.99))];
         Result.WorstMs = FrameMs.Last();
         FrameMs.Reset();
     }
     Results.Add(Result);
     Frames = 0;
+    PartMs = FVector::ZeroVector;
     RealSeconds = 0.0;
     UE_LOG(LogPWPlaceWalk, Display, TEXT("PLACEWALK %s %s %s: %s"), bOk ? TEXT("ok") : TEXT("FAIL"), *Order.Verb, *Order.Name, *Note);
     ++Index;
@@ -162,6 +164,7 @@ void APWPlaceWalk::Measure()
         return;
     }
     FrameMs.Add(static_cast<float>(Ms));
+    PartMs += FVector(FPlatformTime::ToMilliseconds(GGameThreadTime), FPlatformTime::ToMilliseconds(GRenderThreadTime), FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
     if (Ms > 33.4 && Slow.Num() < 400)
     {
         Slow.Add(FString::Printf(TEXT("%.2f s %s: %.1f ms, game %.1f, render %.1f, card %.1f"), Total, *Orders[Index].Name, Ms, FPlatformTime::ToMilliseconds(GGameThreadTime),
@@ -178,8 +181,8 @@ void APWPlaceWalk::WriteReport(const bool bCompleted) const
     {
         const FResult& R = Results[I];
         Failed += R.bOk ? 0 : 1;
-        Json += FString::Printf(TEXT("%s\n{\"name\":%s,\"verb\":%s,\"ok\":%s,\"seconds\":%.1f,\"fps\":%.0f,\"mean_ms\":%.2f,\"p99_ms\":%.1f,\"worst_ms\":%.1f,\"note\":%s}"), I ? TEXT(",") : TEXT(""), *Quoted(R.Name), *Quoted(R.Verb),
-                                R.bOk ? TEXT("true") : TEXT("false"), R.Seconds, R.Fps, R.MeanMs, R.P99Ms, R.WorstMs, *Quoted(R.Note));
+        Json += FString::Printf(TEXT("%s\n{\"name\":%s,\"verb\":%s,\"ok\":%s,\"seconds\":%.1f,\"fps\":%.0f,\"mean_ms\":%.2f,\"p99_ms\":%.1f,\"worst_ms\":%.1f,\"game_ms\":%.1f,\"render_ms\":%.1f,\"card_ms\":%.1f,\"note\":%s}"), I ? TEXT(",") : TEXT(""), *Quoted(R.Name), *Quoted(R.Verb),
+                                R.bOk ? TEXT("true") : TEXT("false"), R.Seconds, R.Fps, R.MeanMs, R.P99Ms, R.WorstMs, R.PartMs.X, R.PartMs.Y, R.PartMs.Z, *Quoted(R.Note));
     }
     const auto List = [](const TArray<FString>& Items)
     {
@@ -269,6 +272,7 @@ void APWPlaceWalk::RunOrder(const FOrder& Order, float)
     else if (Verb == TEXT("push")) { TickPush(Order); }
     else if (Verb == TEXT("shot")) { TickShot(Order, false); }
     else if (Verb == TEXT("turnshot")) { TickShot(Order, true); }
+    else if (Verb == TEXT("act") && Order.Args.Num() >= 5) { TickAct(Order); }
     else if (Verb == TEXT("wait"))
     {
         if (Elapsed > FCString::Atod(*Order.Args[0]))
@@ -533,6 +537,42 @@ void APWPlaceWalk::TickPush(const FOrder& Order)
     {
         const FVector Here = Pawn->GetActorLocation();
         Finish(true, FString::Printf(TEXT("ended (%.0f, %.0f) feet %.1f, %.2f m on"), Here.X, Here.Y, FloorZ(), FVector::Dist2D(Here, StartedAt) / 100.0));
+    }
+}
+
+void APWPlaceWalk::TickAct(const FOrder& Order)
+{
+    // act yaw pitch keys seconds name: the keys (joined by +) are held and the picture is taken in the middle of the movement. A jump starts 0.35 s before it.
+    const FString Path = OutDir / (Order.Name + TEXT(".png"));
+    const double At = FCString::Atod(*Order.Args[3]);
+    TArray<FString> Keys;
+    Order.Args[2].ParseIntoArray(Keys, TEXT("+"));
+    Player->SetControlRotation(FRotator(FCString::Atod(*Order.Args[1]), FCString::Atod(*Order.Args[0]), 0.0));
+    for (const FString& Name : Keys)
+    {
+        const FKey Key(*Name);
+        Hold(Key, Phase < 2 && (Key != EKeys::SpaceBar || (Elapsed > At - 0.35 && Elapsed < At - 0.2)));
+    }
+    if (Phase == 0 && Elapsed > At)
+    {
+        Phase = 1;
+        PhaseAt = Elapsed;
+        IFileManager::Get().Delete(*Path, false, true, true);
+        FScreenshotRequest::RequestScreenshot(Path, true, false);
+    }
+    else if (Phase == 1 && !FScreenshotRequest::IsScreenshotRequested())
+    {
+        Phase = 2;
+        PhaseAt = Elapsed;
+    }
+    else if (Phase == 2 && Elapsed - PhaseAt > 0.8)
+    {
+        ++Pictures;
+        Finish(IFileManager::Get().FileSize(*Path) > 1024, Path);
+    }
+    else if (Elapsed > At + 15.0)
+    {
+        Finish(false, TEXT("no picture"));
     }
 }
 

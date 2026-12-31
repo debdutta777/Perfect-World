@@ -396,6 +396,27 @@ class Builder:
             actor.set_folder_path("doors")
         return dict(doors=len(data["doors"]), locked=len(data["locked"]))
 
+    def life(self):
+        """People and traffic (PerfectWorldPlaceLife.cpp): the plan of ../landmarks/mahakaran_life.py, the bodies of bake_people.py; the first body is the player's."""
+        data = plan.read_json(os.path.join(ART, "landmarks", "mahakaran_life.json"))
+        words = lambda rows: " ".join(str(v) for r in rows for v in r)
+        text = [f"walk {w['name']} {words(w['at'])}" for w in data["walks"]]
+        text += [f"{'tram' if l['tram'] else 'lane'} {l['name']} {words(l['at'])}" for l in data["lanes"]]
+        text += [f"stand {words([s])}" for s in data["stand"]]
+
+        def need(path):
+            asset = EAL.load_asset(path)
+            if asset is None:
+                problem(f"{path} is not in the project")
+            return asset
+        people, kit = f"{plan.ROOT}/People", f"{plan.ROOT}/Kit"
+        actor = self.spawn(unreal.PWPlaceLife, "Life")
+        actor.set_editor_properties(dict(plan="\n".join(text), moves=need(f"{people}/DA_people_moves"), road_z=-15.0,
+                                         bodies=[need(f"{people}/SK_people_{n}") for n in ("student", "office", "kurta", "casual", "saree", "salwar", "schoolgirl")],
+                                         umbrella=need(f"{people}/SM_people_umbrella"), tram=need(f"{kit}/SM_transit_tram_static"),
+                                         cars=[need(f"{kit}/SM_{n}") for n in ("vehicle_taxi_static", "transit_minibus", "vehicle_van_delivery", "vehicle_city_bus_static")]))
+        return dict(walks=len(data["walks"]), lanes=len(data["lanes"]), stand=len(data["stand"]))
+
     def indoors(self):
         """An eye used to a room: the picture opens up when one steps in."""
         for name, a, b in (("Look_hall", (101.0, 1.0), (129.6, 13.4)), ("Look_reading", (94.0, 3.0), (101.0, 8.6))):
@@ -481,7 +502,7 @@ class Builder:
         """Wind and blades of grass only near the eye: far away they cost much and nobody sees them. Shadows of trees stand still."""
         if not name.startswith(("SM_mahakaran_tree_", "SM_mahakaran_green_")):
             return
-        shape.set_editor_property("world_position_offset_disable_distance", 7000 if "_tree_" in name else 2500)
+        shape.set_editor_property("world_position_offset_disable_distance", 4500 if "_tree_" in name else 1800)
         shape.set_editor_property("shadow_cache_invalidation_behavior", unreal.ShadowCacheInvalidationBehavior.STATIC)
         if name.endswith("green_lawn"):
             shape.set_cull_distances(3200, 4400)
@@ -540,6 +561,7 @@ class Builder:
         self.mood(skies, sky)
         facts["solids"] = self.solids()
         facts.update(self.doors())
+        facts["life"] = self.life()
         self.indoors()
         for name, (place, look, fov, *roll) in CAMERAS.items():
             d = [b - a for a, b in zip(place, look)]

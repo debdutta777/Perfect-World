@@ -1,0 +1,42 @@
+view first first_view
+at -18 44 13 -69 front_side_a
+shot -69 0 front_a_shut
+door door.lal_dighi.secretariat_front open front_open_a
+shot -69 0 front_a_open
+walk 83 -217 front_through
+shot 111 0 front_b_open
+door door.lal_dighi.secretariat_front close front_close_b
+shot 111 0 front_b_shut
+at 933 -145 16 21 enquiry_side_a
+shot 21 0 enquiry_a_shut
+door door.lal_dighi.secretariat_enquiry open enquiry_open_a
+shot 21 0 enquiry_a_open
+walk 1195 -45 enquiry_through
+shot -159 0 enquiry_b_open
+door door.lal_dighi.secretariat_enquiry close enquiry_close_b
+shot -159 0 enquiry_b_shut
+at -597 -733 16 -159 reading_side_a
+shot -159 0 reading_a_shut
+door door.lal_dighi.secretariat_reading open reading_open_a
+shot -159 0 reading_a_open
+walk -859 -834 reading_through
+shot 21 0 reading_b_open
+door door.lal_dighi.secretariat_reading close reading_close_b
+shot 21 0 reading_b_shut
+at 1913 -575 16 -70 court_side_a
+shot -70 0 court_a_shut
+door door.lal_dighi.secretariat_court open court_open_a
+shot -70 0 court_a_open
+walk 2007 -838 court_through
+shot 110 0 court_b_open
+door door.lal_dighi.secretariat_court close court_close_b
+shot 110 0 court_b_shut
+at 3892 -6033 0 -70 rear_side_a
+shot -70 0 rear_a_shut
+door door.lal_dighi.secretariat_rear open rear_open_a
+shot -70 0 rear_a_open
+walk 4036 -6422 rear_through
+shot 110 0 rear_b_open
+door door.lal_dighi.secretariat_rear close rear_close_b
+shot 110 0 rear_b_shut
+leave esc leave

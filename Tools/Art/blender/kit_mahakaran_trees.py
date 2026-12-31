@@ -342,6 +342,9 @@ TREES = {
     # the dense dark ones along the front, foliage nearly to the ground
     "tree_front_a": lambda p: tree(p, 23, 3.9, 2.4, 9.6, 1.7, .19, 58, 1.15, .72, .092, .46, 5, .36, 42, "mahakaran_leaf_dark", "renew_bark_neem", .22, uneven=.36, deep=.95, step=.40),
     "tree_front_b": lambda p: tree(p, 37, 3.2, 2.2, 7.6, 1.5, .15, 40, 1.05, .70, .085, .48, 5, .34, 42, "mahakaran_leaf_dark", "renew_bark_neem", .22, uneven=.42, deep=.95, step=.38, bloom=("mahakaran_petal_yellow", .10, .05, .7, .35)),
+    # the tall wall of leaves before the east corner; the second one carries bougainvillea that has climbed into it
+    "tree_front_c": lambda p: tree(p, 51, 4.5, 2.6, 13.4, 2.0, .23, 84, 1.25, .72, .092, .46, 5, .38, 42, "mahakaran_leaf_dark", "renew_bark_neem", .22, uneven=.40, deep=.95, step=.44),
+    "tree_front_d": lambda p: tree(p, 67, 3.9, 1.9, 10.8, 1.7, .19, 70, 1.15, .74, .080, .46, 5, .36, 42, "mahakaran_leaf_herb", "renew_bark_neem", .24, uneven=.42, deep=.95, step=.42, bloom=("mahakaran_petal_magenta", .17, .055, .75, .12)),
     "tree_neem": lambda p: tree(p, 97, 4.6, 4.0, 12.2, 2.7, .23, 54, 1.35, .60, .080, .30, 7, .40, 36, "mahakaran_leaf_neem", "renew_bark_neem", .32, uneven=.40, deep=.85, step=.45),
     "tree_radha": lambda p: tree(p, 88, 5.0, 4.4, 10.4, 2.5, .24, 50, 1.40, .52, .070, .42, 7, .40, 36, "mahakaran_leaf_fern", "renew_bark_rain", .14, uneven=.38, deep=.7, step=.45, bloom=("mahakaran_petal_yellow", .20, .055, .75, .35)),
     "tree_krishna": lambda p: tree(p, 73, 5.6, 4.4, 8.6, 2.1, .27, 48, 1.45, .36, .066, .36, 8, .44, 34, "mahakaran_leaf_fern", "renew_bark_rain", .12, uneven=.36, deep=.5, step=.46, bloom=("mahakaran_petal_red", .46, .062, .80, .1)),

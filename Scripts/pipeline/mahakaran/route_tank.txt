@@ -1,0 +1,14 @@
+at -1548 6946 5 111 garden_walk
+run -2685 9819 to_the_steps
+shot 99 -8 18_tank_steps
+walk -2811 10271 down_the_steps
+walk -2933 10705 into_the_water
+walk -1007 11244 wade_east
+walk -851 10686 out_on_a_side_bank
+walk -1007 11244 in_again
+walk -2644 10786 wade_back
+walk -2401 9919 out_by_the_stage
+shot -76 6 19_from_the_tank
+at -6001 21039 -125 105 south_water
+walk -6286 22101 out_by_the_south_stage
+leave esc leave_the_game
