@@ -272,6 +272,7 @@ void APWPlaceWalk::RunOrder(const FOrder& Order, float)
     else if (Verb == TEXT("push")) { TickPush(Order); }
     else if (Verb == TEXT("shot")) { TickShot(Order, false); }
     else if (Verb == TEXT("turnshot")) { TickShot(Order, true); }
+    else if (Verb == TEXT("act") && Order.Args.Num() >= 5) { TickAct(Order); }
     else if (Verb == TEXT("wait"))
     {
         if (Elapsed > FCString::Atod(*Order.Args[0]))
@@ -536,6 +537,42 @@ void APWPlaceWalk::TickPush(const FOrder& Order)
     {
         const FVector Here = Pawn->GetActorLocation();
         Finish(true, FString::Printf(TEXT("ended (%.0f, %.0f) feet %.1f, %.2f m on"), Here.X, Here.Y, FloorZ(), FVector::Dist2D(Here, StartedAt) / 100.0));
+    }
+}
+
+void APWPlaceWalk::TickAct(const FOrder& Order)
+{
+    // act yaw pitch keys seconds name: the keys (joined by +) are held and the picture is taken in the middle of the movement. A jump starts 0.35 s before it.
+    const FString Path = OutDir / (Order.Name + TEXT(".png"));
+    const double At = FCString::Atod(*Order.Args[3]);
+    TArray<FString> Keys;
+    Order.Args[2].ParseIntoArray(Keys, TEXT("+"));
+    Player->SetControlRotation(FRotator(FCString::Atod(*Order.Args[1]), FCString::Atod(*Order.Args[0]), 0.0));
+    for (const FString& Name : Keys)
+    {
+        const FKey Key(*Name);
+        Hold(Key, Phase < 2 && (Key != EKeys::SpaceBar || (Elapsed > At - 0.35 && Elapsed < At - 0.2)));
+    }
+    if (Phase == 0 && Elapsed > At)
+    {
+        Phase = 1;
+        PhaseAt = Elapsed;
+        IFileManager::Get().Delete(*Path, false, true, true);
+        FScreenshotRequest::RequestScreenshot(Path, true, false);
+    }
+    else if (Phase == 1 && !FScreenshotRequest::IsScreenshotRequested())
+    {
+        Phase = 2;
+        PhaseAt = Elapsed;
+    }
+    else if (Phase == 2 && Elapsed - PhaseAt > 0.8)
+    {
+        ++Pictures;
+        Finish(IFileManager::Get().FileSize(*Path) > 1024, Path);
+    }
+    else if (Elapsed > At + 15.0)
+    {
+        Finish(false, TEXT("no picture"));
     }
 }
 

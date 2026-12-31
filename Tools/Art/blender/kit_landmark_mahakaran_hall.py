@@ -60,6 +60,11 @@ def _handle(b, x, z=1.05):
         b.tube([(x, s * .03, z - .11), (x, s * .075, z - .09), (x, s * .075, z + .09), (x, s * .03, z + .11)], .011, BRASS, 8)
 
 
+def astragal(b, wd, h, half, mat=LEAF_TEAK, z0=.012):
+    """The strip that covers the gap where two leaves meet: on this face of this leaf; the other leaf is the same turned round, so its strip is on the other face."""
+    b.box((wd - .026, -half - .013, z0), (wd + .024, -half + .003, h - .008), mat, .005)
+
+
 def leaf_louvre(wd, h):
     """A teak leaf, louvred above a panel, alike on both faces. Hinge at the origin, leaf along +X, foot at z = 0."""
     def near(b):
@@ -78,6 +83,7 @@ def leaf_louvre(wd, h):
                 with b.at(m=Matrix.Translation((0, s * .014, z)) @ Matrix.Rotation(math.radians(s * 40), 4, "X")):
                     b.box((x0 + .09, -.018, -.005), (x1 - .09, .018, .005), LEAF_TEAK, 0, ("-x", "+x"))
         _handle(b, x1 - .05)
+        astragal(b, wd, h, t)
         for z in (.28, h * .5, h - .30):
             b.lathe([(.001, z - .05), (.010, z - .05), (.010, z + .05), (.001, z + .05)], BRASS, 8)
     return make(f"hall_leaf_{int(wd * 1000)}_{int(h * 1000)}", near)
@@ -94,8 +100,9 @@ def leaf_panel(wd, h):
                 a = x0 + .10 + i * m
                 b.box((a, -.040, z0), (a + m - .10, .040, z1), LEAF_TEAK, .020)
         for s in (-1, 1):
-            b.box((x0 + .01, s * .024 - .006, .02), (x1 - .01, s * .024 + .006, .13), BRASS, .004)
+            b.box((x0 + .01, s * .024 - .006, .02), (x1 - .03, s * .024 + .006, .13), BRASS, .004)
         _handle(b, x1 - .05)
+        astragal(b, wd, h, .022)
     return make(f"hall_panel_{int(wd * 1000)}_{int(h * 1000)}", near)
 
 
@@ -115,6 +122,7 @@ def leaf_iron(wd, h):
             b.tube([(c + .15 * math.cos(a), 0, 1.15 + .15 * math.sin(a)) for a in (2 * PI * k / 20 for k in range(20))], .010, IRON, 6, True)
         b.box((.056, -.010, .09), (wd - .056, .010, .55), IRON, .003)
         _handle(b, wd - .09, 1.12)
+        astragal(b, wd, h, .025, IRON, .03)
     return make(f"hall_gate_{int(wd * 1000)}", near)
 
 
@@ -322,7 +330,7 @@ def shelves(L=2.6, h=2.5, books=True):
             x = lerp(-L / 2 + .02, L / 2 - .02, i / k)
             b.box((x - .02, -d + .01, .1), (x + .02, -.01, h - .05), TEAK, .004)
         rows = int((h - .3) / .36)
-        colours = ("shop_book_brown", "shop_book_red", "shop_book_green", "shop_book_blue", "home_cover_maroon", "home_cover_tan", "home_cover_olive", "home_paper")
+        colours = ("mahakaran_book_brown", "mahakaran_book_brown", "mahakaran_book_red", "mahakaran_book_green", "mahakaran_book_blue", "mahakaran_book_black", "mahakaran_book_tan", "mahakaran_book_buff")
         for j in range(rows + 1):
             z = .12 + j * (h - .24) / rows
             if j:
@@ -332,11 +340,90 @@ def shelves(L=2.6, h=2.5, books=True):
             for i in range(k):
                 x, end = lerp(-L / 2 + .02, L / 2 - .02, i / k) + .03, lerp(-L / 2 + .02, L / 2 - .02, (i + 1) / k) - .03
                 stop = end - b.rng.choice((0, 0, .12, .25))
+                run, set_ = 0, None
                 while x < stop - .05:
                     t, tall = b.rng.uniform(.022, .055), b.rng.uniform(.20, .29)
-                    b.box((x, -d + .07, z), (min(x + t, stop), -.06, z + tall), b.rng.choice(colours), .003, ("-z", "+y"))
+                    if b.rng.random() < .22 and run:                 # sets of one binding
+                        run = 0
+                    if not run:
+                        run, set_ = b.rng.randint(2, 7), (b.rng.choice(colours), b.rng.uniform(.20, .29), b.rng.uniform(.026, .052))
+                    run -= 1
+                    c, tall, t = set_
+                    tall, back = tall + b.rng.uniform(-.004, .004), b.rng.uniform(.05, .10)
+                    b.box((x, -d + back, z), (min(x + t, stop), -.06, z + tall), c, .004, ("-z", "+y"))
+                    if t > .034 and x + t < stop:                    # raised bands and a paper label
+                        for u in (.18, .80):
+                            b.box((x - .0005, -d + back - .0025, z + tall * u), (x + t + .0005, -d + back + .004, z + tall * u + .006), "mahakaran_book_gilt", 0, ("+y",))
+                        if b.rng.random() < .6:
+                            b.box((x + .006, -d + back - .0015, z + tall * .58), (x + t - .006, -d + back + .004, z + tall * .70), "mahakaran_book_buff", 0, ("+y",))
                     x += t + .002
     return make(f"hall_shelves_{int(L * 100)}_{int(h * 100)}_{int(books)}", near)
+
+
+def print_frame(kind, wd=1.1, h=.8):
+    """A framed old print behind glass: 0 a map of a river town, 1 a street front, 2 a row of portraits without faces, 3 typed notices. Back at y = 0."""
+    def near(b):
+        b.box((-wd / 2, -.035, 0), (wd / 2, 0, h), TEAK, .010)
+        b.box((-wd / 2 + .05, -.040, .05), (wd / 2 - .05, -.030, h - .05), "mahakaran_print_paper", 0, ("+y",))
+        a, c, y, ink = wd / 2 - .13, h - .13, -.0415, "mahakaran_print_ink"
+
+        def line(p, q, t=.004):
+            d = Vector((q[0] - p[0], 0, q[1] - p[1]))
+            n = Vector((-d.z, 0, d.x)).normalized() * t / 2
+            b.poly([(p[0] - n.x, y, p[1] - n.z), (q[0] - n.x, y, q[1] - n.z), (q[0] + n.x, y, q[1] + n.z), (p[0] + n.x, y, p[1] + n.z)], ink)
+        for p, q in (((-a, .13), (a, .13)), ((a, .13), (a, c)), ((a, c), (-a, c)), ((-a, c), (-a, .13))):
+            line(p, q)
+        if kind == 0:
+            river = [(-a + .10 + .10 * math.sin(k * .7), lerp(.13, c, k / 12)) for k in range(13)]
+            for s in (0, .07):
+                for p, q in zip(river, river[1:]):
+                    line((p[0] + s, p[1]), (q[0] + s, q[1]), .006)
+            for i in range(1, 9):
+                x = lerp(-a + .26, a, i / 9)
+                line((x, .13), (x + .05, c), .003)
+            for i in range(1, 7):
+                z = lerp(.13, c, i / 7)
+                line((-a + .27, z), (a, z + .02), .003)
+        elif kind == 1:
+            n = 9
+            for i in range(n + 1):
+                x = lerp(-a + .05, a - .05, i / n)
+                line((x, .22), (x, c - .16), .006 if i in (0, n) else .003)
+                if i < n:
+                    m = lerp(-a + .05, a - .05, (i + .5) / n)
+                    for z in (.27, .42):
+                        b.poly([(m - .018, y, z), (m + .018, y, z), (m + .018, y, z + .07), (m - .018, y, z + .07)], ink)
+            for z in (.22, .38, c - .16, c - .13):
+                line((-a + .02, z), (a - .02, z), .004)
+            line((-.15, c - .13), (0, c - .05))
+            line((0, c - .05), (.15, c - .13))
+        elif kind == 2:
+            for x in (-a * .66, 0, a * .66):
+                b.poly([(x + .10 * math.cos(2 * PI * k / 20), y, h / 2 + .14 * math.sin(2 * PI * k / 20)) for k in range(20)], "mahakaran_print_wash")
+                b.poly([(x + .042 * math.cos(2 * PI * k / 16), y - .001, h / 2 + .045 + .055 * math.sin(2 * PI * k / 16)) for k in range(16)], ink)
+                b.poly([(x + .08 * math.cos(PI * k / 12), y - .001, h / 2 - .11 + .09 * math.sin(PI * k / 12)) for k in range(13)], ink)
+        else:
+            for i, x in enumerate((-a * .55, a * .45)):
+                b.poly([(x - .17, y, .16), (x + .17, y, .16), (x + .17, y, c - .02), (x - .17, y, c - .02)], "mahakaran_book_buff")
+                for k in range(11):
+                    z = c - .07 - k * (c - .28) / 11
+                    line((x - .14, z - .001), (x + (.13 if k % 4 != 3 else .02), z - .001), .008 if k == 0 else .003)
+    return make(f"hall_print_{kind}", near)
+
+
+def dado(w, p, q, gaps=(), high=1.02):
+    """Teak panelling to the height of a chair's back along one wall; gaps are left for doors and windows."""
+    with w.front(p, q) as L:
+        x = .02
+        for a, c in list(gaps) + [(L - .02, L)]:
+            if a - x > .3:
+                w.box((x, -.030, FLOOR + .19), (a, .01, FLOOR + high), TEAK, .006, ("+y",))
+                w.box((x, -.055, FLOOR + high), (a, .01, FLOOR + high + .05), TEAK, .010, ("+y",))
+                n = max(1, round((a - x) / .62))
+                for i in range(n):
+                    u, v = lerp(x, a, i / n) + .06, lerp(x, a, (i + 1) / n) - .06
+                    w.box((u, -.046, FLOOR + .30), (v, -.02, FLOOR + high - .11), TEAK, .018, ("+y",))
+            x = c
 
 
 def board(b):
@@ -511,6 +598,8 @@ def build_hall(w, mids, court):
             with w.at(p1 - o["x"], r0 - .10, 0, 180):
                 w.put(shut(1.4, 1.66, .7), 0, 0, 1.0)
         inner(w, (p0, r1), (p1, r1), [], [])
+        for x, y in ((p0, r0), (p0, r1), (p1, r0), (p1, r1)):        # the corners are closed by a post: two walls that only touch let the sun through
+            w.box((x - .07, y - .07, FLOOR), (x + .07, y + .07, TOP), CREAM, .02)
         for q, m in (((p0, r0, p1, r1), BLACK), ((p0 + .4, r0 + .4, p1 - .4, r1 - .4), OXIDE)):
             w.poly([(q[0], q[1], FLOOR + (.001 if m == OXIDE else 0)), (q[2], q[1], FLOOR + (.001 if m == OXIDE else 0)), (q[2], q[3], FLOOR + (.001 if m == OXIDE else 0)), (q[0], q[3], FLOOR + (.001 if m == OXIDE else 0))], m, (0, 1))
         ceiling(w, p0, r0, p1, r1, True)
@@ -570,6 +659,19 @@ def furnish(w, windows):
     for x in (95.9, 98.9):
         w.put(ceiling_fan(), x, 5.8, TOP - .02)
         lights("point", x, 5.8, TOP - 1.2, 4200, 3000, reach=9)
+    for x0, y0, x1, y1, door_at in ((*READING, "east"), (*ENQUIRY, "west")):
+        room = lambda t: lerp(x0, x1, t)
+        for a, c, gaps in (((x1, y1), (x1, y0), [(y1 - DOOR_Y - 1.02, y1 - DOOR_Y + 1.02)] if door_at == "east" else []), ((x0, y0), (x0, y1), [(DOOR_Y - y0 - 1.02, DOOR_Y - y0 + 1.02)] if door_at == "west" else []),
+                           ((x1, y0), (x0, y0), [((x1 - x0) * t - .88, (x1 - x0) * t + .88) for t in (.28, .72)]), ((x0, y1), (x1, y1), [])):
+            dado(w, a, c, gaps)
+        for i, t in enumerate((.20, .50, .80)):
+            w.put(print_frame((0, 1, 2)[i]), room(t), y1 - .005, 3.02)
+        far = x0 if door_at == "east" else x1
+        for i, y in enumerate((4.35, 5.9, 7.45)):
+            w.put(print_frame((3, 0, 1)[i]), far + (.005 if door_at == "east" else -.005), y, 3.02, 90 if door_at == "east" else -90)
+        near = x1 if door_at == "east" else x0
+        for y in (6.75, 7.9):
+            w.put(print_frame(3 if y < 7 else 2), near - (.005 if door_at == "east" else -.005), y, 1.75, -90 if door_at == "east" else 90)
     # enquiry room: a counter across it, files behind, a bench for those who wait
     with w.at(124.35, 6.3):
         put_solid(w, make("hall_counter", counter), .55, 0, 0, BOX(2.15, .34), 1.06, "counter")
@@ -598,7 +700,14 @@ def counter(b):
 
 
 def entrance(w, ident, x, y, z, wd, h):
-    """One of the two great doors: the fixed frame, and leaves that work."""
+    """One of the two great doors: the fixed frame, and leaves that work. Boards behind the posts and round the arch close the wall beside the frame."""
+    if "court" in ident:
+        for s in (-1, 1):
+            x0, x1 = sorted((s * (wd / 2 - .03), s * (wd / 2 + .13)))
+            w.box((x + x0, y - .055, z), (x + x1, y + .055, z + h + .06), TEAK, .008)
+        w.box((x - wd / 2 - .13, y - .055, z + h - .02), (x + wd / 2 + .13, y + .055, z + h + .10), TEAK, .008)
+        o = op(x, wd, z + h, .02, .95 * wd / 2.55)
+        w.prism(lib.rim(o, .15, foot=.0)[::-1], y - .05, y + .05, TEAK, [lib.rim(o, -.05, foot=.0)[::-1]], back=True)
     w.put(make(f"hall_frame_{int(wd * 100)}x{int(h * 100)}", lambda b: frame(b, wd, h)), x, y, z)
     door(w, ident, x, y, z, wd - .16, h - .15, leaf_panel(round(wd / 2 - .08, 3), round(h - .15, 3)))
 

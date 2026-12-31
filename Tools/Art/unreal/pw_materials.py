@@ -385,10 +385,10 @@ def build_master(name, maps, noise):
         blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT if clear else unreal.BlendMode.BLEND_MASKED if masked else unreal.BlendMode.BLEND_OPAQUE, two_sided=masked or foliage, opacity_mask_clip_value=0.4 if masked else 0.3333))
     if clear:  # lit like a solid surface, so that sun, lamps and Lumen show in it
         m.set_editor_properties(dict(translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING, screen_space_reflections=True))
-    if name.endswith("Disp"):                                    # 4 cm from the lowest point of the map to the face; gone where that is under 3 pixels, about 13 m away
+    if name.endswith("Disp"):                                    # 4 cm from the lowest point of the map to the face; gone where that is under 1.5 pixels, about 25 m away
         size, fade = unreal.DisplacementScaling(), unreal.DisplacementFadeRange()
         size.set_editor_properties(dict(magnitude=RELIEF_CM, center=1.0))
-        fade.set_editor_properties(dict(start_size_pixels=8.0, end_size_pixels=3.0))
+        fade.set_editor_properties(dict(start_size_pixels=4.0, end_size_pixels=1.5))
         m.set_editor_properties(dict(enable_tessellation=True, displacement_scaling=size, enable_displacement_fade=True, displacement_fade_range=fade))
     graph(Graph(m))
     errors = list(MEL.recompile_material(m) or [])

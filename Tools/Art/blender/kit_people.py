@@ -53,7 +53,7 @@ class Soup:
         new = {j: k for k, j in enumerate(used)}
         return Soup(self.v[used], [tuple(new[j] for j in self.f[i]) for i in ids], [self.m[i] for i in ids], [self.uv[i] for i in ids], [self.w[j] for j in used])
 
-    def object(self, name, surfaces=None):
+    def object(self, name, surfaces=None, parts=None, join=None):
         me = bpy.data.meshes.new(name)
         me.from_pydata([tuple(p) for p in self.v], [], self.f)
         names = surfaces or sorted(set(self.m))
@@ -61,11 +61,14 @@ class Soup:
             me.materials.append(bpy.data.materials.get(n) or bpy.data.materials.new(n))
         at = {n: i for i, n in enumerate(names)}
         layer = me.uv_layers.new(name="UVMap")
+        ids = me.uv_layers.new(name="Part") if parts else None
         k = 0
         for p, m, uv in zip(me.polygons, self.m, self.uv):
-            p.material_index, p.use_smooth = at[m], True
+            p.material_index, p.use_smooth = at[(join or {}).get(m, m)], True
             for c in uv:
                 layer.data[k].uv = c
+                if parts:
+                    ids.data[k].uv = ((parts.get(m, 0) + .5) / 16, .5)
                 k += 1
         ob = bpy.data.objects.new(name, me)
         bpy.context.scene.collection.objects.link(ob)
@@ -179,7 +182,41 @@ def bind_rim(body, head):
         if fade > 0:
             ws = [1 / (d + .002) ** 2 for _, _, d in near]
             H.v[i] = p + fade * sum(w * move[k] for w, (_, k, _) in zip(ws, near)) / sum(ws)
+    # stitch: every point of the bust's rim takes the place of the nearest point of the opening, and the other way round for those left over
+    kb = KDTree(len(top))
+    for k, i in enumerate(top):
+        kb.insert(B.v[i], k)
+    kb.balance()
+    used = set()
+    for i in low:
+        _, k, d = kb.find(H.v[i])
+        if d < .02:
+            H.v[i] = B.v[top[k]]
+            used.add(k)
+    kd = KDTree(len(low))
+    for k, i in enumerate(low):
+        kd.insert(H.v[i], k)
+    kd.balance()
+    for k, i in enumerate(top):
+        if k not in used:
+            q, _, d = kd.find(B.v[i])
+            if d < .02:
+                B.v[i] = np.array(q)
+    print("BUST rim", len(low), "opening", len(top), "met", len(used), flush=True)
     return B, H
+
+
+def weld(s, eps=4):
+    """One vertex for every place."""
+    key, new, first = {}, [], []
+    for i, p in enumerate(np.round(s.v, eps)):
+        k = tuple(p)
+        if k not in key:
+            key[k] = len(first)
+            first.append(i)
+        new.append(key[k])
+    keep = [i for i, f in enumerate(s.f) if len({new[j] for j in f}) == len(f)]
+    return Soup(s.v[first], [tuple(new[j] for j in s.f[i]) for i in keep], [s.m[i] for i in keep], [s.uv[i] for i in keep], [s.w[i] for i in first])
 
 
 # ------------------------------------------------------------ proportions
@@ -484,7 +521,7 @@ def boxy(lo, hi, surface, w, round_=.02):
 
 
 # ------------------------------------------------------------ hair
-def scalp_test(head, regions):
+def scalp_test(head, regions, eyes):
     """Which vertices of the head grow hair: the pale crown of Epic's own region map."""
     h, w, _ = regions.shape
     grow = np.zeros(len(head.v), bool)
@@ -497,7 +534,11 @@ def scalp_test(head, regions):
             pale = c.min() > .54 and c.max() - c.min() < .09 and c[2] >= c[0]
             grow[i] |= pale
             face[i] |= not pale
-    return grow & ~face
+    x, y, z = head.v[:, 0], head.v[:, 1] - eyes[1], head.v[:, 2] - eyes[2]
+    behind = y > .098
+    ear = (np.abs(x) > .055) & (z < .016) & (y > .045) & (y < .128)
+    temple = (y > .030) & (z > .040 - .35 * np.clip(y - .030, 0, .06)) & (np.abs(x) > .05)
+    return ((grow & ~face) & ((y > .050) | (z > .035)) | behind | temple) & ~ear
 
 
 def locks(roots, way, tree, surface, w, rng, long, wide, lift, parts=4, up=.0):
@@ -702,11 +743,11 @@ def paint_skin(head, eyes, regions, path, tone, man, seed, size=2048):
         return (xx[i] + .5) * size / n, (yy[i] + .5) * size / n
     r = random.Random(seed)
     for side in (-1, 1):
-        for i in range(420 if man else 300):
+        for i in range(620 if man else 340):
             t = r.random()
             bx = .0125 + .040 * t
             bz = .0205 + .0065 * math.sin(min(1, t * 1.5) * 1.5) - .010 * max(0, t - .62) / .38
-            thick = (.0044 if man else .0030) * (1 - .7 * t)
+            thick = (.0052 if man else .0030) * (1 - .7 * t)
             bz += r.uniform(-thick, thick)
             l = r.uniform(.004, .007)
             a = pixel(side * bx, eyes[2] + bz)
@@ -715,9 +756,25 @@ def paint_skin(head, eyes, regions, path, tone, man, seed, size=2048):
                 draw.line([a, b], fill=(22, 15, 12, r.randint(90, 190)), width=2)
         # the dark root of the lashes round the opening of the eye
         lids = lash_line(head, eyes, side)
-        for a, b in zip(lids, lids[1:]):
+        for a, b in ((a, b) for a, b in zip(lids, lids[1:]) if abs(a[0] - b[0]) + abs(a[1] - b[1]) < .020):
             draw.line([(a[0] * size, (1 - a[1]) * size), (b[0] * size, (1 - b[1]) * size)], fill=(18, 12, 10, 225 if not man else 170), width=7 if not man else 5)
     big.save(path)
+
+
+def paint_eye(path, size=512):
+    """White with a little red in the corners, a dark brown iris with a darker rim."""
+    from PIL import Image
+    y, x = np.mgrid[0:size, 0:size] / size - .5
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    rng = np.random.default_rng(4)
+    rays = np.interp((a + math.pi) / (2 * math.pi) * 180, np.arange(181), rng.uniform(.6, 1.35, 181))
+    col = np.array([.80, .755, .72]) * (1 - .35 * smooth(.20, .5, r))[..., None] * np.array([1, .97, .95])
+    iris = np.array([.215, .105, .050])[None, None] * (rays * (1.25 - .7 * smooth(.085, .155, r)))[..., None]
+    k = (1 - smooth(.150, .164, r))[..., None]
+    col = col * (1 - k) + iris * k
+    k = (1 - smooth(.062, .070, r))[..., None]
+    col = col * (1 - k) + .006 * k
+    Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8)).save(path)
 
 
 def lash_line(head, eyes, side):
@@ -743,10 +800,14 @@ def lash_line(head, eyes, side):
         if .010 < r < .0165 and (a not in rows or r < rows[a][0]):
             rows[a] = (r, uvs[i])
     pts = [rows[a][1] for a in sorted(rows)]
-    return [p for p, q in zip(pts, pts[1:]) if abs(p[0] - q[0]) + abs(p[1] - q[1]) < .05]
+    return [p for p, q in zip(pts, pts[1:]) if abs(p[0] - q[0]) + abs(p[1] - q[1]) < .012]
 
 
 # ------------------------------------------------------------ the wardrobe
+def waist_of(person):
+    return .93
+
+
 class Person:
     def __init__(self, name, base, build, face, seed):
         self.name, self.seed, self.rng, self.k = name, seed, random.Random(seed), build
@@ -769,6 +830,7 @@ class Person:
         self.all = Soup()                                            # the closed skin, for the cloth to lie on
         self.all.add(self.body)
         self.all.add(self.head.part(lambda i: self.head.m[i] == "head"))
+        self.all = weld(self.all)
         self.tree = BVHTree.FromPolygons([tuple(p) for p in self.all.v], self.all.f)
         self.skin = Soup()
         self.cloth = Soup()
@@ -780,6 +842,47 @@ class Person:
 
     def z(self, x):
         return x * self.t
+
+    def over(self):
+        """The body with what it already wears."""
+        return BVHTree.FromPolygons([tuple(p) for p in self.all.v] + [tuple(p) for p in self.cloth.v], self.all.f + [tuple(i + len(self.all.v) for i in f) for f in self.cloth.f])
+
+    def trim(self, piece, above):
+        """Cloth that another piece hides is not kept: it would only shine through."""
+        s = self.cloth
+        n, m = piece
+        gone = [n <= i < m and min(s.v[j][2] for j in f) > self.z(above) for i, f in enumerate(s.f)]
+        self.cloth = s.part(lambda i: not gone[i])
+
+    def seat(self, piece, below, gap=.013):
+        """The lower edge of what was put on last lies over the trousers and moves with them, or they come through it at every step."""
+        s = self.cloth
+        n, m = piece
+        faces = s.f[n:m]
+        used = sorted({j for f in faces for j in f})
+        at = {j: k for k, j in enumerate(used)}
+        under = BVHTree.FromPolygons([tuple(s.v[j]) for j in used], [tuple(at[j] for j in f) for f in faces])
+        rim = {}
+        for face in s.f[m:]:
+            for i, j in zip(face, list(face[1:]) + [face[0]]):
+                rim[(min(i, j), max(i, j))] = rim.get((min(i, j), max(i, j)), 0) + 1
+        hem = sorted({i for e, c in rim.items() if c == 1 for i in e if s.v[i][2] < self.z(below) and self.arm_share(s.v[i][None])[0] < 0})
+        s.v[hem, 2] = s.v[hem, 2].mean() - .004                     # a sewn edge is level
+        for i in sorted({j for face in s.f[m:] for j in face}):
+            p = s.v[i]
+            if p[2] > self.z(below) or self.arm_share(p[None])[0] >= 0:
+                continue
+            k = float(smooth(below, below - .05, p[2] / self.t))
+            q, n_, face, d = under.find_nearest(Vector(p))
+            if q is None or d > .08:
+                continue
+            out = (Vector(p) - q).dot(n_)
+            if out < gap * k:
+                s.v[i] = np.array(Vector(p) + n_ * (gap * k - out))
+            near = min(faces[face], key=lambda j: np.linalg.norm(s.v[j] - p))
+            a, b = s.w[near] or {}, s.w[i] or {}
+            if a and b:
+                s.w[i] = {b_: a.get(b_, 0) * k + b.get(b_, 0) * (1 - k) for b_ in {*a, *b}}
 
     def arm_share(self, v):
         """How far down an arm a point lies: 0 at the shoulder, 1 at the elbow, 2 at the wrist; -1 on the trunk."""
@@ -803,7 +906,7 @@ class Person:
         n = normals(B.v, B.f)
 
         def ok(v):
-            deep = np.exp(-(v[:, 0] / (.055 * self.t)) ** 2) * open_front * (v[:, 1] < 0)
+            deep = np.exp(-(v[:, 0] / (.070 * self.t)) ** 4) * open_front * (v[:, 1] < 0)
             line = self.z(neck) - deep + .045 * self.t * smooth(-.02, .06, v[:, 1])
             return (v[:, 2] > self.z(hem)) & (share < sleeve) & (v[:, 2] < line) | ((share > .0) & (share < sleeve))
         s = cut(B, ok, surface)
@@ -826,6 +929,16 @@ class Person:
         if sim:
             hang(self.name + name, s, self.collider, pin, extra=extra, frames=frames)
             push_out(s, self.tree, .004)
+        if self.cloth.f:                                            # over the trousers, not through them
+            under = BVHTree.FromPolygons([tuple(p) for p in self.cloth.v], self.cloth.f)
+            for _ in range(2):
+                for i, p in enumerate(s.v):
+                    if p[2] < self.z(waist_of(self)):
+                        q, n, _, d = under.find_nearest(Vector(p))
+                        if q is not None and d < .05 and (Vector(p) - q).dot(n) < .006:
+                            s.v[i] = np.array(q + n * .006)
+                relax(s, 1, .3)
+        if sim:
             relax(s, 1, .25)
         follow(s, B, s.v[:, 2] > self.z(hem) - .001)
         for i, p in enumerate(s.v):
@@ -859,7 +972,7 @@ class Person:
             axis[:, 1] -= .006 * lo
             d = s.v[m][:, :2] - axis[:, :2]
             r = np.linalg.norm(d, axis=1)
-            want = np.interp(t, [0, .25, .5, 1], [0, 0, wide[0], wide[1]]) * self.t
+            want = np.interp(t, [0, .22, .40, .56, 1], [0, wide[0] * .75, wide[0] * .97, wide[0], wide[1]]) * self.t
             k = np.maximum(want, r) / np.maximum(r, 1e-4)
             inner = np.abs(axis[:, 0]) - .008                       # the legs stay two
             q = s.v[m].copy()
@@ -876,6 +989,7 @@ class Person:
             relax(s, 1, .25)
         follow(s, B)
         lay_uv(s)
+        self.low = (len(self.cloth.f), len(self.cloth.f) + len(s.f))
         self.cloth.add(s)
         self.hide.append((name, ankle, -9, waist - .02))
         return s
@@ -929,6 +1043,8 @@ class Person:
             pin = (s.v[:, 2] > self.z(waist - .06)).astype(float)
             hang(self.name + name, s, self.collider, pin, extra=extra, frames=22, stiff=16, bend=1.5)
             push_out(s, self.tree, .005)
+            push_out(s, self.over(), .006)
+            relax(s, 1, .3)
         for i, p in enumerate(s.v):
             a = swing(p / self.t, .86, .44)
             s.w[i] = a if p[2] < self.z(.93) else {"pelvis": .6, "spine_01": .4}
@@ -951,11 +1067,12 @@ class Person:
         line.append(pts[-1])
         wk.append(ks[-1])
         s, v = Soup(), []
-        prev = None
+        prev, tree = None, self.over()
         for i, p in enumerate(line):
             d = Vector(line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
-            hit, n, _, far = self.tree.find_nearest(Vector(p))
-            n = Vector(n)
+            hit, n, _, far = tree.find_nearest(Vector(p))
+            skin, sn, _, _ = self.tree.find_nearest(Vector(p))
+            n = Vector(n) if n.dot(sn) > 0 else -Vector(n)
             out = (Vector(p) - hit)
             if far > .03:
                 n = out.normalized() if out.dot(n) > 0 else n
@@ -968,6 +1085,8 @@ class Person:
                 t = k / (across - 1) - .5
                 q = Vector(p) + side * t * width * wk[i] * self.t
                 h, m, _, dd = self.tree.find_nearest(q)
+                over = tree.ray_cast(h + m * .11, -m, .11)[0]
+                h = over if over and dd < .10 else h
                 lay = thick + folds * math.cos(t * 19 + i * .05) + folds * .5
                 if dd < .10:
                     r = (q - h).dot(m)
@@ -982,7 +1101,7 @@ class Person:
                 s.m.append(border if edge else surface)
                 s.uv.append([(k * .05, i * .022), ((k + 1) * .05, i * .022), ((k + 1) * .05, (i + 1) * .022), (k * .05, (i + 1) * .022)])
         s.w = [{} for _ in s.v]
-        relax(s, 3, .4)
+        relax(s, 4, .4)
         push_out(s, self.tree, thick * .6)
         follow(s, self.all)
         self.cloth.add(s)
@@ -1017,13 +1136,29 @@ class Person:
             s.f = outward(s)
             self.cloth.add(s)
             if kind == "shoe":
-                u = Soup(foot.v.copy(), foot.f, [surface] * len(foot.f), foot.uv, [w(p[1]) for p in foot.v])
-                nn = normals(u.v, u.f)
-                u.v = u.v + nn * .007
-                relax(u, 14, .5)
-                nn = normals(u.v, u.f)
-                u.v = u.v + nn * .006
-                u.v[:, 2] = np.maximum(u.v[:, 2] + .006, .012)
+                m, V, F, UV = 14, [], [], []
+                tops = np.array([v[np.abs(v[:, 1] - y) < .018][:, 2].max() for y in ys])
+                tops = np.minimum(np.maximum.accumulate(tops), self.z(.085))
+                tops = np.convolve(np.pad(tops, 2, mode="edge"), np.ones(5) / 5, "valid") + .010
+                for i, y in enumerate(ys):
+                    lx, rx = left[i][0] + .002, right[i][0] - .002
+                    c, r = (lx + rx) / 2, (rx - lx) / 2
+                    end = min(1.0, (min(i, len(ys) - 1 - i) + .35) / 2.2)
+                    h = high + (tops[i] - high) * math.sqrt(1 - (1 - end) ** 2)
+                    for k in range(m + 1):
+                        t = math.pi * k / m
+                        cs, sn = math.cos(t), math.sin(t)
+                        V.append((c + r * np.sign(cs) * abs(cs) ** .62, y, high - .002 + (h - high) * sn ** .80))
+                for i in range(len(ys) - 1):
+                    for k in range(m):
+                        q = i * (m + 1) + k
+                        F.append((q, q + 1, q + m + 2, q + m + 1))
+                        UV.append([(k * .02, i * .02), (k * .02 + .02, i * .02), (k * .02 + .02, i * .02 + .02), (k * .02, i * .02 + .02)])
+                for i in (0, len(ys) - 1):
+                    F.append(tuple(i * (m + 1) + k for k in range(m + 1)))
+                    UV.append([(0, 0)] * (m + 1))
+                u = Soup(V, F, [surface] * len(F), UV, [w(p[1]) for p in V])
+                u.f = outward(u)
                 self.cloth.add(u)
             else:
                 mid = v[np.abs(v[:, 1] - (toe + .012)) < .02]
@@ -1036,22 +1171,22 @@ class Person:
 
     def collar(self, surface="cloth_top", neck=1.33, open_=.03):
         """A shirt collar, a button strip and buttons, a breast pocket."""
-        c = self.joints["neck_01"]
         n = 40
         s, v = Soup(), []
-        for j, (r, z) in enumerate(((1.0, -.012), (1.02, .012), (1.05, .030), (1.13, .012), (1.17, -.004))):
+        z0 = self.z(neck) + .034
+        ring = self.head.v[(np.abs(self.head.v[:, 2] - z0) < .010) & (np.abs(self.head.v[:, 0]) < .10)]
+        mid = (ring.min(0) + ring.max(0)) / 2
+        half = (ring.max(0) - ring.min(0)) / 2 + .007
+        # stand and fall: (width, height over the seam); the seam dips to the front
+        for j, (r, z) in enumerate(((1.06, -.004), (1.03, .014), (1.04, .034), (1.10, .030), (1.20, .008), (1.27, -.012))):
             for k in range(n + 1):
-                a = -math.pi + .20 + (2 * math.pi - .40) * k / n        # open in front
-                d = Vector((math.sin(a + math.pi), -math.cos(a + math.pi) * 1.0, 0))
-                d = Vector((math.sin(a), math.cos(a), 0))
-                p = Vector((0, c[1] + .004, self.z(neck) + .012 + z * self.t - .018 * (d.y < 0) * abs(d.y) + .012 * max(0, d.y)))
-                hit, _, _, far = self.tree.ray_cast(p + d * .3, -d)
-                q = hit if hit else p + d * .06
-                r0 = (Vector((q.x, q.y, 0)) - Vector((p.x, p.y, 0))).length + .006
-                tip = .012 * max(0, 1 - (math.pi - .20 - abs(a)) / .5) if j >= 3 else 0
-                v.append((p.x + d.x * r0 * r, p.y + d.y * r0 * r, p.z - tip))
+                a = (.16 + (2 * math.pi - .32) * k / n)             # begins and ends in front
+                dx, dy = math.sin(a), -math.cos(a)
+                f = max(0, -dy)
+                tip = .016 * max(0, 1 - min(k, n - k) / 6) if j >= 4 else 0
+                v.append((mid[0] + dx * half[0] * r, mid[1] + dy * half[1] * r - .004 * f * (j >= 3), self.z(neck) + .012 + z - .022 * f ** 1.5 + .012 * max(0, dy) - tip))
         s.v = np.array(v)
-        for j in range(4):
+        for j in range(5):
             for k in range(n):
                 q = j * (n + 1) + k
                 s.f.append((q, q + 1, q + n + 2, q + n + 1))
@@ -1144,7 +1279,7 @@ class Person:
         hh.m = [names.get(m, "face") for m in hh.m]
         S.add(hh)
         H = Soup(self.head.v, self.head.f, self.head.m, self.head.uv, self.head.w)
-        grow = scalp_test(H, regions)
+        grow = scalp_test(H, regions, self.eyes)
         S.add(hair(H, grow, self.eyes, hair_style, self.rng))
         tree = BVHTree.FromPolygons([tuple(p) for p in H.v], [f for f, m in zip(H.f, H.m) if m == "head"])
         if tash:
@@ -1163,7 +1298,7 @@ class Person:
             S.w = [w or {"pelvis": 1.0} for w in S.w]
         paint_skin(self.head, self.eyes, regions, os.path.join(out, f"T_people_skin_{self.name}.png"), tone, man, self.seed)
         order = ["face", "skin", "eye", "inner", "hair", "cloth_top", "cloth_low", "border", "accent", "leather", "sole", "button", "metal", "bag"]
-        ob = S.object("SK_people_" + self.name, [m for m in order if m in set(S.m)])
+        ob = S.object("SK_people_" + self.name, ["face", "eye", "hair", "wear"] if not look else [m for m in order if m in set(S.m)], PARTS, None if look else JOIN)
         extra = set(S.m) - set(order)
         if extra:
             raise RuntimeError(f"unknown surfaces {extra}")
@@ -1173,7 +1308,8 @@ class Person:
         m = ob.modifiers.new("Armature", "ARMATURE")
         m.object = rig
         bpy.data.objects.remove(self.collider)
-        export(rig, ob, os.path.join(out, f"SK_people_{self.name}.fbx"))
+        if not look:
+            export(rig, ob, os.path.join(out, f"SK_people_{self.name}.fbx"))
         print("PERSON", self.name, "vertices", len(S.v), "triangles", sum(len(f) - 2 for f in S.f), "surfaces", [x.name for x in ob.data.materials],
               "height", round(float(S.v[:, 2].max()), 3), flush=True)
         if look:
@@ -1242,9 +1378,9 @@ def picture(ob, stem, skin, tone, eyes):
         b = n.node_tree.nodes["Principled BSDF"]
         base = m.name.split(".")[0]
         b.inputs["Roughness"].default_value = dict(eye=.1, face=.48, skin=.5, hair=.38, leather=.35).get(base, .85)
-        if base == "face":
+        if base in ("face", "eye"):
             t = n.node_tree.nodes.new("ShaderNodeTexImage")
-            t.image = bpy.data.images.load(skin)
+            t.image = bpy.data.images.load(skin if base == "face" else os.path.join(os.path.dirname(skin), "T_people_eye.png"))
             n.node_tree.links.new(t.outputs[0], b.inputs["Base Color"])
         else:
             c = colours[base]
@@ -1280,13 +1416,18 @@ def picture(ob, stem, skin, tone, eyes):
 
 
 # ------------------------------------------------------------ who
+# bake_people.py reads the part of "wear" from the second UV set, in this order
+PARTS = {n: i for i, n in enumerate(("skin", "inner", "cloth_top", "cloth_low", "border", "accent", "leather", "sole", "button", "metal", "bag"))}
+JOIN = {n: "wear" for n in PARTS}
 MAN = dict(tall=1.095, shoulder=2.6, hip=-1.4, waist=1.0, chest=1.0, seat=2.0, head=.985)
 WOMAN = dict(tall=1.02, head=.97)
 
 
 def student(P):
-    P.legs("trousers", "cloth_low", .985, .055, (.080, .088))
+    P.legs("trousers", "cloth_low", .985, .055, (.070, .073))
     P.upper("shirt", "cloth_top", .84, .62, 1.345, ease=.014, extra=.05, sleeve_wide=.012)
+    P.seat(P.low, .94)
+    P.trim(P.low, .885)
     P.collar(neck=1.335)
     P.front(.85, 1.30)
     P.shoes()
@@ -1299,41 +1440,44 @@ def student(P):
 
 
 def office(P):
-    P.legs("trousers", "cloth_low", .990, .05, (.088, .094))
-    P.upper("shirt", "cloth_top", .955, .70, 1.345, ease=.014, extra=.06, sleeve_wide=.012)
+    P.legs("trousers", "cloth_low", .990, .05, (.076, .078))
+    P.upper("shirt", "cloth_top", .982, .70, 1.345, ease=.014, extra=.06, sleeve_wide=.012)
     P.collar(neck=1.335)
-    P.front(.97, 1.30)
-    P.belt(.968)
+    P.front(1.0, 1.30)
+    P.belt(.976)
     P.shoes()
 
 
 def kurta(P):
-    P.legs("pyjama", "cloth_low", .95, .06, (.105, .080), extra=.05)
+    P.legs("pyjama", "cloth_low", .95, .06, (.092, .070), extra=.05)
     P.upper("kurta", "cloth_top", .86, 1.72, 1.36, ease=.017, below=[(.80, 1.02, 1.04), (.74, 1.05, 1.10), (.68, 1.08, 1.16), (.62, 1.10, 1.22), (.56, 1.12, 1.27), (.50, 1.14, 1.32)], extra=.06, sleeve_wide=.020)
+    P.trim(P.low, .60)
     P.front(1.10, 1.32, pocket=False, buttons=3)
     P.shoes("sandal")
 
 
 def casual(P):
-    P.legs("trousers", "cloth_low", .975, .05, (.082, .086))
+    P.legs("trousers", "cloth_low", .975, .05, (.072, .075))
     P.upper("shirt", "cloth_top", .82, .66, 1.345, ease=.018, extra=.07, sleeve_wide=.016)
+    P.seat(P.low, .94)
+    P.trim(P.low, .865)
     P.collar(neck=1.335)
     P.front(.83, 1.29)
     P.shoes("sandal")
 
 
 def saree(P):
-    P.upper("blouse", "accent", 1.075, .50, 1.285, ease=.006, sim=False, open_front=.02)
-    P.skirt("wrap", "cloth_top", .985, .022, (1.16, 1.2), .009)
+    P.upper("blouse", "accent", 1.075, .50, 1.33, ease=.006, sim=False, open_front=.085)
+    P.shoes("sandal")
+    P.skirt("wrap", "cloth_top", .985, .030, (1.22, 1.3), .009)
     P.band("fall", "cloth_top", [(.165, -.02, .93, .8), (.05, -.125, .955, 1.0), (-.045, -.150, 1.03, 1.05), (-.02, -.165, 1.13, 1.05), (.045, -.135, 1.225, .85), (.092, -.045, 1.315, .62), (.098, .045, 1.31, .62), (.095, .115, 1.19, .75), (.085, .135, 1.0, .95), (.085, .175, .82, 1.1), (.088, .19, .62, 1.15)],
            .23, .017, 13, .007, border="border")
-    P.shoes("sandal")
-    P.bangles = True
 
 
 def salwar(P):
-    P.legs("salwar", "cloth_low", .95, .06, (.100, .070), extra=.05)
+    P.legs("salwar", "cloth_low", .95, .06, (.090, .058), extra=.05)
     P.upper("kameez", "cloth_top", .86, 1.05, 1.315, ease=.010, below=[(.80, 1.02, 1.03), (.73, 1.06, 1.08), (.66, 1.10, 1.14), (.59, 1.14, 1.20), (.52, 1.18, 1.27), (.46, 1.22, 1.33)], extra=.04, sleeve_wide=.008, open_front=.012)
+    P.trim(P.low, .56)
     P.band("scarf_l", "accent", [(.10, .19, .78, 1.2), (.105, .15, 1.0, 1.0), (.105, .115, 1.2, .8), (.095, .02, 1.325, .6), (.080, -.075, 1.275, .6), (.03, -.150, 1.185, .8), (-.03, -.150, 1.185, .8), (-.080, -.075, 1.275, .6), (-.095, .02, 1.325, .6), (-.105, .115, 1.2, .8), (-.105, .15, 1.0, 1.0), (-.10, .19, .78, 1.2)],
            .15, .016, 9, .006, border="border")
     P.shoes("sandal")
@@ -1385,6 +1529,7 @@ def main():
     regions = np.asarray(Image.open(os.path.join(a.base, "T_Gray_Head_D.tga")).convert("RGB"), np.float32) / 255
     rig, body, head = load(a.base)
     body, head = bind_rim(body, head)
+    paint_eye(os.path.join(a.out, "T_people_eye.png"))
     for i, (name, (build, face, dress, last)) in enumerate(CAST.items()):
         if a.only and name not in a.only.split(","):
             continue

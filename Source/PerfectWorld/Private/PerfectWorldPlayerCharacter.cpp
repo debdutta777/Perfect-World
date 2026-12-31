@@ -16,6 +16,9 @@
 #include "Materials/MaterialInterface.h"
 #include "Math/RotationMatrix.h"
 #include "PerfectWorldInteractionComponent.h"
+#include "PerfectWorldPersonAnim.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
@@ -195,6 +198,7 @@ void APerfectWorldPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     TickSeat(DeltaSeconds);
+    TickPerson(DeltaSeconds);
 
     // Run is "held this frame": the input handlers set the flag, and a missed release can never leave the player running.
     const bool bRun = (bRunHeldThisFrame || bLegacyRunKeyDown) && !IsInputBlocked();
@@ -264,6 +268,52 @@ void APerfectWorldPlayerCharacter::ApplyCameraMode()
             Part->SetOwnerNoSee(bFirst || bBodyHiddenClose);
         }
     }
+    GetMesh()->SetOwnerNoSee(bFirst || bBodyHiddenClose);
+}
+
+void APerfectWorldPlayerCharacter::WearPerson(USkeletalMesh* const Body, UPWPersonMoves* const Moves)
+{
+    USkeletalMeshComponent* const Shape = GetMesh();
+    if (Shape == nullptr || Body == nullptr || Moves == nullptr)
+    {
+        return;
+    }
+    Shape->SetRelativeLocationAndRotation(FVector(0.0, 0.0, -PWPlayer::CapsuleHalfHeight), FRotator(0.0, -90.0, 0.0)); // the model looks along +Y
+    Shape->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Shape->SetGenerateOverlapEvents(false);
+    Shape->bCastHiddenShadow = true; // in first person one still has a shadow
+    PersonAnim = UPWPersonAnim::Dress(*Shape, Body, Moves, 0.0f);
+    PersonSize = static_cast<float>(FMath::Clamp(Body->GetBounds().BoxExtent.Z * 2.0 / 181.0, 0.8, 1.05));
+    bPersonShown = false;
+    ApplyCameraMode();
+}
+
+void APerfectWorldPlayerCharacter::TickPerson(const float DeltaSeconds)
+{
+    if (PersonAnim == nullptr)
+    {
+        return;
+    }
+    const bool bShow = SeatState == EPWSeatState::Standing;
+    if (bShow != bPersonShown)
+    {
+        bPersonShown = bShow;
+        GetMesh()->SetHiddenInGame(!bShow);
+        for (int32 Index = 0; Index < BodyParts.Num(); ++Index)
+        {
+            if (BodyParts[Index] != nullptr)
+            {
+                BodyParts[Index]->SetHiddenInGame(bShow || Index >= FirstThighPart);
+            }
+        }
+    }
+    const UCharacterMovementComponent* const Movement = GetCharacterMovement();
+    const FVector Local = GetActorRotation().UnrotateVector(Movement->Velocity);
+    PersonAnim->Motion.Flow = FVector2f(static_cast<float>(Local.X), static_cast<float>(Local.Y));
+    PersonAnim->Motion.bAir = Movement->IsFalling();
+    PersonAnim->Motion.Size = PersonSize;
+    // The body follows a kerb or a stair as softly as the view does.
+    GetMesh()->SetRelativeLocation(FVector(0.0, 0.0, -PWPlayer::CapsuleHalfHeight + StepViewOffset));
 }
 
 void APerfectWorldPlayerCharacter::SetThirdPersonDistance(float Centimetres)

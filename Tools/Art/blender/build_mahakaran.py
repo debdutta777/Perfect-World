@@ -163,7 +163,7 @@ def solid_meshes(a, site):
     import kit_mahakaran_around as around
     import kit_mahakaran_street as street
     # the girth at breast height, as grown in kit_mahakaran_trees.py
-    trees = dict(tree_rain_a=.62, tree_rain_b=.50, tree_fig=.74, tree_front_a=.20, tree_front_b=.16, tree_neem=.24, tree_radha=.25, tree_krishna=.28, tree_small=.09, tree_palm_a=.16, tree_palm_b=.17, tree_palm_c=.15)
+    trees = dict(tree_rain_a=.62, tree_rain_b=.50, tree_fig=.74, tree_front_a=.20, tree_front_b=.16, tree_front_c=.24, tree_front_d=.20, tree_neem=.24, tree_radha=.25, tree_krishna=.28, tree_small=.09, tree_palm_a=.16, tree_palm_b=.17, tree_palm_c=.15)
     out = {n: lib.Mesh() for n in ("ground", "steps", "building", "roof", "tank", "furniture", "planting", "near", "edge")}
 
     def copy(m, src, keep=lambda pts, n: True, move=None):
@@ -395,6 +395,7 @@ def main():
         import kit_mahakaran_around as around
         w = lib.Work("around")
         around.build(w)
+        around.ends(w)
         finish("around", a, w)
     if "posthouse" in only:
         pwkit.reset()

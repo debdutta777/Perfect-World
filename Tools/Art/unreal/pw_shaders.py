@@ -110,6 +110,9 @@ float Slow = {spread("Noise0")} * 0.6 + {spread("Noise1")} * 0.4;
 float Streak = saturate(({spread("StreakTex")} - 0.42) * 2.4) * Wall * Streaks;
 float Up = saturate(1.0 - (P.z - GroundZ) / 75.0);
 float Splash = Wall * Splashes * saturate(Up * 1.5 - 0.5 + (Slow - 0.5) * 1.4);
+// Rain and soot lie on the tops of cornices and sills, never on a floor one walks on.
+float Top = saturate((N.z - 0.40) * 4.0) * saturate((P.z - GroundZ - 520.0) / 80.0) * saturate(Streaks * 4.0) * (0.45 + 0.75 * Slow);
+Splash = max(Splash, Top);
 float Macro = 1.0 + (Slow - 0.5) * 2.0 * MacroAmount;
 return float4(Macro, Streak, Splash, Wall);
 """
@@ -143,7 +146,7 @@ return lerp(Even, lerp(Film, 0.035, Pool.x), Detail);
 """
 
 # Real relief: only joints and hollows go down (1 is the drawn face), so a wall never leaves its collision and pieces that touch still touch.
-DEEP = "return lerp(1.0, saturate(High * Gain), Amount * On);"
+DEEP = "return lerp(1.0, pow(saturate(High * Gain), 1.6), Amount * On);"
 HIDE = "return lerp(1.0, Occlusion, On);"
 
 # Rust where water stands: along the bottom of a painted sheet. Height is centimetres above the pivot, which is the ground or the foot of

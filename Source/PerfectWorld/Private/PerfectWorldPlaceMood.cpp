@@ -182,8 +182,10 @@ void APWPlaceMood::BeginPlay()
         {
             Scattered.Add(Actor->FindComponentByClass<UPrimitiveComponent>());
         }
-        if (const UStaticMeshComponent* const Piece = Actor->FindComponentByClass<UStaticMeshComponent>(); Piece != nullptr && Piece->GetStaticMesh() != nullptr
-            && Piece->GetStaticMesh()->GetName().Contains(TEXT("mahakaran_tree_")))
+        // Petals fall only from what flowers.
+        const UStaticMeshComponent* const Piece = Actor->FindComponentByClass<UStaticMeshComponent>();
+        const FString PieceName = Piece != nullptr && Piece->GetStaticMesh() != nullptr ? Piece->GetStaticMesh()->GetName() : FString();
+        if (PieceName.Contains(TEXT("mahakaran_tree_radha")) || PieceName.Contains(TEXT("mahakaran_tree_krishna")) || PieceName.Contains(TEXT("mahakaran_tree_front_d")))
         {
             if (const UInstancedStaticMeshComponent* const Many = Cast<UInstancedStaticMeshComponent>(Piece))
             {
@@ -576,15 +578,15 @@ void APWPlaceMood::UpdateParticles(const FVector& Eye, const FRotator& Look)
         }
         else if (!bStill)
         {
-            // Leaves come down under the crowns of the nearest three trees in front, not in the open.
+            // Petals come down under the crown of the nearest flowering tree in front, a few at a time, not in the open.
             const FVector Front = Eye + (Ahead - Eye) * 2.5;
             TArray<TPair<double, FVector>, TInlineAllocator<4>> Nearest;
             for (const FVector& Tree : Trees)
             {
                 const double Far = FVector::DistSquared2D(Tree, Front);
-                if (Far < FMath::Square(2500.0) && (Nearest.Num() < 3 || Far < Nearest.Last().Key))
+                if (Far < FMath::Square(2500.0) && (Nearest.Num() < 1 || Far < Nearest.Last().Key))
                 {
-                    if (Nearest.Num() == 3)
+                    if (Nearest.Num() == 1)
                     {
                         Nearest.Pop();
                     }
@@ -597,8 +599,8 @@ void APWPlaceMood::UpdateParticles(const FVector& Eye, const FRotator& Look)
                 // The wind carries them from the crown towards the open path.
                 FVector Drift = Front - Nearest[I].Value;
                 Drift.Z = 0.0;
-                Particles->Show(*this, EEmitter::Leaf, I, Nearest[I].Value + (Drift * 0.45).GetClampedToMaxSize(500.0) + FVector(0.0, 0.0, 300.0), 1.0f, Nearest[I].Value.Z);
-                Particles->SetVector(EEmitter::Leaf, I, TEXT("HalfBox"), FLinearColor(480.0f, 480.0f, 320.0f, 0.0f));
+                Particles->Show(*this, EEmitter::Leaf, I, Nearest[I].Value + (Drift * 0.2).GetClampedToMaxSize(150.0) + FVector(0.0, 0.0, 300.0), 0.35f, Nearest[I].Value.Z);
+                Particles->SetVector(EEmitter::Leaf, I, TEXT("HalfBox"), FLinearColor(330.0f, 330.0f, 300.0f, 0.0f));
             }
             Particles->Show(*this, EEmitter::Dust, 0, Ahead, Mood() == 1 ? 1.0f : bInside ? 0.8f : 0.3f, Ground);
         }

@@ -10,6 +10,8 @@ leaf('petal_purple',[104,26,92],[140,54,124],.3,.4,.6); leaf('petal_white',[226,
 leaf('grass',[56,84,24],[80,106,36],1.0,.12,.9); leaf('grass_dry',[104,104,48],[124,118,60],1.0,.12,.9)
 P=lambda i,t,r=.45,cc=True: rows.append(dict(id='mahakaran_'+i,kind='plain',tint=t,roughness=r,metallic=0.0,**(dict(clear_coat=.5,clear_coat_roughness=.22) if cc else {})))
 P('stalk',[92,104,52],.6,False); P('paint_sky',[42,128,206]); P('paint_white',[228,230,226]); P('sign_red',[196,32,30]); P('wire',[24,24,25],.6,False)
+for n,t in dict(brown=[74,48,32],red=[92,34,28],green=[44,58,44],blue=[42,52,72],black=[38,34,32],tan=[128,98,64],buff=[166,146,110]).items(): P('book_'+n,t,.72,False)
+P('book_gilt',[150,118,62],.5,False); P('print_paper',[206,194,162],.85,False); P('print_ink',[58,48,40],.85,False); P('print_wash',[152,136,106],.85,False)
 def S(i,tex,tile,t,st=0,gs=0,mv=.08,**k): rows.append(dict(id='mahakaran_'+i,set=tex,tile_m=tile,tint=t,scalars={'UseMeshUV':0.0,'Streaks':st,'GroundSplash':gs,'MacroVariation':mv,**k}))
 S('turf','renew_turf',1.5,[46,70,20],mv=.16,RoughnessBias=.4); S('tar_road','scan_asphalt_04',3.0,[62,62,64],mv=.22); S('tar_patch','scan_asphalt_04',2.2,[44,44,47],mv=.12); S('line_worn','scan_asphalt_04',3.0,[196,195,188],mv=.12)
 S('footpath','footpath_slab',2.0,[140,134,123],mv=.12)

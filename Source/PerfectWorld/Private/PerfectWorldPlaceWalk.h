@@ -73,6 +73,7 @@ private:
     void TickJumps(const FOrder& Order);
     void TickPush(const FOrder& Order);
     void TickShot(const FOrder& Order, bool bTurning);
+    void TickAct(const FOrder& Order);
     void Measure();
     APWDoorActor* FindDoor(FName Id) const;
     double FloorZ() const;
