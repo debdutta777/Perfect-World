@@ -85,7 +85,8 @@ def stage(w, m, wide=STAGE_W):
     """A landing stage: the steps run out wider and deeper between two low walls, with stone seats and a lamp on each side."""
     h = wide / 2
     for k, (z, reach) in enumerate(((-.05, 1.2), (-.20, .7), (-.35, .2), (-.50, -.3), (-.65, -.8), (-.80, -1.3))):
-        w.box((m - h, -2.6 + k * .02 - (.0), z - .6), (m + h, 1.25 - .5 * k, z + .012), STEP, .02, ("-z",))
+        # each step reaches half a metre further out than the one above it; the last one is a landing just over the water
+        w.box((m - h, reach - .5 if k < 5 else -2.6, z - .6), (m + h, 1.25, z + .012), STEP, .02, ("-z",))
     for s in (-1, 1):
         x = m + s * (h + .28)
         w.box((x - .28, -2.8, -1.4), (x + .28, 1.9, .30), COPE, .025, ("-z",))

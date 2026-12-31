@@ -59,7 +59,13 @@ def import_mesh(path, row):
     mesh.set_editor_property("static_materials", slots, notify_mode=QUIET)
     mesh.set_editor_property("light_map_resolution", wanted["lightmap"], notify_mode=QUIET)
     body = mesh.get_editor_property("body_setup")
-    if body is not None:  # no shapes, and no triangle collision cooked: the game's boxes stay the only collision
+    if wanted.get("solid"):  # the invisible set of a place: its triangles are what a body meets
+        if body is None:
+            problems.append(f"{stem}: no body setup")
+        else:
+            body.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE, notify_mode=QUIET)
+            body.set_editor_property("never_needs_cooked_collision_data", False, notify_mode=QUIET)
+    elif body is not None:  # no shapes, and no triangle collision cooked: the game's boxes stay the only collision
         body.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX, notify_mode=QUIET)
         body.set_editor_property("never_needs_cooked_collision_data", True, notify_mode=QUIET)
     if wanted.get("cards"):
@@ -108,6 +114,7 @@ def check_mesh(mesh, path, row):
     if not wanted["nanite"] and (nanite or not 0.9 * row["tris"] <= mesh.get_num_triangles(0) <= 1.01 * row["tris"] or mesh.get_num_lods() != len(wanted["lods"])):
         problems.append(f"{stem}: {mesh.get_num_triangles(0)} triangles, {nanite} in Nanite and {mesh.get_num_lods()} LODs; {row['tris']}, 0 and {len(wanted['lods'])} are wanted")
     body = mesh.get_editor_property("body_setup")
-    if body is not None and body.get_editor_property("collision_trace_flag") != unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX:
-        problems.append(f"{stem}: triangle collision is still on")
+    trace = unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE if wanted.get("solid") else unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX
+    if (body is None and wanted.get("solid")) or (body is not None and body.get_editor_property("collision_trace_flag") != trace):
+        problems.append(f"{stem}: triangle collision is {'off' if wanted.get('solid') else 'still on'}")
     return dict(asset=stem, slots=slots, nanite_triangles=nanite, fallback_triangles=mesh.get_num_triangles(0), source_triangles=row["tris"]), problems

@@ -121,7 +121,9 @@ void APWPlaceWalk::Finish(const bool bOk, const FString& Note)
 {
     ReleaseAll();
     const FOrder& Order = Orders[Index];
-    Results.Add({Order.Name, Order.Verb, Note, bOk, Elapsed});
+    Results.Add({Order.Name, Order.Verb, Note, bOk, Elapsed, Frames / FMath::Max(RealSeconds, 0.001)});
+    Frames = 0;
+    RealSeconds = 0.0;
     UE_LOG(LogPWPlaceWalk, Display, TEXT("PLACEWALK %s %s %s: %s"), bOk ? TEXT("ok") : TEXT("FAIL"), *Order.Verb, *Order.Name, *Note);
     ++Index;
     Phase = 0;
@@ -139,8 +141,8 @@ void APWPlaceWalk::WriteReport(const bool bCompleted) const
     {
         const FResult& R = Results[I];
         Failed += R.bOk ? 0 : 1;
-        Json += FString::Printf(TEXT("%s\n{\"name\":%s,\"verb\":%s,\"ok\":%s,\"seconds\":%.1f,\"note\":%s}"), I ? TEXT(",") : TEXT(""), *Quoted(R.Name), *Quoted(R.Verb),
-                                R.bOk ? TEXT("true") : TEXT("false"), R.Seconds, *Quoted(R.Note));
+        Json += FString::Printf(TEXT("%s\n{\"name\":%s,\"verb\":%s,\"ok\":%s,\"seconds\":%.1f,\"fps\":%.0f,\"note\":%s}"), I ? TEXT(",") : TEXT(""), *Quoted(R.Name), *Quoted(R.Verb),
+                                R.bOk ? TEXT("true") : TEXT("false"), R.Seconds, R.Fps, *Quoted(R.Note));
     }
     const auto List = [](const TArray<FString>& Items)
     {
@@ -152,8 +154,8 @@ void APWPlaceWalk::WriteReport(const bool bCompleted) const
         return Text + TEXT("]");
     };
     Json += TEXT("],\n\"stuck\":") + List(Stuck) + TEXT(",\n\"falls\":") + List(Falls);
-    Json += FString::Printf(TEXT(",\n\"planned\":%d,\"done\":%d,\"failed\":%d,\"jumps\":%d,\"landed\":%d,\"highest_cm\":%.1f,\"lowest_cm\":%.1f,\"mean_air_s\":%.3f,\"seconds\":%.0f,\"completed\":%s}\n"),
-                            Orders.Num(), Results.Num(), Failed, Jumps, JumpsLanded, BestHeight, LeastHeight > 1.0e8 ? 0.0 : LeastHeight, JumpsLanded ? SumAir / JumpsLanded : 0.0, Total,
+    Json += FString::Printf(TEXT(",\n\"planned\":%d,\"done\":%d,\"failed\":%d,\"jumps\":%d,\"landed\":%d,\"highest_cm\":%.1f,\"lowest_cm\":%.1f,\"mean_air_s\":%.3f,\"seconds\":%.0f,\"longest_frame_s\":%.2f,\"completed\":%s}\n"),
+                            Orders.Num(), Results.Num(), Failed, Jumps, JumpsLanded, BestHeight, LeastHeight > 1.0e8 ? 0.0 : LeastHeight, JumpsLanded ? SumAir / JumpsLanded : 0.0, Total, Longest,
                             bCompleted ? TEXT("true") : TEXT("false"));
     FFileHelper::SaveStringToFile(Json, *(OutDir / TEXT("walk.json")));
     FFileHelper::SaveStringToFile(FString::Join(Rows, TEXT("\n")), *(OutDir / TEXT("walk.csv")));
@@ -165,11 +167,22 @@ void APWPlaceWalk::Tick(const float DeltaSeconds)
     Total += DeltaSeconds;
     Player = GetWorld()->GetFirstPlayerController();
     Pawn = Player != nullptr ? Cast<APerfectWorldPlayerCharacter>(Player->GetPawn()) : nullptr;
+    if (Pawn == nullptr && Total > 60.0 && Phase == 0)
+    {
+        Phase = 1;
+        Falls.Add(TEXT("no player: the level gave no free place to stand at the start"));
+        WriteReport(false);
+        UE_LOG(LogPWPlaceWalk, Error, TEXT("PLACEWALK_DONE no player"));
+        FPlatformMisc::RequestExit(false);
+    }
     if (Pawn == nullptr || Total < 6.0) // shaders, textures and light settle first
     {
         return;
     }
     Elapsed += FMath::Min(DeltaSeconds, 0.1f);
+    RealSeconds += DeltaSeconds;
+    Longest = FMath::Max(Longest, static_cast<double>(DeltaSeconds));
+    ++Frames;
     if (Index >= Orders.Num())
     {
         if (Phase == 0)
@@ -228,6 +241,38 @@ void APWPlaceWalk::RunOrder(const FOrder& Order, float)
         if (Elapsed > 0.3)
         {
             Finish(Pawn->IsFirstPerson() != bThird, bThird ? TEXT("third person") : TEXT("first person"));
+        }
+    }
+    else if (Verb == TEXT("exec"))
+    {
+        // A console command, words joined by blanks; three seconds for it to work.
+        if (Phase == 0)
+        {
+            Phase = 1;
+            TArray<FString> Words = Order.Args;
+            Words.Pop();
+            Player->ConsoleCommand(FString::Join(Words, TEXT(" ")), true);
+        }
+        else if (Elapsed > 3.0)
+        {
+            Finish(true, TEXT("done"));
+        }
+    }
+    else if (Verb == TEXT("leave"))
+    {
+        // Escape twice, as the player leaves; the report is complete before the game goes.
+        Hold(EKeys::Escape, FMath::Fmod(Elapsed, 1.0) > 0.5 && FMath::Fmod(Elapsed, 1.0) < 0.6);
+        if (Phase == 0 && Elapsed > 0.1)
+        {
+            Phase = 1;
+            Results.Add({Order.Name, Verb, TEXT("Escape twice"), true, 0.0, 0.0});
+            WriteReport(true);
+            Results.Pop();
+            UE_LOG(LogPWPlaceWalk, Display, TEXT("PLACEWALK_LEAVING %d orders, %d stuck, %d falls"), Results.Num() + 1, Stuck.Num(), Falls.Num());
+        }
+        else if (Elapsed > 5.0)
+        {
+            Finish(false, TEXT("Escape twice did not end the game"));
         }
     }
     else if (Verb == TEXT("at") && Order.Args.Num() >= 5)
@@ -333,7 +378,7 @@ void APWPlaceWalk::TickDoor(const FOrder& Order)
     }
     if (Elapsed - PhaseAt > 0.3 && !Door->IsMoving())
     {
-        const bool bOk = Door->IsOpen() == bWant && FMath::IsNearlyEqual(FMath::Abs(Door->GetCurrentAngleDegrees()), bWant ? PWDoor::OpenAngleDegrees : 0.0f, 1.0f);
+        const bool bOk = Door->IsOpen() == bWant && FMath::IsNearlyEqual(FMath::Abs(Door->GetCurrentAngleDegrees()), bWant ? Door->GetOpenAngle() : 0.0f, 1.0f);
         Finish(bOk, FString::Printf(TEXT("%.0f degrees after %.1f s"), Door->GetCurrentAngleDegrees(), Elapsed - PhaseAt));
     }
     else if (Elapsed - PhaseAt > 5.0)

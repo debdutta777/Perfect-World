@@ -22,6 +22,8 @@ class PERFECTWORLD_API APWPlaceGameMode : public AGameModeBase
 public:
     APWPlaceGameMode();
     virtual void StartPlay() override;
+    /** True in a place of its own: the lane's map, clock and wallet say nothing true there and are not shown. */
+    static bool IsPlace(const UWorld* World);
 };
 
 /** The keys, for the first seconds and whenever F1 is pressed; Escape asks once and then leaves. */

@@ -225,8 +225,8 @@ def palm():
         b.lathe([(.205, .525), (.001, .535)][::-1], "renew_soil", 20)
         rng = b.rng
         for i in range(19):
-            a, lean = i * 2.39996, .35 + .75 * ((i * 7) % 19) / 19
-            L = rng.uniform(1.05, 1.45) * (1.0 if lean < .8 else .85)
+            a, lean = i * 2.39996, .30 + .62 * ((i * 7) % 19) / 19
+            L = rng.uniform(1.0, 1.35) * (1.0 if lean < .7 else .78)      # short enough to stay on its own side of a wall
             line = []
             for k in range(13):
                 t = k / 12

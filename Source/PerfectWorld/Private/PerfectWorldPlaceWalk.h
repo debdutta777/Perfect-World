@@ -20,6 +20,8 @@ class APWDoorActor;
  *   push YAW SECONDS NAME      hold W and Shift towards YAW, jumping once a second; ends wherever it ends
  *   view first|third           camera
  *   shot YAW PITCH NAME        a picture <NAME>.png
+ *   exec COMMAND... NAME       a console command, for measurements
+ *   leave KEYS NAME            Escape twice, which must end the game
  *
  * Writes walk.csv (ten rows a second: time, order, x, y, floor z, speed, falling, key) and walk.json in the -PWPlaceWalk= folder, then leaves the game.
  */
@@ -47,6 +49,7 @@ private:
         FString Note;
         bool bOk = false;
         double Seconds = 0.0;
+        double Fps = 0.0;
     };
 
     void Hold(const FKey& Key, bool bDown);
@@ -76,6 +79,9 @@ private:
     double Elapsed = 0.0;
     double PhaseAt = 0.0;
     double Total = 0.0;
+    double RealSeconds = 0.0; // of this order, not clamped
+    double Longest = 0.0;
+    int32 Frames = 0;
     double NextRow = 0.0;
     double ProbeAt = 0.0;
     FVector ProbeFrom = FVector::ZeroVector;

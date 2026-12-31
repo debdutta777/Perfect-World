@@ -21,6 +21,8 @@ def cached(n):
 pwkit.reset()
 import kit_landmark_secretariat as sec
 w=lib.Work('secretariat'); sec.build(w)
+for q in w.doors:
+    w.items+=[(q['art'],q['m'],''),(q['art'],q['m']@Matrix.Translation((2*q['leaf'],0,0))@Matrix.Rotation(math.pi,4,'Z'),'')]
 objs=[m.object('SM_'+s) for s,m in w.sections.items() if m.f]
 own=sum(len(o.data.polygons) for o in objs); drawn=0
 sc=bpy.context.scene; data={}
@@ -74,7 +76,7 @@ p=bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type='O
 for x in p.devices: x.use=x.type=='OPTIX'
 sc.cycles.device='GPU'; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'
 SUN=dict(p05=(250,18),p13=(200,60),p12=(215,38),p11=(215,38),p01=(215,30),p04=(230,40))
-extra=dict(back=((60,-160,70),(111,40,8),28),front=((111,-110,6),(111,0,12),26),plan=((111,-60,120),(111,30,0),20),court=((75,30,14),(62,14,10),20),wing=((70,-6,1.7),(60,7,9),20),wbal=((63,2.2,13.6),(82,8.5,13.4),24),rear=((150,140,40),(111,60,8),24),gate=((111,105,3),(108,66,7),22),north=((150,112,14),(90,60,9),22),esid=((262,30,9),(222,22,10),22),wall2=((36,5.5,1.7),(31,7.5,2.9),24),rgate2=((140,79.5,1.7),(125,71,5.5),18),wpav=((-13,-9,6),(0,6,10),26),g6x=((-60,-40,1.7),(-6,8,12),24),wside=((-62,40,6),(-14,16,12),22),rgate=((133,83,1.7),(124.5,71,4),17),rg2=((126,90,6),(126,71,5),18),pass_=((125.0,69.4,1.7),(126,40,3),18),crt=((132,30,1.7),(118,58,8),18),inner=((38,-4,8),(30,6,14),20))
+extra=dict(door=((108.5,-3.2,1.7),(111.3,.9,1.7),20),igate=((129,76.5,1.7),(125.6,70.6,2.4),20),cdoor=((123.5,19.5,1.7),(126.9,14,1.9),20),back=((60,-160,70),(111,40,8),28),front=((111,-110,6),(111,0,12),26),plan=((111,-60,120),(111,30,0),20),court=((75,30,14),(62,14,10),20),wing=((70,-6,1.7),(60,7,9),20),wbal=((63,2.2,13.6),(82,8.5,13.4),24),rear=((150,140,40),(111,60,8),24),gate=((111,105,3),(108,66,7),22),north=((150,112,14),(90,60,9),22),esid=((262,30,9),(222,22,10),22),wall2=((36,5.5,1.7),(31,7.5,2.9),24),rgate2=((140,79.5,1.7),(125,71,5.5),18),wpav=((-13,-9,6),(0,6,10),26),g6x=((-60,-40,1.7),(-6,8,12),24),wside=((-62,40,6),(-14,16,12),22),rgate=((133,83,1.7),(124.5,71,4),17),rg2=((126,90,6),(126,71,5),18),pass_=((125.0,69.4,1.7),(126,40,3),18),crt=((132,30,1.7),(118,58,8),18),inner=((38,-4,8),(30,6,14),20))
 for n in names:
     cam=bpy.data.cameras.new(n); co=bpy.data.objects.new(n,cam); sc.collection.objects.link(co); cam.clip_end=2000; cam.sensor_fit='HORIZONTAL'; cam.sensor_width=36
     if n in S['cams']:

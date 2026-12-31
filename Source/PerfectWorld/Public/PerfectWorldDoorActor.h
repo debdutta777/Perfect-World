@@ -20,6 +20,9 @@ constexpr float LeafHeight = 210.0f;
 constexpr float LeafThickness = 4.0f;
 constexpr float LeafLift = 1.0f;             // the leaf hangs 1 cm clear of the floor
 constexpr float OpenAngleDegrees = 95.0f;
+constexpr double PairStandClearCm = 60.0;    // a body and a margin beyond the tip of a leaf
+constexpr double PairUseReachCm = 160.0;     // a comfortable part of the 2 m interaction reach
+constexpr float PairOpenAngleDegrees = 80.0f; // a pair stands in a deep doorway: past this the leaves would meet the wall beside it
 constexpr float OpenSeconds = 0.45f;
 
 /** The leaf tip never moves more than this between two obstruction checks (centimetres). */
@@ -95,6 +98,8 @@ public:
     void ConfigureLeaf(float InWidthCm, float InHeightCm, float InThicknessCm, bool bInDouble, UStaticMesh* InArt);
     bool IsDouble() const { return bDouble; }
     float GetLeafWidth() const { return LeafWidthCm; }
+    /** Degrees a leaf turns when it is fully open. */
+    float GetOpenAngle() const { return bDouble ? PWDoor::PairOpenAngleDegrees : PWDoor::OpenAngleDegrees; }
 
     FName GetDoorId() const { return DoorId; }
 
@@ -116,7 +121,7 @@ public:
     void SetOpenImmediate(bool bNewOpen, int8 SwingSide = 0);
 
     /** 0 closed .. 1 fully open, from the leaf's actual angle (so a leaf stopped part-way reads between). */
-    float GetOpenFraction() const { return FMath::Clamp(FMath::Abs(CurrentAngle) / PWDoor::OpenAngleDegrees, 0.0f, 1.0f); }
+    float GetOpenFraction() const { return FMath::Clamp(FMath::Abs(CurrentAngle) / GetOpenAngle(), 0.0f, 1.0f); }
 
     /** -1 or +1: the side the leaf is on while it is open at all; 0 when closed. A one-way leaf's only side has the core's name (SetOneWaySide). */
     int8 GetSwingSide() const

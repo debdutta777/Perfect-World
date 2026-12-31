@@ -73,7 +73,7 @@ def finish(part, a, work, at=(0, 0), extra=None):
     objects = [m.object(prefix + s) for s, m in work.sections.items() if m.f]
     placed = {o.name: [game(move)] for o in objects}
     pieces = {}
-    for n in work.used():
+    for n in list(dict.fromkeys([*work.used(), *(d["art"] for d in getattr(work, "doors", []))])):  # the leaves of working doors are placed by the door actors
         m = lib.Mesh()
         lib.PARTS[n](m)
         pieces[n] = m.object(f"SM_landmarkpart_{n}")
@@ -92,15 +92,28 @@ def locks(w):
             for turn in ((0, 180) if n.startswith("hall") else (0,)):
                 t = m @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Translation((0, -.052 if n.startswith("hall") else -.066, 1.18))
                 w.items.append((hall.padlock(), t, ""))
-                if turn == 0 or "300" in n:
-                    w.locked.append(t @ Matrix.Translation((0, -.05, 0)))
+                w.locked.append(t @ Matrix.Translation((0, -.05, 0)))
 
 
-def doors_file(w, objects):
+def doors_file(w, objects, a):
     """Doors that work (hinge, leaf, art) and doors that are locked (the padlock), in game axes."""
     rows = [dict(id=d["id"], at=game(d["m"]), leaf=round(d["leaf"] * 100, 2), high=round(d["high"] * 100, 1), thick=d["thick"] * 100, art="SM_landmarkpart_" + d["art"]) for d in w.doors]
-    save(os.path.join(HERE, "..", "landmarks", "mahakaran_place_doors.json"), dict(doors=rows, locked=[game(m)[:4] for m in w.locked]))
-    print("DOORS", [(r["id"].split("_")[-1], r["at"][:4], r["leaf"]) for r in rows], "locked", len(w.locked), flush=True)
+    # The point one looks at must stand in free air before the door: the collision plan rounds deep porches. A door nobody can come to needs none.
+    path = os.path.join(a.out, "solid_plan.json")
+    walls = json.load(open(path))["building"] if os.path.exists(path) else []
+
+    def inside(p, ring):
+        return sum((c[1] > p.y) != (d[1] > p.y) and p.x < (d[0] - c[0]) * (p.y - c[1]) / (d[1] - c[1]) + c[0] for c, d in zip(ring, ring[1:] + ring[:1])) % 2 == 1
+
+    def full(p):
+        return any(inside(p, r["ring"]) and not any(inside(p, h) for h in r["holes"]) for r in walls)
+    locked = []
+    for m in w.locked:
+        out = next((k * .05 for k in range(20) if not full((m @ Matrix.Translation((0, -k * .05, 0))).translation)), None)
+        if out is not None:
+            locked.append(m @ Matrix.Translation((0, -out - (.10 if out else 0), 0)))
+    save(os.path.join(HERE, "..", "landmarks", "mahakaran_place_doors.json"), dict(doors=rows, locked=[game(m)[:4] for m in locked]))
+    print("DOORS", [(r["id"].split("_")[-1], r["at"][:4], r["leaf"]) for r in rows], "locked", len(w.locked), "within reach", len(locked), flush=True)
 
 
 def solid_works(site):
@@ -158,6 +171,10 @@ def solid_meshes(a, site):
                 pts = [move @ p for p in pts]
             n = (pts[1] - pts[0]).cross(pts[2] - pts[0])
             if n.length > 1e-9 and keep(pts, n.normalized()):
+                # A rounded edge of a step: a slow foot meets its lower line and is refused. The tread runs out flat to the riser instead.
+                top = max(p.z for p in pts)
+                if .2 < n.normalized().z < .95 and top - min(p.z for p in pts) < .06:
+                    pts = [Vector((p.x, p.y, top)) for p in pts]
                 m.add([tuple(p) for p in pts], [tuple(range(len(pts)))], "mahakaran_line", [[(0, 0)] * len(pts)])
     for name, m in drawn.items():
         if name.startswith("ground"):
@@ -297,7 +314,7 @@ def main():
         sec.build(w)
         locks(w)
         objects, pieces = finish("secretariat", a, w)
-        doors_file(w, objects)
+        doors_file(w, objects, a)
         if a.check:
             check(w, objects, pieces, {k: sec.VIEWS[k] for k in ("water", "close", "centre")})
     if "tank" in only:

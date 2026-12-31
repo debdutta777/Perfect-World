@@ -228,7 +228,7 @@ void APWDoorActor::SetOpenImmediate(bool bNewOpen, int8 SwingSide)
     {
         OpenSign = (bTwoWay && SwingSide != 0) ? (SwingSide > 0 ? 1.0f : -1.0f) : PreferredSwing;
     }
-    CurrentAngle = bNewOpen ? OpenSign * PWDoor::OpenAngleDegrees : 0.0f;
+    CurrentAngle = bNewOpen ? OpenSign * GetOpenAngle() : 0.0f;
     StartAngle = CurrentAngle;
     TargetAngle = CurrentAngle;
     ApplyAngle();
@@ -240,7 +240,7 @@ void APWDoorActor::BeginMove(float NewTargetAngle)
     TargetAngle = NewTargetAngle;
     Elapsed = 0.0f;
     // A full swing takes OpenSeconds; a shorter move takes proportionally less, but never a blink.
-    Duration = FMath::Max(0.12f, SwingSeconds() * FMath::Abs(TargetAngle - StartAngle) / PWDoor::OpenAngleDegrees);
+    Duration = FMath::Max(0.12f, SwingSeconds() * FMath::Abs(TargetAngle - StartAngle) / GetOpenAngle());
     bMoving = true;
     SetActorTickEnabled(true);
 }
@@ -343,8 +343,10 @@ FVector APWDoorActor::GetInteractionPoint() const
 {
     if (bDouble)
     {
-        // The middle of the doorway, open or closed: the two leaves are used as one.
-        return HingeRoot->GetComponentTransform().TransformPosition(FVector(LeafWidthCm, 0.0, HandleZ));
+        // The middle of the doorway: the two leaves are used as one. The leaves of a wide gate sweep further than an arm reaches, so while it is open
+        // the point stands out on their side, and a person clear of the sweep can still shut it.
+        const double Out = CurrentAngle == 0.0f ? 0.0 : FMath::Max(0.0, LeafWidthCm + PWDoor::PairStandClearCm - PWDoor::PairUseReachCm);
+        return HingeRoot->GetComponentTransform().TransformPosition(FVector(LeafWidthCm, CurrentAngle > 0.0f ? Out : -Out, HandleZ));
     }
     return Pivot->GetComponentTransform().TransformPosition(FVector(LeafWidthCm - (PWDoor::LeafWidth - HandleX), 0.0, HandleZ));
 }
@@ -433,7 +435,7 @@ bool APWDoorActor::TryOpen(const APawn* By)
     }
     for (int32 I = 0; I < Count; ++I)
     {
-        const float Angle = Candidates[I] * PWDoor::OpenAngleDegrees;
+        const float Angle = Candidates[I] * GetOpenAngle();
         if (IsSweepClear(0.0f, Angle))
         {
             OpenSign = Candidates[I];

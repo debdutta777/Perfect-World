@@ -231,6 +231,13 @@ void APerfectWorldPlayerCharacter::CalcCamera(const float DeltaTime, FMinimalVie
     bLastViewGrounded = bGrounded;
     StepViewOffset *= FMath::Exp(-PWPlayer::StepSmoothPerSecond * DeltaTime);
     OutResult.Location.Z += StepViewOffset;
+
+    const bool bClose = !IsFirstPerson() && FVector::DistSquared(OutResult.Location, BoomArm->GetComponentLocation()) < FMath::Square(PWPlayer::BoomBodyHiddenCm);
+    if (bClose != bBodyHiddenClose)
+    {
+        bBodyHiddenClose = bClose;
+        ApplyCameraMode();
+    }
 }
 
 void APerfectWorldPlayerCharacter::SetCameraMode(EPWCameraMode NewMode)
@@ -254,7 +261,7 @@ void APerfectWorldPlayerCharacter::ApplyCameraMode()
     {
         if (Part != nullptr)
         {
-            Part->SetOwnerNoSee(bFirst);
+            Part->SetOwnerNoSee(bFirst || bBodyHiddenClose);
         }
     }
 }

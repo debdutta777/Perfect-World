@@ -21,6 +21,11 @@ APWPlaceGameMode::APWPlaceGameMode()
     HUDClass = APWPlaceHUD::StaticClass();
 }
 
+bool APWPlaceGameMode::IsPlace(const UWorld* World)
+{
+    return World != nullptr && World->GetAuthGameMode<APWPlaceGameMode>() != nullptr;
+}
+
 void APWPlaceGameMode::StartPlay()
 {
     Super::StartPlay();
@@ -58,7 +63,7 @@ void APWPlaceHUD::DrawHUD()
     {
         return;
     }
-    const float Scale = FMath::Max(1.0f, Canvas->ClipY / 900.0f);
+    const float Scale = FMath::Max(1.0f, Canvas->ClipY / 720.0f);
     UFont* const Font = GEngine->GetMediumFont();
     const auto Line = [&](const FText& Text, const float X, const float Y, const FLinearColor& Colour)
     {
@@ -91,7 +96,7 @@ APWLockedDoorActor::APWLockedDoorActor()
     PrimaryActorTick.bCanEverTick = false;
     Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
     SetRootComponent(Root);
-    Message = LOCTEXT("LockedDefault", "This door is locked. The way in is the open door under the tall columns.");
+    Message = LOCTEXT("LockedDefault", "This door is locked. The main door is in the middle of the front, under the tall columns.");
 }
 
 FText APWLockedDoorActor::GetInteractionVerb(const APawn* By) const

@@ -40,6 +40,7 @@ constexpr float AirControl = 0.18f;              // a small correction in the ai
 constexpr float StepSmoothPerSecond = 14.0f;     // the view follows a kerb or a stair in about 0.15 s instead of in one frame
 constexpr float BoomLengthDefault = 300.0f;      // third person: boom length
 constexpr float BoomLengthMin = 120.0f;
+constexpr float BoomBodyHiddenCm = 75.0f;        // nearer than this the camera would be inside the head
 constexpr float BoomLengthMax = 600.0f;
 constexpr float BoomProbeSize = 12.0f;           // ASSET_PIPELINE.md: 12 cm probe, pulls in without clipping
 } // namespace PWPlayer
@@ -328,6 +329,7 @@ private:
     float StepViewOffset = 0.0f; // cm the picture is still behind the body after a step
     double LastViewZ = 0.0;
     bool bLastViewGrounded = false;
+    bool bBodyHiddenClose = false; // third person with the camera pressed against the body by a wall: the body is left out of the picture
 
     EPWCameraMode CameraMode = EPWCameraMode::FirstPerson;
     bool bRunHeldThisFrame = false;

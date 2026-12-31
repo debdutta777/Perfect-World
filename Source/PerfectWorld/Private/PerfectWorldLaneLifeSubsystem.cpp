@@ -323,7 +323,7 @@ void UPWLaneLifeSubsystem::RequestDoorToggle(APWDoorActor& Door, APawn* By)
         }
         else if (!Door.TryMoveTo(bWant, By))
         {
-            ShowPlayerNotice(LOCTEXT("InTheWay", "Something is in the way."), By);
+            ShowPlayerNotice(LOCTEXT("PlaceInTheWay", "Something is in the way of the door. Step back from it and try again."), By);
         }
         return;
     }

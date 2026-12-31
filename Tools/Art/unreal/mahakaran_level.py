@@ -32,6 +32,7 @@ PROBLEMS = []
 HALL_GAIN = float(os.environ.get("PW_HALL_GAIN", "2.0"))
 INSIDE_EV = tuple(float(x) for x in os.environ.get("PW_INSIDE_EV", "8.0,10.5,0.3").split(","))
 LAMP_GAIN, GRAZE_GAIN = (float(x) for x in os.environ.get("PW_LAMP_GAIN", "1.6,1.0").split(","))
+PHOTO = os.environ.get("PW_PHOTO", "") == "1"                       # twice the rays for a still picture; the level that is played has the usual number
 TUNE = [x for x in os.environ.get("PW_TUNE", "").split("|") if x]
 DAY = {"room_lit": "landmark_room", "room_dim": "landmark_room", "lamp_glow": "renew_marble_white"}  # by day no room or lamp glows
 # afternoon from the south-west; after sunset the sun stands under the horizon in the west and only lights the air
@@ -104,7 +105,7 @@ def water_material():
     """Calm tank water: green-brown, clear reflections, ripples of a few millimetres that fade with distance instead of sparkling."""
     m = pm.ensure("M_Mahakaran_Water", STAGING, unreal.Material, unreal.MaterialFactoryNew())
     pm.MEL.delete_all_material_expressions(m)
-    m.set_editor_properties(dict(tangent_space_normal=False, two_sided=False))
+    m.set_editor_properties(dict(tangent_space_normal=False, two_sided=False, used_with_nanite=True))
     g = pm.Graph(m)
     pos, cam, clock = g.node(unreal.MaterialExpressionWorldPosition, -1200, 0), g.node(unreal.MaterialExpressionCameraPositionWS, -1200, 200), g.node(unreal.MaterialExpressionTime, -1200, 400)
     waves = ((.9, .43, 5.1, 1.0), (-.55, .83, 3.3, 1.3), (.2, .98, 1.9, 1.9), (.97, -.24, 1.15, 2.4), (-.8, -.6, .71, 3.1), (.45, -.89, .43, 4.0))
@@ -179,10 +180,10 @@ class Builder:
         ev = (3.2, 6.0, 0.35) if DUSK else (12.5, 14.2, 0.55)
         for name, value in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_speed_up=20.0, auto_exposure_speed_down=20.0,
                                 auto_exposure_min_brightness=ev[0], auto_exposure_max_brightness=ev[1], auto_exposure_bias=ev[2],
-                                lumen_final_gather_quality=2.0, lumen_scene_detail=2.0, lumen_scene_view_distance=40000.0, lumen_max_trace_distance=40000.0,
+                                lumen_final_gather_quality=2.0 if PHOTO else 1.0, lumen_scene_detail=2.0 if PHOTO else 1.0, lumen_scene_view_distance=40000.0, lumen_max_trace_distance=40000.0,
                                 # Screen hits come back black here and turned the front's reflection in the tank into a dark mass; the Lumen scene has it right.
                                 lumen_reflections_screen_traces=False,
-                                lumen_reflection_quality=2.0, local_exposure_highlight_contrast_scale=0.70, local_exposure_shadow_contrast_scale=0.72,
+                                lumen_reflection_quality=2.0 if PHOTO else 1.0, local_exposure_highlight_contrast_scale=0.70, local_exposure_shadow_contrast_scale=0.72,
                                 ambient_occlusion_intensity=0.55, ambient_occlusion_radius=90.0,
                                 film_slope=0.82, film_toe=0.48, white_temp=6500.0 if DUSK else 6250.0,
                                 color_saturation=unreal.Vector4(1, 1, 1, 1.0 if DUSK else 0.93), color_contrast=unreal.Vector4(1, 1, 1, 1.04),
@@ -208,6 +209,8 @@ class Builder:
             shape = actor.get_component_by_class(unreal.StaticMeshComponent)
             shape.set_static_mesh(mesh)
             shape.set_collision_profile_name("BlockAll")
+            # The drawn steps have rounded edges of exactly 45 degrees. The game's limit is 44.8, so a slow foot was refused by the edge of a low step.
+            shape.set_walkable_slope_override(unreal.WalkableSlopeOverride(walkable_slope_behavior=unreal.WalkableSlopeBehavior.WALKABLE_SLOPE_INCREASE, walkable_slope_angle=50.0))
             shape.set_editor_properties(dict(visible=False, hidden_in_game=True, cast_shadow=False, affect_distance_field_lighting=False, affect_dynamic_indirect_lighting=False))
             names.append(item["asset"])
         return names
@@ -238,7 +241,8 @@ class Builder:
             box.set_editor_properties(dict(unbound=False, priority=2.0, blend_radius=120.0))
             look = box.get_editor_property("settings").copy()
             for key, value in dict(auto_exposure_min_brightness=INSIDE_EV[0], auto_exposure_max_brightness=INSIDE_EV[1], auto_exposure_bias=INSIDE_EV[2],
-                                   auto_exposure_speed_up=4.0, auto_exposure_speed_down=3.0).items():
+                                   auto_exposure_speed_up=4.0, auto_exposure_speed_down=3.0,
+                                   lumen_reflections_screen_traces=True).items():  # polished skirtings showed the sky: the thin floor is missing in the Lumen scene, not on the screen
                 look.set_editor_property("override_" + key, True)
                 look.set_editor_property(key, value)
             box.set_editor_property("settings", look)
@@ -261,7 +265,7 @@ class Builder:
                 street = not spot and l["lumens"] == 2400
                 c.set_editor_properties(dict(intensity_units=unreal.LightUnits.LUMENS, intensity=l["lumens"] * (HALL_GAIN if indoors else LAMP_GAIN if not spot else GRAZE_GAIN), use_temperature=True,
                                              temperature=float(l["kelvin"]), attenuation_radius=l["reach_m"] * (130.0 if street else 100.0), source_radius=9.0 if not spot else 6.0,
-                                             cast_shadows=not indoors or l["lumens"] > 2000, volumetric_scattering_intensity=1.2 if street else 0.4))
+                                             cast_shadows=not indoors or l["lumens"] > 5000, volumetric_scattering_intensity=1.2 if street else 0.4))
                 if spot:
                     c.set_editor_properties(dict(outer_cone_angle=float(l["cone"]), inner_cone_angle=float(l["cone"]) * .3))
                 made += 1
@@ -387,8 +391,8 @@ class Builder:
                     lens.set_editor_property("override_" + key, True)
                     lens.set_editor_property(key, value)
                 eye.set_editor_property("post_process_settings", lens)
-        place, look = CAMERAS["5_front_walk"][:2]
-        self.spawn(unreal.PlayerStart, "Start", (place[0], place[1], 100.0), turn(0.0, math.degrees(math.atan2(look[1] - place[1], look[0] - place[0]))))
+        # On the garden walk between the tank and the road, looking at the front. A start inside a hedge is refused by the game.
+        self.spawn(unreal.PlayerStart, "Start", (-597.0, 4471.0, 100.0), turn(0.0, -69.0))
         world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
         world.get_world_settings().set_editor_property("default_game_mode", unreal.PWPlaceGameMode)  # the game's own player and doors, without a life or a title
         if not self.levels.save_current_level():
