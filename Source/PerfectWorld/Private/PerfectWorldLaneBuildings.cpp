@@ -2,7 +2,9 @@
 
 #include "NeighbourhoodPlan.h"
 
+#include "PerfectWorldCitySubsystem.h"
 #include "PerfectWorldLaneEndInteriors.h"
+#include "PerfectWorldLaneHomeDress.h"
 #include "PerfectWorldLaneInteriors.h"
 #include "PerfectWorldLaneShops.h"
 #include "PerfectWorldLaneCareInterior.h"
@@ -237,7 +239,9 @@ void BuildStrip(FLaneScene& S, bool bAlongX, int32 Sign, double Distance, double
         const PerfectWorld::NeighbourhoodRect R71Lot{
             static_cast<int>(FMath::Min(R71A.X, R71B.X)) - 101, static_cast<int>(FMath::Min(R71A.Y, R71B.Y)) - 101,
             static_cast<int>(FMath::Max(R71A.X, R71B.X)) + 101, static_cast<int>(FMath::Max(R71A.Y, R71B.Y)) + 101};
-        if (!PerfectWorld::NeighbourhoodReservesRect(R71Plan, R71Lot))
+        // With -PWCity the skyline stops at the parcel: the real houses stand outside it.
+        if (!PerfectWorld::NeighbourhoodReservesRect(R71Plan, R71Lot) && !(PWCity::Enabled() && PWCity::LeavesParcel(R71A.X, R71A.Y, R71B.X, R71B.Y)) &&
+            !(bAlongX && HomeCourtTakesLot(Sign, SeedBase, FMath::Min(R71A.X, R71B.X), FMath::Max(R71A.X, R71B.X))))
         {
             BuildLaneBuilding(S, B);
         }
@@ -361,6 +365,7 @@ void BuildLaneRows(FLaneScene& S)
         BuildStrip(S, true, Sign, 1500.0, -3600.0, 7400.0, 800.0, 700.0, 6, 4, 900.0, ELaneDetail::Medium, 2000);
         BuildStrip(S, true, Sign, 2600.0, -3700.0, 7500.0, 1000.0, 800.0, 8, 5, 1000.0, ELaneDetail::Low, 3000);
     }
+    BuildHomeCourt(S); // what the opening homes' back windows look out on
     // Skyline beyond each end of the lane: ahead (the view) and behind the start camera.
     BuildStrip(S, false, 1, 7600.0, -5500.0, 5500.0, 900.0, 600.0, 8, 6, 1100.0, ELaneDetail::Medium, 4000);
     BuildStrip(S, false, 1, 10200.0, -6500.0, 6500.0, 1000.0, 700.0, 11, 6, 1200.0, ELaneDetail::Low, 5000);

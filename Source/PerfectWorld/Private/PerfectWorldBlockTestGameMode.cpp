@@ -14,6 +14,7 @@
 #include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "PerfectWorldFrontEndHUD.h"
 #include "PerfectWorldKolkataLane.h"
+#include "PerfectWorldLaneHomeDress.h"
 #include "PerfectWorldLaneBlocks.h"
 #include "PerfectWorldLaneCareInterior.h"
 #include "PerfectWorldLaneInteriors.h"
@@ -123,10 +124,9 @@ bool APerfectWorldBlockTestGameMode::PlacePlayerAtOpeningHome(APlayerController&
         {
             if (EnSeat.Id == FName(TEXT("seat.nabapara.care_bed")))
             {
-                EnLocation = PWLane::CareWorldPoint(EnFrame, EnSeat.StandU, EnSeat.StandV, PWPlayer::CapsuleHalfHeight);
-                // Face into the dormitory aisle towards its doorway, away from the back wall.
-                EnLookAt = PWLane::CareWorldPoint(EnFrame, PWLane::CareLayout::DormDoorU, PWLane::CareLayout::AcrossV,
-                                                PWPlayer::CapsuleHalfHeight);
+                // On the mat at the foot of the resident's own bed, looking over it to the window and the bedside table.
+                EnLocation = PWLane::CareWorldPoint(EnFrame, PWLane::CareWakeU, PWLane::CareWakeV, PWPlayer::CapsuleHalfHeight);
+                EnLookAt = PWLane::CareWorldPoint(EnFrame, 285.0, 875.0, PWPlayer::CapsuleHalfHeight);
                 EnFoundBed = true;
                 break;
             }
@@ -135,12 +135,12 @@ bool APerfectWorldBlockTestGameMode::PlacePlayerAtOpeningHome(APlayerController&
     }
     else
     {
-        // U 735, V 180: 73 cm from the shoe rack, beyond the front door's V 105 swing (+ capsule radius).
-        EnLocation = PWLane::HomeWorldPoint(EnFrame, PWLane::HomeFrontDoorU + 35.0, 180.0, PWPlayer::CapsuleHalfHeight);
-        EnLookAt = PWLane::HomeWorldPoint(EnFrame, PWLane::HomeLivingPartitionU, PWLane::HomeLivingDoorV,
-                                        PWPlayer::CapsuleHalfHeight);
+        // The sleeping room, just risen from the bed: 95 cm from its side and clear of the door's swing. The look takes in the pillows,
+        // the plants, the window and the desk.
+        EnLocation = PWLane::HomeWorldPoint(EnFrame, PWLane::FamilyWakeU, PWLane::FamilyWakeV, PWPlayer::CapsuleHalfHeight);
+        EnLookAt = PWLane::HomeWorldPoint(EnFrame, 160.0, 875.0, PWPlayer::CapsuleHalfHeight);
     }
-    const FRotator EnFacing(0.0, (EnLookAt - EnLocation).Rotation().Yaw, 0.0);
+    const FRotator EnFacing(-9.0, (EnLookAt - EnLocation).Rotation().Yaw, 0.0); // eyes a little down, on the bed and the desk
     // Bounded alternate standing points inside the same built origin room.
     for (const FVector Offset : {FVector::ZeroVector, FVector(80, 0, 0), FVector(-80, 0, 0),
         FVector(0, 80, 0), FVector(0, -80, 0), FVector(80, 80, 0), FVector(-80, -80, 0)})

@@ -1,0 +1,1691 @@
+{
+ "area": "river_core",
+ "buildingIdLock": {
+  "file": "building_ids.lock.jsonl",
+  "ids": 150798,
+  "sha256": "1e06abd769c82765ac7067544880b0784f5547b2436b43a6388d30c1e5f60e58"
+ },
+ "columns": 61,
+ "credit": "Map data (c) OpenStreetMap contributors, Open Database License. Full text: ATTRIBUTION",
+ "format": 1,
+ "gridNorthN": 14080,
+ "gridWestE": -15616,
+ "inputs": {
+  "building_heights.jsonl.zst": "a8cb7cb01f5b472143572626381a76614e91e563f28e0d9376ff3f3e9aea2fbe",
+  "gap_outlines.jsonl.zst": "7f3b4ce1fa9c2dd521b20fa64e513ab7d06dc01e9e501502f6643e58b268c28b",
+  "ground_trees.jsonl.zst": "01c00198b300aff31862f4fe017a10cc9fa7de53720c5ab59bb75f29b5d1cb03",
+  "osm_extract.jsonl.zst": "e2bd33bb144d0b8553c044c4187f7198972caf365d70cc9820daed89a6d0c460"
+ },
+ "licence": "ODbL-1.0",
+ "projection": "+proj=tmerc +lat_0=22.555 +lon_0=88.37 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +units=m",
+ "revision": 1,
+ "rows": 55,
+ "schema": "pw.city_pack/1",
+ "tileMetres": 512,
+ "tiles": {
+  "t20_14.pwtile": {
+   "buildings": 1308,
+   "bytes": 39346,
+   "edges": 124,
+   "sha256": "5a1707bd7c620549902700ef37a5f5be9d9115281946caf61d865f5f2a3dd466",
+   "trees": 313,
+   "water": 4
+  },
+  "t20_15.pwtile": {
+   "buildings": 978,
+   "bytes": 31729,
+   "edges": 139,
+   "sha256": "6beab6179fccc436748eaea9995e70a1d2fc6d88d841a880861f180bc42d48bc",
+   "trees": 217,
+   "water": 1
+  },
+  "t20_16.pwtile": {
+   "buildings": 932,
+   "bytes": 31200,
+   "edges": 115,
+   "sha256": "faff4be76ae10313e5557b5f0c19db04620722b180f5346c41ed1854e3af35f4",
+   "trees": 214,
+   "water": 1
+  },
+  "t20_17.pwtile": {
+   "buildings": 965,
+   "bytes": 31711,
+   "edges": 115,
+   "sha256": "cbd785d7ee7a1340620e1ff4183ca13a1b9589e80061a07e908ea6ce08c6effa",
+   "trees": 264,
+   "water": 4
+  },
+  "t20_18.pwtile": {
+   "buildings": 972,
+   "bytes": 31617,
+   "edges": 127,
+   "sha256": "c51049ff49402979324912f629509112d1134278b6b976cbcc9fc13eb04cde3e",
+   "trees": 277,
+   "water": 8
+  },
+  "t20_19.pwtile": {
+   "buildings": 1286,
+   "bytes": 39854,
+   "edges": 170,
+   "sha256": "c0f84ae784297dd393c51f87b52b34559e32b4d0f75656dde0fd3cf6a178f853",
+   "trees": 286,
+   "water": 2
+  },
+  "t20_20.pwtile": {
+   "buildings": 1463,
+   "bytes": 44218,
+   "edges": 126,
+   "sha256": "094ba246a2d2c92bcccd08f61936c09927cef5ebbdd2a821b76d76a5e7818897",
+   "trees": 336,
+   "water": 3
+  },
+  "t20_21.pwtile": {
+   "buildings": 1372,
+   "bytes": 41176,
+   "edges": 129,
+   "sha256": "0c041f1ff5d6fce72ad5805e79b54c1ac18a08d413ec94cac695d949afba03d6",
+   "trees": 354,
+   "water": 1
+  },
+  "t20_22.pwtile": {
+   "buildings": 1468,
+   "bytes": 44540,
+   "edges": 156,
+   "sha256": "889e3aa48376618fd7fc97695a7b82e568fdc606d819e5319cf440272e66b9e5",
+   "trees": 352,
+   "water": 5
+  },
+  "t20_23.pwtile": {
+   "buildings": 1263,
+   "bytes": 40109,
+   "edges": 175,
+   "sha256": "048c4dc035d31c02b05965631c22a4b569bd4640856b686f706e2fca5bebedcc",
+   "trees": 336,
+   "water": 8
+  },
+  "t20_24.pwtile": {
+   "buildings": 1440,
+   "bytes": 46753,
+   "edges": 220,
+   "sha256": "f74902a4a6957109d642b3f035bec1178ecf2d20fbf5865a277faefac5db4d5e",
+   "trees": 347,
+   "water": 10
+  },
+  "t20_25.pwtile": {
+   "buildings": 1015,
+   "bytes": 34190,
+   "edges": 160,
+   "sha256": "44d0283dad90ccad8cb35ca78aaf858178ffb2ae24c879e1d29644929352bdcc",
+   "trees": 304,
+   "water": 3
+  },
+  "t20_26.pwtile": {
+   "buildings": 168,
+   "bytes": 7204,
+   "edges": 25,
+   "sha256": "56d7cf9345064e628ef9cbea73ca42fed0d10bcce9cafee7581c978fda482b99",
+   "trees": 123,
+   "water": 1
+  },
+  "t20_27.pwtile": {
+   "buildings": 4,
+   "bytes": 1124,
+   "edges": 0,
+   "sha256": "b6aa36e45ee577c1d2b067cbb60d0be794a363f1ffb9d0da08d2393703736864",
+   "trees": 15,
+   "water": 1
+  },
+  "t20_28.pwtile": {
+   "buildings": 18,
+   "bytes": 1912,
+   "edges": 10,
+   "sha256": "84b4b8ba9b72ebad6121e2e4385071a1c33304338c4cdb7100a145227e95570d",
+   "trees": 30,
+   "water": 3
+  },
+  "t20_29.pwtile": {
+   "buildings": 401,
+   "bytes": 17080,
+   "edges": 146,
+   "sha256": "3d5345d2483552c19ad0c4e66bc7910504622daebd83c6b2d138b99daf4dbb45",
+   "trees": 135,
+   "water": 4
+  },
+  "t21_14.pwtile": {
+   "buildings": 1392,
+   "bytes": 40962,
+   "edges": 145,
+   "sha256": "3bb4ad14b346da93aeafbd901812b03d0c559877e27087453a03cea1ba76eade",
+   "trees": 267,
+   "water": 2
+  },
+  "t21_15.pwtile": {
+   "buildings": 546,
+   "bytes": 18020,
+   "edges": 59,
+   "sha256": "568fdc3e2aa1d862bbee641e36f4c688894b73a61ca819d48073e79c66aa192c",
+   "trees": 131,
+   "water": 3
+  },
+  "t21_16.pwtile": {
+   "buildings": 671,
+   "bytes": 23119,
+   "edges": 82,
+   "sha256": "8999c237d5aba392fa71d298d992d6de156e2b99e15870747a061ba42113bdc9",
+   "trees": 250,
+   "water": 0
+  },
+  "t21_17.pwtile": {
+   "buildings": 616,
+   "bytes": 22045,
+   "edges": 110,
+   "sha256": "3bcc604eeb4355c994e1be9416c4c302f5ae41ca489bf1feb9d7f448e8a54d0e",
+   "trees": 238,
+   "water": 2
+  },
+  "t21_18.pwtile": {
+   "buildings": 811,
+   "bytes": 27585,
+   "edges": 94,
+   "sha256": "7feb5d2eff5c96319cd50e343c12c5272c238fa739e2482b59f2795d16b3459f",
+   "trees": 243,
+   "water": 1
+  },
+  "t21_19.pwtile": {
+   "buildings": 1204,
+   "bytes": 37341,
+   "edges": 109,
+   "sha256": "e4d9c4dc26a8a28fecd3c04dc31c84c6bb9e07a69d3a60c253de49e41c3c73fe",
+   "trees": 306,
+   "water": 3
+  },
+  "t21_20.pwtile": {
+   "buildings": 1485,
+   "bytes": 44643,
+   "edges": 126,
+   "sha256": "e60b93204528c67b1eb188a2245fe38278b0dbc8e9858977403155b59cbc0c3a",
+   "trees": 374,
+   "water": 2
+  },
+  "t21_21.pwtile": {
+   "buildings": 1603,
+   "bytes": 47738,
+   "edges": 122,
+   "sha256": "ce295839317b8e57b49e559c85434fdb1da36d597228b31e2959cbdf7b0543c2",
+   "trees": 389,
+   "water": 0
+  },
+  "t21_22.pwtile": {
+   "buildings": 1555,
+   "bytes": 47084,
+   "edges": 151,
+   "sha256": "77ec5969851aa1942d3d0056931aff5ac1532f44b961b97206f5f4e23540f567",
+   "trees": 360,
+   "water": 2
+  },
+  "t21_23.pwtile": {
+   "buildings": 1316,
+   "bytes": 42130,
+   "edges": 189,
+   "sha256": "9328b57889a1767dc434262d2a6139fa22703da37df985d0e999f91e8136d248",
+   "trees": 334,
+   "water": 0
+  },
+  "t21_24.pwtile": {
+   "buildings": 1199,
+   "bytes": 39104,
+   "edges": 159,
+   "sha256": "de9ba86782fdb4fce5e886f11368ff4bd55bc106eb57e33927ee8ba03b111059",
+   "trees": 272,
+   "water": 4
+  },
+  "t21_25.pwtile": {
+   "buildings": 439,
+   "bytes": 16837,
+   "edges": 90,
+   "sha256": "214960a8b9c1a96fb287d663f05fd1f286b2fade15a3aafcb4a0907900109a8c",
+   "trees": 191,
+   "water": 2
+  },
+  "t21_26.pwtile": {
+   "buildings": 29,
+   "bytes": 2626,
+   "edges": 18,
+   "sha256": "de92d19c380cfe5f1f0d59020d10f476b80c20553a11edb63b06c88e49ca13ab",
+   "trees": 25,
+   "water": 1
+  },
+  "t21_27.pwtile": {
+   "buildings": 1,
+   "bytes": 683,
+   "edges": 1,
+   "sha256": "86ffad038f7f10f5cef62861c91bd0d1ddf5c1ad5fad8cbf909a373c37b7b67c",
+   "trees": 5,
+   "water": 1
+  },
+  "t21_28.pwtile": {
+   "buildings": 227,
+   "bytes": 11219,
+   "edges": 56,
+   "sha256": "9e53aeef110e8ffdd387d79230981fa287a7739610bf96b64ce9ec5a0b169ff3",
+   "trees": 204,
+   "water": 2
+  },
+  "t21_29.pwtile": {
+   "buildings": 750,
+   "bytes": 27406,
+   "edges": 180,
+   "sha256": "d7abce229b50f22281400fb3ccda2bd96cd4041b09b26733926dd33eaf3c77fb",
+   "trees": 259,
+   "water": 1
+  },
+  "t22_14.pwtile": {
+   "buildings": 1074,
+   "bytes": 31849,
+   "edges": 75,
+   "sha256": "b0a89e70a6ea071939b892db2c1bca5c2b2a17cb5bf45b40a0e47dc07e4ea4b1",
+   "trees": 203,
+   "water": 0
+  },
+  "t22_15.pwtile": {
+   "buildings": 1594,
+   "bytes": 47064,
+   "edges": 150,
+   "sha256": "2103f2e0388881b367b07c916cf5f7aef328d7f468572024b4698b41477d6662",
+   "trees": 253,
+   "water": 0
+  },
+  "t22_16.pwtile": {
+   "buildings": 985,
+   "bytes": 31449,
+   "edges": 102,
+   "sha256": "823832a34d67b749aa67d55b2cf6ceb872cec90c1f4435b6db351b0f5acdaf1b",
+   "trees": 306,
+   "water": 0
+  },
+  "t22_17.pwtile": {
+   "buildings": 595,
+   "bytes": 20269,
+   "edges": 44,
+   "sha256": "a014e917665d5aced82b8afc2cabc515b5ea7674b046853a70153b1f4a34360c",
+   "trees": 303,
+   "water": 2
+  },
+  "t22_18.pwtile": {
+   "buildings": 266,
+   "bytes": 11745,
+   "edges": 31,
+   "sha256": "ed84f18f721218bda782f11780a3ff0383a4b1fd6398fb8acd3ec9986d530f6e",
+   "trees": 162,
+   "water": 2
+  },
+  "t22_19.pwtile": {
+   "buildings": 1116,
+   "bytes": 35507,
+   "edges": 169,
+   "sha256": "c4247657c03f682babfd78b9c29e873650939992839dc28741d68dfb424d83b5",
+   "trees": 199,
+   "water": 5
+  },
+  "t22_20.pwtile": {
+   "buildings": 1478,
+   "bytes": 45923,
+   "edges": 213,
+   "sha256": "8d1029873b84a523336cda94921ea5b98dedc82894626baea261f78c47ccf7b2",
+   "trees": 326,
+   "water": 0
+  },
+  "t22_21.pwtile": {
+   "buildings": 1381,
+   "bytes": 43276,
+   "edges": 155,
+   "sha256": "5bd96797c2bed1f546721e099e7b437e7289379c4f5c5a31630cef2144f4f99a",
+   "trees": 308,
+   "water": 0
+  },
+  "t22_22.pwtile": {
+   "buildings": 1232,
+   "bytes": 37325,
+   "edges": 114,
+   "sha256": "671ba71b6590303e2ee9fdab95f52a27285b7a71a65c282dd27a0cd74ee9615e",
+   "trees": 271,
+   "water": 0
+  },
+  "t22_23.pwtile": {
+   "buildings": 645,
+   "bytes": 22857,
+   "edges": 120,
+   "sha256": "9e5187147d1edb8f96f1d3ca32e23b4e01c8f304e49a6c96d39093b77b2f3f86",
+   "trees": 204,
+   "water": 1
+  },
+  "t22_24.pwtile": {
+   "buildings": 606,
+   "bytes": 22468,
+   "edges": 128,
+   "sha256": "2713b60e2f4e3bb318bcc6223b101deba8fbd9b3dc4b6ed9c5de80c71b21bff0",
+   "trees": 193,
+   "water": 1
+  },
+  "t22_25.pwtile": {
+   "buildings": 72,
+   "bytes": 3676,
+   "edges": 18,
+   "sha256": "a798540a7e284f52bf5912e408af2a57d8a41a98bc0d7689048cfd2ddbe0e710",
+   "trees": 47,
+   "water": 1
+  },
+  "t22_26.pwtile": {
+   "buildings": 0,
+   "bytes": 884,
+   "edges": 3,
+   "sha256": "a46f79e036320867d68019826de1a6135258c941262b07a07ee4a83b411a39cf",
+   "trees": 18,
+   "water": 1
+  },
+  "t22_27.pwtile": {
+   "buildings": 77,
+   "bytes": 5410,
+   "edges": 33,
+   "sha256": "fb72deb9c01d406233ff0e8dd7ce9686c36cc78c4cc804c604b5dddbcfbcc952",
+   "trees": 192,
+   "water": 1
+  },
+  "t22_28.pwtile": {
+   "buildings": 252,
+   "bytes": 11214,
+   "edges": 71,
+   "sha256": "a516592c14c583ddea72931b2d908c83135bdfa089e653d30feb92b75bf56903",
+   "trees": 273,
+   "water": 1
+  },
+  "t22_29.pwtile": {
+   "buildings": 249,
+   "bytes": 13052,
+   "edges": 111,
+   "sha256": "f7fd88d584155aef9f351982d35e0e81d732213858accdd335d50a2d771422cb",
+   "trees": 294,
+   "water": 0
+  },
+  "t23_14.pwtile": {
+   "buildings": 498,
+   "bytes": 16732,
+   "edges": 77,
+   "sha256": "1ebbf0390acd559a12ee7f6dde61d75e4355d9a61d5b7ff7c2b9c859c748ef25",
+   "trees": 144,
+   "water": 1
+  },
+  "t23_15.pwtile": {
+   "buildings": 494,
+   "bytes": 16915,
+   "edges": 54,
+   "sha256": "69c9df47f8114a62852bacf56fa8d84e74d777bedd8da45858b47b2a16d918e0",
+   "trees": 169,
+   "water": 1
+  },
+  "t23_16.pwtile": {
+   "buildings": 599,
+   "bytes": 21279,
+   "edges": 110,
+   "sha256": "2c52d0a8b969bb3b8a196bad665c84a2c17c5041c7d783c6761a148dc9a3d02c",
+   "trees": 268,
+   "water": 0
+  },
+  "t23_17.pwtile": {
+   "buildings": 425,
+   "bytes": 15892,
+   "edges": 44,
+   "sha256": "d51dc3082adc44fe82252a08b8bfdf5851a4865b96e02e73cb3cc96234e53b14",
+   "trees": 252,
+   "water": 0
+  },
+  "t23_18.pwtile": {
+   "buildings": 552,
+   "bytes": 19104,
+   "edges": 69,
+   "sha256": "113fef314b3aa4bb0325e953f4b7b005877e10012dcee8377c56c81806bda45e",
+   "trees": 195,
+   "water": 0
+  },
+  "t23_19.pwtile": {
+   "buildings": 533,
+   "bytes": 18856,
+   "edges": 68,
+   "sha256": "3cefb582c6f77c1c6a7ca06f323630a6e1ccfd95438bfae591e2a9222f88254f",
+   "trees": 186,
+   "water": 0
+  },
+  "t23_20.pwtile": {
+   "buildings": 648,
+   "bytes": 24147,
+   "edges": 126,
+   "sha256": "93c94225d0dbe6a3bca23dcbaa7f3b1507d22f1cebb11e7afd65f0c49212a4f9",
+   "trees": 223,
+   "water": 0
+  },
+  "t23_21.pwtile": {
+   "buildings": 504,
+   "bytes": 18823,
+   "edges": 108,
+   "sha256": "52ea1fe6b2183d18a4ebadd04fb042bae536eadacbceb94f5b2b655075c11064",
+   "trees": 226,
+   "water": 0
+  },
+  "t23_22.pwtile": {
+   "buildings": 507,
+   "bytes": 18112,
+   "edges": 94,
+   "sha256": "67b8af65148cc36649273cf3d0e3bf5f6b7a92a0a20c37f39245bd6e179f779c",
+   "trees": 205,
+   "water": 0
+  },
+  "t23_23.pwtile": {
+   "buildings": 443,
+   "bytes": 16373,
+   "edges": 104,
+   "sha256": "e5e6a9435278f5d1f5d2e3353a9d5012e794a3ffb843bfe77f10389a0a02100a",
+   "trees": 169,
+   "water": 2
+  },
+  "t23_24.pwtile": {
+   "buildings": 52,
+   "bytes": 2531,
+   "edges": 7,
+   "sha256": "c4e41fdf065fb255b7547f93fde2c5d4ee1fb52f197a0a1290d6b1a00692151f",
+   "trees": 39,
+   "water": 1
+  },
+  "t23_25.pwtile": {
+   "buildings": 3,
+   "bytes": 899,
+   "edges": 5,
+   "sha256": "6ab43cc2ff74223ae04c6b03e5ff53c83526abe0ed8ed3f32b362e332b7f1d27",
+   "trees": 14,
+   "water": 1
+  },
+  "t23_26.pwtile": {
+   "buildings": 0,
+   "bytes": 1582,
+   "edges": 8,
+   "sha256": "a9e3ed7badf779aa18240b6a9ec69c889a37b03c88c0ce0d13e0631f1ff43657",
+   "trees": 21,
+   "water": 1
+  },
+  "t23_27.pwtile": {
+   "buildings": 7,
+   "bytes": 844,
+   "edges": 0,
+   "sha256": "9f1ee396229c8137bb712e8c09bfbb9a1847c2a1af2b3f3cd863304a6f7d1ab3",
+   "trees": 3,
+   "water": 0
+  },
+  "t23_28.pwtile": {
+   "buildings": 2,
+   "bytes": 1019,
+   "edges": 2,
+   "sha256": "fae84fb9622f0a5492eb1fc2efb03d3bed4ebd31c88f582e218ed14380f78c3b",
+   "trees": 20,
+   "water": 0
+  },
+  "t23_29.pwtile": {
+   "buildings": 7,
+   "bytes": 1911,
+   "edges": 12,
+   "sha256": "b389f7e78304dc2f2386f841d2d3ffed86e25f72a9ac4f721cd6f3633645b85e",
+   "trees": 36,
+   "water": 0
+  },
+  "t24_14.pwtile": {
+   "buildings": 313,
+   "bytes": 13218,
+   "edges": 50,
+   "sha256": "4cf6ff4ba67522432a542d596090c755de8c6cb7a76d859a81b131e048f84bb8",
+   "trees": 190,
+   "water": 0
+  },
+  "t24_15.pwtile": {
+   "buildings": 721,
+   "bytes": 25124,
+   "edges": 98,
+   "sha256": "cb232d8cceffa32f96d99643ba1aabd15bc54753144e5529f69006c7daab31fd",
+   "trees": 226,
+   "water": 0
+  },
+  "t24_16.pwtile": {
+   "buildings": 1355,
+   "bytes": 41718,
+   "edges": 111,
+   "sha256": "202350ed879ebd5eb12decb0e3ac9cb1bb256191769bd78349afaebae8ac24ba",
+   "trees": 373,
+   "water": 0
+  },
+  "t24_17.pwtile": {
+   "buildings": 1240,
+   "bytes": 38695,
+   "edges": 144,
+   "sha256": "3e7d06842b2326061f6458feb9173ebdfdb80e1fc86f15a86d4e17e52cc2a0de",
+   "trees": 331,
+   "water": 0
+  },
+  "t24_18.pwtile": {
+   "buildings": 1221,
+   "bytes": 37011,
+   "edges": 119,
+   "sha256": "b44c705ccdd967c27043b3f43bcbab12244f357ee0dffb3e98640e99a6834cf7",
+   "trees": 257,
+   "water": 0
+  },
+  "t24_19.pwtile": {
+   "buildings": 930,
+   "bytes": 29954,
+   "edges": 161,
+   "sha256": "c29b3d19409379d1c86b1a040d3f5894a57f9ea740787043dbfffaef401b1b19",
+   "trees": 197,
+   "water": 0
+  },
+  "t24_20.pwtile": {
+   "buildings": 474,
+   "bytes": 18899,
+   "edges": 115,
+   "sha256": "8cfa8d22a71bb86dcd87d391b072b1ee4189cd622925b0144236fb06c94f28e4",
+   "trees": 199,
+   "water": 0
+  },
+  "t24_21.pwtile": {
+   "buildings": 127,
+   "bytes": 7450,
+   "edges": 63,
+   "sha256": "d8d56121eac003b303f67ea1b59d2e2b7664b4ad2cfb6b3768e6d66ace549a9c",
+   "trees": 58,
+   "water": 0
+  },
+  "t24_22.pwtile": {
+   "buildings": 205,
+   "bytes": 9721,
+   "edges": 75,
+   "sha256": "a8d8e0bb37f666cce5f4f2fd04cb03a06e52d75f721dd1249e0d356c9b0e5db2",
+   "trees": 174,
+   "water": 4
+  },
+  "t24_23.pwtile": {
+   "buildings": 1,
+   "bytes": 978,
+   "edges": 1,
+   "sha256": "e24dc1c12943bac29886275811a07c090005ba344f2e456561043165d80548e1",
+   "trees": 29,
+   "water": 1
+  },
+  "t24_24.pwtile": {
+   "buildings": 50,
+   "bytes": 3214,
+   "edges": 12,
+   "sha256": "3a175df5a5a81e573eb852e587114aff283e8cc6021cd62eaf8c1eb1ffe69fb9",
+   "trees": 72,
+   "water": 1
+  },
+  "t24_25.pwtile": {
+   "buildings": 52,
+   "bytes": 5706,
+   "edges": 45,
+   "sha256": "189b908374e7176759e6c8bbf3fcbe6df4ab1d34dc037e865cbf51d270574808",
+   "trees": 250,
+   "water": 1
+  },
+  "t24_26.pwtile": {
+   "buildings": 2,
+   "bytes": 950,
+   "edges": 0,
+   "sha256": "412dac2e930ddfff8ec1791bd6e5b87a07fd12c7379712ac8f6da0e48df426dd",
+   "trees": 7,
+   "water": 0
+  },
+  "t24_27.pwtile": {
+   "buildings": 0,
+   "bytes": 510,
+   "edges": 0,
+   "sha256": "631f5db4e56505d60236f952a42ef5a2690008b07ae7a4b954428338cdadec32",
+   "trees": 0,
+   "water": 0
+  },
+  "t24_28.pwtile": {
+   "buildings": 0,
+   "bytes": 2499,
+   "edges": 13,
+   "sha256": "9326ea28ccb474731807aa56c14a28763b02bf0269b204cfe103e62c569fbae2",
+   "trees": 134,
+   "water": 0
+  },
+  "t24_29.pwtile": {
+   "buildings": 4,
+   "bytes": 3469,
+   "edges": 48,
+   "sha256": "cbcd6755b319d69eef74577e8dfd2f9f02cca9fd15e3d4ef43fb3c06d5942bd6",
+   "trees": 137,
+   "water": 4
+  },
+  "t25_14.pwtile": {
+   "buildings": 460,
+   "bytes": 17697,
+   "edges": 93,
+   "sha256": "4612d0b3a1a177ad2fc05de96247bbe6e8e9f3e0e8aaef81db4cad3aff21cdff",
+   "trees": 246,
+   "water": 3
+  },
+  "t25_15.pwtile": {
+   "buildings": 641,
+   "bytes": 22738,
+   "edges": 91,
+   "sha256": "4ec4adcd3d5e0e655b7280051eb69892cfbdada73ba977ac9d18429d62259157",
+   "trees": 281,
+   "water": 1
+  },
+  "t25_16.pwtile": {
+   "buildings": 1210,
+   "bytes": 38475,
+   "edges": 158,
+   "sha256": "e156ab6b86f6a208f7508bea5cbadb6b26afa8dce791827856c6d62d852f65c9",
+   "trees": 366,
+   "water": 0
+  },
+  "t25_17.pwtile": {
+   "buildings": 1312,
+   "bytes": 40295,
+   "edges": 151,
+   "sha256": "3c80a12c40cdad42c77b3aeab6262ce5eb8e905a3597ca9ca3a053ddad7ae083",
+   "trees": 295,
+   "water": 0
+  },
+  "t25_18.pwtile": {
+   "buildings": 1091,
+   "bytes": 34888,
+   "edges": 158,
+   "sha256": "f68c6e777f6385a93f6dcac8a2c992cf619f79cc20b0d5a9fb3172e852c8e538",
+   "trees": 308,
+   "water": 1
+  },
+  "t25_19.pwtile": {
+   "buildings": 270,
+   "bytes": 11315,
+   "edges": 69,
+   "sha256": "f4bbc24cd0a3f3e90fb92c87aeeec635412c12b7cfa0d62fca5213b4830229dc",
+   "trees": 234,
+   "water": 1
+  },
+  "t25_20.pwtile": {
+   "buildings": 110,
+   "bytes": 6227,
+   "edges": 33,
+   "sha256": "c8c071942d2f556bf8c3e346a13b779fe40bc99d1ef2fb757e610d6f57134e82",
+   "trees": 235,
+   "water": 1
+  },
+  "t25_21.pwtile": {
+   "buildings": 35,
+   "bytes": 3863,
+   "edges": 79,
+   "sha256": "25ab87aadc5d13d978a706f8f28bed765fcb4c0d705eac5486598444929048d2",
+   "trees": 29,
+   "water": 1
+  },
+  "t25_22.pwtile": {
+   "buildings": 35,
+   "bytes": 2953,
+   "edges": 13,
+   "sha256": "4010ad9c3544909299cbe5244914e4d4e04b2de80296340bc7a0daa23bfdf65e",
+   "trees": 57,
+   "water": 1
+  },
+  "t25_23.pwtile": {
+   "buildings": 143,
+   "bytes": 7605,
+   "edges": 40,
+   "sha256": "f97eeb48320094ec6108c9bdd9dd10641903527eb3cf5985974b5f9a75e547ea",
+   "trees": 143,
+   "water": 1
+  },
+  "t25_24.pwtile": {
+   "buildings": 192,
+   "bytes": 11493,
+   "edges": 112,
+   "sha256": "b17623463214f3971ae8a7e4cac4672c22d581d6287484f1502d7f45228b88df",
+   "trees": 202,
+   "water": 1
+  },
+  "t25_25.pwtile": {
+   "buildings": 42,
+   "bytes": 6235,
+   "edges": 82,
+   "sha256": "24edf3587d696f77030bf0ee4370fe5575575e00676fb7fb8c4e4c9b148b833a",
+   "trees": 210,
+   "water": 0
+  },
+  "t25_26.pwtile": {
+   "buildings": 33,
+   "bytes": 4019,
+   "edges": 6,
+   "sha256": "e666938ad89ac8b678a4dd28ce96e0a7e07b417b782526d030c3d0c48453fc23",
+   "trees": 185,
+   "water": 0
+  },
+  "t25_27.pwtile": {
+   "buildings": 23,
+   "bytes": 4098,
+   "edges": 31,
+   "sha256": "f9064671949c67b98b41cab989a29ee207061550c44eeddf2f893656e327bcfb",
+   "trees": 175,
+   "water": 0
+  },
+  "t25_28.pwtile": {
+   "buildings": 3,
+   "bytes": 2768,
+   "edges": 24,
+   "sha256": "d09b609779102a5ec11dfc6a52012ad078c41fcb94b0a16fc84b526d40fb5eee",
+   "trees": 86,
+   "water": 1
+  },
+  "t25_29.pwtile": {
+   "buildings": 40,
+   "bytes": 6612,
+   "edges": 100,
+   "sha256": "37e0dcadf4bd626fe958f4a95849056e0504f9f4e915903f572c5cdeccd824db",
+   "trees": 323,
+   "water": 5
+  },
+  "t26_14.pwtile": {
+   "buildings": 1209,
+   "bytes": 37930,
+   "edges": 130,
+   "sha256": "e2f026246a93ecf760598049f2d4ee9c7addbeebd22b571c3ed3f7c35f5a5e64",
+   "trees": 326,
+   "water": 0
+  },
+  "t26_15.pwtile": {
+   "buildings": 1149,
+   "bytes": 35957,
+   "edges": 111,
+   "sha256": "84706df83697ca1ebdcf428f08fc54944da4555896908e6274e23d17ddd9bdfb",
+   "trees": 286,
+   "water": 5
+  },
+  "t26_16.pwtile": {
+   "buildings": 1120,
+   "bytes": 35568,
+   "edges": 158,
+   "sha256": "7055815bf63061aa7260fe7313cfee094e7af5daff663d011abaa2d88f547b6b",
+   "trees": 313,
+   "water": 1
+  },
+  "t26_17.pwtile": {
+   "buildings": 583,
+   "bytes": 19806,
+   "edges": 110,
+   "sha256": "e78dddc96f630e8a1610d995400fd6935ff7bb497af2fec208f936c92c9aeb37",
+   "trees": 174,
+   "water": 1
+  },
+  "t26_18.pwtile": {
+   "buildings": 79,
+   "bytes": 3634,
+   "edges": 9,
+   "sha256": "6116aea1402381fc409b640260fd2355d7740c08a403444239f43ffc0bb2b502",
+   "trees": 41,
+   "water": 1
+  },
+  "t26_19.pwtile": {
+   "buildings": 101,
+   "bytes": 4901,
+   "edges": 30,
+   "sha256": "f7bcf9ed908b940c4154adf202587257b2e9838bf7f33c723a486639b5a9e859",
+   "trees": 64,
+   "water": 1
+  },
+  "t26_20.pwtile": {
+   "buildings": 396,
+   "bytes": 13878,
+   "edges": 87,
+   "sha256": "d21a0c4469594c1cc27e453a02d7f98abc8b3e656eafe47054c1b1209180b658",
+   "trees": 125,
+   "water": 1
+  },
+  "t26_21.pwtile": {
+   "buildings": 475,
+   "bytes": 18154,
+   "edges": 117,
+   "sha256": "7a6746a4748e371c7f15b4f8ae3254484f3143ede7c5e4da5f8ff09c44ef920c",
+   "trees": 170,
+   "water": 1
+  },
+  "t26_22.pwtile": {
+   "buildings": 609,
+   "bytes": 21201,
+   "edges": 147,
+   "sha256": "615eb9eb1c147eb06234d3a13541248b74c8edc5eaf4388fb323f8ee67d09ab1",
+   "trees": 127,
+   "water": 0
+  },
+  "t26_23.pwtile": {
+   "buildings": 260,
+   "bytes": 12523,
+   "edges": 125,
+   "sha256": "b063c087ff89523324c94b720ccabba111d49a1aa6aafd449882d3c6ac9d10b0",
+   "trees": 134,
+   "water": 1
+  },
+  "t26_24.pwtile": {
+   "buildings": 445,
+   "bytes": 17168,
+   "edges": 148,
+   "sha256": "dbeb7e20fea3f9cd931dc16a3094d7d093fce6fb120d139c8b9610deffa0dfa5",
+   "trees": 165,
+   "water": 0
+  },
+  "t26_25.pwtile": {
+   "buildings": 237,
+   "bytes": 13960,
+   "edges": 160,
+   "sha256": "541efc9a9eb33e8c844d022c8cec5b50e310991100f85c15ad8ade8e5e943f53",
+   "trees": 279,
+   "water": 0
+  },
+  "t26_26.pwtile": {
+   "buildings": 178,
+   "bytes": 10115,
+   "edges": 88,
+   "sha256": "35ac3e4dd83b11918492dbd01f66aca19e6bbe65b05b9da532364642dbc4b3f3",
+   "trees": 285,
+   "water": 1
+  },
+  "t26_27.pwtile": {
+   "buildings": 125,
+   "bytes": 9977,
+   "edges": 183,
+   "sha256": "130cbe75cb5087a5f4addfb4cb8a8c9701dbf5fedcaf6483d9388b717e050e43",
+   "trees": 233,
+   "water": 2
+  },
+  "t26_28.pwtile": {
+   "buildings": 278,
+   "bytes": 12729,
+   "edges": 105,
+   "sha256": "04dfab21cd3781340c1cdf86aedf9c7568ff00c7782e8ab7d503c3d63e33ce02",
+   "trees": 279,
+   "water": 1
+  },
+  "t26_29.pwtile": {
+   "buildings": 417,
+   "bytes": 17234,
+   "edges": 143,
+   "sha256": "bd2cb6e2e4400a98d3e8123cf86df31921670d36c72a6ac937fc8085fac0af7e",
+   "trees": 270,
+   "water": 1
+  },
+  "t27_14.pwtile": {
+   "buildings": 1131,
+   "bytes": 35468,
+   "edges": 149,
+   "sha256": "a014f3d10f89ebcbde02c568ccd197df26b4ab23978319895f704c2413d0d010",
+   "trees": 225,
+   "water": 0
+  },
+  "t27_15.pwtile": {
+   "buildings": 709,
+   "bytes": 23256,
+   "edges": 90,
+   "sha256": "47f6049ff8e030475770d1c73b6d6dc9cf919bb7000ef8680c94a4a5c52c2aa2",
+   "trees": 190,
+   "water": 1
+  },
+  "t27_16.pwtile": {
+   "buildings": 334,
+   "bytes": 11654,
+   "edges": 46,
+   "sha256": "e572e1d422da85e5ed4cb2933e4b77fd56ff29aa40bb1d96e77d18e5ab26e2ea",
+   "trees": 100,
+   "water": 1
+  },
+  "t27_17.pwtile": {
+   "buildings": 16,
+   "bytes": 1352,
+   "edges": 6,
+   "sha256": "e02a2b7e243e36583312e8c05424048e325eddd3cb67a5f14e790de1d4cb6cdb",
+   "trees": 9,
+   "water": 1
+  },
+  "t27_18.pwtile": {
+   "buildings": 1004,
+   "bytes": 31981,
+   "edges": 133,
+   "sha256": "2a94cf8aa9a8c6595cf2807b6722db69811f89b55a27d28a37b7c53ac2b4f864",
+   "trees": 195,
+   "water": 1
+  },
+  "t27_19.pwtile": {
+   "buildings": 1274,
+   "bytes": 40710,
+   "edges": 231,
+   "sha256": "8b3c928c223d158e7a19c05afc3d636736ff53ac60e71c0ac12881325b5d56a4",
+   "trees": 311,
+   "water": 0
+  },
+  "t27_20.pwtile": {
+   "buildings": 959,
+   "bytes": 32109,
+   "edges": 209,
+   "sha256": "3fb50761c6a55fb625d18b2b7a8b5b493a2d1d9e614827c6953fb52dcf6a5902",
+   "trees": 209,
+   "water": 0
+  },
+  "t27_21.pwtile": {
+   "buildings": 1156,
+   "bytes": 36430,
+   "edges": 215,
+   "sha256": "44086179ed8ddb337d9d4c96828a5824e51d9ae790672f2ea33f0fa49374f275",
+   "trees": 183,
+   "water": 0
+  },
+  "t27_22.pwtile": {
+   "buildings": 992,
+   "bytes": 31227,
+   "edges": 156,
+   "sha256": "ec0fb63a04a6ae01ff4fa9afbb829c269aaf10470c94ecd39c094ce160517465",
+   "trees": 129,
+   "water": 0
+  },
+  "t27_23.pwtile": {
+   "buildings": 935,
+   "bytes": 29584,
+   "edges": 194,
+   "sha256": "fff6235897f616fa0513bf2181104b827271ca1f8db667074a3021a03562d7ab",
+   "trees": 150,
+   "water": 0
+  },
+  "t27_24.pwtile": {
+   "buildings": 804,
+   "bytes": 26428,
+   "edges": 185,
+   "sha256": "5d6fddc21494c497660975d48dafbb312cac22fdeb91053c0fe5239edb893509",
+   "trees": 126,
+   "water": 0
+  },
+  "t27_25.pwtile": {
+   "buildings": 929,
+   "bytes": 29894,
+   "edges": 142,
+   "sha256": "de96bc91b6360dbe4b53eda35e3ea52afc80ae02f91e8402042c6fec3470f45b",
+   "trees": 176,
+   "water": 0
+  },
+  "t27_26.pwtile": {
+   "buildings": 968,
+   "bytes": 31255,
+   "edges": 186,
+   "sha256": "830c8310315ccacc2be6dd023760da724ac132892d29fd203b62950afc02ee04",
+   "trees": 207,
+   "water": 0
+  },
+  "t27_27.pwtile": {
+   "buildings": 844,
+   "bytes": 28344,
+   "edges": 191,
+   "sha256": "3e3304f22384e75dd5fb901bb26fd4bd87d6c896f47c3a35498f4d94a580ece1",
+   "trees": 239,
+   "water": 0
+  },
+  "t27_28.pwtile": {
+   "buildings": 494,
+   "bytes": 19706,
+   "edges": 201,
+   "sha256": "dd73c4b0ce44396d38c8b27a02ad150e093332d80e1438da2b49db840ddec1b9",
+   "trees": 192,
+   "water": 0
+  },
+  "t27_29.pwtile": {
+   "buildings": 472,
+   "bytes": 16775,
+   "edges": 91,
+   "sha256": "4f1e9396872bdc34d44a9c7d766cf4a76ca7a151479b89e09901ff85a9aeaae7",
+   "trees": 271,
+   "water": 2
+  },
+  "t28_14.pwtile": {
+   "buildings": 314,
+   "bytes": 10200,
+   "edges": 34,
+   "sha256": "89f4ddf6507c4ed71ce8346c45858dc4087f227cd7d2e9af3cd1b4bf08750746",
+   "trees": 53,
+   "water": 1
+  },
+  "t28_15.pwtile": {
+   "buildings": 46,
+   "bytes": 2062,
+   "edges": 5,
+   "sha256": "5e968e0e411345d3bf6cb2123a371572e9b4de891c0c7293bd3173219cd26984",
+   "trees": 15,
+   "water": 1
+  },
+  "t28_16.pwtile": {
+   "buildings": 0,
+   "bytes": 214,
+   "edges": 0,
+   "sha256": "99576f9d5cdb63e9b351cc712f33cdb1bd478ccacf6645944001e0a1fb89f7b1",
+   "trees": 0,
+   "water": 1
+  },
+  "t28_17.pwtile": {
+   "buildings": 708,
+   "bytes": 23042,
+   "edges": 94,
+   "sha256": "3d5688798814096390533d2623bf9d973c89738013bd0cceabc16d3ed12f828b",
+   "trees": 144,
+   "water": 1
+  },
+  "t28_18.pwtile": {
+   "buildings": 1488,
+   "bytes": 45829,
+   "edges": 204,
+   "sha256": "57f0358f23f2586c021904d519c4e1c6959cfba2f9a034577d8fb23e23686d82",
+   "trees": 353,
+   "water": 0
+  },
+  "t28_19.pwtile": {
+   "buildings": 1456,
+   "bytes": 44526,
+   "edges": 202,
+   "sha256": "c353de6f94a84572e75607c1ffaa5b2ccfad20e1e43a75a57aa37cb881f09124",
+   "trees": 346,
+   "water": 0
+  },
+  "t28_20.pwtile": {
+   "buildings": 1180,
+   "bytes": 38577,
+   "edges": 307,
+   "sha256": "0362d7c499f7ca2fb75e552fc79190a9cb747773f8547dcb0c1fc1541a61024b",
+   "trees": 215,
+   "water": 0
+  },
+  "t28_21.pwtile": {
+   "buildings": 924,
+   "bytes": 31375,
+   "edges": 218,
+   "sha256": "5f75d1b416b1177caba3df0caa1f4ca1255e0e6ecb57589b63378b8d9adb19d3",
+   "trees": 233,
+   "water": 0
+  },
+  "t28_22.pwtile": {
+   "buildings": 748,
+   "bytes": 25778,
+   "edges": 199,
+   "sha256": "441d4ea10fb1b427f8e5c0c565daf06c2d443d1e97f6f15faa3bb5c3048fca1f",
+   "trees": 130,
+   "water": 0
+  },
+  "t28_23.pwtile": {
+   "buildings": 709,
+   "bytes": 25274,
+   "edges": 178,
+   "sha256": "6f07c455d58c6384cf704b48a5a4cf7b87377d425ada092959cfc3468a4cb739",
+   "trees": 199,
+   "water": 0
+  },
+  "t28_24.pwtile": {
+   "buildings": 1203,
+   "bytes": 37489,
+   "edges": 196,
+   "sha256": "29baa575c5c846d6d5f3ef1bb15e701cef6444b50ea067139979029b0f756e72",
+   "trees": 232,
+   "water": 0
+  },
+  "t28_25.pwtile": {
+   "buildings": 1028,
+   "bytes": 33679,
+   "edges": 199,
+   "sha256": "b60b38424d12f8db046bd99716960bd26d9993263791bbfbd4a386e5867dd8d7",
+   "trees": 263,
+   "water": 0
+  },
+  "t28_26.pwtile": {
+   "buildings": 1146,
+   "bytes": 36668,
+   "edges": 192,
+   "sha256": "890b74464835313ffc931505dac925b17e4c62ae118c9aca4c38053109c5462e",
+   "trees": 235,
+   "water": 0
+  },
+  "t28_27.pwtile": {
+   "buildings": 1123,
+   "bytes": 35173,
+   "edges": 192,
+   "sha256": "3fe6e286cc2b97c53e97aa3734ea836280397164962f1ac5939fcb1a590070a7",
+   "trees": 192,
+   "water": 1
+  },
+  "t28_28.pwtile": {
+   "buildings": 1018,
+   "bytes": 31505,
+   "edges": 161,
+   "sha256": "0644c3d4c0264ea4281847260e3d26cb418cf9224f49cc8582e508632f37cd1f",
+   "trees": 206,
+   "water": 0
+  },
+  "t28_29.pwtile": {
+   "buildings": 522,
+   "bytes": 20015,
+   "edges": 142,
+   "sha256": "d3bfcbe0304cf3c64ed2ff3b0e39bee144c11a0e7edcd37824ac87a98ca68cac",
+   "trees": 281,
+   "water": 2
+  },
+  "t29_14.pwtile": {
+   "buildings": 0,
+   "bytes": 205,
+   "edges": 0,
+   "sha256": "48a3919cfc6a55d19f828b457afe1373569a3bddbd3de4cf27bab929bedf7287",
+   "trees": 0,
+   "water": 1
+  },
+  "t29_15.pwtile": {
+   "buildings": 0,
+   "bytes": 472,
+   "edges": 0,
+   "sha256": "0e75b343b85c5a762875f477d13587e3e14d33ab88556402e87a3182c1c4a47e",
+   "trees": 1,
+   "water": 2
+  },
+  "t29_16.pwtile": {
+   "buildings": 365,
+   "bytes": 13566,
+   "edges": 58,
+   "sha256": "26bb69083fe1b0c815e8d3f5a477a1bb30c1b392c5d7a3ef876ce85dc17c8072",
+   "trees": 109,
+   "water": 2
+  },
+  "t29_17.pwtile": {
+   "buildings": 1227,
+   "bytes": 38909,
+   "edges": 224,
+   "sha256": "aed70c31fc05990ebc4a903705e35da46f393e574971eb02f80f072e3045ff0f",
+   "trees": 284,
+   "water": 1
+  },
+  "t29_18.pwtile": {
+   "buildings": 1244,
+   "bytes": 39164,
+   "edges": 234,
+   "sha256": "70a22998f520993998e677d20fe8b5570148a816f12fc34e309a2a70665f9b88",
+   "trees": 265,
+   "water": 0
+  },
+  "t29_19.pwtile": {
+   "buildings": 1485,
+   "bytes": 45881,
+   "edges": 266,
+   "sha256": "b6484f6a7754a029fb938fd0b2b441d4395f0235667edb45ccdfbd226d848c29",
+   "trees": 297,
+   "water": 0
+  },
+  "t29_20.pwtile": {
+   "buildings": 1278,
+   "bytes": 40653,
+   "edges": 291,
+   "sha256": "03c13d8e0ab5b53ec645a2980ef2e06b727b91939e5a48cd87c37e7dac810fbf",
+   "trees": 255,
+   "water": 0
+  },
+  "t29_21.pwtile": {
+   "buildings": 1314,
+   "bytes": 41357,
+   "edges": 257,
+   "sha256": "014263d30ea9db390d6ec071036ffe1a7164ada60e190ee7bc21f4241919c4c9",
+   "trees": 257,
+   "water": 0
+  },
+  "t29_22.pwtile": {
+   "buildings": 1118,
+   "bytes": 35981,
+   "edges": 235,
+   "sha256": "230301cc5028a2e80a3b93720f6ef9f4d6eac5396780736487bef352a452393e",
+   "trees": 207,
+   "water": 0
+  },
+  "t29_23.pwtile": {
+   "buildings": 1213,
+   "bytes": 38331,
+   "edges": 232,
+   "sha256": "2ace70db2c43f6e72c75e06847a0b4c6dc9b85fa757753a15b554271b4733db2",
+   "trees": 261,
+   "water": 1
+  },
+  "t29_24.pwtile": {
+   "buildings": 1337,
+   "bytes": 41088,
+   "edges": 232,
+   "sha256": "f0060f8d7674f15b8bffaacdee03d9e62edb03ab2a08203f3d5d14982db1d81e",
+   "trees": 279,
+   "water": 0
+  },
+  "t29_25.pwtile": {
+   "buildings": 1445,
+   "bytes": 44396,
+   "edges": 219,
+   "sha256": "96c0f71501498307d0dfac83f04e9221fce7276600917bae95c26fabb6434fca",
+   "trees": 308,
+   "water": 0
+  },
+  "t29_26.pwtile": {
+   "buildings": 1067,
+   "bytes": 33871,
+   "edges": 197,
+   "sha256": "d5df99698883650db6fafefed6cb93bd7668a5d0ba00dbc9f4675b47f1beafa7",
+   "trees": 264,
+   "water": 0
+  },
+  "t29_27.pwtile": {
+   "buildings": 872,
+   "bytes": 28588,
+   "edges": 173,
+   "sha256": "61a33eb058ca977d6fa7302f0cd67f0f78dd663bafa9fdf2837d62d46769e30c",
+   "trees": 204,
+   "water": 0
+  },
+  "t29_28.pwtile": {
+   "buildings": 871,
+   "bytes": 28865,
+   "edges": 124,
+   "sha256": "adbe9af19f06f0fbc735633121063ea21ce21e753470aec4dbcb5b0298b848e3",
+   "trees": 252,
+   "water": 0
+  },
+  "t29_29.pwtile": {
+   "buildings": 803,
+   "bytes": 27052,
+   "edges": 121,
+   "sha256": "173a2f19cec48740a946a3c388dea500196987b4d4b7243efd56b1d77ce730b2",
+   "trees": 331,
+   "water": 0
+  },
+  "t30_14.pwtile": {
+   "buildings": 261,
+   "bytes": 10690,
+   "edges": 75,
+   "sha256": "c71eee7885cf27bcda3360ecb6f5e74ab31cfe632df932354e027ea5843a8074",
+   "trees": 126,
+   "water": 2
+  },
+  "t30_15.pwtile": {
+   "buildings": 427,
+   "bytes": 17175,
+   "edges": 110,
+   "sha256": "4e1feae79baa3287c2d40eb7d1dad71106a69f9d871fe67808fb2016f6760d90",
+   "trees": 167,
+   "water": 2
+  },
+  "t30_16.pwtile": {
+   "buildings": 952,
+   "bytes": 32258,
+   "edges": 191,
+   "sha256": "58023abbc6bba536163bf6e3a4d06f115933b57145382a0e4a0335dc234b628e",
+   "trees": 245,
+   "water": 3
+  },
+  "t30_17.pwtile": {
+   "buildings": 1317,
+   "bytes": 40945,
+   "edges": 206,
+   "sha256": "10c820fdf507df8351d5570e142a3301b053222ecbe96d6fa0c53493c9b0b353",
+   "trees": 269,
+   "water": 0
+  },
+  "t30_18.pwtile": {
+   "buildings": 1351,
+   "bytes": 42059,
+   "edges": 220,
+   "sha256": "ffcc96ced4668c5c095324e781c9db23dba463d8e80f59ecc4f31d988bbd3448",
+   "trees": 274,
+   "water": 0
+  },
+  "t30_19.pwtile": {
+   "buildings": 1411,
+   "bytes": 44108,
+   "edges": 237,
+   "sha256": "caa6ca52b7403e33baf1902b659ba6623bbfbdb8e5e509d794d8547abd27d251",
+   "trees": 273,
+   "water": 0
+  },
+  "t30_20.pwtile": {
+   "buildings": 1023,
+   "bytes": 33688,
+   "edges": 207,
+   "sha256": "383eff4b31bf04077ddb09aeb775092d836df01437d8b621b1fcba9b0e533fdc",
+   "trees": 283,
+   "water": 1
+  },
+  "t30_21.pwtile": {
+   "buildings": 1304,
+   "bytes": 41048,
+   "edges": 261,
+   "sha256": "0a8101f2c00d9ef7900987f34963fd40597c2e9a7ce7ba3d1d908614dfc3f9b0",
+   "trees": 261,
+   "water": 1
+  },
+  "t30_22.pwtile": {
+   "buildings": 1256,
+   "bytes": 39046,
+   "edges": 245,
+   "sha256": "bfa6463aec3f73ce80bb819876706ae33c8f14db0fd9a7099845480ff747fb7a",
+   "trees": 234,
+   "water": 0
+  },
+  "t30_23.pwtile": {
+   "buildings": 1137,
+   "bytes": 37104,
+   "edges": 252,
+   "sha256": "5c619d346dd6a47f1e982a29d88b43cb3ea1b17da7ea16088c2c14be5347b1b2",
+   "trees": 246,
+   "water": 0
+  },
+  "t30_24.pwtile": {
+   "buildings": 746,
+   "bytes": 25428,
+   "edges": 192,
+   "sha256": "9da4a8dab428f7c9aaadc3cbd2cec8b25547bc0b4982e4c4504c49904995777c",
+   "trees": 202,
+   "water": 0
+  },
+  "t30_25.pwtile": {
+   "buildings": 495,
+   "bytes": 19361,
+   "edges": 170,
+   "sha256": "dcc083a2e8fc272c1a07987bc5729127ab571133934d647f528a519113955838",
+   "trees": 210,
+   "water": 1
+  },
+  "t30_26.pwtile": {
+   "buildings": 862,
+   "bytes": 28977,
+   "edges": 176,
+   "sha256": "880bb6255c54a0f0ab44d277823f3fd02bfb02bf44d015f2814a667919afa5c2",
+   "trees": 302,
+   "water": 0
+  },
+  "t30_27.pwtile": {
+   "buildings": 1169,
+   "bytes": 36950,
+   "edges": 208,
+   "sha256": "b9ef73c034aed3941b23d0fe9fc41cd5b232a5a4bca2d7dd1849a8c6741d1739",
+   "trees": 237,
+   "water": 0
+  },
+  "t30_28.pwtile": {
+   "buildings": 1144,
+   "bytes": 36601,
+   "edges": 239,
+   "sha256": "23e860e7beb69139a476ebc6f1877007a048ad1f051c01d3cd3dba9a421c12be",
+   "trees": 214,
+   "water": 0
+  },
+  "t30_29.pwtile": {
+   "buildings": 532,
+   "bytes": 20121,
+   "edges": 151,
+   "sha256": "58e178e6ddd30bb5fa09536d5c7c33e220bcb689f5cb313b045da8454c175374",
+   "trees": 245,
+   "water": 0
+  },
+  "t31_14.pwtile": {
+   "buildings": 791,
+   "bytes": 25786,
+   "edges": 76,
+   "sha256": "fd7eaf3b5c8b12ef331d264a5ce9ecfd7267b1acafa3bc73f3bae8a9d206ef82",
+   "trees": 250,
+   "water": 1
+  },
+  "t31_15.pwtile": {
+   "buildings": 825,
+   "bytes": 28235,
+   "edges": 154,
+   "sha256": "f5b9c91968df316c47647768f9060ba42dbcd29e406acd783bfd80e6f3c71064",
+   "trees": 273,
+   "water": 0
+  },
+  "t31_16.pwtile": {
+   "buildings": 1032,
+   "bytes": 35321,
+   "edges": 233,
+   "sha256": "c771968fa3281abbdb9206ac51c32903839485d37ef7f2906838cc68f9e43fb0",
+   "trees": 238,
+   "water": 1
+  },
+  "t31_17.pwtile": {
+   "buildings": 964,
+   "bytes": 33304,
+   "edges": 199,
+   "sha256": "3ff0ccbaf16d35c398b36f3ca4b900082fcb869a1025c6f3cda339f541741507",
+   "trees": 283,
+   "water": 2
+  },
+  "t31_18.pwtile": {
+   "buildings": 1228,
+   "bytes": 38871,
+   "edges": 212,
+   "sha256": "0e5b35adf1191939c506ba57ca4ee5268bd67872cc5a6ef8c444760007243b0a",
+   "trees": 253,
+   "water": 0
+  },
+  "t31_19.pwtile": {
+   "buildings": 1099,
+   "bytes": 35044,
+   "edges": 174,
+   "sha256": "d1447a9a4d8e6f0899b700b0d9ee60f3917c20cf21fb328681e79c44ca075edf",
+   "trees": 201,
+   "water": 0
+  },
+  "t31_20.pwtile": {
+   "buildings": 1184,
+   "bytes": 38567,
+   "edges": 252,
+   "sha256": "8036fd670818a8c9ac89d9b1e6249a9d7dc188b030b7bed35a903ea8e1edf0da",
+   "trees": 240,
+   "water": 0
+  },
+  "t31_21.pwtile": {
+   "buildings": 1201,
+   "bytes": 39113,
+   "edges": 229,
+   "sha256": "e76ab2913e12a902bde7b3996d295565b92b2035c987f41121a9d9ea5288509f",
+   "trees": 241,
+   "water": 0
+  },
+  "t31_22.pwtile": {
+   "buildings": 984,
+   "bytes": 31595,
+   "edges": 194,
+   "sha256": "2fe9c9c7e2ae213a657c19585bf1cba62961a62d4605c9efabe9901c097a2ced",
+   "trees": 164,
+   "water": 0
+  },
+  "t31_23.pwtile": {
+   "buildings": 488,
+   "bytes": 19241,
+   "edges": 118,
+   "sha256": "00c5f63a737f3d3da0bd5ca706aba229d4d3b07462e4f170f8810e3588da0c0f",
+   "trees": 341,
+   "water": 1
+  },
+  "t31_24.pwtile": {
+   "buildings": 246,
+   "bytes": 11160,
+   "edges": 53,
+   "sha256": "5d8ce2d811df638d7360edbb4d2c7b76506d03eaba6c3e0e52f5e7ff2743319c",
+   "trees": 198,
+   "water": 1
+  },
+  "t31_25.pwtile": {
+   "buildings": 494,
+   "bytes": 18831,
+   "edges": 83,
+   "sha256": "57beb78d3a43bc559d7a6e1389ff8b5e47e55eff27b69c29ef4d6438459d71c9",
+   "trees": 307,
+   "water": 1
+  },
+  "t31_26.pwtile": {
+   "buildings": 586,
+   "bytes": 22014,
+   "edges": 130,
+   "sha256": "1e05987aad5afe0220466d89cbe9e0cdadac250f0a5ef1eeb8b2824f3118897c",
+   "trees": 287,
+   "water": 2
+  },
+  "t31_27.pwtile": {
+   "buildings": 1216,
+   "bytes": 39563,
+   "edges": 254,
+   "sha256": "f31b20d5cb9b51d2c2d762f5027861ff509f25313d11a67281f8da23f6746455",
+   "trees": 225,
+   "water": 0
+  },
+  "t31_28.pwtile": {
+   "buildings": 646,
+   "bytes": 23882,
+   "edges": 124,
+   "sha256": "694c6a7877bb686d6755ea14ea00e4de75442753b8e4d4e9024124a4f641ea30",
+   "trees": 391,
+   "water": 5
+  },
+  "t31_29.pwtile": {
+   "buildings": 654,
+   "bytes": 23410,
+   "edges": 111,
+   "sha256": "3b99adb205b931b56fbb78414eda632994b2a08b099ad5193319f499e915047e",
+   "trees": 376,
+   "water": 4
+  },
+  "t32_14.pwtile": {
+   "buildings": 1105,
+   "bytes": 35216,
+   "edges": 143,
+   "sha256": "868f32df89c46590fed062f723a7665eaa9fd03888f553699515c1ddf42d075d",
+   "trees": 244,
+   "water": 0
+  },
+  "t32_15.pwtile": {
+   "buildings": 611,
+   "bytes": 21129,
+   "edges": 108,
+   "sha256": "bff24a84ec24aa280e26a3d0805b215756ca9ad5fe26b1775ef4b819bf06aa64",
+   "trees": 268,
+   "water": 0
+  },
+  "t32_16.pwtile": {
+   "buildings": 635,
+   "bytes": 21964,
+   "edges": 100,
+   "sha256": "f4ad10d84e28adc2324bd9928b4fd6658c3c8fe3cd2a21016bcb4327c0b7c7fc",
+   "trees": 211,
+   "water": 0
+  },
+  "t32_17.pwtile": {
+   "buildings": 376,
+   "bytes": 17156,
+   "edges": 132,
+   "sha256": "47bac6c39fd17ded286af86427cd208dcef490e27a68b11f4ef0b416811f4b33",
+   "trees": 272,
+   "water": 2
+  },
+  "t32_18.pwtile": {
+   "buildings": 1246,
+   "bytes": 40435,
+   "edges": 190,
+   "sha256": "cd112d705a4274be6fb4ecf49cabef4eac549c3a65e06c67cf35960dcc18e579",
+   "trees": 227,
+   "water": 1
+  },
+  "t32_19.pwtile": {
+   "buildings": 914,
+   "bytes": 31486,
+   "edges": 183,
+   "sha256": "e6a14002a49a8221ff0bda7e4eda4d0c2ca0e3d1213395527eb98d0320f72f64",
+   "trees": 239,
+   "water": 3
+  },
+  "t32_20.pwtile": {
+   "buildings": 1171,
+   "bytes": 38100,
+   "edges": 189,
+   "sha256": "dcf8f1fb36ceeb7e5c6adfdb67107e27352e792533aa86a7bd94ce472deea83a",
+   "trees": 291,
+   "water": 2
+  },
+  "t32_21.pwtile": {
+   "buildings": 982,
+   "bytes": 33654,
+   "edges": 202,
+   "sha256": "b36879899399b45630f5d281cfc59628eff65b03ebb09c16735bedb1a1c65406",
+   "trees": 227,
+   "water": 3
+  },
+  "t32_22.pwtile": {
+   "buildings": 1071,
+   "bytes": 36491,
+   "edges": 223,
+   "sha256": "dcef61fd526017a3692d2d35328a3bacdc9232c127bd947099f817558be05b5d",
+   "trees": 200,
+   "water": 6
+  },
+  "t32_23.pwtile": {
+   "buildings": 692,
+   "bytes": 25089,
+   "edges": 133,
+   "sha256": "7779c672df3d6e4f022686f78daab7f7880976d95f4eaf6cd22b85081e527b0b",
+   "trees": 177,
+   "water": 1
+  },
+  "t32_24.pwtile": {
+   "buildings": 395,
+   "bytes": 16352,
+   "edges": 90,
+   "sha256": "3268addaf0a79a8ceb7579c40c1671a214419bafe4a5638ee2134e526a97cea8",
+   "trees": 305,
+   "water": 1
+  },
+  "t32_25.pwtile": {
+   "buildings": 783,
+   "bytes": 27605,
+   "edges": 151,
+   "sha256": "a8ff342566fcfdf88fd2778e209f8030832d6e36ce0da2d194085f6720709a16",
+   "trees": 291,
+   "water": 5
+  },
+  "t32_26.pwtile": {
+   "buildings": 761,
+   "bytes": 27997,
+   "edges": 137,
+   "sha256": "77024f2d5081777880a61e6724c2bc657797645f38cd737b997cb5e29f336739",
+   "trees": 245,
+   "water": 3
+  },
+  "t32_27.pwtile": {
+   "buildings": 1145,
+   "bytes": 38856,
+   "edges": 229,
+   "sha256": "a18f37cf5f182a70b8997485acce70f2245b7bc678302623b6771612696c5acb",
+   "trees": 280,
+   "water": 2
+  },
+  "t32_28.pwtile": {
+   "buildings": 940,
+   "bytes": 31565,
+   "edges": 156,
+   "sha256": "4f9b044522e5dc3ebcd7f4818e2fdd92f1e7b032dad4c1268eba01fafdd9c03b",
+   "trees": 278,
+   "water": 5
+  },
+  "t32_29.pwtile": {
+   "buildings": 884,
+   "bytes": 31328,
+   "edges": 181,
+   "sha256": "e835c8e77f3c0c8fd0f4d3bd71559ccb295c02b490a4d1f13f69708a0c4469fd",
+   "trees": 392,
+   "water": 5
+  }
+ }
+}

@@ -91,10 +91,13 @@ APerfectWorldPlayerCharacter::APerfectWorldPlayerCharacter()
     Movement->MaxWalkSpeed = PWPlayer::WalkSpeed;
     Movement->MaxStepHeight = PWPlayer::MaxStepHeight;
     Movement->JumpZVelocity = PWPlayer::JumpSpeed;
-    Movement->AirControl = 0.25f;
+    Movement->AirControl = PWPlayer::AirControl;
+    Movement->AirControlBoostMultiplier = 0.0f;
+    // A kerb or a step carries the whole foot: without this the round bottom of the capsule sinks and slides on every edge.
+    Movement->bUseFlatBaseForFloorChecks = true;
     Movement->MaxAcceleration = 1600.0f;
     Movement->BrakingDecelerationWalking = 1800.0f;
-    Movement->GravityScale = 1.0f;
+    Movement->GravityScale = PWPlayer::GravityScale;
 
     // The ACharacter skeletal mesh stays empty; the block body below is what is seen.
     OverrideInputComponentClass = UEnhancedInputComponent::StaticClass();
@@ -205,6 +208,38 @@ void APerfectWorldPlayerCharacter::Tick(float DeltaSeconds)
     }
 }
 
+void APerfectWorldPlayerCharacter::CalcCamera(const float DeltaTime, FMinimalViewInfo& OutResult)
+{
+    Super::CalcCamera(DeltaTime, OutResult);
+    const UCharacterMovementComponent* Movement = GetCharacterMovement();
+    const double Z = GetActorLocation().Z;
+    const bool bGrounded = SeatState == EPWSeatState::Standing && Movement->IsMovingOnGround();
+    if (bGrounded && bLastViewGrounded)
+    {
+        // Only a real step on level ground: a slope moves the body smoothly by itself, and a teleport is not a step.
+        const double Rise = Z - LastViewZ;
+        if (FMath::Abs(Rise) > 2.0 && FMath::Abs(Rise) <= PWPlayer::MaxStepHeight + 5.0 && Movement->CurrentFloor.HitResult.ImpactNormal.Z > 0.99)
+        {
+            StepViewOffset = FMath::Clamp(StepViewOffset - static_cast<float>(Rise), -PWPlayer::MaxStepHeight, PWPlayer::MaxStepHeight);
+        }
+    }
+    else if (!bGrounded)
+    {
+        StepViewOffset = 0.0f;
+    }
+    LastViewZ = Z;
+    bLastViewGrounded = bGrounded;
+    StepViewOffset *= FMath::Exp(-PWPlayer::StepSmoothPerSecond * DeltaTime);
+    OutResult.Location.Z += StepViewOffset;
+
+    const bool bClose = !IsFirstPerson() && FVector::DistSquared(OutResult.Location, BoomArm->GetComponentLocation()) < FMath::Square(PWPlayer::BoomBodyHiddenCm);
+    if (bClose != bBodyHiddenClose)
+    {
+        bBodyHiddenClose = bClose;
+        ApplyCameraMode();
+    }
+}
+
 void APerfectWorldPlayerCharacter::SetCameraMode(EPWCameraMode NewMode)
 {
     CameraMode = NewMode;
@@ -226,7 +261,7 @@ void APerfectWorldPlayerCharacter::ApplyCameraMode()
     {
         if (Part != nullptr)
         {
-            Part->SetOwnerNoSee(bFirst);
+            Part->SetOwnerNoSee(bFirst || bBodyHiddenClose);
         }
     }
 }

@@ -1,0 +1,3 @@
+# Hashes and byte comparisons depend on these files staying as written.
+*.pwtile binary
+* text=auto eol=lf

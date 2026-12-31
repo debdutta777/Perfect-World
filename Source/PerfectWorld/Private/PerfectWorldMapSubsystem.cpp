@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "PerfectWorldPlaceGameMode.h"
 #include "UI/PWMapData.h"
 #include "UI/SPWMinimap.h"
 #include "UI/SPWWorldMap.h"
@@ -66,7 +67,7 @@ void UPWMapSubsystem::EnsureMinimap()
         return;
     }
     const UWorld* World = GetWorld();
-    if (World == nullptr || World->GetFirstPlayerController() == nullptr)
+    if (World == nullptr || World->GetFirstPlayerController() == nullptr || APWPlaceGameMode::IsPlace(World))
     {
         return;
     }
@@ -98,7 +99,7 @@ bool UPWMapSubsystem::IsWorldMapOpen() const
 bool UPWMapSubsystem::OpenWorldMap()
 {
     UWorld* World = GetWorld();
-    if (IsWorldMapOpen() || World == nullptr || GEngine == nullptr || GEngine->GameViewport == nullptr || IsRunningDedicatedServer())
+    if (IsWorldMapOpen() || World == nullptr || GEngine == nullptr || GEngine->GameViewport == nullptr || IsRunningDedicatedServer() || APWPlaceGameMode::IsPlace(World))
     {
         return false;
     }

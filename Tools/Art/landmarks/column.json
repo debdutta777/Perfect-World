@@ -1,0 +1,17 @@
+{"landmark":"column","tile":"t26_25","replaces_hash":"f2117ccbfeb6","pivot_game_cm":[-206799,529310],"yaw":0,"size_m":{"low":[-7.75,-7.75,0.0],"high":[7.75,7.75,48.0]},"sections":[
+{"asset":"SM_landmark_column_base","tris":12432,"slots":["renew_lime_white"]},
+{"asset":"SM_landmark_column_shaft","tris":10364,"slots":["renew_lime_white","renew_iron_paint","landmark_room"]},
+{"asset":"SM_landmark_column_crown","tris":9386,"slots":["renew_lime_white","renew_lime_stone","renew_iron_paint","landmark_cap_oxide"]}],"far":
+{"asset":"SM_landmark_column_far","tris":4228},"pieces":[],"lights":[
+{"kind":"graze","group":"graze","at_cm":[-431.3,744.3,25.0],"aim":[0.191,-0.352,0.916],"lumens":2600,"kelvin":2700,"cone":46,"reach_m":22},
+{"kind":"graze","group":"graze","at_cm":[76.4,856.8,25.0],"aim":[-0.024,-0.4,0.916],"lumens":2600,"kelvin":2700,"cone":46,"reach_m":22},
+{"kind":"graze","group":"graze","at_cm":[-93.1,419.8,1110.0],"aim":[0.022,-0.097,0.995],"lumens":3200,"kelvin":2700,"cone":24,"reach_m":32},
+{"kind":"graze","group":"graze","at_cm":[744.3,431.3,25.0],"aim":[-0.352,-0.191,0.916],"lumens":2600,"kelvin":2700,"cone":46,"reach_m":22},
+{"kind":"graze","group":"graze","at_cm":[856.8,-76.4,25.0],"aim":[-0.4,0.024,0.916],"lumens":2600,"kelvin":2700,"cone":46,"reach_m":22},
+{"kind":"graze","group":"graze","at_cm":[419.8,93.1,1110.0],"aim":[-0.097,-0.022,0.995],"lumens":3200,"kelvin":2700,"cone":24,"reach_m":32},
+{"kind":"graze","group":"graze","at_cm":[431.3,-744.3,25.0],"aim":[-0.191,0.352,0.916],"lumens":2600,"kelvin":2700,"cone":46,"reach_m":22},
+{"kind":"graze","group":"graze","at_cm":[-76.4,-856.8,25.0],"aim":[0.024,0.4,0.916],"lumens":2600,"kelvin":2700,"cone":46,"reach_m":22},
+{"kind":"graze","group":"graze","at_cm":[93.1,-419.8,1110.0],"aim":[-0.022,0.097,0.995],"lumens":3200,"kelvin":2700,"cone":24,"reach_m":32},
+{"kind":"graze","group":"graze","at_cm":[-744.3,-431.3,25.0],"aim":[0.352,0.191,0.916],"lumens":2600,"kelvin":2700,"cone":46,"reach_m":22},
+{"kind":"graze","group":"graze","at_cm":[-856.8,76.4,25.0],"aim":[0.4,-0.024,0.916],"lumens":2600,"kelvin":2700,"cone":46,"reach_m":22},
+{"kind":"graze","group":"graze","at_cm":[-419.8,-93.1,1110.0],"aim":[0.097,0.022,0.995],"lumens":3200,"kelvin":2700,"cone":24,"reach_m":32}]}

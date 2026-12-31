@@ -1,0 +1,158 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "PerfectWorldCityMirror.h"
+#include "PerfectWorldCityParticles.h"
+#include "PerfectWorldPlaceMood.generated.h"
+
+class ADirectionalLight;
+class AExponentialHeightFog;
+class APostProcessVolume;
+class ASkyLight;
+class ULightComponent;
+class UMaterialInstanceDynamic;
+class UMaterialParameterCollection;
+class UPrimitiveComponent;
+class UStaticMeshComponent;
+class UTextureCube;
+
+/**
+ * The light, the weather and the graphics effects of a place of its own (Tools/Art/unreal/mahakaran_level.py puts one in the level).
+ *
+ *   T  or  pw.Place.Mood 0..2      day, golden evening, rainy night
+ *   G  or  pw.Place.Fx.All 0|1     every effect below off or on, to compare
+ *   right mouse button, pw.Place.Lens 1   a close look: narrower view, sharp where one looks and soft elsewhere
+ *   pw.Place.Fx.<Effect> 0|1       one effect alone: Displacement, ClearCoat, AmbientOcclusion, HdriSky, Roughness, PlanarReflection, Particles, LightShafts,
+ *                                  DepthOfField, Grading, Scatter, Pbr, Emissive, MotionBlur
+ *
+ * Picture only: it reads the camera and the comfort settings and changes no rule, no door and no body.
+ */
+namespace PWPlaceMood
+{
+enum class EFx : uint8
+{
+    Displacement,
+    ClearCoat,
+    AmbientOcclusion,
+    HdriSky,
+    Roughness,
+    PlanarReflection,
+    Particles,
+    LightShafts,
+    DepthOfField,
+    Grading,
+    Scatter,
+    Pbr,
+    Emissive,
+    MotionBlur,
+    Count
+};
+constexpr int32 FxCount = static_cast<int32>(EFx::Count);
+constexpr int32 MoodCount = 3;
+bool IsOn(EFx Which);
+int32 Mood();
+FText MoodName(int32 Which);
+/** The nearest rooms: true when the point has a roof over it. Rooms are centre and half size, turned by the same angle. */
+bool IsUnderRoof(const TArray<FVector4>& Rooms, double TurnDegrees, double TopZ, const FVector& Point);
+} // namespace PWPlaceMood
+
+UCLASS()
+class APWPlaceMood : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    APWPlaceMood();
+    virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    virtual void Tick(float DeltaSeconds) override;
+
+    static APWPlaceMood* Get(const UWorld* World);
+    /** One key: day, golden evening, rainy night, day. */
+    void NextMood();
+    void SetAllEffects(bool bOn);
+    void ToggleAllEffects();
+    void SetLens(bool bHeld) { bLensHeld = bHeld; }
+    /** What was changed last, for the player's screen; empty after a few seconds. */
+    FText GetNotice() const { return NoticeSeconds > 0.0f ? Notice : FText::GetEmpty(); }
+
+    /** Rooms the rain does not reach: centre X, Y and half size X, Y in centimetres, all turned by RoomTurn; at most four. */
+    UPROPERTY(EditAnywhere, Category = "Place")
+    TArray<FVector4> Rooms;
+    UPROPERTY(EditAnywhere, Category = "Place")
+    double RoomTurn = 0.0;
+    UPROPERTY(EditAnywhere, Category = "Place")
+    double RoomTop = 0.0;
+    /** The still water that shows the planar reflection: a point on its surface, and how far it reaches from there. */
+    UPROPERTY(EditAnywhere, Category = "Place")
+    FVector Water = FVector::ZeroVector;
+    UPROPERTY(EditAnywhere, Category = "Place")
+    double WaterRadius = 0.0;
+    /** Skies for the three moods: what one sees and what lights the place. */
+    UPROPERTY(EditAnywhere, Category = "Place")
+    TArray<TObjectPtr<UTextureCube>> Skies;
+    UPROPERTY(EditAnywhere, Category = "Place")
+    TObjectPtr<UMaterialParameterCollection> Effects;
+    UPROPERTY(EditAnywhere, Category = "Place")
+    TObjectPtr<UMaterialParameterCollection> Weather;
+
+private:
+    void Apply();
+    void ApplyLight();
+    void ApplyLens(float DeltaSeconds, const struct FMinimalViewInfo& View);
+    void UpdateParticles(const FVector& Eye, const FRotator& Look);
+    void UpdateLamps(const FVector& Eye);
+    void Write(const TCHAR* Name, float Value) const;
+    void SetConsole(const TCHAR* Name, const FString& Value);
+    void Say(const FText& Text);
+
+    struct FLamp
+    {
+        TWeakObjectPtr<ULightComponent> Light;
+        float Full = 0.0f;
+        bool bStreet = false;
+        bool bDay = false; // burns by day too: a lamp indoors
+        bool bCasts = false; // strong enough for a shadow while it is one of the nearest
+    };
+    struct FRoomLook
+    {
+        TWeakObjectPtr<APostProcessVolume> Volume;
+        float Min = 0.0f, Max = 0.0f, Bias = 0.0f;
+    };
+
+    UPROPERTY(Transient)
+    TObjectPtr<ADirectionalLight> Sun;
+    UPROPERTY(Transient)
+    TObjectPtr<ASkyLight> Sky;
+    UPROPERTY(Transient)
+    TObjectPtr<AExponentialHeightFog> Fog;
+    UPROPERTY(Transient)
+    TObjectPtr<AActor> Clouds;
+    UPROPERTY(Transient)
+    TObjectPtr<APostProcessVolume> Volume;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMeshComponent> Dome;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMeshComponent> Surface; // of the mirror water
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInstanceDynamic> DomePaint;
+
+    TArray<FRoomLook> RoomLooks;
+    TArray<FLamp> Lamps;
+    TArray<TWeakObjectPtr<UPrimitiveComponent>> Scattered;
+    TArray<FVector> Trees;
+    TUniquePtr<PWCityFx::FParticles> Particles;
+    TUniquePtr<PWCityFx::FMirror> Mirror;
+    TMap<FString, FString> Before; // console variables as they were
+    uint32 Applied = MAX_uint32;
+    int32 AppliedMood = -1;
+    FText Notice;
+    float NoticeSeconds = 0.0f;
+    float LensIn = 0.0f;
+    float NaturalFov = 90.0f;
+    double Focus = 600.0;
+    double NextLamps = 0.0;
+    bool bLensHeld = false;
+    bool bLensFov = false;
+};

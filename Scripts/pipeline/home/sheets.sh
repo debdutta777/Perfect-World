@@ -1,0 +1,4 @@
+cd /d/PWWork/home
+bash bl.sh sh1 --modules kit_home,kit_home_b,kit_home_c,kit_home_d --out D:/PWWork/home/junk --textures D:/PWWork/artlab/tex --sheet D:/PWWork/artlab/sheets/home_1.png --samples 32 --only kit.home.bed_single,kit.home.study_desk,kit.home.desk_chair,kit.home.bookshelf,kit.home.wardrobe,kit.home.almirah_steel
+bash bl.sh sh2 --modules kit_home,kit_home_b,kit_home_c,kit_home_d --out D:/PWWork/home/junk --textures D:/PWWork/artlab/tex --sheet D:/PWWork/artlab/sheets/home_2.png --samples 32 --only kit.home.window_curtain_pair,kit.home.ceiling_fan,kit.home.clothes_folded_stack,kit.home.school_bag,kit.home.bag_hook_rail,kit.home.rug,kit.home.divan,kit.home.switchboard
+bash bl.sh sh3 --modules kit_shop,kit_shop_b,kit_shop_c,kit_shop_d,kit_shop_e,kit_shop_f --out D:/PWWork/artlab/fbx/shop --textures D:/PWWork/artlab/tex

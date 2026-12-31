@@ -9,7 +9,9 @@
 //  - AnchorsClear: every destination anchor of the plan has a clear 34 cm capsule.
 //  - Sealed: nothing in the overlay is a bare gap in a frontage line (every street edge is a building, hoarding, plan lot or boundary).
 
+#include "PerfectWorldNeighbourhoodFacade.h"
 #include "PerfectWorldNeighbourhoodStreetsTestSupport.h"
+#include "PerfectWorldNeighbourhoodText.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && !UE_BUILD_SHIPPING
 

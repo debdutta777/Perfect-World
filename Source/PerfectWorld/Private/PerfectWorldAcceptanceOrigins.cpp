@@ -236,6 +236,31 @@ FStepDef AoCameraStep(const FString& Name, const int32 Slot, const bool bThird)
     return Def;
 }
 
+/** A life may begin only with every creation point spent: raises one or two traits other than Household Resources until none is left. */
+bool AoSpendRest(UPerfectWorldCharacterCreatorSubsystem& Creator)
+{
+    const TArray<FPWTraitView> Traits = Creator.GetTraits();
+    const FName Resources(TEXT("household_resources"));
+    for (const FPWTraitView& One : Traits)
+    {
+        for (int32 RankOne = One.Rank; One.Id != Resources && RankOne <= 4; ++RankOne)
+        {
+            if (!Creator.SetTraitRank(One.Id, RankOne)) { break; }
+            for (const FPWTraitView& Two : Traits)
+            {
+                for (int32 RankTwo = Two.Rank; Two.Id != Resources && Two.Id != One.Id && RankTwo <= 4; ++RankTwo)
+                {
+                    if (!Creator.SetTraitRank(Two.Id, RankTwo)) { break; }
+                    if (Creator.GetCreationReview().ReadyToStart) { return true; }
+                }
+                if (Two.Id != Resources && Two.Id != One.Id) { Creator.SetTraitRank(Two.Id, Two.Rank); }
+            }
+        }
+        if (One.Id != Resources) { Creator.SetTraitRank(One.Id, One.Rank); }
+    }
+    return Creator.GetCreationReview().ReadyToStart;
+}
+
 /** Back to the title, a new life of the other origin in the next empty slot, entered through the real front end. */
 FStepDef AoSwitchOriginStep()
 {
@@ -271,6 +296,7 @@ FStepDef AoSwitchOriginStep()
             {
                 return FStepOutcome::Fail(FString::Printf(TEXT("Household Resources rank 0 was refused: %s"), *Creator->GetLastErrorMessage().ToString()));
             }
+            if (bWantCare && !AoSpendRest(*Creator)) { return FStepOutcome::Fail(TEXT("the points freed by rank 0 could not be spent")); }
             if (Creator->GetOpeningHome().bGrewUpInCare != bWantCare)
             {
                 return FStepOutcome::Fail(FString::Printf(TEXT("the creator's opening home is %s, not the wanted %s"),
@@ -308,6 +334,12 @@ void AoAppendHalf(const int32 Half, TArray<FStepDef>& Out)
 
 namespace PWAcceptance
 {
+FStepDef MakeSwitchOriginStep(); // also used by home_look
+FStepDef MakeSwitchOriginStep()
+{
+    return AoSwitchOriginStep();
+}
+
 void AppendOriginsSeatingCamerasSteps(TArray<FStepDef>& OutSteps)
 {
     OutSteps.Add(MakeWorldReadyStep());

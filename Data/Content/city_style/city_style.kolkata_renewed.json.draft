@@ -1,0 +1,866 @@
+{
+ "id": "city_style.kolkata_renewed",
+ "schema": 1,
+ "about": "Renewed Kolkata, 2042 (Docs/Kolkata/RENEWED_CITY.md, section 3). A weight is a share of the houses of a street. Surfaces are ids of Tools/Art/surfaces_renew.json; rails and shops name the kit.renewhouse.balcony_* and kit.renewshop.front_* pieces. Source/PerfectWorldCore RenewStyle picks one of each by the building's stable seed.",
+ "condition": {
+  "sound": 70,
+  "worn": 22,
+  "repair": 8
+ },
+ "planted_percent": 55,
+ "palettes": [
+  {
+   "id": "avenue",
+   "place": "Dharmatala, Esplanade, Chowringhee",
+   "walls": [
+    {
+     "surface": "renew_lime_cream",
+     "weight": 35
+    },
+    {
+     "surface": "renew_brick_warm",
+     "weight": 25
+    },
+    {
+     "surface": "renew_lime_pale",
+     "weight": 20
+    },
+    {
+     "surface": "renew_lime_apricot",
+     "weight": 20
+    }
+   ],
+   "foot": "",
+   "trims": [
+    {
+     "surface": "renew_stucco_trim",
+     "weight": 1
+    }
+   ],
+   "shutters": [
+    {
+     "surface": "renew_shutter_green",
+     "weight": 65
+    },
+    {
+     "surface": "renew_shutter_teak",
+     "weight": 35
+    }
+   ],
+   "irons": [
+    {
+     "surface": "renew_iron_paint",
+     "weight": 1
+    }
+   ],
+   "rails": [
+    {
+     "surface": "lyre",
+     "weight": 35
+    },
+    {
+     "surface": "rings",
+     "weight": 30
+    },
+    {
+     "surface": "sunburst",
+     "weight": 20
+    },
+    {
+     "surface": "lattice",
+     "weight": 15
+    }
+   ],
+   "awnings": [
+    {
+     "surface": "renew_canvas_rust",
+     "weight": 30
+    },
+    {
+     "surface": "renew_canvas_indigo",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_leaf",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_cream",
+     "weight": 30
+    }
+   ],
+   "shops": [
+    {
+     "surface": "tea",
+     "weight": 30
+    },
+    {
+     "surface": "book",
+     "weight": 15
+    },
+    {
+     "surface": "clock",
+     "weight": 15
+    },
+    {
+     "surface": "paper",
+     "weight": 20
+    },
+    {
+     "surface": "sweets",
+     "weight": 20
+    }
+   ]
+  },
+  {
+   "id": "office_square",
+   "place": "Mahakaran, Lal Dighi",
+   "walls": [
+    {
+     "surface": "renew_lime_secretariat",
+     "weight": 30
+    },
+    {
+     "surface": "renew_lime_white",
+     "weight": 35
+    },
+    {
+     "surface": "renew_lime_stone",
+     "weight": 20
+    },
+    {
+     "surface": "renew_lime_straw",
+     "weight": 15
+    }
+   ],
+   "foot": "",
+   "trims": [
+    {
+     "surface": "renew_stucco_trim",
+     "weight": 1
+    }
+   ],
+   "shutters": [
+    {
+     "surface": "renew_shutter_leaf",
+     "weight": 65
+    },
+    {
+     "surface": "renew_shutter_darkteak",
+     "weight": 35
+    }
+   ],
+   "irons": [
+    {
+     "surface": "renew_iron_paint",
+     "weight": 1
+    }
+   ],
+   "rails": [
+    {
+     "surface": "lyre",
+     "weight": 35
+    },
+    {
+     "surface": "rings",
+     "weight": 30
+    },
+    {
+     "surface": "sunburst",
+     "weight": 20
+    },
+    {
+     "surface": "lattice",
+     "weight": 15
+    }
+   ],
+   "awnings": [
+    {
+     "surface": "renew_canvas_rust",
+     "weight": 30
+    },
+    {
+     "surface": "renew_canvas_indigo",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_leaf",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_cream",
+     "weight": 30
+    }
+   ],
+   "shops": [
+    {
+     "surface": "tea",
+     "weight": 40
+    },
+    {
+     "surface": "paper",
+     "weight": 40
+    },
+    {
+     "surface": "clock",
+     "weight": 20
+    }
+   ]
+  },
+  {
+   "id": "maidan",
+   "place": "Maidan stands and boards",
+   "walls": [
+    {
+     "surface": "renew_lime_white",
+     "weight": 60
+    },
+    {
+     "surface": "renew_lime_cream",
+     "weight": 40
+    }
+   ],
+   "foot": "",
+   "trims": [
+    {
+     "surface": "renew_stucco_trim",
+     "weight": 1
+    }
+   ],
+   "shutters": [
+    {
+     "surface": "renew_shutter_leaf",
+     "weight": 1
+    }
+   ],
+   "irons": [
+    {
+     "surface": "renew_iron_park",
+     "weight": 1
+    }
+   ],
+   "rails": [
+    {
+     "surface": "lyre",
+     "weight": 35
+    },
+    {
+     "surface": "rings",
+     "weight": 30
+    },
+    {
+     "surface": "sunburst",
+     "weight": 20
+    },
+    {
+     "surface": "lattice",
+     "weight": 15
+    }
+   ],
+   "awnings": [
+    {
+     "surface": "renew_canvas_rust",
+     "weight": 30
+    },
+    {
+     "surface": "renew_canvas_indigo",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_leaf",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_cream",
+     "weight": 30
+    }
+   ],
+   "shops": [
+    {
+     "surface": "tea",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "id": "mansion_street",
+   "place": "Shobhabazar",
+   "walls": [
+    {
+     "surface": "renew_lime_white",
+     "weight": 25
+    },
+    {
+     "surface": "renew_lime_ochre",
+     "weight": 20
+    },
+    {
+     "surface": "renew_lime_rose",
+     "weight": 15
+    },
+    {
+     "surface": "renew_lime_cream",
+     "weight": 15
+    },
+    {
+     "surface": "renew_lime_indigo",
+     "weight": 10
+    },
+    {
+     "surface": "renew_lime_sage",
+     "weight": 15
+    }
+   ],
+   "foot": "renew_lime_foot",
+   "trims": [
+    {
+     "surface": "renew_stucco_trim",
+     "weight": 1
+    }
+   ],
+   "shutters": [
+    {
+     "surface": "renew_shutter_green",
+     "weight": 60
+    },
+    {
+     "surface": "renew_shutter_indigo",
+     "weight": 20
+    },
+    {
+     "surface": "renew_shutter_oxide",
+     "weight": 20
+    }
+   ],
+   "irons": [
+    {
+     "surface": "renew_iron_paint",
+     "weight": 1
+    }
+   ],
+   "rails": [
+    {
+     "surface": "lyre",
+     "weight": 35
+    },
+    {
+     "surface": "rings",
+     "weight": 30
+    },
+    {
+     "surface": "sunburst",
+     "weight": 20
+    },
+    {
+     "surface": "lattice",
+     "weight": 15
+    }
+   ],
+   "awnings": [
+    {
+     "surface": "renew_canvas_rust",
+     "weight": 30
+    },
+    {
+     "surface": "renew_canvas_indigo",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_leaf",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_cream",
+     "weight": 30
+    }
+   ],
+   "shops": [
+    {
+     "surface": "sweets",
+     "weight": 35
+    },
+    {
+     "surface": "tea",
+     "weight": 30
+    },
+    {
+     "surface": "clock",
+     "weight": 15
+    },
+    {
+     "surface": "paper",
+     "weight": 20
+    }
+   ]
+  },
+  {
+   "id": "clay_lanes",
+   "place": "Kumortuli",
+   "walls": [
+    {
+     "surface": "renew_lime_clay",
+     "weight": 30
+    },
+    {
+     "surface": "renew_lime_white",
+     "weight": 25
+    },
+    {
+     "surface": "renew_brick_front",
+     "weight": 25
+    },
+    {
+     "surface": "renew_lime_sage",
+     "weight": 10
+    },
+    {
+     "surface": "renew_lime_indigo",
+     "weight": 10
+    }
+   ],
+   "foot": "renew_lime_foot",
+   "trims": [
+    {
+     "surface": "renew_stucco_trim",
+     "weight": 1
+    }
+   ],
+   "shutters": [
+    {
+     "surface": "renew_shutter_teak",
+     "weight": 70
+    },
+    {
+     "surface": "renew_shutter_green",
+     "weight": 30
+    }
+   ],
+   "irons": [
+    {
+     "surface": "renew_iron_paint",
+     "weight": 1
+    }
+   ],
+   "rails": [
+    {
+     "surface": "lyre",
+     "weight": 35
+    },
+    {
+     "surface": "rings",
+     "weight": 30
+    },
+    {
+     "surface": "sunburst",
+     "weight": 20
+    },
+    {
+     "surface": "lattice",
+     "weight": 15
+    }
+   ],
+   "awnings": [
+    {
+     "surface": "renew_canvas_rust",
+     "weight": 30
+    },
+    {
+     "surface": "renew_canvas_indigo",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_leaf",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_cream",
+     "weight": 30
+    }
+   ],
+   "shops": [
+    {
+     "surface": "tea",
+     "weight": 60
+    },
+    {
+     "surface": "paper",
+     "weight": 40
+    }
+   ]
+  },
+  {
+   "id": "riverside",
+   "place": "Bagbazar",
+   "walls": [
+    {
+     "surface": "renew_brick_front",
+     "weight": 50
+    },
+    {
+     "surface": "renew_lime_cream",
+     "weight": 30
+    },
+    {
+     "surface": "renew_lime_ochre",
+     "weight": 20
+    }
+   ],
+   "foot": "",
+   "trims": [
+    {
+     "surface": "renew_stucco_trim_ochre",
+     "weight": 60
+    },
+    {
+     "surface": "renew_stucco_trim",
+     "weight": 40
+    }
+   ],
+   "shutters": [
+    {
+     "surface": "renew_shutter_green",
+     "weight": 1
+    }
+   ],
+   "irons": [
+    {
+     "surface": "renew_iron_grey",
+     "weight": 1
+    }
+   ],
+   "rails": [
+    {
+     "surface": "lyre",
+     "weight": 35
+    },
+    {
+     "surface": "rings",
+     "weight": 30
+    },
+    {
+     "surface": "sunburst",
+     "weight": 20
+    },
+    {
+     "surface": "lattice",
+     "weight": 15
+    }
+   ],
+   "awnings": [
+    {
+     "surface": "renew_canvas_rust",
+     "weight": 30
+    },
+    {
+     "surface": "renew_canvas_indigo",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_leaf",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_cream",
+     "weight": 30
+    }
+   ],
+   "shops": [
+    {
+     "surface": "tea",
+     "weight": 50
+    },
+    {
+     "surface": "sweets",
+     "weight": 50
+    }
+   ]
+  },
+  {
+   "id": "books_street",
+   "place": "College Street",
+   "walls": [
+    {
+     "surface": "renew_lime_cream",
+     "weight": 40
+    },
+    {
+     "surface": "renew_brick_warm",
+     "weight": 30
+    },
+    {
+     "surface": "renew_lime_rose",
+     "weight": 15
+    },
+    {
+     "surface": "renew_lime_straw",
+     "weight": 15
+    }
+   ],
+   "foot": "",
+   "trims": [
+    {
+     "surface": "renew_stucco_trim",
+     "weight": 1
+    }
+   ],
+   "shutters": [
+    {
+     "surface": "renew_paint_book",
+     "weight": 80
+    },
+    {
+     "surface": "renew_shutter_teak",
+     "weight": 20
+    }
+   ],
+   "irons": [
+    {
+     "surface": "renew_iron_paint",
+     "weight": 1
+    }
+   ],
+   "rails": [
+    {
+     "surface": "lyre",
+     "weight": 35
+    },
+    {
+     "surface": "rings",
+     "weight": 30
+    },
+    {
+     "surface": "sunburst",
+     "weight": 20
+    },
+    {
+     "surface": "lattice",
+     "weight": 15
+    }
+   ],
+   "awnings": [
+    {
+     "surface": "renew_canvas_rust",
+     "weight": 30
+    },
+    {
+     "surface": "renew_canvas_indigo",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_leaf",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_cream",
+     "weight": 30
+    }
+   ],
+   "shops": [
+    {
+     "surface": "book",
+     "weight": 65
+    },
+    {
+     "surface": "paper",
+     "weight": 20
+    },
+    {
+     "surface": "tea",
+     "weight": 15
+    }
+   ]
+  },
+  {
+   "id": "plain_city",
+   "place": "every street without a palette of its own",
+   "walls": [
+    {
+     "surface": "renew_lime_cream",
+     "weight": 30
+    },
+    {
+     "surface": "renew_lime_straw",
+     "weight": 20
+    },
+    {
+     "surface": "renew_lime_white",
+     "weight": 15
+    },
+    {
+     "surface": "renew_brick_front",
+     "weight": 15
+    },
+    {
+     "surface": "renew_lime_ochre",
+     "weight": 10
+    },
+    {
+     "surface": "renew_lime_sage",
+     "weight": 10
+    }
+   ],
+   "foot": "renew_lime_foot",
+   "trims": [
+    {
+     "surface": "renew_stucco_trim",
+     "weight": 70
+    },
+    {
+     "surface": "renew_stucco_trim_ochre",
+     "weight": 30
+    }
+   ],
+   "shutters": [
+    {
+     "surface": "renew_shutter_green",
+     "weight": 60
+    },
+    {
+     "surface": "renew_shutter_oxide",
+     "weight": 25
+    },
+    {
+     "surface": "renew_shutter_indigo",
+     "weight": 15
+    }
+   ],
+   "irons": [
+    {
+     "surface": "renew_iron_paint",
+     "weight": 60
+    },
+    {
+     "surface": "renew_iron_grey",
+     "weight": 40
+    }
+   ],
+   "rails": [
+    {
+     "surface": "lyre",
+     "weight": 35
+    },
+    {
+     "surface": "rings",
+     "weight": 30
+    },
+    {
+     "surface": "sunburst",
+     "weight": 20
+    },
+    {
+     "surface": "lattice",
+     "weight": 15
+    }
+   ],
+   "awnings": [
+    {
+     "surface": "renew_canvas_rust",
+     "weight": 30
+    },
+    {
+     "surface": "renew_canvas_indigo",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_leaf",
+     "weight": 20
+    },
+    {
+     "surface": "renew_canvas_cream",
+     "weight": 30
+    }
+   ],
+   "shops": [
+    {
+     "surface": "tea",
+     "weight": 30
+    },
+    {
+     "surface": "sweets",
+     "weight": 20
+    },
+    {
+     "surface": "paper",
+     "weight": 25
+    },
+    {
+     "surface": "clock",
+     "weight": 15
+    },
+    {
+     "surface": "book",
+     "weight": 10
+    }
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "shop": "tea",
+   "bn": "রোদ্দুর কেবিন",
+   "en": "Roddur Cabin",
+   "board": "kit.renewshop.sign_300_teak"
+  },
+  {
+   "shop": "tea",
+   "bn": "চাতক চা-ঘর",
+   "en": "Chatok Tea House",
+   "board": "kit.renewshop.sign_300_green"
+  },
+  {
+   "shop": "clock",
+   "bn": "শালিক ঘড়িঘর",
+   "en": "Shalik Clock House",
+   "board": "kit.renewshop.sign_300_cobalt"
+  },
+  {
+   "shop": "clock",
+   "bn": "ফিঙে ঘড়ি মেরামত",
+   "en": "Phinge Watch Repair",
+   "board": "kit.renewshop.sign_300_teak"
+  },
+  {
+   "shop": "paper",
+   "bn": "টুনটুনি খাতা-কলম",
+   "en": "Tuntuni Paper & Pens",
+   "board": "kit.renewshop.sign_300_red"
+  },
+  {
+   "shop": "paper",
+   "bn": "দোয়েল খাতাঘর",
+   "en": "Doyel Paper House",
+   "board": "kit.renewshop.sign_300_cream"
+  },
+  {
+   "shop": "book",
+   "bn": "ঘাসফড়িং বইঘর",
+   "en": "Ghashphoring Books",
+   "board": "kit.renewshop.sign_300_green"
+  },
+  {
+   "shop": "book",
+   "bn": "তালপাতা বইঘর",
+   "en": "Talpata Bookshop",
+   "board": "kit.renewshop.sign_300_cobalt"
+  },
+  {
+   "shop": "book",
+   "bn": "কাঠবিড়ালি বইঘর",
+   "en": "Kathbirali Books",
+   "board": "kit.renewshop.sign_300_teak"
+  },
+  {
+   "shop": "sweets",
+   "bn": "বাবুই মিষ্টিঘর",
+   "en": "Babui Sweets",
+   "board": "kit.renewshop.sign_300_red"
+  },
+  {
+   "shop": "sweets",
+   "bn": "ঝিনুক মিষ্টিঘর",
+   "en": "Jhinuk Sweets",
+   "board": "kit.renewshop.sign_300_cream"
+  }
+ ],
+ "signs_status": "Invented. Every name still has to pass the name filter and a Bengali reader before release."
+}

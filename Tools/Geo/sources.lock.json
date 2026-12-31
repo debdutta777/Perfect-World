@@ -1,0 +1,127 @@
+{
+ "buildings/39f9_buildings.csv.gz": {
+  "bytes": 1083248243,
+  "sha256": "d02b1776b5286be98344ba8a88a612f1dcf47807b91970c04bc2cb294334e465",
+  "serverMd5": "8e70fedc02b9357472b10a760c3a8a2a"
+ },
+ "buildings/3a03_buildings.csv.gz": {
+  "bytes": 683327763,
+  "sha256": "e9c5f2c72857b83005ca1bd1c91ca3cc6495d6d76f51c3ab2f304164dfeb9558",
+  "serverMd5": "9c5357ea93ec5ca140ebfed2fb01f0a3"
+ },
+ "canopy/1231333212.tif": {
+  "bytes": 145135973,
+  "sha256": "c2141b0b268005632a9993ea6045917cee78bcde40dbe4e2bad325ceb7e1bb5c",
+  "serverMd5": null
+ },
+ "canopy/1231333213.tif": {
+  "bytes": 233528913,
+  "sha256": "7b980f980c4755e25322ba39aaa35c5611a1eab532c8c5b962d2dcfdb5be3dbc",
+  "serverMd5": null
+ },
+ "canopy/1231333230.tif": {
+  "bytes": 228876900,
+  "sha256": "d14dbf285e2ce7ede7ad3bfe5d27497b13074729c6d187865201edd1bc178acf",
+  "serverMd5": null
+ },
+ "canopy/1231333231.tif": {
+  "bytes": 229338606,
+  "sha256": "ac7eec962667149d503a627a754f5a7a1422178b548d7185a59a4661f8f567cf",
+  "serverMd5": null
+ },
+ "dem/Copernicus_DSM_COG_10_N22_00_E088_00_DEM.tif": {
+  "bytes": 50532585,
+  "sha256": "018d3e47ae82f12f08e22681ebbf553f3dd0ebd0a33aff248d5dd717bf9a61ed",
+  "serverMd5": "94814d53ac3b271405544c7e6000c12b"
+ },
+ "heights/39f8c_2023_06_30/tile_5AFcBTYQkOQ.tif": {
+  "bytes": 529571370,
+  "sha256": "facb25446f141108e99c547623ee35741e128aaa5a12968991decdaaf8708ecb",
+  "serverMd5": "ab1c686ded50b1bc8eb34a87ba9695a3"
+ },
+ "heights/39f8c_2023_06_30/tile_AWd_TK7xrzI.tif": {
+  "bytes": 1624501342,
+  "sha256": "6a981c839ef2f94a6ca0720dcfb36f38cd71a2ee4d81cf9c6242af7109e81464",
+  "serverMd5": "6aa97ac078f7b1a2ad25490c589d5ce7"
+ },
+ "heights/39f8c_2023_06_30/tile_P5ZVx2IESiU.tif": {
+  "bytes": 422561447,
+  "sha256": "714446783d43c58781611fab9c446b524c7d8c9d205ec78d2eb3b1cce842392c",
+  "serverMd5": "6fd4e773c21d9f9ac1eeff346840cca5"
+ },
+ "heights/39f8c_2023_06_30/tile_yQh4ZZb6AMo.tif": {
+  "bytes": 1414512498,
+  "sha256": "3e009f3a1de859372a45c8ad0400d779d2b64c6ddefa8492f5f8377b627646b5",
+  "serverMd5": "37635b054bea511b62e9bfd5d26f9a1e"
+ },
+ "heights/3a024_2023_06_30/tile_2HLVGgE588Q.tif": {
+  "bytes": 78292980,
+  "sha256": "628e434bf19ea8f66b91181f1cc269d35966dd6b9423fbf416db42ca80c1611b",
+  "serverMd5": "277ed8de7755170262f1e8137785d051"
+ },
+ "heights/3a024_2023_06_30/tile_7DDFHXvWOd8.tif": {
+  "bytes": 250700055,
+  "sha256": "e67415b4f4d43648899d54b4b45b76dc6b78d77a930a481762ffa67e4dff75d9",
+  "serverMd5": "6940493812fea5427df7cb8ff6698f94"
+ },
+ "heights/3a024_2023_06_30/tile_Rzy3kb7_Y2U.tif": {
+  "bytes": 1846111206,
+  "sha256": "b43d96d6497dd57824bb1a7b189dabce6e3e282ca0800b9f9145f3355f468e86",
+  "serverMd5": "63025ef7b56b0d3bbfe274aedd4beca2"
+ },
+ "heights/3a024_2023_06_30/tile_TBtjaPTq9tw.tif": {
+  "bytes": 1058273400,
+  "sha256": "f01c541c0ecb2216e9cde7b09f4a09cdd4e9ce6022eb12d7be990837d66209e4",
+  "serverMd5": "f60ed3b4c4a0df113fc673ad212ad39e"
+ },
+ "heights/3a024_2023_06_30/tile_gVzuclRtHww.tif": {
+  "bytes": 213951573,
+  "sha256": "af71e3e25b5f2f67c367c6ed6bb4c0721e3eea2140d5348265ec76c257635640",
+  "serverMd5": "1282beca071bb48a04de8edb660dfbc4"
+ },
+ "heights/3a024_2023_06_30/tile_m0a5ekVvF5M.tif": {
+  "bytes": 828377233,
+  "sha256": "7c5a74a39f3471f4380d4d6c57e415323580b7e0c6456268869b5c67e562d9f2",
+  "serverMd5": "dd42e8fa9dba430562a884d375413f43"
+ },
+ "heights/3a024_2023_06_30/tile_pmtDoAzrQo8.tif": {
+  "bytes": 1065850713,
+  "sha256": "74081f98cb509a5844f196d2a7157f723a19e33d9de10affce486f7e3b5a93f2",
+  "serverMd5": "c1e76190bca19f6ffc6ec8b813fabda3"
+ },
+ "heights/3a024_2023_06_30/tile_qO3pu8BiVlU.tif": {
+  "bytes": 1059018904,
+  "sha256": "ab59fb50019470085ba704b85f240d052bc1230b2f0c5d033ba7ac0dfae097e3",
+  "serverMd5": "cfcc4e2fb652d697309d3025d9994710"
+ },
+ "heights/3a024_2023_06_30/tile_rtE3KMmlIuo.tif": {
+  "bytes": 115411294,
+  "sha256": "f3af221aeb49920311b27ad42deb38e0987aba71ac98f7244543d77ed8512318",
+  "serverMd5": "e5a10b4b30e8d54f659545ebd923bced"
+ },
+ "heights/3a024_2023_06_30/tile_sHh_doD-bTo.tif": {
+  "bytes": 1387795212,
+  "sha256": "d916964a63904e2cd4fb36a5459aa9396892d0334a08004eaca9a20798f6de93",
+  "serverMd5": "97df22015ecd6de16b6f0f5426bad98d"
+ },
+ "heights/3a024_2023_06_30/tile_tuazah8QWXA.tif": {
+  "bytes": 452448335,
+  "sha256": "28813b6520aa3f4fd85c1fbf5e16c03d303c73d8f488609831fc6087b1894f3c",
+  "serverMd5": "97d8270059f6cfc8da8b7391db06805a"
+ },
+ "heights/3a024_2023_06_30/tile_y4LzTxnuGGc.tif": {
+  "bytes": 498062034,
+  "sha256": "a837195d1a80ecf85a56539814417717b7759d53817e879c9b9efe66c61118aa",
+  "serverMd5": "d1537ccb6bac94b4a547cc88672321c0"
+ },
+ "landcover/ESA_WorldCover_10m_2021_v200_N21E087_Map.tif": {
+  "bytes": 81771213,
+  "sha256": "a652fbd8e327ceb600d309f1934223a8d95d7ab0902dbc524c830aba9587b160",
+  "serverMd5": null
+ },
+ "osm/eastern-zone-260101.osm.pbf": {
+  "bytes": 239375590,
+  "sha256": "8c1af283aaab1ad0301e0f8772d03869121e132123f3f1fe7bf0bf360ce0936a",
+  "serverMd5": null
+ }
+}

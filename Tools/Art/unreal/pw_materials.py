@@ -19,6 +19,7 @@ ROOT = plan.ROOT
 MEL, EAL = unreal.MaterialEditingLibrary, unreal.EditorAssetLibrary
 TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
 MP, ST = unreal.MaterialProperty, unreal.MaterialSamplerType
+RELIEF_CM = 4.0
 
 
 def log(*parts):
@@ -144,18 +145,57 @@ def build_weather_collection():
     return mpc
 
 
+# What the game writes for its effects, one collection for every master (PerfectWorldCityEffects.cpp, PerfectWorldPlaceMood.cpp). The values here are those
+# of a place where nothing drives them: everything on, a dry day.
+EFFECTS = {"Relief": 1.0, "ReliefReach": 1200.0, "Coat": 1.0, "CoatReach": 6000.0, "Mirror": 0.0, "LampScale": 0.45,
+           "Pbr": 1.0, "RoughDetail": 1.0, "Occlusion": 1.0, "Night": 0.0, "Rain": 0.0}
+EFFECT_VECTORS = {"MirrorPlace": (0.0, 0.0, 0.0, 0.0), "DryA": (0.0, 0.0, 0.0, 0.0), "DryB": (0.0, 0.0, 0.0, 0.0), "DryC": (0.0, 0.0, 0.0, 0.0),
+                  "DryD": (0.0, 0.0, 0.0, 0.0), "DryTurn": (1.0, 0.0, 0.0, 0.0)}
+
+
+def build_effects_collection():
+    """Finished rows are never made again: a material finds its value by the row's own number."""
+    mpc = ensure("MPC_PW_CityFx", f"{ROOT}/Fx", unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+    changed = False
+    for prop, cls, table in (("scalar_parameters", unreal.CollectionScalarParameter, EFFECTS), ("vector_parameters", unreal.CollectionVectorParameter, EFFECT_VECTORS)):
+        rows = list(mpc.get_editor_property(prop))
+        known = {str(r.get_editor_property("parameter_name")) for r in rows}
+        for name, value in table.items():
+            if name not in known:
+                row = cls()
+                row.set_editor_property("parameter_name", name)
+                row.set_editor_property("default_value", unreal.LinearColor(*value) if isinstance(value, tuple) else value)
+                rows.append(row)
+                changed = True
+        mpc.set_editor_property(prop, rows)
+    if changed:
+        save(mpc)
+    return mpc
+
+
 # ------------------------------------------------------------------ masters
 def coat_pins(g, rust=None):
-    coat = g.scalar("ClearCoat", 1.0, -1000, 640)
+    coat = g.times(g.scalar("ClearCoat", 1.0, -1300, 640), g.weather(build_effects_collection(), "Coat", -1300, 760), -1000, 640)
     if rust is not None:  # lacquer goes with the paint
         coat = g.custom("RustedCoat", {"Coat": (coat, ""), "Rust": (rust, "")}, -600, 640)
     g.to(coat, "", MP.MP_CUSTOM_DATA0)
     g.to(g.scalar("ClearCoatRoughness", 0.12, -1000, 740), "", MP.MP_CUSTOM_DATA1)
 
 
-def surface_graph(maps, noise, coat, worn):
+def surface_graph(maps, noise, coat, worn, relief=False):
     def graph(g):
-        mpc = build_weather_collection()
+        mpc, fx = build_weather_collection(), build_effects_collection()
+        pbr = g.weather(fx, "Pbr", -2600, -500)
+        cam, clock = g.node(unreal.MaterialExpressionCameraPositionWS, -2600, 640), g.node(unreal.MaterialExpressionTime, -2600, 740)
+
+        def shared4(name, x, y):
+            """A vector of the collection with its fourth part; the plain pin gives three."""
+            whole, join = g.weather(fx, name, x, y), g.node(unreal.MaterialExpressionAppendVector, x + 260, y)
+            for pin, keep in (("A", "rgb"), ("B", "a")):
+                part = g.node(unreal.MaterialExpressionComponentMask, x + 130, y + (0 if pin == "A" else 60), **{c: c in keep for c in "rgba"})
+                g.wire(whole, "", part, "")
+                g.wire(part, "", join, pin)
+            return join
         pos = g.node(unreal.MaterialExpressionWorldPosition, -2600, 0)
         nrm = g.node(unreal.MaterialExpressionVertexNormalWS, -2600, 160)
         uv0 = g.node(unreal.MaterialExpressionTextureCoordinate, -2600, 300)
@@ -170,8 +210,11 @@ def surface_graph(maps, noise, coat, worn):
         bc = g.texture("BaseColour", maps["BC"], ST.SAMPLERTYPE_COLOR, -1800, -300)
         no = g.texture("Normal", maps["N"], ST.SAMPLERTYPE_NORMAL, -1800, 0)
         orm = g.texture("ORMH", maps["ORMH"], ST.SAMPLERTYPE_LINEAR_COLOR, -1800, 300)
+        blur = g.custom("Bias", {"On": (pbr, "")}, -2200, -500)          # without PBR every map shows only its own mean
         for t in (bc, no, orm):
             g.wire(uv, "", t, "UVs")
+            t.set_editor_property("mip_value_mode", unreal.TextureMipValueMode.TMVM_MIP_BIAS)
+            g.wire(blur, "", t, "MipBias")
 
         def noise_at(title, x, y):  # one shared noise texture at three scales; no extra textures per surface
             where = g.custom(title, {"P": (pos, ""), "N": (nrm, "")}, x - 340, y)
@@ -180,12 +223,16 @@ def surface_graph(maps, noise, coat, worn):
             return sample
 
         n0, n1, n2 = noise_at("Noise11", -1800, 700), noise_at("Noise4", -1800, 960), noise_at("NoiseStreak", -1800, 1220)
-        wet = g.times(g.weather(mpc, "Wetness", -1500, 1400), g.scalar("WetResponse", 1.0, -1500, 1600, "Weather"), -1250, 1450)
-        streaks = g.times(g.weather(mpc, "RainStreaks", -1500, 1500), g.scalar("Streaks", 0.35, -1500, 1700, "Weather"), -1250, 1580)
+        rain = g.times(g.weather(mpc, "Wetness", -1500, 1400), g.scalar("WetResponse", 1.0, -1500, 1600, "Weather"), -1250, 1450)
+        wet = g.custom("Soak", {"P": (pos, ""), "Wet": (rain, ""), **{n: (shared4(n, -1900, 3000 + 160 * i), "") for i, n in enumerate(("DryA", "DryB", "DryC", "DryD", "DryTurn"))}}, -1100, 1450)
+        streaks = g.times(g.weather(mpc, "RainStreaks", -1500, 1500), g.times(pbr, g.scalar("Streaks", 0.35, -1500, 1700, "Weather"), -1350, 1700), -1250, 1580)
+        macro = g.times(pbr, g.scalar("MacroVariation", 0.10, -1500, 1900, "Weather"), -1250, 1900)
+        pool = g.custom("Puddle", {"P": (pos, ""), "N": (nrm, ""), "Cam": (cam, ""), "T": (clock, ""), "Noise0": (n0, "A"), "Noise1": (n1, "A"), "High": (orm, "A"),
+                                   "Wet": (wet, ""), "Rain": (g.weather(fx, "Rain", -1500, 2000), "")}, -900, 1450)
         weather = g.custom("Weather", {
             "P": (pos, ""), "N": (nrm, ""), "Noise0": (n0, "A"), "Noise1": (n1, "A"), "StreakTex": (n2, "A"), "Streaks": (streaks, ""),
-            "Splashes": (g.scalar("GroundSplash", 0.5, -1500, 1800, "Weather"), ""),
-            "MacroAmount": (g.scalar("MacroVariation", 0.10, -1500, 1900, "Weather"), ""),
+            "Splashes": (g.times(pbr, g.scalar("GroundSplash", 0.5, -1500, 1800, "Weather"), -1250, 1800), ""),
+            "MacroAmount": (macro, ""),
             "GroundZ": (g.weather(mpc, "GroundZ", -1500, 1300), "")}, -1000, 900)
         if worn:
             place = g.node(unreal.MaterialExpressionLocalPosition, -2600, 2000)
@@ -214,8 +261,9 @@ def surface_graph(maps, noise, coat, worn):
             "W": (weather, ""), "Wet": (wet, ""), "Rough": (orm, "G"), "Rust": (rust, "")}, -600, -300)
         rough = g.custom("Roughness", {
             "ORMH": (orm, "RGBA"), "W": (weather, ""), "Wet": (wet, ""),
-            "Bias": (g.scalar("RoughnessBias", 0.0, -1000, 420, lo=-0.5, hi=0.5), ""), "Rust": (rust, "")}, -600, 300)
-        bend = g.custom("Bend", {"S": (no, "RGB"), "Strength": (g.scalar("NormalStrength", 1.0, -1700, 220, hi=3.0), "")}, -1300, 60)
+            "Bias": (g.scalar("RoughnessBias", 0.0, -1000, 420, lo=-0.5, hi=0.5), ""), "Rust": (rust, ""),
+            "Pool": (pool, ""), "Detail": (g.weather(fx, "RoughDetail", -1000, 520), ""), "MacroAmount": (macro, "")}, -600, 300)
+        bend = g.custom("Bend", {"S": (no, "RGB"), "Strength": (g.scalar("NormalStrength", 1.0, -1700, 220, hi=3.0), ""), "Wet": (wet, ""), "Pool": (pool, "")}, -1300, 60)
         turned = g.node(unreal.MaterialExpressionTransform, -950, 120,
                         transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_TANGENT,
                         transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
@@ -225,7 +273,10 @@ def surface_graph(maps, noise, coat, worn):
         g.to(world_n, "", MP.MP_NORMAL)
         g.to(rough, "", MP.MP_ROUGHNESS)
         g.to(orm, "B", MP.MP_METALLIC)
-        g.to(orm, "R", MP.MP_AMBIENT_OCCLUSION)
+        g.to(g.custom("Hide", {"Occlusion": (orm, "R"), "On": (g.weather(fx, "Occlusion", -900, 560), "")}, -600, 480), "", MP.MP_AMBIENT_OCCLUSION)
+        if relief:
+            g.to(g.custom("Deep", {"High": (orm, "A"), "Gain": (g.scalar("ReliefGain", 1.3, -900, 660, "Fx", hi=3.0), ""),
+                                   "Amount": (g.scalar("ReliefAmount", 1.0, -900, 760, "Fx"), ""), "On": (g.weather(fx, "Relief", -900, 860), "")}, -600, 660), "", MP.MP_DISPLACEMENT)
         if coat:
             coat_pins(g, rust if worn else None)
     return graph
@@ -242,9 +293,11 @@ def plain_graph(coat):
 
 
 def emissive_graph(g):
-    tint = g.vector("Tint", (1, 0.8, 0.55, 1), -700, 0)
-    g.to(g.times(tint, g.scalar("Strength", 4.0, -700, 200, hi=50.0), -400, 50), "", MP.MP_EMISSIVE_COLOR)
-    g.to(g.custom("LampGlass", {"Tint": (tint, "")}, -400, 250), "", MP.MP_BASE_COLOR)  # switched off, a lamp is milky glass and not a yellow sweet
+    tint, only, night = g.vector("Tint", (1, 0.8, 0.55, 1), -900, 0), g.scalar("NightOnly", 0.0, -900, 300), g.weather(build_effects_collection(), "Night", -900, 400)
+    g.to(g.custom("Burn", {"Tint": (tint, ""), "Strength": (g.scalar("Strength", 4.0, -900, 200, hi=50.0), ""), "NightOnly": (only, ""), "Night": (night, "")}, -400, 50),
+         "", MP.MP_EMISSIVE_COLOR)
+    g.to(g.custom("Unlit", {"Tint": (tint, ""), "DayTint": (g.vector("DayTint", (0.7, 0.68, 0.62, 1), -900, -150), ""), "NightOnly": (only, ""), "Night": (night, "")}, -400, -150),
+         "", MP.MP_BASE_COLOR)
     g.to(g.scalar("Roughness", 0.35, -500, 320), "", MP.MP_ROUGHNESS)
 
 
@@ -254,9 +307,9 @@ def glass_graph(g):
     pos, nrm, cam = (g.node(unreal.MaterialExpressionWorldPosition, -1500, 0), g.node(unreal.MaterialExpressionVertexNormalWS, -1500, 150),
                      g.node(unreal.MaterialExpressionCameraPositionWS, -1500, 300))
     room = g.custom("Room", {"P": (pos, ""), "N": (nrm, ""), "Cam": (cam, "")}, -1100, 80)
-    pane = g.vector("Pane", (1, 1, 1, 1), -1100, 200)
+    pane, night = g.vector("Pane", (1, 1, 1, 1), -1100, 200), g.weather(build_effects_collection(), "Night", -1100, 760)
     glow = g.custom("Glow", {"Room": (room, ""), "Pane": (pane, ""), "Lamp": (g.vector("Tint", (1.0, 0.72, 0.40, 1), -1100, 300), ""),
-                             "Lit": (g.scalar("Lit", 0.0, -1100, 460, hi=20.0), "")}, -700, 150)
+                             "Lit": (g.scalar("Lit", 0.0, -1100, 460, hi=20.0), ""), "NightLit": (g.scalar("NightLit", 0.0, -1100, 860, hi=40.0), ""), "Night": (night, "")}, -700, 150)
     day = g.custom("DayRoom", {"Room": (room, ""), "Pane": (pane, ""), "Day": (g.scalar("DayFill", 0.16, -1100, 560), "")}, -700, -100)
     wavy = g.custom("OldPane", {"P": (pos, ""), "N": (nrm, ""), "Amount": (g.scalar("Wave", 0.006, -1100, 660, hi=0.05), "")}, -700, 620)
     g.to(glow, "", MP.MP_EMISSIVE_COLOR)
@@ -308,28 +361,46 @@ def prop_graph(maps, masked, foliage):
     return graph
 
 
+def leaf_graph(g):
+    uv, nrm = g.node(unreal.MaterialExpressionTextureCoordinate, -1500, 0), g.node(unreal.MaterialExpressionVertexNormalWS, -1500, 500)
+    pos = g.node(unreal.MaterialExpressionWorldPosition, -1500, 150, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
+    tone = g.custom("LeafTone", {"UV": (uv, ""), "P": (pos, ""), "Old": (g.vector("Tint", (.05, .09, .02, 1), -1500, -300), ""),
+                                 "Young": (g.vector("Young", (.12, .17, .04, 1), -1500, -200), "")}, -900, -100)
+    g.to(tone, "", MP.MP_BASE_COLOR)
+    g.to(g.custom("LeafLight", {"C": (tone, ""), "Amount": (g.scalar("Translucency", .5, -1200, 250), "")}, -600, 200), "", MP.MP_SUBSURFACE_COLOR)
+    g.to(g.custom("WetLeaf", {"R": (g.scalar("Roughness", .55, -900, 350), ""), "Wet": (g.weather(build_weather_collection(), "Wetness", -900, 430), "")}, -500, 350), "", MP.MP_ROUGHNESS)
+    g.to(g.node(unreal.MaterialExpressionConstant, -500, 430, r=.35), "", MP.MP_SPECULAR)
+    g.to(g.custom("Wind", {"P": (pos, ""), "N": (nrm, ""), "T": (g.node(unreal.MaterialExpressionTime, -1500, 650), ""),
+                           "Sway": (g.scalar("Sway", 2.0, -1500, 750, "Wind", hi=20.0), "")}, -700, 560), "", MP.MP_WORLD_POSITION_OFFSET)
+
+
 def build_master(name, maps, noise):
     """Builds one master in place and compiles it. maps are default textures, which every instance replaces. Raises on a shader error."""
     models = unreal.MaterialShadingModel
     clear = name == "M_PW_GlassClear"
-    coat, masked, foliage = name.endswith("Coat"), name in ("M_PW_PropMasked", "M_PW_Foliage"), name == "M_PW_Foliage"
+    coat, masked, foliage = name.endswith("Coat"), name in ("M_PW_PropMasked", "M_PW_Foliage"), name in ("M_PW_Foliage", "M_PW_Leaf")
     if name.startswith("M_PW_Surface"):
-        graph = surface_graph(maps, noise, coat, "Worn" in name)
+        graph = surface_graph(maps, noise, coat, "Worn" in name, name.endswith("Disp"))
     elif name.startswith("M_PW_Plain"):
         graph = plain_graph(coat)
     elif clear:
         graph = clear_glass_graph(noise)
     else:
-        graph = {"M_PW_Emissive": emissive_graph, "M_PW_Glass": glass_graph}.get(name) or prop_graph(maps, masked, foliage)
+        graph = {"M_PW_Emissive": emissive_graph, "M_PW_Glass": glass_graph, "M_PW_Leaf": leaf_graph}.get(name) or prop_graph(maps, masked, foliage)
     m = ensure(name, f"{ROOT}/Materials", unreal.Material, unreal.MaterialFactoryNew())
     MEL.delete_all_material_expressions(m)
     m.set_editor_properties(dict(
         used_with_instanced_static_meshes=True, used_with_nanite=not clear, tangent_space_normal=not name.startswith("M_PW_Surface") and name != "M_PW_Glass",
         normal_curvature_to_roughness=not clear,  # small round edges glitter when they are thinner than a pixel; they become duller instead
         shading_model=models.MSM_CLEAR_COAT if coat else models.MSM_TWO_SIDED_FOLIAGE if foliage else models.MSM_THIN_TRANSLUCENT if clear else models.MSM_DEFAULT_LIT,
-        blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT if clear else unreal.BlendMode.BLEND_MASKED if masked else unreal.BlendMode.BLEND_OPAQUE, two_sided=masked, opacity_mask_clip_value=0.4 if masked else 0.3333))
+        blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT if clear else unreal.BlendMode.BLEND_MASKED if masked else unreal.BlendMode.BLEND_OPAQUE, two_sided=masked or foliage, opacity_mask_clip_value=0.4 if masked else 0.3333))
     if clear:  # lit like a solid surface, so that sun, lamps and Lumen show in it
         m.set_editor_properties(dict(translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING, screen_space_reflections=True))
+    if name.endswith("Disp"):                                    # 4 cm from the lowest point of the map to the face; gone where that is under 3 pixels, about 13 m away
+        size, fade = unreal.DisplacementScaling(), unreal.DisplacementFadeRange()
+        size.set_editor_properties(dict(magnitude=RELIEF_CM, center=1.0))
+        fade.set_editor_properties(dict(start_size_pixels=8.0, end_size_pixels=3.0))
+        m.set_editor_properties(dict(enable_tessellation=True, displacement_scaling=size, enable_displacement_fade=True, displacement_fade_range=fade))
     graph(Graph(m))
     errors = list(MEL.recompile_material(m) or [])
     if errors:

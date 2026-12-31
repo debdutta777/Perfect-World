@@ -1,0 +1,32 @@
+{
+ "about": "The book street in the restored city (kit_bookstreet_*.py). Only what the renew, landmark and street lists lack. The two prop sets are painted by textures/kit_bookstreet_books.py: invented titles, no photograph. tram_livery and wall_swaps are proposals: slot of the finished mesh -> surface to put there.",
+ "surfaces": [
+  {"id": "bookstreet_spines", "kind": "prop", "set": "prop_bookstreet_spines", "tile_m": 1.0},
+  {"id": "bookstreet_covers", "kind": "prop", "set": "prop_bookstreet_covers", "tile_m": 1.0},
+  {"id": "bookstreet_canvas_green", "set": "cotton_weave", "tile_m": 0.4, "tint": [34, 72, 54], "two_sided": true, "scalars": {"UseMeshUV": 1.0, "Streaks": 0, "GroundSplash": 0, "MacroVariation": 0.05}},
+  {"id": "bookstreet_teak_dark", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [82, 54, 37], "clear_coat": 0.3, "clear_coat_roughness": 0.18, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.06}},
+  {"id": "bookstreet_teak_counter", "set": "scan_oak_veneer_01", "tile_m": 1.2, "tint": [112, 72, 46], "clear_coat": 0.3, "clear_coat_roughness": 0.18, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.06}},
+  {"id": "bookstreet_zinc_roof", "kind": "plain", "tint": [116, 126, 118], "roughness": 0.5, "metallic": 0.0},
+  {"id": "bookstreet_pink_stone", "set": "renew_stucco", "tile_m": 2.0, "tint": [186, 124, 100], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.06, "GroundSplash": 0.0, "MacroVariation": 0.06}},
+  {"id": "bookstreet_lime_warm", "set": "renew_lime", "tile_m": 3.0, "tint": [224, 200, 152], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.08, "GroundSplash": 0.04, "MacroVariation": 0.07}},
+  {"id": "bookstreet_lime_shade", "set": "renew_lime", "tile_m": 3.0, "tint": [214, 192, 150], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "bookstreet_iron_green", "kind": "plain", "tint": [46, 74, 58], "roughness": 0.42, "metallic": 0.0, "clear_coat": 0.45, "clear_coat_roughness": 0.2},
+  {"id": "bookstreet_twine", "kind": "plain", "tint": [150, 124, 84], "roughness": 0.9, "metallic": 0.0},
+  {"id": "bookstreet_tram_cream", "set": "steel_weathered", "tile_m": 3.0, "tint": [222, 206, 160], "clear_coat": 0.6, "clear_coat_roughness": 0.16, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.0}},
+  {"id": "bookstreet_tram_green", "set": "steel_weathered", "tile_m": 3.0, "tint": [28, 88, 52], "clear_coat": 0.6, "clear_coat_roughness": 0.16, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.0}},
+  {"id": "bookstreet_tram_roof", "set": "steel_painted", "tile_m": 1.5, "tint": [172, 176, 168], "clear_coat": 0.3, "clear_coat_roughness": 0.35, "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.0}},
+  {"id": "bookstreet_tram_gold", "kind": "plain", "tint": [196, 156, 74], "roughness": 0.34, "metallic": 0.0}
+ ],
+ "tram_livery": {
+  "id": "livery.pathrail.books_green",
+  "note": "Cream above the waist, bottle green below, one thin gold line where the two meet; grey-white roof. For the mesh kit.transit.tram_* as it stands. The chevron on the nose of the target picture needs a decal in the game; the mesh has no slot for it.",
+  "slots": {
+   "transit_coat_tram_lower": "bookstreet_tram_green", "transit_coat_tram_upper": "bookstreet_tram_cream", "transit_coat_tram_band": "bookstreet_tram_gold",
+   "transit_coat_tram_roof": "bookstreet_tram_roof", "transit_coat_tram_patch": "bookstreet_tram_green", "transit_wear_rust": "bookstreet_tram_green"
+  }
+ },
+ "wall_swaps": {
+  "note": "The three mansions stand twice in the row. The second time they wear these surfaces.",
+  "bookstreet_lime_warm": ["renew_lime_rose", "renew_lime_straw", "renew_lime_white"]
+ }
+}

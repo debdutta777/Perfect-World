@@ -1,0 +1,18 @@
+{
+ "about": "Heights over 100 m from a published list, matched to map outlines by hand (name and place), 29 December 2026. They come before the map's floor count and the height raster, which stops at 100 m. Names are left out on purpose. Only sure matches are here: the list has 69 towers, most are not drawn one by one in the map.",
+ "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Kolkata (facts only)",
+ "buildings": [
+  {"id": "w850238301", "height_m": 260.0},
+  {"id": "w425988279", "height_m": 152.4},
+  {"id": "w425988281", "height_m": 167.7},
+  {"id": "w425988283", "height_m": 167.7},
+  {"id": "w425988284", "height_m": 152.4},
+  {"id": "w425988289", "height_m": 152.4},
+  {"id": "w425988287", "height_m": 152.4},
+  {"id": "w425988286", "height_m": 152.4},
+  {"id": "w1041211283", "height_m": 145.1},
+  {"id": "w844124694", "height_m": 152.0},
+  {"id": "w844124695", "height_m": 152.0},
+  {"id": "w359501868", "height_m": 106.75}
+ ]
+}

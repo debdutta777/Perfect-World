@@ -169,9 +169,9 @@ void R72SignalsAndBuses(const NeighbourhoodPlan& plan)
             if(v.State==NeighbourhoodVehicleState::DwellingAtBusStop)
             {
                 R72Expect(v.Kind==NeighbourhoodVehicleKind::Bus && v.SpeedCmPerSecond==0,"bus dwell is stationary");
-                const auto& stop=R72Feature(plan,v.LaneId.ends_with("forward")?"stop.nabapara.bus_west":"stop.nabapara.bus_east");
-                const int rearY=v.LaneId.ends_with("forward")?body.Y0:body.Y1;
-                R72Expect(rearY==stop.Geometry[0].Y,"bus rear docks at authored stop anchor");
+                const auto& stop=R72Feature(plan,v.LaneId.ends_with("forward")?"stop.nabapara.bus_east":"stop.nabapara.bus_west");
+                const int frontY=v.LaneId.ends_with("forward")?body.Y1:body.Y0;
+                R72Expect(frontY==stop.Geometry[0].Y,"bus front docks at authored stop anchor, so the whole bus stays off the main crossing");
                 dwellLanes.insert(v.LaneId);
                 auto [it,inserted]=dwell.emplace(v.Id,R72Dwell{ms,ms,false});
                 if(!inserted) { R72Expect(!it->second.Released,"one dwell per traversal"); it->second.Last=ms; }
@@ -316,8 +316,8 @@ void R72FrameInputs(const NeighbourhoodPlan& plan)
         const auto& main=R72Feature(plan,std::string("street.nabapara.main.vehicle_")+suffix);
         const auto& para=R72Feature(plan,std::string("street.nabapara.para.vehicle_")+suffix);
         const bool forward=std::string_view(suffix)=="forward";
-        R72Expect(forward?main.Geometry[0].X<16000:main.Geometry[0].X>16000,"main road runs on the left");
-        R72Expect(forward?para.Geometry[0].Y>4200:para.Geometry[0].Y<4200,"para road runs on the left");
+        R72Expect(forward?main.Geometry[0].X>16000:main.Geometry[0].X<16000,"main road runs on the left: southbound (+Y) on the east side");
+        R72Expect(forward?para.Geometry[0].Y<4200:para.Geometry[0].Y>4200,"para road runs on the left: eastbound on the north side");
     }
 }
 } // namespace

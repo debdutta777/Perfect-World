@@ -12,6 +12,8 @@ ROOT = "/Game/PW"
 MAPS = ("BC", "N", "ORMH")
 RECIPE = "1"            # raise it when a setting here or in pw_meshes/pw_materials changes, so that finished assets are made again
 TOLERANCE_CM = 0.6
+LONG_CM = 1500.0        # longer pieces are open shells of a building or the ground: more Lumen cards and a two-sided distance field, or
+                        # their walls are black in reflections and black patches stand in arcades and under ledges
 SMALL_CM = 100.0        # a piece smaller than this in every direction gets no distance field
 MAX_TEXTURE = 2048      # 13 scans are 4096: at 2 to 3 m a tile, 2048 is already about 1 to 1.5 mm a texel
 
@@ -19,18 +21,18 @@ SURFACE_SCALARS = {"UseMeshUV", "TileMetres", "TintAmount", "NormalStrength", "R
                    "MacroVariation", "Vary", "TintWhole"}
 WORN_SCALARS = {"LowWear", "LowWearBase", "LowWearSpan"}
 SCALARS = {
-    "M_PW_Surface": SURFACE_SCALARS, "M_PW_SurfaceCoat": SURFACE_SCALARS | {"ClearCoat", "ClearCoatRoughness"},
+    "M_PW_Surface": SURFACE_SCALARS, "M_PW_SurfaceDisp": SURFACE_SCALARS | {"ReliefAmount", "ReliefGain"}, "M_PW_SurfaceCoat": SURFACE_SCALARS | {"ClearCoat", "ClearCoatRoughness"},
     "M_PW_SurfaceWorn": SURFACE_SCALARS | WORN_SCALARS, "M_PW_SurfaceWornCoat": SURFACE_SCALARS | WORN_SCALARS | {"ClearCoat", "ClearCoatRoughness"},
     "M_PW_GlassClear": {"Dust", "Roughness", "Specular"},
     "M_PW_Plain": {"Roughness", "Metallic"}, "M_PW_PlainCoat": {"Roughness", "Metallic", "ClearCoat", "ClearCoatRoughness"},
-    "M_PW_Emissive": {"Strength", "Roughness"}, "M_PW_Glass": {"Lit", "DayFill", "Wave", "Roughness", "Specular"},
+    "M_PW_Emissive": {"Strength", "Roughness", "NightOnly"}, "M_PW_Glass": {"Lit", "NightLit", "DayFill", "Wave", "Roughness", "Specular"},
     "M_PW_Prop": {"WetResponse", "RoughnessBias"}, "M_PW_PropMasked": {"WetResponse", "RoughnessBias"},
-    "M_PW_Foliage": {"WetResponse", "RoughnessBias", "Translucency"}}
+    "M_PW_Foliage": {"WetResponse", "RoughnessBias", "Translucency"}, "M_PW_Leaf": {"Roughness", "Translucency", "Sway"}}
 MOVING = ("surfaces_transit.json", "surfaces_vehicle.json")  # a world-mapped texture would swim over anything that drives
 BENT = ("corrugated_iron", "sheet_rusted")  # the wall frame turns in steps, so its texture jumps at every rib; these sheets carry a continuous UV
 COAT = (1.0, 0.12)  # strength and roughness for rows that only say "clearcoat"
 KNOWN_KEYS = {"id", "set", "tile_m", "kind", "tint", "scalars", "roughness", "metallic", "strength", "masked", "foliage", "two_sided",
-              "treat", "clear_coat", "clear_coat_roughness", "see_through", "displace", "tint_whole"}
+              "treat", "clear_coat", "clear_coat_roughness", "see_through", "displace", "tint_whole", "relief", "young", "sway", "glow"}
 EMPTY_MASK = 0.35       # a tint mask with less than this share of the picture is no paint at all: the maker of the set left it black
 
 
@@ -154,6 +156,9 @@ def surface_plan(row, tex):
     if kind == "surface":
         worn = "LowWear" in row.get("scalars", {})
         master = "M_PW_Surface" + ("Worn" if worn else "") + ("Coat" if coat else "")
+        if "relief" in row and master == "M_PW_Surface":     # [share of 4 cm, factor that brings the face of the map up to 1]
+            master = "M_PW_SurfaceDisp"
+            scalars.update(ReliefAmount=float(row["relief"][0]), ReliefGain=float(row["relief"][1]))
         scalars["TileMetres"] = float(row["tile_m"])
         if row["file"] in MOVING or row["id"] in BENT:
             scalars["UseMeshUV"] = 1.0
@@ -171,6 +176,10 @@ def surface_plan(row, tex):
     elif kind == "plain":
         master = "M_PW_PlainCoat" if coat else "M_PW_Plain"
         scalars.update(Roughness=float(row["roughness"]), Metallic=float(row["metallic"]))
+    elif kind == "leaf":  # a leaf that is a face of its own, no picture: two tones, light through it, wind in centimetres
+        master = "M_PW_Leaf"
+        scalars.update(Roughness=float(row.get("roughness", .55)), Translucency=float(row.get("glow", .5)), Sway=float(row.get("sway", 2)))
+        vectors["Young"] = [srgb_to_linear(c) for c in row["young"]]
     elif kind == "emissive":  # glass_lit is a lamp in the table but a window in the world
         master = "M_PW_Glass" if row["id"] == "glass_lit" else "M_PW_Emissive"
         scalars.update({"Lit": 5.0} if master == "M_PW_Glass" else {"Strength": float(row.get("strength", 4))})
@@ -243,6 +252,13 @@ def mesh_plan(row):
         plan.update(nanite=False, lods=[[1.0, 1.0], [0.45, 0.30], [0.12, 0.10]])
         if max(size) >= SMALL_CM:
             plan.update(distance_field=2.0, cards=32)
+    elif max(size) > LONG_CM:
+        plan.update(cards=32, open_shell=True)
+    if any("_leaf_" in i or "_petal_" in i or "_grass" in i for i in row["surfaces"]) and row["asset"].startswith("SM_mahakaran_"):
+        plan.update(leaves=True, distance_field=0.0 if "_green_" in row["asset"] else 1.0)   # the far versions: Nanite keeps the area of the leaves
+        plan.pop("open_shell", None)
+    if "_solid_" in row["asset"]:                                  # never drawn: triangles for bodies, no Nanite, no light
+        plan.update(nanite=False, distance_field=0.0, cards=0, lods=[[1.0, 1.0]], solid="triangles")
     return plan
 
 

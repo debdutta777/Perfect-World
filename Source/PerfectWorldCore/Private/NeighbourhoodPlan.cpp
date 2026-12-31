@@ -79,10 +79,10 @@ struct R71Author
             f.StreetClass = kind; f.WidthCm = path; }
         Area(id+".reserve",R71Kind::Reservation,{left.X0 < right.X0 ? left.X0 : right.X0,
             std::min(left.Y0,right.Y0),std::max(left.X1,right.X1),std::max(left.Y1,right.Y1)},id);
-        // Canonical direction a->b: left lane is forward, right lane reverse (Indian left-running traffic).
+        // Canonical direction a->b. East is +X and south is +Y (see CityFrame.h), so the left of an eastbound car is -Y and of a southbound car +X.
         R71Point f0=a,f1=b,r0=b,r1=a;
-        if (horizontal) { f0.Y += width/4; f1.Y += width/4; r0.Y -= width/4; r1.Y -= width/4; }
-        else { f0.X -= width/4; f1.X -= width/4; r0.X += width/4; r1.X += width/4; }
+        if (horizontal) { f0.Y -= width/4; f1.Y -= width/4; r0.Y += width/4; r1.Y += width/4; }
+        else { f0.X += width/4; f1.X += width/4; r0.X -= width/4; r1.X -= width/4; }
         auto& f = Shape(id+".vehicle_forward",R71Kind::VehicleLane,{f0,f1},id); f.WidthCm=width/2; f.StreetClass=kind;
         auto& r = Shape(id+".vehicle_reverse",R71Kind::VehicleLane,{r0,r1},id); r.WidthCm=width/2; r.StreetClass=kind;
     }
@@ -251,8 +251,8 @@ NeighbourhoodPlan BuildNeighbourhoodPlan(std::uint64_t seed)
         a.Point("entrance.nabapara."+r.first,R71Kind::Entrance,"walk.nabapara."+r.first,r.second);
     for(const char* n:{"school_gate","club_benches","pandal","bus_west","bus_east"})
         a.Point("anchor.nabapara."+std::string(n),R71Kind::Destination,"walk.nabapara."+std::string(n));
-    a.Point("stop.nabapara.bus_west",R71Kind::BusStop,"walk.nabapara.bus_west","street.nabapara.main.vehicle_forward");
-    a.Point("stop.nabapara.bus_east",R71Kind::BusStop,"walk.nabapara.bus_east","street.nabapara.main.vehicle_reverse");
+    a.Point("stop.nabapara.bus_west",R71Kind::BusStop,"walk.nabapara.bus_west","street.nabapara.main.vehicle_reverse");
+    a.Point("stop.nabapara.bus_east",R71Kind::BusStop,"walk.nabapara.bus_east","street.nabapara.main.vehicle_forward");
     for(const char* n:{"para_west_south","para_west_north","main_south_edge","main_north_edge","main_east_south_edge","main_east_north_edge","south_alley","lane_north_3340"})
         a.Point("population.nabapara."+std::string(n),R71Kind::PopulationEntrance,"walk.nabapara."+std::string(n));
     a.Area("crossing.nabapara.lane",R71Kind::Crossing,{2760,-250,2960,250},"street.nabapara.lane",-200);
@@ -260,16 +260,16 @@ NeighbourhoodPlan BuildNeighbourhoodPlan(std::uint64_t seed)
     a.Area("crossing.nabapara.cross_north",R71Kind::Crossing,{2920,3650,3280,3750},"street.nabapara.cross",-200);
     a.Area("crossing.nabapara.para",R71Kind::Crossing,{3900,3800,4100,4600},"street.nabapara.para",-200);
     a.Area("crossing.nabapara.main",R71Kind::Crossing,{15300,5100,16700,5300},"street.nabapara.main",-200);
-    a.Stop("stop.nabapara.lane_east","street.nabapara.lane",true,{2660,0,-200},{2660,250,-200},"crossing.nabapara.lane");
-    a.Stop("stop.nabapara.lane_west","street.nabapara.lane",false,{3060,-250,-200},{3060,0,-200},"crossing.nabapara.lane");
-    a.Stop("stop.nabapara.cross_south","street.nabapara.cross",false,{3100,475,-200},{3280,475,-200},"crossing.nabapara.cross_mouth");
-    a.Stop("stop.nabapara.cross_north","street.nabapara.cross",true,{2920,250,-200},{3100,250,-200},"crossing.nabapara.cross_mouth");
-    a.Stop("stop.nabapara.cross_junction_north","street.nabapara.cross",true,{2920,3550,-200},{3100,3550,-200},"crossing.nabapara.cross_north");
-    a.Stop("stop.nabapara.cross_junction_south","street.nabapara.cross",false,{3100,3850,-200},{3280,3850,-200},"crossing.nabapara.cross_north");
-    a.Stop("stop.nabapara.para_east","street.nabapara.para",true,{3800,4200,-200},{3800,4600,-200},"crossing.nabapara.para");
-    a.Stop("stop.nabapara.para_west","street.nabapara.para",false,{4200,3800,-200},{4200,4200,-200},"crossing.nabapara.para");
-    a.Stop("stop.nabapara.main_north","street.nabapara.main",true,{15300,5000,-200},{16000,5000,-200},"crossing.nabapara.main");
-    a.Stop("stop.nabapara.main_south","street.nabapara.main",false,{16000,5400,-200},{16700,5400,-200},"crossing.nabapara.main");
+    a.Stop("stop.nabapara.lane_east","street.nabapara.lane",true,{2660,-250,-200},{2660,0,-200},"crossing.nabapara.lane");
+    a.Stop("stop.nabapara.lane_west","street.nabapara.lane",false,{3060,0,-200},{3060,250,-200},"crossing.nabapara.lane");
+    a.Stop("stop.nabapara.cross_south","street.nabapara.cross",false,{2920,475,-200},{3100,475,-200},"crossing.nabapara.cross_mouth");
+    a.Stop("stop.nabapara.cross_north","street.nabapara.cross",true,{3100,250,-200},{3280,250,-200},"crossing.nabapara.cross_mouth");
+    a.Stop("stop.nabapara.cross_junction_north","street.nabapara.cross",true,{3100,3550,-200},{3280,3550,-200},"crossing.nabapara.cross_north");
+    a.Stop("stop.nabapara.cross_junction_south","street.nabapara.cross",false,{2920,3850,-200},{3100,3850,-200},"crossing.nabapara.cross_north");
+    a.Stop("stop.nabapara.para_east","street.nabapara.para",true,{3800,3800,-200},{3800,4200,-200},"crossing.nabapara.para");
+    a.Stop("stop.nabapara.para_west","street.nabapara.para",false,{4200,4200,-200},{4200,4600,-200},"crossing.nabapara.para");
+    a.Stop("stop.nabapara.main_north","street.nabapara.main",true,{16000,5000,-200},{16700,5000,-200},"crossing.nabapara.main");
+    a.Stop("stop.nabapara.main_south","street.nabapara.main",false,{15300,5400,-200},{16000,5400,-200},"crossing.nabapara.main");
     // Whole authored lots, with 100 cm dressing allowance, exclude surrounding generated massing.
     const auto features=a.P.Features;
     for(const auto& f:features) if(f.Kind==R71Kind::Footprint) a.Area(f.Id+".reserve",R71Kind::Reservation,

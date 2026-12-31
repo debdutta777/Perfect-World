@@ -1,4 +1,5 @@
 #include "PerfectWorldLaneLifeSubsystem.h"
+#include "PerfectWorldPlaceGameMode.h"
 
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -539,7 +540,7 @@ void UPWLaneLifeSubsystem::EnsureClockReadout()
         {
             // Hidden under the title, creation and pause menus; shown in the world, over a conversation and over a reading.
             const UPWLaneLifeSubsystem* Life = Weak.Get();
-            return Life != nullptr && Life->ClockHold != EPWClockHold::Menu;
+            return Life != nullptr && Life->ClockHold != EPWClockHold::Menu && !APWPlaceGameMode::IsPlace(Life->GetWorld());
         }));
     ClockHolder = SNew(SWeakWidget).PossiblyNullContent(ClockReadout);
     ClockHolder->SetVisibility(EVisibility::HitTestInvisible);

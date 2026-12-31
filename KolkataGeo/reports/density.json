@@ -1,0 +1,98 @@
+{
+ "22.48,88.32": {
+  "renderTiles": 252,
+  "mappedOutlines": {
+   "median": 106,
+   "p95": 204,
+   "max": 287,
+   "instancesAt140": {
+    "median": 14840,
+    "p95": 28560,
+    "max": 40180
+   }
+  },
+  "afterGapFillingAndPlotCuts": {
+   "median": 233,
+   "p95": 341,
+   "max": 434,
+   "instancesAt140": {
+    "median": 32620,
+    "p95": 47740,
+    "max": 60760
+   }
+  },
+  "facts": {
+   "duplicate_outlines_dropped": 0,
+   "outlines": 49580,
+   "outlines_split": 5527,
+   "plots_from_split": 14663,
+   "houses_cut_back_from_main_street": 3,
+   "m2_cut_from_main_street": 21,
+   "buildings": 58716
+  }
+ },
+ "22.6,88.37": {
+  "renderTiles": 252,
+  "mappedOutlines": {
+   "median": 93,
+   "p95": 184,
+   "max": 235,
+   "instancesAt140": {
+    "median": 13020,
+    "p95": 25760,
+    "max": 32900
+   }
+  },
+  "afterGapFillingAndPlotCuts": {
+   "median": 245,
+   "p95": 358,
+   "max": 424,
+   "instancesAt140": {
+    "median": 34300,
+    "p95": 50120,
+    "max": 59360
+   }
+  },
+  "facts": {
+   "duplicate_outlines_dropped": 2,
+   "outlines": 53751,
+   "outlines_split": 5600,
+   "plots_from_split": 15268,
+   "buildings": 63419
+  }
+ },
+ "22.64,88.37": {
+  "renderTiles": 288,
+  "mappedOutlines": {
+   "median": 83,
+   "p95": 233,
+   "max": 356,
+   "instancesAt140": {
+    "median": 11620,
+    "p95": 32620,
+    "max": 49840
+   }
+  },
+  "afterGapFillingAndPlotCuts": {
+   "median": 287,
+   "p95": 399,
+   "max": 516,
+   "instancesAt140": {
+    "median": 40180,
+    "p95": 55860,
+    "max": 72240
+   }
+  },
+  "facts": {
+   "duplicate_outlines_dropped": 0,
+   "outlines": 72493,
+   "outlines_split": 4773,
+   "plots_from_split": 12200,
+   "buildings": 79920
+  }
+ },
+ "inputs": {
+  "osm_extract.jsonl.zst": "e2bd33bb144d0b8553c044c4187f7198972caf365d70cc9820daed89a6d0c460",
+  "gap_outlines.jsonl.zst": "7f3b4ce1fa9c2dd521b20fa64e513ab7d06dc01e9e501502f6643e58b268c28b"
+ }
+}

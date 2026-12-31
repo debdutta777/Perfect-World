@@ -472,6 +472,25 @@ void TestVisiting()
     Expect(!IsDoorDefinitionValid(DoorDef{"door.test.v", "location.test", false, DoorAccess::Public, 0, 0, {}, true, 1, hours}) && !IsDoorDefinitionValid(DoorDef{"door.test.v", "location.test", false, DoorAccess::Private, 0, 0, {}, true, 1, overlap}), "visiting hours are private-only and well formed");
     Expect(FindDoor("door.nabapara.tall_flats_front")->Access == DoorAccess::Public && EvaluateDoorPassage(*FindDoor("door.nabapara.tall_flats_front"), 0, {}) == DoorResult::Ok, "the shared stair passage is public");
 }
+
+void TestPlaceDoors()
+{
+    const auto places = PlaceDoors();
+    Expect(places.size() == 5, "the secretariat has five working doors");
+    for (std::size_t i = 0; i < places.size(); ++i)
+    {
+        const DoorDef& door = places[i];
+        Expect(IsDoorDefinitionValid(door) && door.LocationId == "location.lal_dighi.secretariat", "well formed, one place");
+        Expect(FindPlaceDoor(door.Id) == &door && FindDoor(door.Id) == nullptr, "found among the places only, so no save can hold it");
+        for (std::size_t j = 0; j < i; ++j)
+            Expect(places[j].Id != door.Id, "ids are unique");
+        for (const int minute : {0, 720, 1439})
+            Expect(EvaluateDoorOpen(door, false, true, minute, DoorUseContext{}) == DoorResult::Ok &&
+                       EvaluateDoorOpen(door, true, false, minute, DoorUseContext{}) == DoorResult::Ok, "a visitor opens and closes it at any hour");
+        Expect(EvaluateDoorOpen(door, false, true, 1440, DoorUseContext{}) == DoorResult::InvalidTime, "the common rule applies");
+    }
+    Expect(FindPlaceDoor("door.nabapara.home_front") == nullptr && FindPlaceDoor("") == nullptr, "lane doors and unknown ids are not places");
+}
 } // namespace
 
 int main()
@@ -493,6 +512,7 @@ int main()
     TestSettlement();
     TestCareAndMigration();
     TestVisiting();
+    TestPlaceDoors();
     std::cout << "PerfectWorld doors: " << Assertions << " assertions passed\n";
     return 0;
 }

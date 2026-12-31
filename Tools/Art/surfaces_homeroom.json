@@ -1,0 +1,19 @@
+{
+ "about": "Surfaces of the opening bedrooms: the green joinery, the blue almirah, our own printed cloths and pictures (textures/pack_homeroom.py), clear window glass, house plants.",
+ "surfaces": [
+  {"id": "homeroom_green", "set": "shutter_paint", "tile_m": 1.0, "tint": [44, 84, 66], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.05, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "homeroom_blue", "set": "steel_painted", "tile_m": 1.5, "tint": [44, 72, 104], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.05}},
+  {"id": "homeroom_conduit", "kind": "plain", "tint": [172, 192, 162], "roughness": 0.5, "metallic": 0.0},
+  {"id": "homeroom_iron", "kind": "plain", "tint": [40, 58, 48], "roughness": 0.42, "metallic": 0.0},
+  {"id": "homeroom_kantha", "kind": "prop", "set": "prop_homeroom_kantha", "tile_m": 1.0},
+  {"id": "homeroom_quilts", "kind": "prop", "set": "prop_homeroom_quilts", "tile_m": 1.0},
+  {"id": "homeroom_linen", "kind": "prop", "set": "prop_homeroom_linen", "tile_m": 1.0},
+  {"id": "homeroom_gamcha", "kind": "prop", "set": "prop_homeroom_gamcha", "tile_m": 1.0},
+  {"id": "homeroom_mat", "kind": "prop", "set": "prop_homeroom_mat", "tile_m": 1.0},
+  {"id": "homeroom_art", "kind": "prop", "set": "prop_homeroom_art", "tile_m": 1.0},
+  {"id": "homeroom_glass", "kind": "glass", "see_through": true, "tint": [240, 246, 243]},
+  {"id": "homeroom_leaf", "kind": "leaf", "tint": [58, 112, 36], "young": [126, 164, 58], "sway": 0.25, "glow": 0.5, "roughness": 0.36},
+  {"id": "homeroom_lamp", "kind": "emissive", "tint": [255, 226, 184], "strength": 3},
+  {"id": "homeroom_reed", "set": "scan_hessian_230", "tile_m": 0.25, "tint": [222, 184, 126], "scalars": {"UseMeshUV": 1.0, "Streaks": 0.0, "GroundSplash": 0.0, "MacroVariation": 0.05}}
+ ]
+}

@@ -5,11 +5,13 @@
 #include "Engine/World.h"
 #include "PerfectWorldDoorActor.h"
 #include "PerfectWorldFurnitureActor.h"
+#include "PerfectWorldCitySubsystem.h"
 #include "PerfectWorldLaneBarriers.h"
 #include "PerfectWorldLaneBlocks.h"
 #include "PerfectWorldLaneBuildings.h"
 #include "PerfectWorldLaneCareInterior.h"
 #include "PerfectWorldLaneEndInteriors.h"
+#include "PerfectWorldLaneHomeDress.h"
 #include "PerfectWorldLaneHomeFurniture.h"
 #include "PerfectWorldLaneKitDisplays.h"
 #include "PerfectWorldLaneLifeSubsystem.h"
@@ -50,7 +52,12 @@ void AddGroundAndRoad(FLaneBlocks& K)
     constexpr double GZ = GroundZ;
 
     // Flat packed earth well past the skyline; its top sits 5 cm under the road so the two never fight.
-    K.Box(ELaneColour::Ground, FVector(-30000.0, -30000.0, GZ - 400.0), FVector(40000.0, 30000.0, GZ - 5.0));
+    FBox Earth(FVector(-30000.0, -30000.0, GZ - 400.0), FVector(40000.0, 30000.0, GZ - 5.0));
+    if (PWCity::Enabled())
+    {
+        Earth = PWCity::ClipToParcel(Earth); // outside the parcel the real city has its own ground, canal and river
+    }
+    K.Box(ELaneColour::Ground, Earth.Min, Earth.Max);
 
     K.Box(ELaneColour::Asphalt, FVector(LaneX0, -RoadHalfWidth, GZ - 20.0), FVector(LaneX1, RoadHalfWidth, GZ));
     // R7-02: the +Y alley is the cross street now; the neighbourhood overlay lays its carriageway and footpaths.
@@ -314,8 +321,13 @@ void BuildKolkataLane(UWorld& World, UStaticMesh& Cube, UMaterialInterface* Base
     const int32 Components = Scene.Blocks.Commit(World, Cube, BaseMaterial, Instances);
     SpawnWarmLights(World, Scene.LightSpots);
     SpawnRoomLights(World, Scene.RoomLights);
+    SpawnHomeDressing(World); // the opening homes' curtains, plants, turning fans, and their lamps by day and night
     SpawnDoors(World, Scene.Doors);
     SpawnNeighbourhoodStreets(World, Scene, Cube, BaseMaterial); // R7-02: para and main roads, frontages, stops, club
+    if (UPWCitySubsystem* const City = World.GetSubsystem<UPWCitySubsystem>())
+    {
+        City->StartCity(); // nothing without -PWCity
+    }
     PWSchool::SpawnSchoolCampus(World, Scene);                     // R7-03: Nabapara Vidyalaya
     PWAwakening::SpawnAwakeningFloor(World); // P38: reachable forecourt terminal; core owns appointment access.
     SpawnTrafficPresenter(World);                                  // R7-02: moving taxis, buses, autos, rickshaws and the tram

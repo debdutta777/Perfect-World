@@ -182,6 +182,8 @@ void AppendJournalTodaySteps(TArray<FStepDef>& OutSteps);
 void AppendUiLookSteps(TArray<FStepDef>& OutSteps);
 /** New Life from the title to the first moment of play, by its real buttons and keys, with a picture of every page (same file). */
 void AppendUiNewLifeSteps(TArray<FStepDef>& OutSteps);
+/** The first rooms of a family life and of a children's home life: waking view, walks, evening, frame time (PerfectWorldAcceptanceHomeLook.cpp). */
+void AppendHomeLookSteps(TArray<FStepDef>& OutSteps);
 /**
  * Whether to greet a person again who answered "walking" at game minute WalkingAt (-1: not greeted yet). Every conversation drops the clock's
  * sub-minute carry, so greeting again within the same minute, frame after frame, stops the clock and the person never arrives.
@@ -202,7 +204,11 @@ void AppendFrontagesRound4Steps(TArray<FStepDef>& OutSteps);
 
 // Step builders shared by scenarios (PerfectWorldAcceptanceLaneScenario.cpp).
 FStepDef MakeWorldReadyStep();
-FStepDef MakeEnterWorldStep();
+/**
+ * Enters the world. A family life wakes in its sleeping room; every walk of the scenarios begins in the entry hall, so unless
+ * bStayInBedroom the pawn then leaves the room by its door (opened by the interact call) and walks there.
+ */
+FStepDef MakeEnterWorldStep(bool bStayInBedroom = false);
 FStepDef MakeShotStep(const FString& StepName);
 /** Walks the real pawn to the point FindTarget returns (XY only) until within ToleranceCm. FindTarget may return false to fail the step. */
 FStepDef MakeWalkStep(const FString& StepName, TFunction<bool(UPWAcceptanceSubsystem&, FVector&, FString&)> FindTarget,

@@ -16,6 +16,8 @@
 #include "PerfectWorldAcceptanceSchoolR7.h"
 #include "PerfectWorldAcceptanceTrafficR7.h"
 #include "PerfectWorldAcceptanceCrowdR7.h"
+#include "PerfectWorldCityAcceptance.h"
+#include "PerfectWorldCityEffectsAcceptance.h" // RENEW-FX hook
 #include "PerfectWorldAmbientBindings.h"
 #include "PerfectWorldLaneTallFlats.h"
 
@@ -152,12 +154,69 @@ FStepDef MakeWorldReadyStep()
     return Def;
 }
 
-FStepDef MakeEnterWorldStep()
+namespace
+{
+APWDoorActor* AwBedroomDoor(UWorld* World)
+{
+    if (World != nullptr)
+    {
+        for (TActorIterator<APWDoorActor> It(World); It; ++It)
+        {
+            if (It->GetDoorId() == FName(TEXT("door.nabapara.home_bedroom"))) { return *It; }
+        }
+    }
+    return nullptr;
+}
+
+/** From the family's sleeping room to the entry hall; phases from FirstPhase on. Unset while on the way. */
+TOptional<FString> AwLeaveBedroom(UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt, const int32 FirstPhase)
+{
+    // To the bookshelf, in reach of the door and out of its swing; out through the bedroom door, past the household adult, through the living door (it starts open) to the front hall.
+    static constexpr double Way[][2] = {{108.0, 500.0}, {196.0, 500.0}, {200.0, 372.0}, {440.0, 370.0}, {560.0, 375.0}, {630.0, 365.0}, {735.0, 300.0}, {735.0, 180.0}};
+    constexpr int32 Points = static_cast<int32>(UE_ARRAY_COUNT(Way));
+    // 0: the first point. 1 and 2: open the door. From 3: the other points. The door stays open.
+    const int32 At = Rt.Phase - FirstPhase;
+    if (At == 1 || At == 2)
+    {
+        APWDoorActor* const Door = AwBedroomDoor(Sub.GetPlayWorld());
+        UPWInteractionComponent* const Interaction = Sub.GetInteraction();
+        if (Door == nullptr || Interaction == nullptr) { return FString(TEXT("no bedroom door or no interaction")); }
+        if (Door->IsOpen())
+        {
+            if (!Door->IsMoving()) { Rt.Phase = FirstPhase + 3; Rt.PhaseStart = Rt.Elapsed; }
+            return {};
+        }
+        Sub.FaceWorldPoint(Door->GetInteractionPoint());
+        const FVector Here = Sub.GetPawn() != nullptr ? Sub.GetPawn()->GetActorLocation() : FVector::ZeroVector;
+        const FString Where = FString::Printf(TEXT("phase %d at (%.0f, %.0f), door open %d moving %d"), At, Here.X, Here.Y, Door->IsOpen(), Door->IsMoving());
+        if (At == 2) { Rt.Note = TEXT("the door did not follow: ") + Where; }
+        if (At == 1)
+        {
+            Rt.Note = FString::Printf(TEXT("the bedroom door is not offered but %s (%s), notice '%s'"), *Where, *GetNameSafe(Interaction->GetTarget()), *Interaction->GetNotice().ToString());
+            if (Interaction->GetTarget() == Door && Interaction->IsPromptVisible() && Interaction->TryInteract()) { Rt.NextPhase(); }
+        }
+        return {};
+    }
+    const int32 Point = At == 0 ? 0 : At - 2;
+    if (Point >= Points) { return FString(); }
+    const FStepOutcome Walk = Sub.TickWalk(PWLane::HomeWorldPoint(AwHomeFrame(), Way[Point][0], Way[Point][1], 0.0), 18.0, Rt);
+    if (Walk.State == EStepState::Failed) { return FString::Printf(TEXT("on the way out of the bedroom, point %d: %s"), Point + 1, *Walk.Detail); }
+    if (Walk.State == EStepState::Passed)
+    {
+        Rt.NextPhase();
+        Rt.LastProbe = 0.0;
+        Rt.StuckSince = 0.0;
+    }
+    return {};
+}
+} // namespace
+
+FStepDef MakeEnterWorldStep(const bool bStayInBedroom)
 {
     FStepDef Def;
     Def.Name = TEXT("enter_world");
-    Def.TimeoutSeconds = 40.0;
-    Def.Run = [](UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt) -> FStepOutcome
+    Def.TimeoutSeconds = 70.0;
+    Def.Run = [bStayInBedroom](UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt) -> FStepOutcome
     {
         APerfectWorldFrontEndHUD* Hud = Sub.GetHud();
         APerfectWorldPlayerCharacter* Pawn = Sub.GetPawn();
@@ -202,6 +261,12 @@ FStepDef MakeEnterWorldStep()
             Rt.NextPhase();
             return FStepOutcome::Wait();
         }
+        if (Rt.Phase >= 2)
+        {
+            const TOptional<FString> Left = AwLeaveBedroom(Sub, Rt, 2);
+            if (!Left.IsSet()) { return FStepOutcome::Wait(); }
+            return Left->IsEmpty() ? FStepOutcome::Pass(Rt.Memo + TEXT("; woke in the sleeping room and walked to the entry hall, family origin")) : FStepOutcome::Fail(*Left);
+        }
         const bool bGrounded = Pawn->GetCharacterMovement() != nullptr && Pawn->GetCharacterMovement()->IsMovingOnGround();
         Rt.Note = FString::Printf(TEXT("menu open %d, grounded %d, started %d"), Hud->IsMenuOpen(), bGrounded,
                                   Hud->GetCreator() != nullptr && Hud->GetCreator()->HasLifeStarted());
@@ -211,6 +276,11 @@ FStepDef MakeEnterWorldStep()
         }
         const FVector Here = Pawn->GetActorLocation();
         const FPWLaneOriginView Origin = Hud->GetCreator()->GetLaneOrigin();
+        if (!bStayInBedroom && !Origin.bGrewUpInCare && Rt.Memo.StartsWith(TEXT("new life")))
+        {
+            Rt.NextPhase();
+            return FStepOutcome::Wait();
+        }
         return FStepOutcome::Pass(FString::Printf(TEXT("%s; in the world at (%.0f, %.0f, %.0f), %s origin"), *Rt.Memo, Here.X, Here.Y, Here.Z,
                                                   Origin.bGrewUpInCare ? TEXT("care") : TEXT("family")));
     };
@@ -474,6 +544,7 @@ bool BuildScenario(const FString& Name, TArray<FStepDef>& OutSteps)
         {TEXT("journal_today"), AppendJournalTodaySteps},
         {TEXT("ui_look"), AppendUiLookSteps},
         {TEXT("ui_new_life"), AppendUiNewLifeSteps},
+        {TEXT("home_look"), AppendHomeLookSteps},
         {TEXT("homes_round5"), AppendHomesRound5Steps},
         {TEXT("frontages_round6"), AppendFrontagesRound6Steps},
         {TEXT("homes_round6"), AppendHomesRound6Steps},
@@ -507,6 +578,9 @@ bool BuildScenario(const FString& Name, TArray<FStepDef>& OutSteps)
         {TEXT("countdown_ten_days_round9"), P312AppendCountdownSteps},
         {TEXT("traffic_round7"), AppendTrafficRound7Steps},
         {TEXT("crowd_round7"), AppendCrowdRound7Steps},
+        {TEXT("city_walk_river"), AppendCityWalkRiverSteps}, // with -PWCity
+        {TEXT("city_four_tiles"), AppendCityFourTilesSteps}, // with -PWCity
+        {TEXT("renew_effects"), AppendRenewEffectsSteps},    // RENEW-FX hook, with -PWCity
         {TEXT("stationery_shift"), AppendStationeryShiftSteps}};
     for (const auto& R88Scenario : R88Scenarios)
         if (Name == R88Scenario.Name) { R88Scenario.Append(OutSteps); return true; }

@@ -1,7 +1,9 @@
 #include "UI/SPWMinimap.h"
 
 #include "Layout/Clipping.h"
+#include "PerfectWorldCitySubsystem.h"
 #include "Rendering/DrawElements.h"
+#include "UI/PWMapCity.h"
 #include "UI/PWMapData.h"
 #include "UI/PWMapPainter.h"
 #include "UI/PWMapPlan.h"
@@ -42,8 +44,11 @@ public:
         const PWUI::FStyle& Style = PWUI::FStyle::Get();
         const FVector2f Size = AllottedGeometry.GetLocalSize();
         const FLinearColor Tint = InWidgetStyle.GetColorAndOpacityTint();
-        FSlateDrawElement::MakeBox(OutDrawElements, LayerId, AllottedGeometry.ToPaintGeometry(), &Style.BrushInset, ESlateDrawEffect::None,
-                                   FLinearColor(1.0f, 1.0f, 1.0f, MpBackdropOpacity) * Tint);
+        const bool bCity = PWCity::Enabled();
+        // A box is drawn in the colour given here, not in the brush's own, so white makes a white square. In the lane its own map covers that; the
+        // city's open ground does not.
+        const FLinearColor Backdrop = bCity ? Style.BrushInset.GetTint(InWidgetStyle).CopyWithNewOpacity(MpBackdropOpacity) : FLinearColor(1.0f, 1.0f, 1.0f, MpBackdropOpacity);
+        FSlateDrawElement::MakeBox(OutDrawElements, LayerId, AllottedGeometry.ToPaintGeometry(), &Style.BrushInset, ESlateDrawEffect::None, Backdrop * Tint);
         if (!Live.IsValid() || Size.X <= 2.0f * MpInsetPx || Size.Y <= 2.0f * MpInsetPx)
         {
             return LayerId;
@@ -54,13 +59,21 @@ public:
         OutDrawElements.PushClip(FSlateClippingZone(Inner));
 
         const FPWMapSnapshot& Snapshot = Live->GetSnapshot();
-        const PerfectWorld::LaneMap::View View = PWMap::MakeMinimapView(Snapshot, Live->GetPreferences(), Size.X, PWUI::IsReducedMotion());
+        PerfectWorld::LaneMap::View View = PWMap::MakeMinimapView(Snapshot, Live->GetPreferences(), Size.X, PWUI::IsReducedMotion());
+        if (bCity)
+        {
+            View.PixelsPerCm *= PerfectWorld::LaneMap::MinimapRadiusCm / PWMap::CityViewRadiusCm(View.CentreCm);
+        }
         const PerfectWorld::LaneMap::Rect Clip{MpInsetPx, MpInsetPx, Size.X - MpInsetPx, Size.Y - MpInsetPx};
         PWMap::FPlanOptions Options;
         Options.DotInsetPx = MpInsetPx;
         const PWMap::FMapPlan Plan = PWMap::BuildPlan(Live->GetScene(), Snapshot, View, Size, Clip, Options);
 
         int32 Layer = LayerId + 1;
+        if (bCity)
+        {
+            PWMap::PaintCity(Live->GetWorld(), View, Size, AllottedGeometry, OutDrawElements, Layer++, Tint);
+        }
         Layer = PWMap::PaintQuads(Plan, AllottedGeometry, OutDrawElements, Layer, Tint, true) + 1;
         Layer = PWMap::PaintDots(Plan, AllottedGeometry, OutDrawElements, Layer, Tint, MpDoorMarkPx, MpPersonMarkPx) + 1;
         Layer = PWMap::PaintPlayer(Plan.Player, 1.0f, -1.0f, AllottedGeometry, OutDrawElements, Layer, Tint);

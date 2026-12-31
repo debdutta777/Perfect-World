@@ -1062,11 +1062,47 @@ target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/WorldExa
 add_executable(PerfectWorldExamSittingsTests Tests/WorldExamSittingsTests.cpp)
 target_link_libraries(PerfectWorldExamSittingsTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldExamSittingsTests COMMAND PerfectWorldExamSittingsTests ${CMAKE_SOURCE_DIR}/Data/Content)
+# WO-1: the city's compass and map projection (Docs/KOLKATA_CITY_PLAN.md section 3).
+target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/CityFrame.cpp)
+add_executable(PerfectWorldCityFrameTests Tests/CityFrameTests.cpp)
+target_link_libraries(PerfectWorldCityFrameTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldCityFrameTests COMMAND PerfectWorldCityFrameTests)
 # P406B: production examination bindings and pause handoff, without an Unreal map.
 add_executable(PerfectWorldP406BExaminationTests Tests/P406BExaminationTests.cpp)
 target_include_directories(PerfectWorldP406BExaminationTests PRIVATE Source/PerfectWorld/Private)
 target_link_libraries(PerfectWorldP406BExaminationTests PRIVATE PerfectWorldCore)
 add_test(NAME PerfectWorldP406BExaminationTests COMMAND PerfectWorldP406BExaminationTests ${CMAKE_SOURCE_DIR}/Data/Content)
+
+# WO-3: reader of the real Kolkata map tiles (KolkataGeo/tiles, written by Tools/Geo/pack.py).
+target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/CityPack.cpp)
+add_executable(PerfectWorldCityPackTests Tests/CityPackTests.cpp)
+target_link_libraries(PerfectWorldCityPackTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldCityPackTests COMMAND PerfectWorldCityPackTests ${CMAKE_SOURCE_DIR}/KolkataGeo/tiles)
+
+# WO-2: walkable geometry of a map tile (ground, houses, streets, bridges, collision), without Unreal.
+target_sources(PerfectWorldCore PRIVATE
+    Source/PerfectWorldCore/Private/CityTile.cpp
+    Source/PerfectWorldCore/Private/CityTileBuildings.cpp
+    Source/PerfectWorldCore/Private/CityTileClearance.cpp
+    Source/PerfectWorldCore/Private/CityTileContext.cpp
+    Source/PerfectWorldCore/Private/CityTileDecks.cpp
+    Source/PerfectWorldCore/Private/CityTileGround.cpp
+    Source/PerfectWorldCore/Private/CityTilePlane.cpp
+    Source/PerfectWorldCore/Private/CityTileWorks.cpp)
+foreach(city_tile_test CityTileTests CityTileWalkTests)
+    add_executable(PerfectWorld${city_tile_test} Tests/${city_tile_test}.cpp)
+    target_link_libraries(PerfectWorld${city_tile_test} PRIVATE PerfectWorldCore)
+    add_test(NAME PerfectWorld${city_tile_test} COMMAND PerfectWorld${city_tile_test} ${CMAKE_SOURCE_DIR}/KolkataGeo/tiles
+        ${CMAKE_SOURCE_DIR}/Data/Content/city_site/city_site.kolkata.json.draft)
+endforeach()
+# Optional, for a new map area before it is baked: the same checks over every tile of any pack folder (minutes, not part of the normal suite).
+set(PERFECTWORLD_CITY_PACKS "" CACHE PATH "Folder of map tiles (*.pwtile) for the city tile sweep")
+if(PERFECTWORLD_CITY_PACKS)
+    foreach(city_tile_test CityTileTests CityTileWalkTests)
+        add_test(NAME PerfectWorld${city_tile_test}Sweep COMMAND PerfectWorld${city_tile_test} ${PERFECTWORLD_CITY_PACKS}
+            ${CMAKE_SOURCE_DIR}/Data/Content/city_site/city_site.kolkata.json.draft sweep)
+    endforeach()
+endif()
 
 # SP-2: the portable life timeline (2043 frozen, 2044 as the owner confirmed). Nothing else reads it yet; no save/hash format change.
 target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/LifeTimeline.cpp)
@@ -1088,3 +1124,10 @@ foreach(sp5_test ClassProgress ClassOffer)
   add_test(NAME PerfectWorld${sp5_test}Tests COMMAND PerfectWorld${sp5_test}Tests ${CMAKE_SOURCE_DIR}/Data/Content
            ${CMAKE_SOURCE_DIR}/Tests/Fixtures/ClassProgress/class_growth_vectors.txt)
 endforeach()
+
+# RENEWED KOLKATA: colours, railings, shops and signs of a house, picked by its stable seed. Pictures only; no save, hash or rule reads it.
+target_sources(PerfectWorldCore PRIVATE Source/PerfectWorldCore/Private/RenewStyle.cpp)
+add_executable(PerfectWorldRenewStyleTests Tests/RenewStyleTests.cpp)
+target_link_libraries(PerfectWorldRenewStyleTests PRIVATE PerfectWorldCore)
+add_test(NAME PerfectWorldRenewStyleTests COMMAND PerfectWorldRenewStyleTests
+    ${CMAKE_SOURCE_DIR}/Data/Content/city_style/city_style.kolkata_renewed.json.draft ${CMAKE_SOURCE_DIR}/Tools/Art/surfaces_renew.json)

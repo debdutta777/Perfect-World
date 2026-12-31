@@ -242,15 +242,15 @@
    "set": "scan_plastered_wall_04",
    "tile_m": 2.5,
    "tint": [
-    186,
-    206,
-    190
+    178,
+    202,
+    166
    ],
    "scalars": {
     "Streaks": 0.0,
     "GroundSplash": 0.1,
     "WetResponse": 0.0,
-    "MacroVariation": 0.05
+    "MacroVariation": 0.1
    }
   },
   {
@@ -273,6 +273,11 @@
    "id": "floor_oxide",
    "set": "red_oxide_floor",
    "tile_m": 2.4,
+   "tint": [
+    132,
+    62,
+    50
+   ],
    "scalars": {
     "Streaks": 0.0,
     "GroundSplash": 0.1,

@@ -1,0 +1,250 @@
+{
+ "about": "Published position against the nearest matching thing in the pack. A published point is often a middle or an entrance, so tens of metres are normal.",
+ "places": [
+  {
+   "name": "Howrah Bridge",
+   "from": "survey",
+   "limit_m": 40,
+   "publishedEN": [
+    -2371,
+    3352
+   ],
+   "tile": "t25_20",
+   "found": "way 204283631",
+   "metresAway": 22.3,
+   "packE_N": [
+    -2377,
+    3331
+   ],
+   "ok": true
+  },
+  {
+   "name": "Vidyasagar Setu",
+   "from": "survey",
+   "limit_m": 60,
+   "publishedEN": [
+    -4342,
+    215
+   ],
+   "tile": "t22_27",
+   "found": "way 22828588",
+   "metresAway": 18.4,
+   "packE_N": [
+    -4331,
+    229
+   ],
+   "ok": true
+  },
+  {
+   "name": "Esplanade",
+   "from": "survey",
+   "limit_m": 150,
+   "publishedEN": [
+    -1954,
+    1052
+   ],
+   "tile": "t26_25",
+   "found": "metro_station",
+   "metresAway": 85.1,
+   "packE_N": [
+    -2029,
+    1011
+   ],
+   "ok": true
+  },
+  {
+   "name": "Sealdah station",
+   "from": "survey",
+   "limit_m": 150,
+   "publishedEN": [
+    113,
+    1436
+   ],
+   "tile": "t30_24",
+   "found": "station",
+   "metresAway": 0.6,
+   "packE_N": [
+    114,
+    1436
+   ],
+   "ok": true
+  },
+  {
+   "name": "Howrah station",
+   "from": "survey",
+   "limit_m": 30,
+   "publishedEN": [
+    -2796,
+    3087
+   ],
+   "tile": "t25_21",
+   "found": "bldg.kolkata.t24_21.ba6220dbeb0d",
+   "metresAway": 0.0,
+   "packE_N": [
+    -2796,
+    3087
+   ],
+   "ok": true,
+   "outlineMetres": [
+    377,
+    174
+   ]
+  },
+  {
+   "name": "College Street",
+   "from": "memory",
+   "limit_m": 60,
+   "publishedEN": [
+    -658,
+    2270
+   ],
+   "tile": "t29_23",
+   "found": "way 1126641019",
+   "metresAway": 14.1,
+   "packE_N": [
+    -671,
+    2275
+   ],
+   "ok": true
+  },
+  {
+   "name": "Prinsep Ghat",
+   "from": "memory",
+   "limit_m": 100,
+   "publishedEN": [
+    -4001,
+    211
+   ],
+   "tile": "t22_27",
+   "found": "ghat Prinsep Ghat",
+   "metresAway": 46.5,
+   "packE_N": [
+    -3969,
+    177
+   ],
+   "ok": true
+  },
+  {
+   "name": "Maidan",
+   "from": "survey",
+   "limit_m": 0,
+   "publishedEN": [
+    -2343,
+    -400
+   ],
+   "tile": "t25_28",
+   "found": "park Maidan",
+   "metresAway": 0.0,
+   "packE_N": [
+    -2343,
+    -400
+   ],
+   "ok": true
+  },
+  {
+   "name": "Victoria Memorial",
+   "from": "survey",
+   "limit_m": 15,
+   "publishedEN": [
+    -2829,
+    -1118
+   ],
+   "tile": "t24_29",
+   "found": "bldg.kolkata.t24_29.2bd84b323476",
+   "metresAway": 0.0,
+   "packE_N": [
+    -2829,
+    -1118
+   ],
+   "ok": true,
+   "outlineMetres": [
+    105,
+    79
+   ]
+  },
+  {
+   "name": "Shaheed Minar",
+   "from": "survey",
+   "limit_m": 30,
+   "publishedEN": [
+    -2136,
+    871
+   ],
+   "tile": "t26_25",
+   "found": "bldg.kolkata.t26_25.f2117ccbfeb6",
+   "metresAway": 0.0,
+   "packE_N": [
+    -2136,
+    871
+   ],
+   "ok": true,
+   "outlineMetres": [
+    21,
+    13
+   ]
+  },
+  {
+   "name": "Old secretariat",
+   "from": "survey",
+   "limit_m": 15,
+   "publishedEN": [
+    -2095,
+    2070
+   ],
+   "tile": "t26_23",
+   "found": "bldg.kolkata.t26_23.580dd6c6a722",
+   "metresAway": 0.0,
+   "packE_N": [
+    -2095,
+    2070
+   ],
+   "ok": true,
+   "outlineMetres": [
+    229,
+    81
+   ]
+  },
+  {
+   "name": "Domed post office",
+   "from": "survey",
+   "limit_m": 15,
+   "publishedEN": [
+    -2286,
+    1999
+   ],
+   "tile": "t26_23",
+   "found": "bldg.kolkata.t25_23.7ad93f04f9aa",
+   "metresAway": 0.0,
+   "packE_N": [
+    -2286,
+    1999
+   ],
+   "ok": true,
+   "outlineMetres": [
+    94,
+    84
+   ]
+  },
+  {
+   "name": "New Market",
+   "from": "survey",
+   "limit_m": 15,
+   "publishedEN": [
+    -1728,
+    631
+   ],
+   "tile": "t27_26",
+   "found": "bldg.kolkata.t27_26.fda5d77f5db7",
+   "metresAway": 0.0,
+   "packE_N": [
+    -1728,
+    631
+   ],
+   "ok": true,
+   "outlineMetres": [
+    186,
+    160
+   ]
+  }
+ ]
+}

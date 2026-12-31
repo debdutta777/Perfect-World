@@ -1,5 +1,7 @@
 #include "PerfectWorldLaneCareInterior.h"
 
+#include "PerfectWorldLaneHomeDress.h"
+
 namespace PWLane
 {
 namespace
@@ -146,6 +148,18 @@ private:
         const double Rt = O.Centre + O.Half;
         const ELaneColour Trim = ELaneColour::TrimDark;
         const double Sill = O.bWindow ? 5.0 : 0.0;
+        const FVector Inner = (R.bAlongU ? F.V : F.U) * (R.OuterSide > 0 ? -1.0 : 1.0);
+        const auto At = [this, &R](double A, double P, double W) { return R.bAlongU ? F.Pt(A, P, W) : F.Pt(P, A, W); };
+        TArray<PWArt::FPiece> Joinery;
+        if (O.bWindow)
+        {
+            Joinery = HomeWindowPieces(At(O.Centre, R.OuterSide > 0 ? R.P0 : R.P1, O.W0), Inner, O.Half, O.W1 - O.W0);
+        }
+        else
+        {
+            Joinery.Add(HomeDoorFramePiece(At(O.Centre, Mid, O.W0), Inner, R.P1 - R.P0));
+        }
+        const FLanePieceScope Art(K, MoveTemp(Joinery));
         Put(R, Trim, L - 5.0, L, Q0, Q1, O.W0 - Sill, O.W1 + 5.0);
         Put(R, Trim, Rt, Rt + 5.0, Q0, Q1, O.W0 - Sill, O.W1 + 5.0);
         Put(R, Trim, L - 5.0, Rt + 5.0, Q0, Q1, O.W1, O.W1 + 5.0);
@@ -206,21 +220,21 @@ void CareBuildWalls(FLaneBlocks& K, const FLaneFrame& F, const FLaneBuilding& B)
     Shell.BuildRun(CareRun(true, -1, 0.0, 25.0, 0.0, EntryEastU, Warm, Pale, {CareWindow(95.0), CareDoor(FrontDoorU)}));
     Shell.BuildRun(CareRun(true, -1, 0.0, 25.0, EntryEastU, W, Warm, Warm, {CareWindow(600.0), CareWindow(755.0)}));
     // Back wall: two windows for the dormitory, a high ventilator for the washroom.
-    Shell.BuildRun(CareRun(true, 1, InnerD, D, 0.0, WashWestU, Warm, Warm, {CareWindow(250.0), CareWindow(620.0)}));
+    Shell.BuildRun(CareRun(true, 1, InnerD, D, 0.0, WashWestU, Pale, Pale, {CareWindow(250.0), CareWindow(620.0)}));
     Shell.BuildRun(CareRun(true, 1, InnerD, D, WashWestU, W, Wash, Wash, {CareWindow(WashDoorU, 30.0, HomeFloorW + 150.0, HomeFloorW + 210.0)}));
     // Side walls (shared with the neighbours): no openings.
     Shell.BuildRun(CareRun(false, -1, 0.0, 25.0, 25.0, AcrossV, Warm, Pale));
-    Shell.BuildRun(CareRun(false, -1, 0.0, 25.0, AcrossV, InnerD, Warm, Warm));
+    Shell.BuildRun(CareRun(false, -1, 0.0, 25.0, AcrossV, InnerD, Warm, Pale));
     Shell.BuildRun(CareRun(false, 1, W - 25.0, W, 25.0, AcrossV, Warm, Warm));
     Shell.BuildRun(CareRun(false, 1, W - 25.0, W, AcrossV, InnerD, Wash, Wash));
 
     // Partitions, 12 cm thick, each face painted for its room. The across partition runs under both of the others.
-    Shell.BuildRun(CareRun(true, 0, AcrossV - 6.0, AcrossV + 6.0, 25.0, EntryEastU, Pale, Warm, {CareDoor(DormDoorU)}));
-    Shell.BuildRun(CareRun(true, 0, AcrossV - 6.0, AcrossV + 6.0, EntryEastU, WashWestU, Warm, Warm));
+    Shell.BuildRun(CareRun(true, 0, AcrossV - 6.0, AcrossV + 6.0, 25.0, EntryEastU, Pale, Pale, {CareDoor(DormDoorU)}));
+    Shell.BuildRun(CareRun(true, 0, AcrossV - 6.0, AcrossV + 6.0, EntryEastU, WashWestU, Warm, Pale));
     Shell.BuildRun(CareRun(true, 0, AcrossV - 6.0, AcrossV + 6.0, WashWestU, W - 25.0, Warm, Wash, {CareDoor(WashDoorU)}));
     // Entry | common room. The doorway is at the back of the partition (V 388-482), 19 cm from the across partition's face.
     Shell.BuildRun(CareRun(false, 0, EntryEastU - 6.0, EntryEastU + 6.0, 25.0, AcrossV - 6.0, Pale, Warm, {CareDoor(CommonDoorV)}));
-    Shell.BuildRun(CareRun(false, 0, WashWestU - 6.0, WashWestU + 6.0, AcrossV + 6.0, InnerD, Warm, Wash));
+    Shell.BuildRun(CareRun(false, 0, WashWestU - 6.0, WashWestU + 6.0, AcrossV + 6.0, InnerD, Pale, Wash));
 
     // Floors: red oxide in the entry, common room and dormitory, pale tile in the washroom (the slabs meet under the partitions).
     F.Add(K, ELaneColour::FloorOxide, 25.0, W - 25.0, 25.0, AcrossV, 0.0, HomeFloorW);
@@ -256,7 +270,7 @@ void CareBuildStreet(FLaneBlocks& K, const FLaneFrame& F, const FLaneBuilding& B
 /** A ceiling fan: rod, hub and three blades whose underside is 244 cm above the floor (the hub's is 240, the contract's minimum). */
 void CareAddFan(FLaneBlocks& K, const FLaneFrame& F, const FHomeFanSpec& Fan)
 {
-    const FLanePieceScope Art(K, CeilingFanPiece(F, Fan.U, Fan.V, HomeCeilingW));
+    const FLanePieceScope Art(K, HomeFanBodyPiece(F, Fan));
     K.Box(ELaneColour::TrimDark, F.Pt(Fan.U - 2.0, Fan.V - 2.0, 268.0), F.Pt(Fan.U + 2.0, Fan.V + 2.0, HomeCeilingW));
     K.Box(ELaneColour::TrimDark, F.Pt(Fan.U - 9.0, Fan.V - 9.0, 255.0), F.Pt(Fan.U + 9.0, Fan.V + 9.0, 268.0));
     for (int32 Blade = 0; Blade < 3; ++Blade)

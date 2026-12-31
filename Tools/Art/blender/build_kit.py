@@ -43,7 +43,7 @@ def paint_preview_materials(textures, rows):
             bsdf.inputs["Emission Color"].default_value = (*lin, 1)
             bsdf.inputs["Emission Strength"].default_value = row.get("strength", 4)
             continue
-        if kind == "plain":
+        if kind in ("plain", "leaf"):
             bsdf.inputs["Base Color"].default_value = (*lin, 1)
             bsdf.inputs["Roughness"].default_value = row.get("roughness", 0.5)
             bsdf.inputs["Metallic"].default_value = row.get("metallic", 0.0)

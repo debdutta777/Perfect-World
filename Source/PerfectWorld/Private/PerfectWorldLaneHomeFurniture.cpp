@@ -1,5 +1,6 @@
 #include "PerfectWorldLaneHomeFurniture.h"
 
+#include "PerfectWorldLaneHomeDress.h"
 #include "PerfectWorldLaneObjects.h"
 
 namespace PWLane
@@ -51,7 +52,7 @@ void AddFan(const FFit& T, const FHomeFanSpec& Fan)
 {
     const double U = Fan.U;
     const double V = Fan.V;
-    const FLanePieceScope Art(T.K, CeilingFanPiece(T.F, U, V, HomeCeilingW));
+    const FLanePieceScope Art(T.K, HomeFanBodyPiece(T.F, Fan));
     T.K.Box(ELaneColour::TrimDark, T.F.Pt(U - 2.0, V - 2.0, 268.0), T.F.Pt(U + 2.0, V + 2.0, HomeCeilingW));
     T.K.Box(ELaneColour::TrimDark, T.F.Pt(U - 9.0, V - 9.0, 255.0), T.F.Pt(U + 9.0, V + 9.0, 268.0));
     for (int32 Blade = 0; Blade < 3; ++Blade)
@@ -204,7 +205,7 @@ void FurnishSleeping(const FFit& T)
 {
     // A plank bed on the west wall with a bedspread and pillow, and a cricket bat leaning at its foot (the personal object).
     {
-        const FLanePieceScope Art(T.K, T.Art(TEXT("kit.home.bed_single"), 27.0, 117.0, 600.0, 790.0, 0.0, 56.0, 0.0, -1.0));
+        const FLanePieceScope Art(T.K, T.Art(TEXT("kit.homeroom.bed_kantha"), 27.0, 117.0, 600.0, 790.0, 0.0, 56.0, 0.0, -1.0));
         T.Solid(ELaneColour::DoorWood, 27.0, 117.0, 600.0, 790.0, 0.0, 40.0);
         T.Solid(ELaneColour::ClothMagenta, 29.0, 115.0, 602.0, 788.0, 40.0, 48.0);
         T.Deco(ELaneColour::TrimLight, 32.0, 112.0, 750.0, 786.0, 48.0, 56.0);
@@ -221,8 +222,11 @@ void FurnishSleeping(const FFit& T)
         T.Solid(ELaneColour::DoorWood, 232.0, 238.0, 819.0, 871.0, 0.0, 70.0);
         T.Solid(ELaneColour::DoorWood, 362.0, 368.0, 819.0, 871.0, 0.0, 70.0);
     }
-    T.Deco(ELaneColour::GoodsRed, 330.0, 360.0, 830.0, 860.0, 76.0, 88.0);
-    T.Deco(ELaneColour::GoodsYellow, 240.0, 256.0, 830.0, 846.0, 76.0, 100.0);
+    {
+        const FLanePieceScope Art(T.K, T.Art(TEXT("kit.homeroom.desk_set"), 300.0, 300.0, 845.0, 845.0, 76.0, 76.0, 0.0, -1.0));
+        T.Deco(ELaneColour::GoodsRed, 330.0, 360.0, 830.0, 860.0, 76.0, 88.0);
+        T.Deco(ELaneColour::GoodsYellow, 240.0, 256.0, 830.0, 846.0, 76.0, 100.0);
+    }
     {
         const FLanePieceScope Art(T.K, T.Art(TEXT("kit.home.desk_chair"), 275.0, 317.0, 756.0, 802.0, 0.0, 90.0, 0.0, 1.0));
         T.Solid(ELaneColour::DoorWood, 275.0, 317.0, 760.0, 802.0, 0.0, 45.0);
@@ -231,14 +235,17 @@ void FurnishSleeping(const FFit& T)
 
     // A steel wardrobe against the kitchen partition, and a low bookshelf by the west wall.
     {
-        const FLanePieceScope Art(T.K, T.Art(TEXT("kit.home.wardrobe"), 316.0, 372.0, 470.0, 590.0, 0.0, 185.0, -1.0, 0.0));
+        const FLanePieceScope Art(T.K, T.Art(TEXT("kit.homeroom.almirah_blue"), 316.0, 372.0, 470.0, 590.0, 0.0, 185.0, -1.0, 0.0));
         T.Solid(ELaneColour::ShutterSteel, 316.0, 372.0, 470.0, 590.0, 0.0, 185.0);
     }
     {
         const FLanePieceScope Art(T.K, T.Art(TEXT("kit.home.bookshelf"), 27.0, 52.0, 460.0, 560.0, 0.0, 120.0, 1.0, 0.0));
         T.Solid(ELaneColour::WoodLight, 27.0, 52.0, 460.0, 560.0, 0.0, 120.0);
     }
-    T.Deco(ELaneColour::GoodsGreen, 33.0, 49.0, 470.0, 500.0, 120.0, 134.0);
+    {
+        const FLanePieceScope Art(T.K, T.Art(TEXT("kit.homeroom.plant_pot"), 41.0, 41.0, 486.0, 486.0, 120.0, 120.0, 1.0, 0.0));
+        T.Deco(ELaneColour::GoodsGreen, 33.0, 49.0, 470.0, 500.0, 120.0, 134.0);
+    }
 }
 
 /** Kitchen: U 386-734, V 443-875. The kitchen door swings through U 445-547, V 437-529. Counters are 90 high. */

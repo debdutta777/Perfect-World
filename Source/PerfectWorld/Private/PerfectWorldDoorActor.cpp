@@ -87,8 +87,25 @@ APWDoorActor::APWDoorActor()
     LeafMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     LeafMesh->SetCanEverAffectNavigation(false);
 
+    FarPivot = CreateDefaultSubobject<USceneComponent>(TEXT("FarPivot"));
+    FarPivot->SetMobility(EComponentMobility::Movable);
+    FarPivot->SetupAttachment(HingeRoot);
+    FarLeaf = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FarLeaf"));
+    FarLeaf->SetMobility(EComponentMobility::Movable);
+    FarLeaf->SetupAttachment(FarPivot);
+    FarLeaf->SetCanEverAffectNavigation(false);
+    FarLeaf->CanCharacterStepUpOn = ECB_No;
+    FarLeaf->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FarLeaf->SetVisibility(false);
+    FarLeafMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FarLeafMesh"));
+    FarLeafMesh->SetMobility(EComponentMobility::Movable);
+    FarLeafMesh->SetupAttachment(FarPivot);
+    FarLeafMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FarLeafMesh->SetCanEverAffectNavigation(false);
+
     if (Cube.Succeeded())
     {
+        FarLeaf->SetStaticMesh(Cube.Object);
         Leaf->SetStaticMesh(Cube.Object);
         HandleInside->SetStaticMesh(Cube.Object);
         HandleOutside->SetStaticMesh(Cube.Object);
@@ -105,23 +122,87 @@ void APWDoorActor::PostInitializeComponents()
         LeafPaint->SetVectorParameterValue(TEXT("Color"), FLinearColor::FromSRGBColor(FColor(92, 56, 38)));
         LeafPaint->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor::FromSRGBColor(FColor(92, 56, 38)));
         Leaf->SetMaterial(0, LeafPaint);
+        FarLeaf->SetMaterial(0, LeafPaint);
         HandlePaint = UMaterialInstanceDynamic::Create(BaseMaterial, this);
         HandlePaint->SetVectorParameterValue(TEXT("Color"), FLinearColor::FromSRGBColor(FColor(172, 174, 178)));
         HandlePaint->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor::FromSRGBColor(FColor(172, 174, 178)));
         HandleInside->SetMaterial(0, HandlePaint);
         HandleOutside->SetMaterial(0, HandlePaint);
     }
+    SizeLeaves();
+}
+
+void APWDoorActor::ConfigureLeaf(const float InWidthCm, const float InHeightCm, const float InThicknessCm, const bool bInDouble, UStaticMesh* InArt)
+{
+    LeafWidthCm = FMath::Clamp(InWidthCm, 40.0f, 400.0f);
+    LeafHeightCm = FMath::Clamp(InHeightCm, 100.0f, 500.0f);
+    LeafThicknessCm = FMath::Clamp(InThicknessCm, 2.0f, 20.0f);
+    bDouble = bInDouble;
+    LeafArt = InArt;
+    SizeLeaves();
+    if (HasActorBegunPlay())
+    {
+        ShowArt();
+    }
+}
+
+void APWDoorActor::OnConstruction(const FTransform& Transform)
+{
+    Super::OnConstruction(Transform);
+    SizeLeaves();
+    if (LeafArt != nullptr)
+    {
+        ShowArt(); // a door placed in a level is seen in the editor as it will be in play
+    }
+}
+
+void APWDoorActor::SizeLeaves()
+{
+    const FVector Centre(0.5 * LeafWidthCm, 0.0, PWDoor::LeafLift + 0.5 * LeafHeightCm);
+    const FVector Scale(LeafWidthCm / 100.0, LeafThicknessCm / 100.0, LeafHeightCm / 100.0);
+    Leaf->SetRelativeLocation(Centre);
+    Leaf->SetRelativeScale3D(Scale);
+    const double GripX = LeafWidthCm - (PWDoor::LeafWidth - HandleX);
+    HandleInside->SetRelativeLocation(FVector(GripX, 0.5 * LeafThicknessCm + 2.0, HandleZ));
+    HandleOutside->SetRelativeLocation(FVector(GripX, -(0.5 * LeafThicknessCm + 2.0), HandleZ));
+    FarPivot->SetRelativeLocation(FVector(2.0 * LeafWidthCm, 0.0, 0.0));
+    FarLeaf->SetRelativeLocation(Centre);
+    FarLeaf->SetRelativeScale3D(Scale);
+    if (bDouble)
+    {
+        FarLeaf->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        FarLeaf->SetCollisionObjectType(ECC_WorldDynamic);
+        FarLeaf->SetCollisionResponseToChannels(Leaf->GetCollisionResponseToChannels());
+    }
+    else
+    {
+        FarLeaf->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    }
+    ApplyAngle();
+}
+
+float APWDoorActor::SwingSeconds() const
+{
+    return PWDoor::OpenSeconds * FMath::Max(1.0f, LeafWidthCm / PWDoor::LeafWidth * (bDouble ? 1.5f : 1.0f));
 }
 
 void APWDoorActor::ShowArt()
 {
     // A door between two rooms swings both ways and is a plain flush leaf; a front door opens one way and is panelled.
-    UStaticMesh* Mesh = PWArt::Piece(FName(bTwoWay ? TEXT("kit.facade.door_leaf_flush") : TEXT("kit.facade.door_leaf_panel")));
+    // The two opening homes have green panelled leaves with round brass knobs, like their frames.
+    const FString LeafOf = DoorId.ToString();
+    UStaticMesh* const Home = LeafArt == nullptr && (LeafOf.StartsWith(TEXT("door.nabapara.home_")) || LeafOf.StartsWith(TEXT("door.nabapara.care_")))
+        ? PWArt::Piece(FName(TEXT("kit.homeroom.door_leaf"))) : nullptr;
+    UStaticMesh* Mesh = LeafArt != nullptr ? LeafArt.Get() : Home != nullptr ? Home
+        : PWArt::Piece(FName(bTwoWay ? TEXT("kit.facade.door_leaf_flush") : TEXT("kit.facade.door_leaf_panel")));
     LeafMesh->SetStaticMesh(Mesh);
     // The block leaf always stays as the collision; it is only drawn when there is no mesh.
     Leaf->SetVisibility(Mesh == nullptr);
     HandleInside->SetVisibility(Mesh == nullptr);
     HandleOutside->SetVisibility(Mesh == nullptr);
+    UStaticMesh* const FarMesh = FarLeafArt != nullptr ? FarLeafArt.Get() : Mesh;
+    FarLeafMesh->SetStaticMesh(bDouble ? FarMesh : nullptr);
+    FarLeaf->SetVisibility(bDouble && FarMesh == nullptr);
 }
 
 void APWDoorActor::Configure(FName InDoorId, float InPreferredSwing, bool bInTwoWay)
@@ -139,6 +220,7 @@ void APWDoorActor::Configure(FName InDoorId, float InPreferredSwing, bool bInTwo
 void APWDoorActor::ApplyAngle()
 {
     Pivot->SetRelativeRotation(FRotator(0.0, static_cast<double>(CurrentAngle), 0.0));
+    FarPivot->SetRelativeRotation(FRotator(0.0, 180.0 - static_cast<double>(CurrentAngle), 0.0)); // to the same side as the near leaf
 }
 
 void APWDoorActor::SetOpenImmediate(bool bNewOpen, int8 SwingSide)
@@ -150,7 +232,7 @@ void APWDoorActor::SetOpenImmediate(bool bNewOpen, int8 SwingSide)
     {
         OpenSign = (bTwoWay && SwingSide != 0) ? (SwingSide > 0 ? 1.0f : -1.0f) : PreferredSwing;
     }
-    CurrentAngle = bNewOpen ? OpenSign * PWDoor::OpenAngleDegrees : 0.0f;
+    CurrentAngle = bNewOpen ? OpenSign * GetOpenAngle() : 0.0f;
     StartAngle = CurrentAngle;
     TargetAngle = CurrentAngle;
     ApplyAngle();
@@ -162,7 +244,7 @@ void APWDoorActor::BeginMove(float NewTargetAngle)
     TargetAngle = NewTargetAngle;
     Elapsed = 0.0f;
     // A full swing takes OpenSeconds; a shorter move takes proportionally less, but never a blink.
-    Duration = FMath::Max(0.12f, PWDoor::OpenSeconds * FMath::Abs(TargetAngle - StartAngle) / PWDoor::OpenAngleDegrees);
+    Duration = FMath::Max(0.12f, SwingSeconds() * FMath::Abs(TargetAngle - StartAngle) / GetOpenAngle());
     bMoving = true;
     SetActorTickEnabled(true);
 }
@@ -222,6 +304,7 @@ void APWDoorActor::Tick(float DeltaSeconds)
 void APWDoorActor::BeginPlay()
 {
     Super::BeginPlay();
+    SizeLeaves();
     ShowArt();
     // The core owns whether this door is open; take its start state (and have an unknown id reported).
     if (UPWLaneLifeSubsystem* Life = UPWLaneLifeSubsystem::Get(this))
@@ -262,7 +345,14 @@ FText APWDoorActor::GetInteractionVerb(const APawn* By) const
 
 FVector APWDoorActor::GetInteractionPoint() const
 {
-    return Pivot->GetComponentTransform().TransformPosition(FVector(HandleX, 0.0, HandleZ));
+    if (bDouble)
+    {
+        // The middle of the doorway: the two leaves are used as one. The leaves of a wide gate sweep further than an arm reaches, so while it is open
+        // the point stands out on their side, and a person clear of the sweep can still shut it.
+        const double Out = CurrentAngle == 0.0f ? 0.0 : FMath::Max(0.0, LeafWidthCm + PWDoor::PairStandClearCm - PWDoor::PairUseReachCm);
+        return HingeRoot->GetComponentTransform().TransformPosition(FVector(LeafWidthCm, CurrentAngle > 0.0f ? Out : -Out, HandleZ));
+    }
+    return Pivot->GetComponentTransform().TransformPosition(FVector(LeafWidthCm - (PWDoor::LeafWidth - HandleX), 0.0, HandleZ));
 }
 
 bool APWDoorActor::IsPoseBlocked(const float Angle) const
@@ -273,15 +363,32 @@ bool APWDoorActor::IsPoseBlocked(const float Angle) const
         return false;
     }
     FCollisionQueryParams Params(TEXT("PWDoorSweep"), false, this); // ignores every component of this actor, the leaf included
-    const FCollisionShape Box = FCollisionShape::MakeBox(FVector(SweepHalfLength, SweepHalfThickness, SweepHalfHeight));
+    // The volume of a 90 x 210 leaf, grown with the leaf: 14 cm clear of the hinge, 4 of the tip, 6 above the floor, 4 under the head.
+    const double HalfLength = 0.5 * (LeafWidthCm - (PWDoor::LeafWidth - 2.0 * SweepHalfLength));
+    const double HalfHeight = 0.5 * (LeafHeightCm - (PWDoor::LeafHeight - 2.0 * SweepHalfHeight));
+    const FVector Middle(SweepCentreX - SweepHalfLength + HalfLength, 0.0, SweepCentreZ - SweepHalfHeight + HalfHeight);
+    const FCollisionShape Box = FCollisionShape::MakeBox(FVector(HalfLength, SweepHalfThickness, HalfHeight));
     const FCollisionObjectQueryParams Pawns(ECC_Pawn);
     const FTransform Hinge = GetActorTransform();
     const FQuat Swing(FVector::UpVector, FMath::DegreesToRadians(Angle));
-    const FVector Centre = Hinge.TransformPosition(Swing.RotateVector(FVector(SweepCentreX, 0.0, SweepCentreZ)));
-    const FQuat Rotation = Hinge.GetRotation() * Swing;
     // Anything that blocks the Pawn channel (walls, furniture, a standing capsule) and any pawn at all.
-    return World->OverlapBlockingTestByChannel(Centre, Rotation, ECC_Pawn, Box, Params) ||
-           World->OverlapAnyTestByObjectType(Centre, Rotation, Pawns, Box, Params);
+    const auto Blocked = [&](const FVector& Local, const FQuat& Turn)
+    {
+        const FVector Centre = Hinge.TransformPosition(Local);
+        const FQuat Rotation = Hinge.GetRotation() * Turn;
+        return World->OverlapBlockingTestByChannel(Centre, Rotation, ECC_Pawn, Box, Params) ||
+               World->OverlapAnyTestByObjectType(Centre, Rotation, Pawns, Box, Params);
+    };
+    if (Blocked(Swing.RotateVector(Middle), Swing))
+    {
+        return true;
+    }
+    if (!bDouble)
+    {
+        return false;
+    }
+    const FQuat FarSwing(FVector::UpVector, FMath::DegreesToRadians(180.0f - Angle));
+    return Blocked(FVector(2.0 * LeafWidthCm, 0.0, 0.0) + FarSwing.RotateVector(Middle), FarSwing);
 }
 
 float APWDoorActor::FindFurthestSafeAngle(const float FromAngle, const float ToAngle, const bool bSkipStartPose, bool& bOutBlocked) const
@@ -291,7 +398,7 @@ float APWDoorActor::FindFurthestSafeAngle(const float FromAngle, const float ToA
     {
         return ToAngle; // no movement to test
     }
-    const int32 Steps = PWDoor::SubStepCount(FromAngle, ToAngle);
+    const int32 Steps = PWDoor::SubStepCount(FromAngle, ToAngle, LeafWidthCm);
     float LastSafe = FromAngle;
     for (int32 I = bSkipStartPose ? 1 : 0; I <= Steps; ++I)
     {
@@ -332,7 +439,7 @@ bool APWDoorActor::TryOpen(const APawn* By)
     }
     for (int32 I = 0; I < Count; ++I)
     {
-        const float Angle = Candidates[I] * PWDoor::OpenAngleDegrees;
+        const float Angle = Candidates[I] * GetOpenAngle();
         if (IsSweepClear(0.0f, Angle))
         {
             OpenSign = Candidates[I];

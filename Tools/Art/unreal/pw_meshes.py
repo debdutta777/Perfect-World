@@ -59,16 +59,25 @@ def import_mesh(path, row):
     mesh.set_editor_property("static_materials", slots, notify_mode=QUIET)
     mesh.set_editor_property("light_map_resolution", wanted["lightmap"], notify_mode=QUIET)
     body = mesh.get_editor_property("body_setup")
-    if body is not None:  # no shapes, and no triangle collision cooked: the game's boxes stay the only collision
+    if wanted.get("solid"):  # the invisible set of a place: its triangles are what a body meets
+        if body is None:
+            problems.append(f"{stem}: no body setup")
+        else:
+            body.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE, notify_mode=QUIET)
+            body.set_editor_property("never_needs_cooked_collision_data", False, notify_mode=QUIET)
+    elif body is not None:  # no shapes, and no triangle collision cooked: the game's boxes stay the only collision
         body.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX, notify_mode=QUIET)
         body.set_editor_property("never_needs_cooked_collision_data", True, notify_mode=QUIET)
     if wanted.get("cards"):
         tools = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
         build = tools.get_lod_build_settings(mesh, 0)
         build.set_editor_property("max_lumen_mesh_cards", wanted["cards"])
+        build.set_editor_property("generate_distance_field_as_if_two_sided", bool(wanted.get("open_shell")))
         tools.set_lod_build_settings(mesh, 0, build)
     nanite = mesh.get_editor_property("nanite_settings").copy()  # the property itself is a live reference: an edit would rebuild
     nanite.set_editor_property("enabled", wanted["nanite"])
+    if wanted.get("leaves"):
+        nanite.set_editor_property("shape_preservation", getattr(unreal.NaniteShapePreservation, os.environ.get("PW_LEAVES", "PRESERVE_AREA")))
     mesh.set_editor_property("nanite_settings", nanite, notify_mode=LOUD)
     if wanted.get("lods"):
         steps = [unreal.StaticMeshReductionSettings(percent_triangles=share, screen_size=screen) for share, screen in wanted["lods"]]
@@ -107,6 +116,7 @@ def check_mesh(mesh, path, row):
     if not wanted["nanite"] and (nanite or not 0.9 * row["tris"] <= mesh.get_num_triangles(0) <= 1.01 * row["tris"] or mesh.get_num_lods() != len(wanted["lods"])):
         problems.append(f"{stem}: {mesh.get_num_triangles(0)} triangles, {nanite} in Nanite and {mesh.get_num_lods()} LODs; {row['tris']}, 0 and {len(wanted['lods'])} are wanted")
     body = mesh.get_editor_property("body_setup")
-    if body is not None and body.get_editor_property("collision_trace_flag") != unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX:
-        problems.append(f"{stem}: triangle collision is still on")
+    trace = unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE if wanted.get("solid") else unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX
+    if (body is None and wanted.get("solid")) or (body is not None and body.get_editor_property("collision_trace_flag") != trace):
+        problems.append(f"{stem}: triangle collision is {'off' if wanted.get('solid') else 'still on'}")
     return dict(asset=stem, slots=slots, nanite_triangles=nanite, fallback_triangles=mesh.get_num_triangles(0), source_triangles=row["tris"]), problems

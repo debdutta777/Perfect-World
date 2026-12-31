@@ -1,5 +1,6 @@
 #include "PerfectWorldLaneInteriors.h"
 
+#include "PerfectWorldLaneHomeDress.h"
 #include "PerfectWorldLaneHomeFurniture.h"
 
 namespace PWLane
@@ -110,6 +111,9 @@ private:
     }
 
     void Emit(const FRun& R, double A0, double A1, double W0, double W1) const;
+    /** A point on the line P of the run, and the direction from the wall into the room. */
+    FVector At(const FRun& R, double A, double P, double W) const { return R.bAlongU ? F.Pt(A, P, W) : F.Pt(P, A, W); }
+    FVector Inner(const FRun& R) const { return (R.bAlongU ? F.V : F.U) * (R.OuterSide > 0 ? -1.0 : 1.0); }
     void Dress(const FRun& R, const FOpening& O) const;
 
     FLaneBlocks& K;
@@ -188,6 +192,7 @@ void FShell::Dress(const FRun& R, const FOpening& O) const
 
     if (!O.bWindow)
     {
+        const FLanePieceScope Art(K, HomeDoorFramePiece(At(R, O.Centre, Mid, O.W0), Inner(R), R.P1 - R.P0));
         Put(R, Trim, L - 5.0, L, Q0, Q1, O.W0, O.W1 + 5.0);
         Put(R, Trim, Rt, Rt + 5.0, Q0, Q1, O.W0, O.W1 + 5.0);
         Put(R, Trim, L - 5.0, Rt + 5.0, Q0, Q1, O.W1, O.W1 + 5.0);
@@ -197,6 +202,7 @@ void FShell::Dress(const FRun& R, const FOpening& O) const
         return;
     }
 
+    const FLanePieceScope Art(K, HomeWindowPieces(At(R, O.Centre, R.OuterSide > 0 ? R.P0 : R.P1, O.W0), Inner(R), O.Half, O.W1 - O.W0));
     Put(R, Trim, L - 5.0, L, Q0, Q1, O.W0 - 5.0, O.W1 + 5.0);
     Put(R, Trim, Rt, Rt + 5.0, Q0, Q1, O.W0 - 5.0, O.W1 + 5.0);
     Put(R, Trim, L - 5.0, Rt + 5.0, Q0, Q1, O.W0 - 5.0, O.W0);
@@ -309,13 +315,13 @@ void BuildWalls(FLaneBlocks& K, const FLaneFrame& F, const FLaneBuilding& B)
 
     // Back wall: a window each for the sleeping room and the kitchen, a high ventilator for the washroom.
     FRun Back = PerimeterRun(true, 1, D - 25.0, D, 0.0, W);
-    Back.Low = {{0.0, 380.0, Warm}, {380.0, 740.0, Kit}, {740.0, W, Wash}};
+    Back.Low = {{0.0, 380.0, Pale}, {380.0, 740.0, Kit}, {740.0, W, Wash}};
     Back.Openings = {Window(300.0), Window(560.0), Window(860.0, 30.0, HomeFloorW + 150.0, HomeFloorW + 210.0)};
     Shell.BuildRun(Back);
 
     // Side walls (shared with the neighbours): no openings.
     FRun Left = PerimeterRun(false, -1, 0.0, 25.0, 25.0, D - 25.0);
-    Left.High = {{25.0, 437.0, Warm}, {437.0, D, Warm}};
+    Left.High = {{25.0, 437.0, Warm}, {437.0, D, Pale}};
     Shell.BuildRun(Left);
     FRun Right = PerimeterRun(false, 1, W - 25.0, W, 25.0, D - 25.0);
     Right.Low = {{25.0, 437.0, Pale}, {437.0, D, Wash}};
@@ -324,7 +330,7 @@ void BuildWalls(FLaneBlocks& K, const FLaneFrame& F, const FLaneBuilding& B)
     // Partitions, 12 cm thick, each face painted for its room.
     FRun Across = Partition(true, HomeAcrossPartitionV, 25.0, W - 25.0); // front rooms | back rooms
     Across.Low = {{25.0, 620.0, Warm}, {620.0, W, Pale}};
-    Across.High = {{25.0, 380.0, Warm}, {380.0, 740.0, Kit}, {740.0, W, Wash}};
+    Across.High = {{25.0, 380.0, Pale}, {380.0, 740.0, Kit}, {740.0, W, Wash}};
     Across.Openings = {Door(HomeBedroomDoorU), Door(HomeKitchenDoorU), Door(HomeWashroomDoorU)};
     Shell.BuildRun(Across);
 
@@ -336,7 +342,7 @@ void BuildWalls(FLaneBlocks& K, const FLaneFrame& F, const FLaneBuilding& B)
     Shell.BuildRun(LivingEntry);
 
     FRun SleepKitchen = Partition(false, 380.0, 443.0, D - 25.0);
-    SleepKitchen.Low.Add(FColourSpan{443.0, D, Warm});
+    SleepKitchen.Low.Add(FColourSpan{443.0, D, Pale});
     SleepKitchen.High.Add(FColourSpan{443.0, D, Kit});
     Shell.BuildRun(SleepKitchen);
 

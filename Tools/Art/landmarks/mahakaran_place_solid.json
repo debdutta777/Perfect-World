@@ -1,0 +1,10 @@
+{"part":"solid","lights":[],"items":[
+{"asset":"SM_mahakaran_solid_building","at":[[0.0,-0.0,0.0,0.0,1.0,1.0,1.0]]},
+{"asset":"SM_mahakaran_solid_edge","at":[[0.0,-0.0,0.0,0.0,1.0,1.0,1.0]]},
+{"asset":"SM_mahakaran_solid_furniture","at":[[0.0,-0.0,0.0,0.0,1.0,1.0,1.0]]},
+{"asset":"SM_mahakaran_solid_ground","at":[[0.0,-0.0,0.0,0.0,1.0,1.0,1.0]]},
+{"asset":"SM_mahakaran_solid_near","at":[[0.0,-0.0,0.0,0.0,1.0,1.0,1.0]]},
+{"asset":"SM_mahakaran_solid_planting","at":[[0.0,-0.0,0.0,0.0,1.0,1.0,1.0]]},
+{"asset":"SM_mahakaran_solid_roof","at":[[0.0,-0.0,0.0,0.0,1.0,1.0,1.0]]},
+{"asset":"SM_mahakaran_solid_steps","at":[[0.0,-0.0,0.0,0.0,1.0,1.0,1.0]]},
+{"asset":"SM_mahakaran_solid_tank","at":[[0.0,-0.0,0.0,0.0,1.0,1.0,1.0]]}]}

@@ -1,0 +1,598 @@
+{
+ "type": "city_site",
+ "id": "city_site.kolkata",
+ "city": "city.kolkata",
+ "status": "provisional",
+ "frame": "e and n are metres in the city projection (CityPack.h). yawDegrees turns the plot clockwise from north, seen from above.",
+ "warning": "Tested against the map only. A person who knows the city must look at every plot before it is used.",
+ "results": "protectedPlaces is the plan's own test at the plan's point. atPlan.removes counts what a plot there would take away; result says whether the plot stays (pass), moves (move) or needs the owner (ask).",
+ "sites": [
+  {
+   "number": 1,
+   "id": "gate.kolkata.canal_works",
+   "name": "Cordoned Canal Works",
+   "rank": "F",
+   "plan": {
+    "lat": 22.6082,
+    "lon": 88.3692,
+    "e": -82,
+    "n": 5891
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 118,
+    "nearestMetres": 154,
+    "kind": "closed ground"
+   },
+   "atPlan": {
+    "removes": {
+     "works": 6,
+     "minor streets": 2
+    },
+    "notAllowed": [],
+    "yawDegrees": 0
+   },
+   "keepsNear": {
+    "what": "canal",
+    "limitMetres": 60,
+    "atPlanMetres": 25
+   },
+   "result": "pass",
+   "e": -82,
+   "n": 5891,
+   "yawDegrees": 0,
+   "movedMetres": 0,
+   "removes": {
+    "works": 6,
+    "minor streets": 2
+   }
+  },
+  {
+   "number": 2,
+   "id": "gate.kolkata.river_warehouse",
+   "name": "River Warehouse Gate",
+   "rank": "D",
+   "plan": {
+    "lat": 22.5912,
+    "lon": 88.3532,
+    "e": -1728,
+    "n": 4009
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 162,
+    "nearestMetres": 308,
+    "kind": "worship"
+   },
+   "atPlan": {
+    "removes": {
+     "works": 14,
+     "homes": 4,
+     "minor streets": 1,
+     "main streets": 1
+    },
+    "notAllowed": [
+     "homes",
+     "main streets"
+    ],
+    "yawDegrees": 45
+   },
+   "keepsNear": {
+    "what": "industrial",
+    "limitMetres": 0,
+    "atPlanMetres": 0,
+    "metres": 0
+   },
+   "result": "move",
+   "e": -1828,
+   "n": 3959,
+   "yawDegrees": 15,
+   "movedMetres": 112,
+   "removes": {
+    "works": 3,
+    "minor streets": 1
+   },
+   "nearest": {
+    "metres": 202,
+    "kind": "health"
+   }
+  },
+  {
+   "number": 3,
+   "id": "gate.kolkata.dockyard",
+   "name": "Old Dockyard Gate",
+   "rank": "B",
+   "plan": {
+    "lat": 22.5183,
+    "lon": 88.3077,
+    "e": -6410,
+    "n": -4063
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 222,
+    "nearestMetres": 825,
+    "kind": "health"
+   },
+   "atPlan": {
+    "removes": {
+     "works": 2,
+     "minor streets": 1
+    },
+    "notAllowed": [],
+    "yawDegrees": 0
+   },
+   "keepsNear": {
+    "what": "industrial",
+    "limitMetres": 0,
+    "atPlanMetres": 0
+   },
+   "result": "pass",
+   "e": -6410,
+   "n": -4063,
+   "yawDegrees": 0,
+   "movedMetres": 0,
+   "removes": {
+    "works": 2,
+    "minor streets": 1
+   }
+  },
+  {
+   "number": 4,
+   "id": "gate.kolkata.maidan",
+   "name": "Maidan Gate",
+   "rank": "C",
+   "plan": {
+    "lat": 22.5565,
+    "lon": 88.348,
+    "e": -2263,
+    "n": 166
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 188,
+    "nearestMetres": 267,
+    "kind": "museum"
+   },
+   "atPlan": {
+    "removes": {},
+    "notAllowed": [],
+    "yawDegrees": 0
+   },
+   "keepsNear": {
+    "what": "green",
+    "limitMetres": 0,
+    "atPlanMetres": 0
+   },
+   "result": "pass",
+   "e": -2263,
+   "n": 166,
+   "yawDegrees": 0,
+   "movedMetres": 0,
+   "removes": {}
+  },
+  {
+   "number": 5,
+   "id": "gate.kolkata.goods_shed",
+   "name": "Goods Shed Gate",
+   "rank": "E",
+   "plan": {
+    "lat": 22.569,
+    "lon": 88.374,
+    "e": 411,
+    "n": 1550
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 133,
+    "nearestMetres": 299,
+    "kind": "worship"
+   },
+   "atPlan": {
+    "removes": {
+     "homes": 1,
+     "other non-homes": 1,
+     "sidings": 8
+    },
+    "notAllowed": [
+     "homes"
+    ],
+    "yawDegrees": 150
+   },
+   "keepsNear": {
+    "what": "rail",
+    "limitMetres": 60,
+    "atPlanMetres": 0,
+    "metres": 3
+   },
+   "result": "move",
+   "e": 441,
+   "n": 1470,
+   "yawDegrees": 60,
+   "movedMetres": 85,
+   "removes": {
+    "works": 4,
+    "minor streets": 1
+   },
+   "nearest": {
+    "metres": 349,
+    "kind": "worship"
+   }
+  },
+  {
+   "number": 6,
+   "id": "gate.kolkata.tram_depot",
+   "name": "Old Tram Yard Gate",
+   "rank": "F",
+   "plan": {
+    "lat": 22.5994,
+    "lon": 88.3805,
+    "e": 1080,
+    "n": 4917
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 118,
+    "nearestMetres": 497,
+    "kind": "health"
+   },
+   "atPlan": {
+    "removes": {
+     "works": 6,
+     "minor streets": 1
+    },
+    "notAllowed": [],
+    "yawDegrees": 105
+   },
+   "keepsNear": {
+    "what": "industrial",
+    "limitMetres": 0,
+    "atPlanMetres": 0
+   },
+   "result": "pass",
+   "e": 1080,
+   "n": 4917,
+   "yawDegrees": 105,
+   "movedMetres": 0,
+   "removes": {
+    "works": 6,
+    "minor streets": 1
+   }
+  },
+  {
+   "number": 7,
+   "id": "gate.kolkata.cold_store",
+   "name": "Cold Store Gate",
+   "rank": "F",
+   "plan": {
+    "lat": 22.5833,
+    "lon": 88.3508,
+    "e": -1974,
+    "n": 3134
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 118,
+    "nearestMetres": 406,
+    "kind": "worship"
+   },
+   "atPlan": {
+    "removes": {
+     "works": 9,
+     "main streets": 1
+    },
+    "notAllowed": [
+     "main streets"
+    ],
+    "yawDegrees": 15
+   },
+   "result": "move",
+   "e": -1994,
+   "n": 3104,
+   "yawDegrees": 105,
+   "movedMetres": 36,
+   "removes": {
+    "works": 2
+   },
+   "nearest": {
+    "metres": 379,
+    "kind": "worship"
+   }
+  },
+  {
+   "number": 8,
+   "id": "gate.kolkata.bypass_edge",
+   "name": "Bypass Gate",
+   "rank": "E",
+   "plan": {
+    "lat": 22.5444,
+    "lon": 88.4023,
+    "e": 3322,
+    "n": -1173
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 133,
+    "nearestMetres": 502,
+    "kind": "museum"
+   },
+   "atPlan": {
+    "removes": {},
+    "notAllowed": [],
+    "yawDegrees": 0
+   },
+   "keepsNear": {
+    "what": "main road",
+    "limitMetres": 299,
+    "atPlanMetres": 299
+   },
+   "result": "pass",
+   "e": 3322,
+   "n": -1173,
+   "yawDegrees": 0,
+   "movedMetres": 0,
+   "removes": {}
+  },
+  {
+   "number": 9,
+   "id": "gate.kolkata.wetland_edge",
+   "name": "Wetland Gate",
+   "rank": "F",
+   "plan": {
+    "lat": 22.545,
+    "lon": 88.43,
+    "e": 6172,
+    "n": -1106
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 118,
+    "nearestMetres": null,
+    "kind": "none"
+   },
+   "atPlan": {
+    "removes": {
+     "water": 1
+    },
+    "notAllowed": [
+     "water"
+    ],
+    "yawDegrees": 0
+   },
+   "keepsNear": {
+    "what": "lake",
+    "limitMetres": 40,
+    "atPlanMetres": 0,
+    "metres": 2
+   },
+   "result": "move",
+   "e": 6172,
+   "n": -1156,
+   "yawDegrees": 0,
+   "movedMetres": 50,
+   "removes": {},
+   "nearest": {
+    "metres": null,
+    "kind": "none"
+   }
+  },
+  {
+   "number": 10,
+   "id": "gate.kolkata.newtown_junction",
+   "name": "New Town Gate",
+   "rank": "D",
+   "plan": {
+    "lat": 22.5786,
+    "lon": 88.4718,
+    "e": 10469,
+    "n": 2617
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 162,
+    "nearestMetres": 202,
+    "kind": "health"
+   },
+   "atPlan": {
+    "removes": {
+     "homes": 2,
+     "main streets": 13
+    },
+    "notAllowed": [
+     "homes",
+     "main streets"
+    ],
+    "yawDegrees": 0
+   },
+   "keepsNear": {
+    "what": "main road",
+    "limitMetres": 120,
+    "atPlanMetres": 0,
+    "metres": 41
+   },
+   "result": "move",
+   "e": 10389,
+   "n": 2757,
+   "yawDegrees": 60,
+   "movedMetres": 161,
+   "removes": {},
+   "nearest": {
+    "metres": 355,
+    "kind": "health"
+   }
+  },
+  {
+   "number": 11,
+   "id": "gate.kolkata.unfinished_block",
+   "name": "Unfinished Block Gate",
+   "rank": "E",
+   "plan": {
+    "lat": 22.6125,
+    "lon": 88.4637,
+    "e": 9634,
+    "n": 6370
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 133,
+    "nearestMetres": 368,
+    "kind": "museum"
+   },
+   "atPlan": {
+    "removes": {
+     "minor streets": 1
+    },
+    "notAllowed": [],
+    "yawDegrees": 0
+   },
+   "keepsNear": {
+    "what": "construction",
+    "limitMetres": 0,
+    "atPlanMetres": 0
+   },
+   "result": "pass",
+   "e": 9634,
+   "n": 6370,
+   "yawDegrees": 0,
+   "movedMetres": 0,
+   "removes": {
+    "minor streets": 1
+   }
+  },
+  {
+   "number": 12,
+   "id": "gate.kolkata.pond_edge",
+   "name": "Pond Para Gate",
+   "rank": "F",
+   "plan": {
+    "lat": 22.487,
+    "lon": 88.376,
+    "e": 617,
+    "n": -7530
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 118,
+    "nearestMetres": 448,
+    "kind": "health"
+   },
+   "atPlan": {
+    "removes": {
+     "homes": 7,
+     "minor streets": 1
+    },
+    "notAllowed": [
+     "homes"
+    ],
+    "yawDegrees": 0
+   },
+   "keepsNear": {
+    "what": "lake",
+    "limitMetres": 103,
+    "atPlanMetres": 103,
+    "metres": 55
+   },
+   "result": "move",
+   "e": 627,
+   "n": -7160,
+   "yawDegrees": 30,
+   "movedMetres": 370,
+   "removes": {
+    "minor streets": 1
+   },
+   "nearest": {
+    "metres": 249,
+    "kind": "health"
+   }
+  },
+  {
+   "number": 13,
+   "id": "gate.kolkata.foundry",
+   "name": "Foundry Gate",
+   "rank": "E",
+   "plan": {
+    "lat": 22.5231,
+    "lon": 88.319,
+    "e": -5247,
+    "n": -3532
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 133,
+    "nearestMetres": 383,
+    "kind": "closed ground"
+   },
+   "atPlan": {
+    "removes": {
+     "minor streets": 1
+    },
+    "notAllowed": [],
+    "yawDegrees": 0
+   },
+   "keepsNear": {
+    "what": "industrial",
+    "limitMetres": 0,
+    "atPlanMetres": 0
+   },
+   "result": "pass",
+   "e": -5247,
+   "n": -3532,
+   "yawDegrees": 0,
+   "movedMetres": 0,
+   "removes": {
+    "minor streets": 1
+   }
+  },
+  {
+   "number": 14,
+   "id": "gate.kolkata.howrah_yard",
+   "name": "Howrah Yard Gate",
+   "rank": "E",
+   "plan": {
+    "lat": 22.5896,
+    "lon": 88.3335,
+    "e": -3753,
+    "n": 3832
+   },
+   "protectedPlaces": {
+    "result": "pass",
+    "needMetres": 133,
+    "nearestMetres": 568,
+    "kind": "school"
+   },
+   "atPlan": {
+    "removes": {
+     "homes": 5,
+     "main streets": 1,
+     "tracks in use": 4,
+     "sidings": 3
+    },
+    "notAllowed": [
+     "homes",
+     "main streets",
+     "tracks in use"
+    ],
+    "yawDegrees": 0
+   },
+   "keepsNear": {
+    "what": "rail",
+    "limitMetres": 60,
+    "atPlanMetres": 0,
+    "metres": 0
+   },
+   "result": "move",
+   "e": -3653,
+   "n": 3852,
+   "yawDegrees": 150,
+   "movedMetres": 102,
+   "removes": {
+    "works": 1,
+    "sidings": 2
+   },
+   "nearest": {
+    "metres": 579,
+    "kind": "school"
+   }
+  }
+ ]
+}
