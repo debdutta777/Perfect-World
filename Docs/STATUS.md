@@ -1,3 +1,12 @@
+# 2027-01-01: the schools of 2042, new shapes and first pictures (`core/schools`)
+
+| Work | Rung reached |
+|---|---|
+| Twelve campus plans redrawn for `SCHOOLS_2042_LOOK.md`; heart spire, lift discs, rune workshop, glasshouse, hover court, rain veils, pod stop and practice arena in every campus, with checks (`SCHOOLS.md` section 7) | Portable CTest, fresh build: **256 of 256** |
+| Architecture kit, Lalkuthi Government, Rajhansa House, classroom, library and practice arena (`Tools/Art/blender/kit_magischool*.py`) | Blender models and design pictures only. FBX files written, **not imported in Unreal** |
+
+**Not done:** no campus in Unreal, and the changed core was not compiled by Unreal. Lifts, veils and bridges are places in a plan; nothing moves. The other ten schools have plans but no models. Field and water materials are missing. The entry below is corrected by this one where it speaks of the plans.
+
 # 2026-12-31: twelve schools and their campuses, rules only (`core/schools`)
 
 | Work | Rung reached |

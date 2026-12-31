@@ -291,7 +291,7 @@ FPWOpeningHomePlan UPerfectWorldCharacterCreatorSubsystem::GetOpeningHome() cons
 
 bool UPerfectWorldCharacterCreatorSubsystem::StartLife()
 {
-    return RecordResult(Creator.StartLife());
+    return RecordResult(BeginLifeOf(Creator));
 }
 
 void UPerfectWorldCharacterCreatorSubsystem::ResetCreation()

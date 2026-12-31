@@ -236,6 +236,7 @@ FText APerfectWorldFrontEndHUD::LoadSlot(int32 SlotIndex)
     {
     case EPWResumePoint::Appearance: Step = static_cast<int32>(PWUI::ECreationStep::Household); break;
     case EPWResumePoint::Allocation: Step = static_cast<int32>(PWUI::ECreationStep::Traits); break;
+    case EPWResumePoint::School: Step = static_cast<int32>(PWUI::ECreationStep::School); break;
     case EPWResumePoint::Identity: Step = static_cast<int32>(PWUI::ECreationStep::Identity); break;
     case EPWResumePoint::Stream: Step = static_cast<int32>(PWUI::ECreationStep::Stream); break;
     case EPWResumePoint::Review:

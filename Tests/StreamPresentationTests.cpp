@@ -260,6 +260,9 @@ void TestStreamPresentation()
           "humanities class time");
     Check(science->SampleDayCaption == "An illustration of school life at Nabapara Vidyalaya, not a fixed schedule.",
           "sample-day caption");
+    Check(StreamSampleDayCaption("Nabapara Vidyalaya") == science->SampleDayCaption &&
+              StreamSampleDayCaption("Lalkuthi Government School") == "An illustration of school life at Lalkuthi Government School, not a fixed schedule.",
+          "the sample-day caption names the chosen school");
     Check(science->ClosingCaption == "At most two classes a day need foreground play. Other periods follow your timetable.",
           "closing caption");
     Check(science->RouteHeading == "Room to change direction", "routes heading");

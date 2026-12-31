@@ -38,7 +38,7 @@ using CampusOutline = std::vector<CampusPoint>;
 struct CampusGate
 {
     std::string Id;
-    /** "main" (exactly one), "bus" or "side". */
+    /** "main" (exactly one), "pod" (school pods and bikes) or "side". */
     std::string Role;
     CampusPoint Position;
     /** Out of the site, scaled to 1000. */
@@ -94,10 +94,13 @@ struct CampusBuilding
     std::vector<CampusWing> Wings;
     std::vector<CampusDoor> Doors;
     std::vector<CampusRooms> Rooms;
-    std::int32_t Lifts = 0;
+    /** Rail-guarded lift discs, the step-free way between floors. The stairs are the way out when the discs rest. */
+    std::int32_t LiftDiscs = 0;
     std::int32_t Stairs = 0;
     /** Toilet groups on each floor, each with a step-free cubicle. */
     std::int32_t ToiletGroupsPerFloor = 0;
+    /** The water this building floats over, or empty. A floating building has its own deck all round. */
+    std::string OverId;
     friend bool operator==(const CampusBuilding&, const CampusBuilding&) = default;
 };
 
@@ -125,7 +128,7 @@ struct CampusGround
     std::int32_t DepthCm = 0;
     std::int32_t TurnDegrees = 0;
     CampusOutline Outline;
-    /** The ground this one lies in (the football ground in the running track), or empty. */
+    /** The ground this one lies in (the football ground in the running track, an island in a lake), or empty. */
     std::string InsideId;
     friend bool operator==(const CampusGround&, const CampusGround&) = default;
 };
@@ -133,11 +136,34 @@ struct CampusGround
 struct CampusPath
 {
     std::string Id;
-    /** "avenue" (tree-lined), "road" (buses), "walk" or "link" (made by the builder). */
+    /** "avenue" (tree-lined), "road" (pods), "walk", "deck" (may cross water) or "link" (made by the builder). */
     std::string Kind;
     std::int32_t WidthCm = 0;
     std::vector<CampusPoint> Points;
     friend bool operator==(const CampusPath&, const CampusPath&) = default;
+};
+
+/** Shared magitech that belongs to the campus rather than to one room (Docs/SCHOOLS_2042_LOOK.md). */
+struct CampusDevice
+{
+    std::string Id;
+    /** "heart_spire", "rain_veil", "floating_bridge" or "canopy". */
+    std::string Kind;
+    /** The spire's middle, or the middle of the canopy or bridge. */
+    CampusPoint Position;
+    /** The spire's glass shaft with its kerb. */
+    std::int32_t RadiusCm = 0;
+    /** What a rain veil keeps dry. */
+    std::string GroundId;
+    /** What a floating bridge joins, its two ends, and the floor it leaves from (0 is the ground floor). */
+    std::string FromId;
+    std::string ToId;
+    CampusPoint From;
+    CampusPoint To;
+    std::int32_t Floor = 0;
+    /** The edge of a canopy roof; people, trees and lower buildings stand under it. */
+    CampusOutline Outline;
+    friend bool operator==(const CampusDevice&, const CampusDevice&) = default;
 };
 
 struct CampusTree
@@ -170,9 +196,11 @@ struct CampusPlan
     std::vector<CampusGround> Grounds;
     std::vector<CampusPath> Paths;
     std::vector<CampusTree> Trees;
+    std::vector<CampusDevice> Devices;
 
     [[nodiscard]] PERFECTWORLDCORE_API std::int32_t CountRooms(std::string_view use) const noexcept;
     [[nodiscard]] PERFECTWORLDCORE_API const CampusGround* FindGround(std::string_view use) const noexcept;
+    [[nodiscard]] PERFECTWORLDCORE_API const CampusDevice* FindDevice(std::string_view kind) const noexcept;
     friend bool operator==(const CampusPlan&, const CampusPlan&) = default;
 };
 
@@ -184,7 +212,7 @@ struct CampusPlanResult
     [[nodiscard]] bool Ok() const noexcept { return Problems.empty(); }
 };
 
-/** The practice hall is this building in every school, to the centimetre: the same practice for everyone. */
+/** The practice arena (room use `practice_hall`) is this building in every school, to the centimetre: the same practice for everyone. */
 constexpr std::int32_t CampusPracticeHallLengthCm = 5400;
 constexpr std::int32_t CampusPracticeHallDepthCm = 3400;
 /** Outer size of a 400 metre running track with eight lanes. */
@@ -201,8 +229,14 @@ constexpr std::int32_t CampusTrackDepthCm = 9300;
 [[nodiscard]] PERFECTWORLDCORE_API CampusPlanResult BuildSchoolCampus(const ContentDb& content, const SchoolProfile& school);
 
 /**
+ * The same plan without judging it, many times faster: for drawing it on a screen while the player waits. The judging is
+ * done for every school by the content tests. Problems then holds only what stopped the builder.
+ */
+[[nodiscard]] PERFECTWORLDCORE_API CampusPlanResult DraftSchoolCampus(const ContentDb& content, const SchoolProfile& school);
+
+/**
  * Every rule a finished plan must meet: size, closed boundary, gates on it, nothing outside, no overlaps, every
- * facility, no path through a wall or field, lifts and ramps, and a step-free way from the main gate to every
+ * facility and shared magitech, no path through a wall or field, lift discs and ramps, and a step-free way from the main gate to every
  * door, gate and ground.
  */
 [[nodiscard]] PERFECTWORLDCORE_API std::vector<std::string> CheckCampusPlan(const CampusPlan& plan);

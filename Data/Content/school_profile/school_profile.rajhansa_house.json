@@ -4,7 +4,7 @@
   "institution": "institution.rajhansa_house",
   "order": 12,
   "area": "Far eastern edge of the city",
-  "character": "Old manners, new buildings and four Houses. Most families here have known money for a long time.",
+  "character": "White halls float like swan wings over still water. Four Houses, formal manners; most families here have known money for a long time.",
   "strengths": [
     "Very small classes",
     "Riding",
@@ -37,7 +37,7 @@
   },
   "daily": {
     "travelMinutes": 66,
-    "travelBy": "school bus",
+    "travelBy": "school pod",
     "laboratoryWaitMinutes": 0,
     "libraryWaitMinutes": 0,
     "sportsWaitMinutes": 0,

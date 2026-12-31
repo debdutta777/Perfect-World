@@ -404,6 +404,30 @@ std::vector<CampusPoint> CampusGrid::WayToReached(const std::vector<std::int32_t
 
 void PaintSolid(CampusGrid& grid, const CampusPlan& plan)
 {
+    // Water first, then whatever gives dry footing over it, then everything that stands on either.
+    for (const CampusGround& ground : plan.Grounds)
+        if (ground.Surface == CampusSurface::Water)
+        {
+            grid.PaintOutline(ground.Outline, 0, CellHard);
+            grid.PaintOutline(ground.Outline, GridNearFieldCm, CellNear);
+        }
+    for (const CampusPath& path : plan.Paths)
+        if (path.Kind == "deck")
+            grid.PaintLine(path.Points, path.WidthCm / 2, CellDeck);
+    for (const CampusGround& ground : plan.Grounds)
+        if (ground.Surface == CampusSurface::Paved && !ground.InsideId.empty())
+            grid.PaintOutline(ground.Outline, 0, CellDeck);
+    for (const CampusBuilding& building : plan.Buildings)
+        if (!building.OverId.empty())
+            for (const CampusWing& wing : building.Wings)
+                grid.PaintOutline(wing.Outline, GridApronCm, CellDeck);
+    for (std::int32_t cell = 0; cell < grid.Width() * grid.Height(); ++cell)
+        if (grid.Has(cell, CellDeck))
+            grid.Clear(cell, CellHard);
+    // Water that lies inside an island or a court is still water.
+    for (const CampusGround& ground : plan.Grounds)
+        if (ground.Surface == CampusSurface::Water && !ground.InsideId.empty())
+            grid.PaintOutline(ground.Outline, 0, CellHard);
     for (const CampusBuilding& building : plan.Buildings)
         for (const CampusWing& wing : building.Wings)
             if (!wing.IsArcade)
@@ -412,7 +436,7 @@ void PaintSolid(CampusGrid& grid, const CampusPlan& plan)
                 grid.PaintOutline(wing.Outline, GridNearBuildingCm, CellNear);
             }
     for (const CampusGround& ground : plan.Grounds)
-        if (ground.Surface == CampusSurface::Field || ground.Surface == CampusSurface::Water)
+        if (ground.Surface == CampusSurface::Field)
         {
             grid.PaintOutline(ground.Outline, 0, CellHard);
             grid.PaintOutline(ground.Outline, GridNearFieldCm, CellNear);
@@ -420,14 +444,17 @@ void PaintSolid(CampusGrid& grid, const CampusPlan& plan)
     for (const CampusTree& tree : plan.Trees)
         if (tree.IsLandmark)
             grid.PaintDisc(tree.Position, GridLandmarkBedCm, CellHard | CellNear);
+    for (const CampusDevice& device : plan.Devices)
+        if (device.Kind == "heart_spire")
+            grid.PaintDisc(device.Position, device.RadiusCm, CellHard | CellNear);
 }
 
 void PaintPaving(CampusGrid& grid, const CampusPlan& plan)
 {
     for (const CampusBuilding& building : plan.Buildings)
         for (const CampusWing& wing : building.Wings)
-            if (wing.IsArcade)
-                grid.PaintOutline(wing.Outline, 60, CellPaved);
+            if (wing.IsArcade || !building.OverId.empty())
+                grid.PaintOutline(wing.Outline, building.OverId.empty() ? 60 : GridApronCm, CellPaved);
     for (const CampusGround& ground : plan.Grounds)
         if (ground.Surface == CampusSurface::Paved)
             grid.PaintOutline(ground.Outline, 0, CellPaved);

@@ -4,7 +4,7 @@
   "institution": "institution.shalbon_heights",
   "order": 10,
   "area": "Eastern apartment belt",
-  "character": "Green, polished and well staffed, in its own sal wood.",
+  "character": "Timber and glass tree-houses joined by bridges in a private sal wood. Polished and well staffed.",
   "strengths": [
     "Small groups",
     "Languages",
@@ -36,7 +36,7 @@
   },
   "daily": {
     "travelMinutes": 42,
-    "travelBy": "school bus",
+    "travelBy": "school pod",
     "laboratoryWaitMinutes": 5,
     "libraryWaitMinutes": 5,
     "sportsWaitMinutes": 5,

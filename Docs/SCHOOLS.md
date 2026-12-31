@@ -1,6 +1,6 @@
 # The twelve schools of Kolkata
 
-**Document status:** design and rules, 2026-12-31, on the owner's instruction recorded in `GAME_PLAN.md` §10 (2026-12-31). It sits under `SCHOOL_AND_PROGRESSION.md` (learning limits), `AWAKENING_AND_EXAM.md` (fairness) and `INDIA_STAGE_ONE.md` (school types). The numbers live in `Data/Content/school_profile` and `Data/Content/campus_layout`; the rules live in the portable core. **Every school, name, fee, mark and rule here is invented.** Nothing is a claim about a real school, board, fee or admission law. The names were checked with one short web search and matched no school we could find; that is not legal clearance (`NAMING.md`).
+**Document status:** design and rules, 2026-12-31, on the owner's instruction recorded in `GAME_PLAN.md` §10 (2026-12-31). It sits under `SCHOOL_AND_PROGRESSION.md` (learning limits), `AWAKENING_AND_EXAM.md` (fairness) and `INDIA_STAGE_ONE.md` (school types). The numbers live in `Data/Content/school_profile` and `Data/Content/campus_layout`; the rules live in the portable core. The look is `SCHOOLS_2042_LOOK.md`: high magitech Kolkata of 2042, not old brick schools. **Every school, name, fee, mark and rule here is invented.** Nothing is a claim about a real school, board, fee or admission law. The names were checked with one short web search and matched no school we could find; that is not legal clearance (`NAMING.md`).
 
 ## 1. The idea in one paragraph
 
@@ -12,35 +12,35 @@ Fees are the whole monthly cost to the family in rupees: teaching, books, unifor
 
 | # | School | Type | Where | Fee | Campus |
 |---|---|---|---|---|---|
-| 1 | **Nabapara Vidyalaya** | Government-aided | Nabapara, in the north | 250 | 9 ha, three wings around an open court with a rain tree |
-| 2 | **Lalkuthi Government School** | Government | Old north core | 60 | 11 ha, a closed quadrangle on one straight line from gate to round library |
-| 3 | **Sonajhuri Government High School** | Government | By the old rail yard | 40 | 10 ha, new, five long classroom wings off one covered street |
-| 4 | **Ghatkinara Government Technical School** | Government | Riverfront | 80 | 10 ha, four workshops that turn with the bend of the river |
-| 5 | **Purbasha Sports School** | Government | Eastern edge | 0 | 11 ha, the school wraps a stadium |
-| 6 | **Jonaki Vidyapith** | Government-aided | Market belt | 300 | 9 ha, seven small houses around a pond |
-| 7 | **Chhobighar School of Arts** | Private, low fee trust | Old north core | 3,200 | 13 ha, studios spread like a fan from an open-air stage |
-| 8 | **Surjamukhi Academy** | Private, low fee | Apartment belt | 1,500 | 12 ha, six blocks form a flower around a round court |
-| 9 | **Anweshan Science School** | Residential academy | Southern edge | 9,000 | 16 ha, laboratories on a great ring |
-| 10 | **Shalbon Heights School** | Premium private | Apartment belt | 24,000 | 19 ha, zigzag blocks in a sal wood |
-| 11 | **Dighirpar International School** | Elite private | South-eastern lakes | 45,000 | 24 ha, along the shore of its own lake |
-| 12 | **Rajhansa House School** | Most elite private | City's eastern edge | 60,000 | 28 ha, a formal estate with a long avenue |
+| 1 | **Nabapara Vidyalaya** | Government-aided | Nabapara, in the north | 250 | 9 ha, three low blocks step up round a rain tree under one great leaf roof |
+| 2 | **Lalkuthi Government School** | Government | Old north core | 60 | 11 ha, a tower of learning gardens behind a small old gatehouse, with two curved wings |
+| 3 | **Sonajhuri Government High School** | Government | By the old rail yard | 40 | 10 ha, five long wings under one golden solar roof and its covered street |
+| 4 | **Ghatkinara Government Technical School** | Government | Riverfront | 80 | 10 ha, four dock halls turn with the bend of the river and reach out over it |
+| 5 | **Purbasha Sports School** | Government | Eastern edge | 0 | 11 ha, the school is the rim of a stadium |
+| 6 | **Jonaki Vidyapith** | Government-aided | Market belt | 300 | 9 ha, seven round lantern houses about a pond |
+| 7 | **Chhobighar School of Arts** | Private, low fee trust | Old north core | 3,200 | 13 ha, seven folded light shells round an open stage |
+| 8 | **Surjamukhi Academy** | Private, low fee | Apartment belt | 1,500 | 12 ha, six petals that open and close their shades with the sun |
+| 9 | **Anweshan Science School** | Residential academy | Southern edge | 9,000 | 16 ha, laboratories on one great ring with a particle of light above |
+| 10 | **Shalbon Heights School** | Premium private | Apartment belt | 24,000 | 19 ha, ten timber and glass tree-houses joined by bridges in a sal wood |
+| 11 | **Dighirpar International School** | Elite private | South-eastern lakes | 45,000 | 24 ha, five terraces step down to its own lake; three classrooms float |
+| 12 | **Rajhansa House School** | Most elite private | City's eastern edge | 60,000 | 28 ha, two white wing halls float over still water at the end of an avenue |
 
 ### Character, strengths and honest drawbacks
 
 | School | What it is like | Strong at | Honest drawbacks |
 |---|---|---|---|
-| Nabapara | The neighbourhood's own school; everyone knows your family | Close to home, patient teachers, drama and football | Big classes; one good laboratory set, so there is a queue |
-| Lalkuthi | Old, proud and public. A demanding school that no fee can open | Academic teaching, debate, library, former pupils who help | Heavy homework; hot top floor; evening clubs run late |
-| Sonajhuri | Bright, new and friendly to first-generation students | Fresh buildings, commerce, volunteering | The largest classes; the canteen is crowded |
-| Ghatkinara | Hands dirty, minds sharp. Real machines, real repairs | Workshops, electronics, boat building, paid-work links | Smaller library; a long ferry ride |
+| Nabapara | The neighbourhood's own school; everyone knows your family | Close to home, patient teachers, drama and football | Big classes; one set of laboratories and one rune workshop, so there is a queue |
+| Lalkuthi | The best public school, rebuilt as a tower of gardens. Demanding, crowded, proud; no fee can open it | Academic teaching, debate, library, former pupils who help | Heavy homework; lift discs are full between lessons; evening clubs run late |
+| Sonajhuri | Bright, new and friendly to first-generation students | A solar roof that powers half the neighbourhood, commerce, volunteering | The largest classes; the canteen is crowded |
+| Ghatkinara | Hands dirty, minds sharp. Real machines, real repairs, test rigs over the water | Rune workshops, energy looms, electronics, boat building, paid-work links | Smaller library; a long ferry ride |
 | Purbasha | The state's sports school. Lessons fit around training | Coaching, physiotherapy, nutrition, all sports | Early mornings; tired evenings; fewer subject clubs |
-| Jonaki | Small, kind, open until eight in the evening | Evening study, counselling, students who work or care for family | The oldest laboratories; little space for big matches |
-| Chhobighar | Painters, musicians and set builders. Loud corridors | Art, music, theatre, design, exhibitions | Science groups are small; irregular money for new equipment |
-| Surjamukhi | Orderly, clean and ambitious for its price | Coaching for examinations, English, computing | Lots of tests; little free time |
+| Jonaki | Small, kind, open until eight in the evening | Evening study, counselling, students who work or care for family | Small shared laboratories; little space for big matches |
+| Chhobighar | Painters, musicians and light builders. Shells that change colour with the show | Art, music, theatre, design, exhibitions | Science groups are small; irregular money for new equipment |
+| Surjamukhi | Orderly, bright and ambitious for its price | Coaching for examinations, English, computing | Lots of tests; little free time |
 | Anweshan | A school that behaves like a research institute | Physics, mathematics, robotics, observatory | The heaviest homework; far from home |
-| Shalbon Heights | Green, polished, well staffed | Small groups, languages, swimming, music | Parents expect results; money shows |
-| Dighirpar | Teachers and students from many countries | Rowing, languages, exchange terms, media | Long bus ride; friends live far apart |
-| Rajhansa House | Old manners, new buildings, four Houses | Very small classes, riding, leadership, formal events | Closed circle; constant pressure to belong |
+| Shalbon Heights | Tree-houses in a private wood; polished, well staffed | Small groups, languages, swimming, music | Parents expect results; money shows |
+| Dighirpar | Teachers and students from many countries | Rowing, languages, exchange terms, media | Long pod ride; friends live far apart |
+| Rajhansa House | Formal manners, floating halls, four Houses | Very small classes, riding, leadership, formal events | Closed circle; constant pressure to belong |
 
 ### Numbers used by the rules
 
@@ -48,16 +48,16 @@ Fees are the whole monthly cost to the family in rupees: teaching, books, unifor
 |---|---|---|---|---|---|---|---|
 | Nabapara | 1,400 | 48 | good | 9, on foot | 20 / 10 / 15 | 75 | steady |
 | Lalkuthi | 1,800 | 42 | good | 28, tram and walk | 10 / 5 / 15 | 120 | high |
-| Sonajhuri | 2,200 | 52 | excellent | 32, bus | 15 / 15 / 10 | 75 | steady |
+| Sonajhuri | 2,200 | 52 | excellent | 32, electric bus | 15 / 15 / 10 | 75 | steady |
 | Ghatkinara | 1,500 | 40 | good | 36, ferry and walk | 10 / 15 / 20 | 80 | steady |
-| Purbasha | 1,100 | 36 | good | 48, metro and bus | 15 / 15 / 0 | 60 | high |
-| Jonaki | 1,250 | 46 | fair | 18, bus | 25 / 5 / 20 | 60 | low |
+| Purbasha | 1,100 | 36 | good | 48, metro and pod | 15 / 15 / 0 | 60 | high |
+| Jonaki | 1,250 | 46 | fair | 18, electric bus | 25 / 5 / 20 | 60 | low |
 | Chhobighar | 900 | 28 | good | 26, tram | 15 / 5 / 15 | 80 | steady |
 | Surjamukhi | 1,600 | 38 | good | 34, metro | 10 / 10 / 15 | 100 | high |
-| Anweshan | 1,100 | 26 | excellent | 55, metro and bus | 0 / 0 / 10 | 130 | very high |
-| Shalbon Heights | 1,800 | 28 | excellent | 42, school bus | 5 / 5 / 5 | 110 | high |
-| Dighirpar | 1,500 | 22 | excellent | 58, school bus | 0 / 0 / 0 | 100 | high |
-| Rajhansa House | 1,000 | 18 | excellent | 66, school bus | 0 / 0 / 0 | 110 | very high |
+| Anweshan | 1,100 | 26 | excellent | 55, metro and pod | 0 / 0 / 10 | 130 | very high |
+| Shalbon Heights | 1,800 | 28 | excellent | 42, school pod | 5 / 5 / 5 | 110 | high |
+| Dighirpar | 1,500 | 22 | excellent | 58, school pod | 0 / 0 / 0 | 100 | high |
+| Rajhansa House | 1,000 | 18 | excellent | 66, school pod | 0 / 0 / 0 | 110 | very high |
 
 **Who goes there.** Each record also says roughly how many pupils pay the ordinary fee: 58 to 71 in a hundred at most government and aided schools, none at Purbasha, 91 at Dighirpar and 95 at Rajhansa House. These are invented descriptions for filling corridors and stories. They never enter an admission answer.
 
@@ -144,11 +144,11 @@ All twelve schools have the same lessons, so what differs is the day around them
 - **Clubs and people.** Each school has its own clubs, teachers' style and friendships.
 - **Money.** The fee is a real part of the household's month. A bursary place can still be tight.
 
-A free evening is worth as much as a fine laboratory. A player at Nabapara keeps about 1 hour 50 minutes a day that a Rajhansa student spends on the bus.
+A free evening is worth as much as a fine laboratory. A player at Nabapara keeps about 1 hour 50 minutes a day that a Rajhansa student spends in the pod.
 
 ## 6. What is deliberately equal
 
-- The **practice hall** is the same building with the same rules, the same bookings and the same waiting in all twelve schools.
+- The **practice arena** is the same hall with the same rules, the same bookings and the same waiting in all twelve schools.
 - The **virtual dungeon, the Awakening and the examination** are the same for every student.
 - The **learning limits** are the same. No school gives a stat, experience or class bonus, and the record format has no field for one.
 - The **timetable, terms and holidays** are common to all twelve schools at first, so no school gets more lesson time.
@@ -158,7 +158,22 @@ A free evening is worth as much as a fine laboratory. A player at Nabapara keeps
 
 ## 7. Campuses
 
-Every campus has: gate and forecourt, classrooms, science and computer laboratories, library, assembly ground, auditorium, canteen, medical room, offices, staff room, art room, music room, workshop, indoor sports hall, gym, running track with a football ground inside it, cricket ground, courts, swimming pool, garden, pond, practice hall, hostel, bus stand, toilets on every floor, and step-free access everywhere.
+Every campus has: gate and forecourt, classrooms, science and computer laboratories, living library, assembly ground, auditorium, canteen, medical room, offices, staff room, art room, music room, indoor sports hall, gym, running track with a football ground inside it, cricket ground, courts, swimming pool, garden, pond, hostel, toilets on every floor, and step-free access everywhere.
+
+Every campus also has the facilities of 2042. A school can be small or crowded, but none of these is ever left out:
+
+| Facility | What it does for a pupil | What the check asks |
+|---|---|---|
+| **Heart spire** | Holds the school's energy and shows the time; the meeting point | Exactly one, on open ground that can be reached from the gate |
+| **Lift discs** | Open lift platforms; no floor needs stairs | In every building of two floors or more |
+| **Rune workshop** | Energy looms, repair benches, making tools | At least 220 square metres |
+| **Gate-plant glasshouse** | Safe plants from beyond the Gates | At least 360 square metres, on the ground floor |
+| **Hover court** | Ball games on low floating boards | At least 36 by 20 metres |
+| **Rain veil** | A thin field that keeps rain off and lets air through | Over the assembly ground and over the running track |
+| **Pod stop** | School pods, shared bikes, a dry wait | Beside a pod gate |
+| **Practice arena** | Tiles that rise, projected opponents, shield walls, a viewing ring | The same 54 by 34 metre hall everywhere |
+
+Some plans add floating bridges (each must meet a real floor of both buildings, be 70 metres or shorter and cross no other building), great shared canopies, and halls or islands over water.
 
 | Group | Size |
 |---|---|
@@ -168,30 +183,30 @@ Every campus has: gate and forecourt, classrooms, science and computer laborator
 
 These sizes are far larger than real inner-city schools. That is the owner's decision. In the full city, a campus is placed as its own site and entered through its gate.
 
-Each school has its own plan with its own idea (the `idea` line of its record). A `campus_layout` record says, in whole metres, where the architect put things. The core turns it into exact positions in centimetres: rotated outlines, doors with ramps, rooms on each floor, lifts, stairs, toilets, trees, and a paved step-free link to every door and ground. A second piece of code then walks the finished plan from the main gate and refuses it if anything overlaps, leaves the site, cuts through a wall, field or water, is missing, has too few classrooms, or cannot be reached without a step.
+Each school has its own plan with its own idea (the `idea` line of its record). A `campus_layout` record says, in whole metres, where the architect put things. The core turns it into exact positions in centimetres: rotated outlines, doors with ramps, rooms on each floor, lift discs, stairs, toilets, trees, the spire, veils and bridges, and a paved step-free link to every door and ground. A second piece of code then walks the finished plan from the main gate and refuses it if anything overlaps, leaves the site, cuts through a wall, field or water, is missing, has too few classrooms, or cannot be reached without a step.
 
 | School | Its idea |
 |---|---|
-| Nabapara | Three wings hold a court that opens to the lane |
-| Lalkuthi | One line: gate, arch, closed quadrangle, arch, round library |
-| Sonajhuri | Five classroom fingers on one covered street, gardens between |
-| Ghatkinara | A street of classrooms leading to four workshops along the river |
-| Purbasha | Everything stands round the running track |
-| Jonaki | Seven houses round a pond on an L-shaped site |
-| Chhobighar | Seven studio wings fan out from an outdoor stage |
-| Surjamukhi | Six blocks as petals of a round court |
-| Anweshan | Laboratories on a great ring, library at the centre |
-| Shalbon Heights | Two zigzag terraces in a sal wood |
-| Dighirpar | Five long houses bending along a lake shore |
-| Rajhansa House | Full symmetry: avenue, mirror pool, great house, four Houses |
+| Nabapara | Three low blocks step up round a rain tree; one great leaf roof shelters them all |
+| Lalkuthi | A tower of stacked learning gardens behind the small old gatehouse; two curved wings hold the court |
+| Sonajhuri | Five wings share one golden solar roof over a covered street |
+| Ghatkinara | Four dock halls turn to face the bend of the river, with test rigs over its edge |
+| Purbasha | The school is the rim of a stadium; every deck looks down on the field |
+| Jonaki | Seven round lantern houses about a pond, lit like fireflies in the evening |
+| Chhobighar | Seven folded shells that change colour with the light, round an open stage |
+| Surjamukhi | Six petal blocks open and close their shades with the sun |
+| Anweshan | One great ring of laboratories; a particle of light runs round it |
+| Shalbon Heights | Ten round tree-houses joined by bridges at the height of the branches |
+| Dighirpar | Five terraced houses step down to the lake; three classrooms float on it |
+| Rajhansa House | Two white halls like swan wings float over still water at the end of one avenue |
 
-The practice hall is the same 54 by 34 metre building in all twelve, and every track is a full 400 metres. Draw all plans with `pwcampus dump Data/Content plans.tsv`, then `python Tools/CampusPlan/draw.py plans.tsv out`.
+The practice arena is the same 54 by 34 metre building in all twelve, and every track is a full 400 metres. Draw all plans with `pwcampus dump Data/Content plans.tsv`, then `python Tools/CampusPlan/draw.py plans.tsv out`.
 
-This document fixes only the plan: where things stand, how big they are and how people move. What the buildings are made of and how they look is `SCHOOLS_2042_LOOK.md` (`GAME_PLAN.md` §10, 2026-12-31), which replaced the earlier red-brick look. Colours in the drawings only tell the schools apart.
+This document fixes only the plan: where things stand, how big they are and how people move. What the buildings are made of and how they look is `SCHOOLS_2042_LOOK.md` (`GAME_PLAN.md` §10, 2026-12-31). The first architecture kit and the two lead schools are modelled in `Tools/Art/blender/kit_magischool*.py`, from these plans. Colours in the drawings only tell the schools apart.
 
 ## 8. Implemented and planned
 
-**Implemented in the portable core** (tested outside Unreal): the twelve records and their checks; the four figures; admission answers; the chosen school in creation and in saves; starting a life at a school only if it admits the character; shared timetable and calendar for every school; monthly school budget and what is left after the fee; campus plans and their checks.
+**Implemented in the portable core** (tested outside Unreal): the twelve records and their checks; the four figures; admission answers; the chosen school in creation and in saves; starting a life at a school only if it admits the character; shared timetable and calendar for every school; monthly school budget and what is left after the fee; campus plans and their checks, with the facilities of 2042.
 
 **One explicit exception.** `ResolveSchoolSite` in `SchoolDirectory.h` says where a school is physically played. Until a campus is built in Unreal it answers "the Nabapara site" for every school. This is the only place that makes that substitution. The crowd (`AmbientCrowd`, `PerfectWorldCrowdPresenter`), the gate (`PerfectWorldSchoolGateBridge`), the quest log's bell lookup (`PWQuestModel`), the lane plan (`NeighbourhoodPlan`) and the `nhss.*` rooms belong to that site and still read its records. That is correct today because all schools share its timetable; a school that gets its own timetable or campus must change those lookups to `ResolveSchoolTimetable` and `ResolveSchoolSite`.
 
@@ -205,6 +220,7 @@ This document fixes only the plan: where things stand, how big they are and how 
 - Boarding. Every campus has a hostel, but nobody can live in it yet. It will remove most of the travel time of the far schools, so their other costs must be looked at again then.
 - School-specific teachers, clubs, scenes and people. Existing scenes were written for Nabapara and are played with its cast.
 - A choice screen, and the campuses in Unreal.
+- The devices at work. The plan says where a spire, veil, bridge or lift disc stands; nothing opens, moves or carries anyone yet.
 
 ## 9. Old saves
 

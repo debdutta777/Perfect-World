@@ -153,7 +153,8 @@ std::string SerializeCreationSave(const CharacterCreationSave& save)
     out.reserve(1024);
     out += "{\n  \"schemaVersion\": ";
     // The lowest version that can hold this record (CharacterCreation.h).
-    out += std::to_string(save.School.InstitutionId == DefaultSchoolInstitutionId ? SaveSchemaVersionWithoutSchool : SaveSchemaVersion);
+    out += std::to_string(save.School.InstitutionId == DefaultSchoolInstitutionId && save.Resume != ResumePoint::School
+                              ? SaveSchemaVersionWithoutSchool : SaveSchemaVersion);
     out += ",\n  \"age\": ";
     out += std::to_string(save.Age);
     out += ",\n  \"hasStarted\": ";

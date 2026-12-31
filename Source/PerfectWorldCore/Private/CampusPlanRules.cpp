@@ -51,6 +51,8 @@ void RuleFacilities(const CampusPlan& plan, std::vector<std::string>& problems)
             problems.push_back("the running track must be a full 400 metre track");
         if (ground.Use == "cricket_ground" && std::min(ground.WidthCm, ground.DepthCm) < 10'000)
             problems.push_back("the cricket ground must be at least 100 metres across");
+        if (ground.Use == "hover_court" && (std::max(ground.WidthCm, ground.DepthCm) < 3'600 || std::min(ground.WidthCm, ground.DepthCm) < 2'000))
+            problems.push_back("the hover court must be at least 36 by 20 metres");
         if (ground.Use == "swimming_pool" && (std::max(ground.WidthCm, ground.DepthCm) < 3'000 || std::min(ground.WidthCm, ground.DepthCm) < 1'800))
             problems.push_back("the swimming pool with its deck must be at least 30 by 18 metres");
     }
@@ -67,8 +69,8 @@ void RuleBuildings(const CampusPlan& plan, std::vector<std::string>& problems)
         const std::size_t needed = area > 400 ? 2 : 1;
         if (building.Doors.size() < needed)
             problems.push_back(building.Id + " needs at least " + std::to_string(needed) + " doors people can reach");
-        if (building.Floors > 1 && (building.Lifts < 1 || building.Stairs < 2))
-            problems.push_back(building.Id + " needs a lift and two stairs");
+        if (building.Floors > 1 && (building.LiftDiscs < 1 || building.Stairs < 2))
+            problems.push_back(building.Id + " needs a lift disc and two stairs");
         if (building.ToiletGroupsPerFloor < 1)
             problems.push_back(building.Id + " needs toilets on every floor");
         for (const CampusDoor& door : building.Doors)
@@ -83,24 +85,122 @@ void RuleBuildings(const CampusPlan& plan, std::vector<std::string>& problems)
             practice += rooms.Count;
             if (!building.IsHall || building.Wings.size() != 1 || building.Rooms.size() != 1 || building.Wings.front().LengthCm != CampusPracticeHallLengthCm ||
                 building.Wings.front().DepthCm != CampusPracticeHallDepthCm)
-                problems.push_back("the practice hall must be the same building in every school");
+                problems.push_back("the practice arena must be the same building in every school");
         }
     }
     if (practice != 1)
-        problems.push_back("every school has exactly one practice hall");
+        problems.push_back("every school has exactly one practice arena");
+}
+
+/** True when the ground `insideId` itself lies in `id`. */
+bool RuleHolds(const CampusPlan& plan, const std::string& id, const std::string& insideId)
+{
+    return !insideId.empty() && std::any_of(plan.Grounds.begin(), plan.Grounds.end(), [&](const CampusGround& ground) { return ground.Id == insideId && ground.InsideId == id; });
+}
+
+const CampusGround* RuleGround(const CampusPlan& plan, const std::string& id)
+{
+    const auto at = std::find_if(plan.Grounds.begin(), plan.Grounds.end(), [&](const CampusGround& ground) { return ground.Id == id; });
+    return at == plan.Grounds.end() ? nullptr : &*at;
+}
+
+/** Floating buildings, islands, the heart spire, the rain veils, the floating bridges and the canopies. */
+void RuleDevices(const CampusPlan& plan, std::vector<std::string>& problems)
+{
+    for (const CampusGround& ground : plan.Grounds)
+        if (!ground.InsideId.empty())
+        {
+            const CampusGround* around = RuleGround(plan, ground.InsideId);
+            if (around == nullptr || std::any_of(ground.Outline.begin(), ground.Outline.end(), [&](const CampusPoint& p) { return !PointInPolygon(around->Outline, p); }))
+                problems.push_back(ground.Id + " does not lie inside " + ground.InsideId);
+        }
+    const auto building = [&plan](const std::string& id) {
+        const auto at = std::find_if(plan.Buildings.begin(), plan.Buildings.end(), [&](const CampusBuilding& b) { return b.Id == id; });
+        return at == plan.Buildings.end() ? nullptr : &*at;
+    };
+    for (const CampusBuilding& floating : plan.Buildings)
+        if (!floating.OverId.empty())
+        {
+            const CampusGround* water = RuleGround(plan, floating.OverId);
+            if (water == nullptr || water->Surface != CampusSurface::Water ||
+                std::any_of(floating.Wings.begin(), floating.Wings.end(), [&](const CampusWing& wing) { return !PointInPolygon(water->Outline, wing.Centre); }))
+                problems.push_back(floating.Id + " does not float over water");
+        }
+    int spires = 0;
+    std::set<std::string> dry;
+    for (const CampusDevice& device : plan.Devices)
+    {
+        if (device.Kind == "heart_spire")
+        {
+            ++spires;
+            const CampusOutline base = RectOutline(device.Position, 2 * device.RadiusCm, 2 * device.RadiusCm, 0);
+            if (device.RadiusCm < 200 || !PointInPolygon(plan.Boundary, device.Position))
+                problems.push_back("the heart spire has no place");
+            for (const CampusBuilding& other : plan.Buildings)
+                for (const CampusWing& wing : other.Wings)
+                    if (OutlinesOverlap(base, wing.Outline, RuleSlackCm)) problems.push_back("the heart spire stands in " + other.Id);
+            for (const CampusGround& ground : plan.Grounds)
+                if (ground.Surface == CampusSurface::Field && OutlinesOverlap(base, ground.Outline, RuleSlackCm)) problems.push_back("the heart spire stands in " + ground.Id);
+            for (const CampusTree& tree : plan.Trees)
+                if (tree.IsLandmark && SegmentDistance(tree.Position, tree.Position, device.Position) < 1'000 + device.RadiusCm)
+                    problems.push_back("the heart spire stands in the crown of the landmark tree");
+        }
+        else if (device.Kind == "rain_veil")
+        {
+            const CampusGround* ground = RuleGround(plan, device.GroundId);
+            if (ground == nullptr) problems.push_back("rain veil " + device.Id + " covers nothing");
+            else dry.insert(ground->Use);
+        }
+        else if (device.Kind == "floating_bridge")
+        {
+            for (const auto& [id, end] : {std::pair<const std::string&, CampusPoint>{device.FromId, device.From}, {device.ToId, device.To}})
+            {
+                const CampusBuilding* host = building(id);
+                const bool meets = host != nullptr && std::any_of(host->Wings.begin(), host->Wings.end(), [&](const CampusWing& wing) {
+                    return PointInPolygon(wing.Outline, end) || BoundaryDistance(wing.Outline, end) <= 200;
+                });
+                if (!meets) problems.push_back("bridge " + device.Id + " does not meet " + id);
+                else if (device.Floor < 1 || device.Floor >= host->Floors) problems.push_back("bridge " + device.Id + " leaves from a floor " + id + " does not have");
+            }
+            const std::int32_t length = SegmentDistance(device.From, device.From, device.To);
+            if (length > 7'000) problems.push_back("bridge " + device.Id + " is longer than 70 metres");
+            for (std::int32_t s = 0; s <= 40; ++s)
+            {
+                const CampusPoint at{device.From.X + static_cast<std::int32_t>(static_cast<std::int64_t>(device.To.X - device.From.X) * s / 40),
+                                     device.From.Y + static_cast<std::int32_t>(static_cast<std::int64_t>(device.To.Y - device.From.Y) * s / 40)};
+                const auto cut = std::find_if(plan.Buildings.begin(), plan.Buildings.end(), [&](const CampusBuilding& other) {
+                    return other.Id != device.FromId && other.Id != device.ToId && other.Floors > device.Floor &&
+                           std::any_of(other.Wings.begin(), other.Wings.end(), [&](const CampusWing& wing) { return PointInPolygon(wing.Outline, at); });
+                });
+                if (cut == plan.Buildings.end()) continue;
+                problems.push_back("bridge " + device.Id + " runs into " + cut->Id);
+                break;
+            }
+        }
+        else if (device.Kind == "canopy")
+        {
+            if (std::any_of(device.Outline.begin(), device.Outline.end(), [&](const CampusPoint& p) { return !PointInPolygon(plan.Boundary, p); }))
+                problems.push_back("canopy " + device.Id + " reaches past the boundary");
+        }
+        else
+            problems.push_back("unknown device " + device.Kind);
+    }
+    if (spires != 1) problems.push_back("every campus has exactly one heart spire");
+    for (const char* use : {"assembly_ground", "running_track"})
+        if (dry.count(use) == 0) problems.push_back("no rain veil over the " + std::string(use));
 }
 
 void RuleSpace(const CampusPlan& plan, std::vector<std::string>& problems)
 {
+    // `InsideId` is the ground a piece may lie in: an island in its lake, a hall over its water.
     struct Piece { const std::string* Id; const std::string* InsideId; const CampusOutline* Outline; };
-    static const std::string none;
     std::vector<Piece> pieces;
     std::set<std::string> ids;
     for (const CampusBuilding& building : plan.Buildings)
     {
         if (!ids.insert(building.Id).second) problems.push_back("two parts of the campus are called " + building.Id);
         for (const CampusWing& wing : building.Wings)
-            pieces.push_back({&building.Id, &none, &wing.Outline});
+            pieces.push_back({&building.Id, &building.OverId, &wing.Outline});
     }
     for (const CampusGround& ground : plan.Grounds)
     {
@@ -118,7 +218,9 @@ void RuleSpace(const CampusPlan& plan, std::vector<std::string>& problems)
             }
         for (std::size_t j = i + 1; j < pieces.size(); ++j)
         {
-            if (*pieces[i].InsideId == *pieces[j].Id || *pieces[j].InsideId == *pieces[i].Id) continue;
+            // One building's wings may join; a piece may lie in its own ground, and in what that ground lies in.
+            if (*pieces[i].Id == *pieces[j].Id || *pieces[i].InsideId == *pieces[j].Id || *pieces[j].InsideId == *pieces[i].Id) continue;
+            if (RuleHolds(plan, *pieces[i].Id, *pieces[j].InsideId) || RuleHolds(plan, *pieces[j].Id, *pieces[i].InsideId)) continue;
             if (OutlinesOverlap(*pieces[i].Outline, *pieces[j].Outline, RuleSlackCm) && told.insert({*pieces[i].Id, *pieces[j].Id}).second)
                 problems.push_back(*pieces[i].Id + " overlaps " + *pieces[j].Id);
         }
@@ -128,18 +230,18 @@ void RuleSpace(const CampusPlan& plan, std::vector<std::string>& problems)
 void RuleGates(const CampusPlan& plan, std::vector<std::string>& problems)
 {
     int mains = 0;
-    int buses = 0;
+    int pods = 0;
     for (const CampusGate& gate : plan.Gates)
     {
         mains += gate.Role == "main" ? 1 : 0;
-        buses += gate.Role == "bus" ? 1 : 0;
+        pods += gate.Role == "pod" ? 1 : 0;
         if (BoundaryDistance(plan.Boundary, gate.Position) > 100)
             problems.push_back("gate " + gate.Id + " is not on the boundary");
         if (gate.WidthCm < 300)
             problems.push_back("gate " + gate.Id + " is too narrow");
     }
     if (mains != 1) problems.push_back("a campus has exactly one main gate");
-    if (buses < 1) problems.push_back("a campus needs a bus gate");
+    if (pods < 1) problems.push_back("a campus needs a pod gate");
 }
 
 void RuleTrees(const CampusPlan& plan, const CampusGrid& grid, std::vector<std::string>& problems)
@@ -209,6 +311,9 @@ void RuleWalk(const CampusPlan& plan, CampusGrid& grid, std::vector<std::string>
     for (const CampusGround& ground : plan.Grounds)
         if (ground.InsideId.empty() && !reached(grid.CellsNearOutline(ground.Outline, ground.Surface == CampusSurface::Paved ? 0 : 250)))
             problems.push_back(ground.Id + " cannot be reached step-free");
+    for (const CampusDevice& device : plan.Devices)
+        if (device.Kind == "heart_spire" && !reached(grid.CellsNearPoint(device.Position, device.RadiusCm + 1'500)))
+            problems.push_back("nobody can walk up to the heart spire");
 }
 
 /** What stands in one cell of a site stretched to a square: 0 nothing, 1 building, 2 field, 3 water, 4 paving. */
@@ -239,14 +344,14 @@ const std::vector<std::string_view>& CampusRequiredRooms()
 {
     static const std::vector<std::string_view> uses{"classroom", "science_lab", "computer_lab", "library", "auditorium", "canteen", "medical_room",
                                                     "offices", "staff_room", "art_room", "music_room", "workshop", "indoor_sports_hall", "gym",
-                                                    "practice_hall", "hostel_room"};
+                                                    "practice_hall", "hostel_room", "rune_workshop", "glasshouse"};
     return uses;
 }
 
 const std::vector<std::string_view>& CampusRequiredGrounds()
 {
     static const std::vector<std::string_view> uses{"forecourt", "assembly_ground", "running_track", "football_ground", "cricket_ground", "courts",
-                                                    "swimming_pool", "garden", "pond", "bus_stand"};
+                                                    "swimming_pool", "garden", "pond", "pod_stop", "hover_court"};
     return uses;
 }
 
@@ -263,6 +368,7 @@ std::vector<std::string> CheckCampusPlan(const CampusPlan& plan)
     RuleFacilities(plan, problems);
     RuleBuildings(plan, problems);
     RuleSpace(plan, problems);
+    RuleDevices(plan, problems);
     CampusGrid grid(plan.Boundary);
     RuleWalk(plan, grid, problems);
     RuleTrees(plan, grid, problems);

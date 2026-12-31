@@ -157,11 +157,16 @@ TSharedRef<SWidget> SPWIdentityPage::BuildSchoolCard()
     return SNew(SPWPlate).BorderImage(&Style.BrushCard).Padding(FMargin(26.0f, 22.0f))
         [
             SNew(SHorizontalBox)
-            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 26.0f, 0.0f)[PWUI::MakeIconTile(FName(TEXT("person")), 124.0f, 84.0f)]
+            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 26.0f, 0.0f)
+            [SNew(SPWPicture).Size(FVector2D(112.0, 112.0)).Path_Lambda([this]()
+                {
+                    const FPWSchoolView* Chosen = Model->SchoolChoice.Selected();
+                    return Chosen != nullptr ? Chosen->CrestPicture : FName(TEXT("Look/crest_nabapara_vidyalaya"));
+                })]
             + SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
             [
                 SNew(SVerticalBox)
-                + SVerticalBox::Slot().AutoHeight()[PWUI::MakePx(LOCTEXT("School", "Nabapara Vidyalaya · Class XI"), 17.0f, PWUI::EFontWeight::SemiBold, Style.Accent, true)]
+                + SVerticalBox::Slot().AutoHeight()[PWUI::MakePx(Live([this]() { return FText::Format(LOCTEXT("SchoolFmt", "{0} · Class XI"), Model->Summary.SchoolName); }), 17.0f, PWUI::EFontWeight::SemiBold, Style.Accent, true)]
                 + SVerticalBox::Slot().AutoHeight()[PWUI::MakePx(Live([this]() { return Model->Summary.FullName; }), 30.0f, PWUI::EFontWeight::Heading, Style.TextPrimary, true)]
                 + SVerticalBox::Slot().AutoHeight()[PWUI::MakePx(Live([this]() { return FText::Format(LOCTEXT("CardBorn", "Born {0}"), Model->Summary.BirthDateText); }), 18.0f, PWUI::EFontWeight::Regular, Style.TextSecondary, true)]
                 + SVerticalBox::Slot().AutoHeight()

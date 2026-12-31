@@ -71,6 +71,12 @@ void WritePlan(std::ostream& out, const CampusPlan& plan, const SchoolProfile& s
     }
     for (const CampusTree& tree : plan.Trees)
         out << "tree\t" << tree.Species << '\t' << tree.Position.X << '\t' << tree.Position.Y << '\t' << tree.CanopyRadiusCm << '\t' << (tree.IsLandmark ? 1 : 0) << '\n';
+    for (const CampusDevice& device : plan.Devices)
+    {
+        out << "device\t" << device.Id << '\t' << device.Kind << '\t' << device.Position.X << '\t' << device.Position.Y << '\t' << device.RadiusCm << '\t' << device.Floor
+            << '\t' << device.GroundId << '\t' << device.From.X << '\t' << device.From.Y << '\t' << device.To.X << '\t' << device.To.Y;
+        WriteOutline(out, device.Outline);
+    }
     for (const CampusGate& gate : plan.Gates)
         out << "gate\t" << gate.Role << '\t' << gate.Position.X << '\t' << gate.Position.Y << '\t' << gate.WidthCm << '\t' << gate.Outward.X << '\t' << gate.Outward.Y << '\n';
 }

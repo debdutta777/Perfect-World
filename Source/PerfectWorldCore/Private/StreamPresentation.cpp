@@ -56,6 +56,11 @@ const std::array<StreamPresentationEntry, SchoolStreamCount>& StreamPresentation
     return StreamTable;
 }
 
+std::string StreamSampleDayCaption(std::string_view schoolName)
+{
+    return "An illustration of school life at " + std::string(schoolName) + ", not a fixed schedule.";
+}
+
 const StreamPresentationEntry* StreamPresentation(std::string_view streamId) noexcept
 {
     const auto found = std::find_if(StreamTable.begin(), StreamTable.end(),

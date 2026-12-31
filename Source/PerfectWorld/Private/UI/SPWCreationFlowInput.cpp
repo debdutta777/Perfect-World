@@ -8,6 +8,7 @@
 #include "UI/SPWTraitsPage.h"
 #include "UI/SPWHouseholdPage.h"
 #include "UI/SPWStreamPage.h"
+#include "UI/SPWSchoolPage.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SNullWidget.h"
@@ -61,7 +62,7 @@ void SPWCreationFlow::CloseAllocationModal()
 
 void SPWCreationFlow::EditResources()
 {
-    GoToStep(1);
+    GoToStep(static_cast<int32>(PWUI::ECreationStep::Traits));
     TraitsPage->InspectResources();
 }
 
@@ -119,12 +120,14 @@ FReply SPWCreationFlow::OnPreviewKeyDown(const FGeometry& Geometry, const FKeyEv
         }
         if (Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Gamepad_RightShoulder || Event.IsControlDown()) return FReply::Handled();
     }
-    else if (!IsConfirming() && Key == EKeys::F6 && (CurrentStep == 0 || CurrentStep == 1 || CurrentStep == 3))
+    else if (!IsConfirming() && Key == EKeys::F6 && CurrentStep != static_cast<int32>(PWUI::ECreationStep::Identity) && CurrentStep != static_cast<int32>(PWUI::ECreationStep::Review))
     {
         if (Event.IsRepeat()) return FReply::Handled();
         const bool bFromFooter = FooterControls->HasKeyboardFocus() || FooterControls->HasFocusedDescendants();
-        if (CurrentStep == 0) HouseholdPage->FocusRegion(Event.IsShiftDown(), bFromFooter);
-        else if (CurrentStep == 1) TraitsPage->FocusRegion(Event.IsShiftDown());
+        const PWUI::ECreationStep Step = static_cast<PWUI::ECreationStep>(CurrentStep);
+        if (Step == PWUI::ECreationStep::Household) HouseholdPage->FocusRegion(Event.IsShiftDown(), bFromFooter);
+        else if (Step == PWUI::ECreationStep::Traits) TraitsPage->FocusRegion(Event.IsShiftDown());
+        else if (Step == PWUI::ECreationStep::School) SchoolPage->FocusRegion(Event.IsShiftDown(), bFromFooter);
         else StreamPage->FocusRegion(Event.IsShiftDown(), bFromFooter);
         return FReply::Handled();
     }

@@ -4,14 +4,14 @@
   "institution": "institution.jonaki_vidyapith",
   "order": 6,
   "area": "Market belt",
-  "character": "Small, kind and open until eight in the evening, for students who work or care for someone.",
+  "character": "Seven round lantern houses about a pond, lit until eight in the evening for students who work or care for someone.",
   "strengths": [
     "Evening study",
     "Counselling",
     "Flexible homework for working students"
   ],
   "drawbacks": [
-    "The oldest laboratories",
+    "The laboratories are small and shared",
     "Little space for big matches"
   ],
   "clubs": [
@@ -35,7 +35,7 @@
   },
   "daily": {
     "travelMinutes": 18,
-    "travelBy": "bus",
+    "travelBy": "electric bus",
     "laboratoryWaitMinutes": 25,
     "libraryWaitMinutes": 5,
     "sportsWaitMinutes": 20,

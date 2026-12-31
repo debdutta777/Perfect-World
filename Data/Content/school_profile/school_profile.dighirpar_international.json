@@ -4,7 +4,7 @@
   "institution": "institution.dighirpar_international",
   "order": 11,
   "area": "South-eastern lakes, at the edge of the city",
-  "character": "Teachers and students from many countries, on the shore of its own lake.",
+  "character": "Teachers and students from many countries, on terraces that step into the school's own lake.",
   "strengths": [
     "Rowing and sailing",
     "Languages",
@@ -12,7 +12,7 @@
     "Film and media"
   ],
   "drawbacks": [
-    "A long bus ride",
+    "A long pod ride",
     "Friends live far apart"
   ],
   "clubs": [
@@ -36,7 +36,7 @@
   },
   "daily": {
     "travelMinutes": 58,
-    "travelBy": "school bus",
+    "travelBy": "school pod",
     "laboratoryWaitMinutes": 0,
     "libraryWaitMinutes": 0,
     "sportsWaitMinutes": 0,

@@ -35,13 +35,13 @@ struct PlanUse
 };
 
 /** Floor area of one room of each use, and whether it must be at ground level. */
-constexpr std::array<PlanUse, 22> PlanUses{{
+constexpr std::array<PlanUse, 24> PlanUses{{
     {"classroom", 63, false}, {"science_lab", 110, false}, {"computer_lab", 90, false}, {"library", 450, false},
     {"auditorium", 1000, true}, {"canteen", 420, true}, {"medical_room", 60, true}, {"offices", 180, false},
     {"staff_room", 90, false}, {"art_room", 100, false}, {"music_room", 80, false}, {"workshop", 220, true},
     {"indoor_sports_hall", 1500, true}, {"gym", 300, true}, {"practice_hall", 1650, true}, {"hostel_room", 26, false},
     {"seminar_room", 60, false}, {"studio", 140, false}, {"observatory", 160, false}, {"boathouse", 260, true},
-    {"stable", 400, true}, {"changing_room", 90, true},
+    {"stable", 400, true}, {"changing_room", 90, true}, {"rune_workshop", 220, true}, {"glasshouse", 360, true},
 }};
 
 struct PlanSurface
@@ -50,13 +50,14 @@ struct PlanSurface
     CampusSurface Surface;
 };
 
-constexpr std::array<PlanSurface, 18> PlanSurfaces{{
-    {"forecourt", CampusSurface::Paved}, {"assembly_ground", CampusSurface::Paved}, {"bus_stand", CampusSurface::Paved},
+constexpr std::array<PlanSurface, 19> PlanSurfaces{{
+    {"forecourt", CampusSurface::Paved}, {"assembly_ground", CampusSurface::Paved}, {"pod_stop", CampusSurface::Paved},
     {"plaza", CampusSurface::Paved}, {"parking", CampusSurface::Paved}, {"garden", CampusSurface::Soft},
     {"lawn", CampusSurface::Soft}, {"kitchen_garden", CampusSurface::Soft}, {"running_track", CampusSurface::Field},
     {"football_ground", CampusSurface::Field}, {"cricket_ground", CampusSurface::Field}, {"courts", CampusSurface::Field},
     {"swimming_pool", CampusSurface::Field}, {"hockey_ground", CampusSurface::Field}, {"riding_ground", CampusSurface::Field},
     {"archery_ground", CampusSurface::Field}, {"pond", CampusSurface::Water}, {"lake", CampusSurface::Water},
+    {"hover_court", CampusSurface::Field},
 }};
 
 struct PlanSpecies
@@ -201,6 +202,8 @@ void PlanReadBuilding(const JsonValue& data, CampusPlan& plan, std::vector<std::
         problems.push_back(building.Id + " must turn in steps of 15 degrees");
     struct Box { std::int32_t X, Y, W, D; bool Arcade; };
     std::vector<Box> boxes;
+    const std::vector<std::int32_t> wingTurns = PlanInts(data, "wingTurns");
+    building.OverId = PlanText(data, "over");
     for (const char* list : {"wings", "arcades"})
     {
         const std::vector<std::int32_t> numbers = PlanInts(data, list);
@@ -214,6 +217,11 @@ void PlanReadBuilding(const JsonValue& data, CampusPlan& plan, std::vector<std::
         problems.push_back(building.Id + " needs wings at least five metres deep");
         return;
     }
+    if ((!wingTurns.empty() && wingTurns.size() != boxes.size()) || std::any_of(wingTurns.begin(), wingTurns.end(), [](std::int32_t t) { return t % 15 != 0; }))
+    {
+        problems.push_back(building.Id + " needs one turn, in steps of 15 degrees, for each wing");
+        return;
+    }
     // The whole building turns about the middle of its unturned outline.
     std::int32_t x0 = boxes[0].X, y0 = boxes[0].Y, x1 = x0, y1 = y0;
     for (const Box& b : boxes)
@@ -222,16 +230,18 @@ void PlanReadBuilding(const JsonValue& data, CampusPlan& plan, std::vector<std::
         x1 = std::max(x1, b.X + b.W); y1 = std::max(y1, b.Y + b.D);
     }
     const CampusPoint middle{(x0 + x1) / 2, (y0 + y1) / 2};
-    for (const Box& b : boxes)
+    for (std::size_t i = 0; i < boxes.size(); ++i)
     {
+        const Box& b = boxes[i];
+        const std::int32_t own = turn + (wingTurns.empty() ? 0 : wingTurns[i]);
         const CampusPoint offset = Turned({b.X + b.W / 2 - middle.X, b.Y + b.D / 2 - middle.Y}, turn);
         CampusWing wing;
         wing.Centre = {middle.X + offset.X, middle.Y + offset.Y};
         wing.LengthCm = std::max(b.W, b.D);
         wing.DepthCm = std::min(b.W, b.D);
-        wing.TurnDegrees = turn + (b.D > b.W ? 90 : 0);
+        wing.TurnDegrees = own + (b.D > b.W ? 90 : 0);
         wing.IsArcade = b.Arcade;
-        wing.Outline = round != nullptr && round->Bool ? OvalOutline(wing.Centre, wing.LengthCm, wing.DepthCm, turn)
+        wing.Outline = round != nullptr && round->Bool ? OvalOutline(wing.Centre, wing.LengthCm, wing.DepthCm, wing.TurnDegrees)
                                                        : RectOutline(wing.Centre, wing.LengthCm, wing.DepthCm, wing.TurnDegrees);
         building.Wings.push_back(std::move(wing));
     }
@@ -247,7 +257,7 @@ void PlanReadBuilding(const JsonValue& data, CampusPlan& plan, std::vector<std::
     std::int64_t footprint = 0;
     for (const CampusWing& wing : building.Wings)
         footprint += PlanWingArea(wing);
-    building.Lifts = building.Floors > 1 ? static_cast<std::int32_t>(1 + footprint / 1500) : 0;
+    building.LiftDiscs = building.Floors > 1 ? static_cast<std::int32_t>(1 + footprint / 1500) : 0;
     building.Stairs = building.Floors > 1 ? static_cast<std::int32_t>(2 + footprint / 1200) : 0;
     building.ToiletGroupsPerFloor = static_cast<std::int32_t>(1 + footprint / 1500);
     plan.Buildings.push_back(std::move(building));
@@ -256,7 +266,7 @@ void PlanReadBuilding(const JsonValue& data, CampusPlan& plan, std::vector<std::
 /** A door in the middle of each long side (two on a long wing), wherever the space in front is open. */
 void PlanPlaceDoors(CampusPlan& plan)
 {
-    const auto open = [&plan](CampusPoint landing) {
+    const auto open = [&plan](CampusPoint landing, const std::string& over) {
         if (!PointInPolygon(plan.Boundary, landing) || BoundaryDistance(plan.Boundary, landing) < 150)
             return false;
         const CampusOutline space = RectOutline(landing, 260, 260, 0);
@@ -265,7 +275,7 @@ void PlanPlaceDoors(CampusPlan& plan)
                 if (!wing.IsArcade && OutlinesOverlap(space, wing.Outline, 5))
                     return false;
         return std::none_of(plan.Grounds.begin(), plan.Grounds.end(), [&](const CampusGround& ground) {
-            return (ground.Surface == CampusSurface::Field || ground.Surface == CampusSurface::Water) && OutlinesOverlap(space, ground.Outline, 5);
+            return ground.Id != over && (ground.Surface == CampusSurface::Field || ground.Surface == CampusSurface::Water) && OutlinesOverlap(space, ground.Outline, 5);
         });
     };
     for (CampusBuilding& building : plan.Buildings)
@@ -285,7 +295,7 @@ void PlanPlaceDoors(CampusPlan& plan)
                     door.WidthCm = PlanDoorWidthCm;
                     door.FloorAboveGroundCm = building.IsHall ? 0 : PlanPlinthCm;
                     door.RampLengthCm = door.FloorAboveGroundCm * PlanRampSlope;
-                    if (open(door.Landing))
+                    if (open(door.Landing, building.OverId))
                         building.Doors.push_back(door);
                 }
         }
@@ -298,6 +308,7 @@ void PlanReadGround(const JsonValue& data, CampusPlan& plan, std::vector<std::st
     CampusGround ground;
     ground.Id = PlanText(data, "id");
     ground.Use = PlanText(data, "use");
+    ground.InsideId = PlanText(data, "inside");
     const std::string shape = PlanText(data, "shape");
     const std::vector<std::int32_t> box = PlanInts(data, "box");
     const PlanSurface* surface = PlanFind(PlanSurfaces, ground.Use);
@@ -374,6 +385,45 @@ void PlanReadPath(const JsonValue& data, CampusPlan& plan, std::vector<std::stri
     plan.Paths.push_back(std::move(path));
 }
 
+void PlanReadDevice(const JsonValue& data, CampusPlan& plan, std::vector<std::string>& problems)
+{
+    CampusDevice device;
+    device.Id = PlanText(data, "id");
+    device.Kind = PlanText(data, "kind");
+    device.GroundId = PlanText(data, "ground");
+    device.FromId = PlanText(data, "from");
+    device.ToId = PlanText(data, "to");
+    device.Floor = PlanInt(data, "floor");
+    device.RadiusCm = PlanInt(data, "radius") * PlanMetre;
+    const std::vector<CampusPoint> at = PlanPoints(PlanInts(data, "at"));
+    const std::vector<std::int32_t> box = PlanInts(data, "box");
+    const bool bridge = device.Kind == "floating_bridge";
+    if ((device.Kind == "heart_spire" && (at.size() != 1 || device.RadiusCm == 0)) || (bridge && at.size() != 2) || (device.Kind == "canopy" && box.size() != 4) ||
+        (device.Kind == "rain_veil" && device.GroundId.empty()))
+    {
+        problems.push_back("device " + device.Id + " does not say where it is");
+        return;
+    }
+    if (!at.empty())
+        device.Position = at.front();
+    if (bridge)
+    {
+        device.From = at[0];
+        device.To = at[1];
+        device.Position = {(at[0].X + at[1].X) / 2, (at[0].Y + at[1].Y) / 2};
+    }
+    if (device.Kind == "canopy")
+    {
+        const CampusOutline corners = RectOutline({box[0] * PlanMetre + box[2] * PlanMetre / 2, box[1] * PlanMetre + box[3] * PlanMetre / 2}, box[2] * PlanMetre, box[3] * PlanMetre, 0);
+        device.Position = {(corners[0].X + corners[2].X) / 2, (corners[0].Y + corners[2].Y) / 2};
+        device.Outline = PlanText(data, "shape") == "rect" ? corners : OvalOutline(device.Position, box[2] * PlanMetre, box[3] * PlanMetre, 0);
+    }
+    for (const CampusGround& ground : plan.Grounds)
+        if (device.Kind == "rain_veil" && ground.Id == device.GroundId)
+            device.Position = ground.Centre;
+    plan.Devices.push_back(std::move(device));
+}
+
 /** Adds a step-free link wherever a gate, path, door or ground is not yet joined to the main gate's paving. */
 void PlanJoinEverything(CampusPlan& plan)
 {
@@ -433,6 +483,15 @@ void PlanPlant(const JsonValue& data, CampusPlan& plan, std::vector<std::string>
         grid.PaintDisc(gate.Position, gate.WidthCm / 2 + 500, CellNoTree);
     for (const CampusTree& tree : plan.Trees)
         grid.PaintDisc(tree.Position, tree.CanopyRadiusCm * 3 / 4, CellNoTree);
+    for (const CampusDevice& device : plan.Devices)
+    {
+        if (device.Kind == "heart_spire")
+            grid.PaintDisc(device.Position, device.RadiusCm + 500, CellNoTree);
+        else if (device.Kind == "floating_bridge")
+            grid.PaintLine({device.From, device.To}, 400, CellNoTree);
+        else if (device.Kind == "canopy")
+            grid.PaintOutline(device.Outline, 200, CellNoTree);
+    }
     const auto seed = static_cast<std::uint32_t>(PlanInt(data, "seed", 1));
     const auto plant = [&](CampusPoint at, std::string_view name, std::int32_t gap) {
         const PlanSpecies* species = PlanFind(PlanTrees, name);
@@ -505,7 +564,17 @@ const CampusGround* CampusPlan::FindGround(std::string_view use) const noexcept
     return nullptr;
 }
 
-CampusPlanResult BuildCampusPlan(const ContentRecord& layout)
+const CampusDevice* CampusPlan::FindDevice(std::string_view kind) const noexcept
+{
+    for (const CampusDevice& device : Devices)
+        if (device.Kind == kind)
+            return &device;
+    return nullptr;
+}
+
+namespace
+{
+CampusPlanResult PlanDraft(const ContentRecord& layout)
 {
     const JsonValue& data = layout.Data;
     CampusPlanResult result;
@@ -532,6 +601,8 @@ CampusPlanResult BuildCampusPlan(const ContentRecord& layout)
         PlanReadGround(ground, plan, result.Problems);
     for (const JsonValue& path : PlanObjects(data, "paths"))
         PlanReadPath(path, plan, result.Problems);
+    for (const JsonValue& device : PlanObjects(data, "devices"))
+        PlanReadDevice(device, plan, result.Problems);
     const std::string landmark = PlanText(data, "landmarkTree");
     const PlanSpecies* great = PlanFind(PlanTrees, landmark);
     if (great == nullptr)
@@ -541,21 +612,45 @@ CampusPlanResult BuildCampusPlan(const ContentRecord& layout)
     PlanPlaceDoors(plan);
     PlanJoinEverything(plan);
     PlanPlant(data, plan, result.Problems);
-    for (std::string& problem : CheckCampusPlan(plan))
-        result.Problems.push_back(std::move(problem));
+    return result;
+}
+
+const ContentRecord* PlanLayoutOf(const ContentDb& content, const SchoolProfile& school)
+{
+    for (const ContentRecord* record : content.OfType("campus_layout"))
+        if (PlanText(record->Data, "institution") == school.InstitutionId)
+            return record;
+    return nullptr;
+}
+} // namespace
+
+CampusPlanResult BuildCampusPlan(const ContentRecord& layout)
+{
+    CampusPlanResult result = PlanDraft(layout);
+    if (result.Plan.AreaSquareMetres > 0) // a boundary that cannot be read is already reported
+        for (std::string& problem : CheckCampusPlan(result.Plan))
+            result.Problems.push_back(std::move(problem));
     return result;
 }
 
 CampusPlanResult BuildSchoolCampus(const ContentDb& content, const SchoolProfile& school)
 {
-    for (const ContentRecord* record : content.OfType("campus_layout"))
-        if (PlanText(record->Data, "institution") == school.InstitutionId)
-        {
-            CampusPlanResult result = BuildCampusPlan(*record);
-            for (std::string& problem : CheckCampusForSchool(result.Plan, school))
-                result.Problems.push_back(std::move(problem));
-            return result;
-        }
+    if (const ContentRecord* record = PlanLayoutOf(content, school); record != nullptr)
+    {
+        CampusPlanResult result = BuildCampusPlan(*record);
+        for (std::string& problem : CheckCampusForSchool(result.Plan, school))
+            result.Problems.push_back(std::move(problem));
+        return result;
+    }
+    CampusPlanResult missing;
+    missing.Problems.push_back("no campus layout for " + school.InstitutionId);
+    return missing;
+}
+
+CampusPlanResult DraftSchoolCampus(const ContentDb& content, const SchoolProfile& school)
+{
+    if (const ContentRecord* record = PlanLayoutOf(content, school); record != nullptr)
+        return PlanDraft(*record);
     CampusPlanResult missing;
     missing.Problems.push_back("no campus layout for " + school.InstitutionId);
     return missing;
@@ -572,7 +667,7 @@ constexpr std::int64_t PlanMaxMetres = 2'000;
 const TypeSchema& PlanGateSchema()
 {
     static const TypeSchema s{"campus_gate", "", {
-        Str("id", true), OneOf("role", true, {"main", "bus", "side"}), Int("x", true, 0, PlanMaxMetres), Int("y", true, 0, PlanMaxMetres),
+        Str("id", true), OneOf("role", true, {"main", "pod", "side"}), Int("x", true, 0, PlanMaxMetres), Int("y", true, 0, PlanMaxMetres),
         Int("width", true, 3, 14)}};
     return s;
 }
@@ -580,23 +675,33 @@ const TypeSchema& PlanGateSchema()
 const TypeSchema& PlanBuildingSchema()
 {
     static const TypeSchema s{"campus_building", "", {
-        Str("id", true), Str("name", true), Flag("hall", false), Flag("round", false), Int("floors", false, 1, 6), Int("turn", false, 0, 345),
-        Ints("wings", true, 0, PlanMaxMetres), Ints("arcades", false, 0, PlanMaxMetres), Strs("uses", true), Ints("counts", true, 1, 400)}};
+        Str("id", true), Str("name", true), Flag("hall", false), Flag("round", false), Int("floors", false, 1, 10), Int("turn", false, 0, 345),
+        Ints("wings", true, 0, PlanMaxMetres), Ints("arcades", false, 0, PlanMaxMetres), Ints("wingTurns", false, 0, 345), Str("over", false), Strs("uses", true), Ints("counts", true, 1, 400)}};
     return s;
 }
 
 const TypeSchema& PlanGroundSchema()
 {
     static const TypeSchema s{"campus_ground", "", {
-        Str("id", true), Str("use", true), OneOf("shape", true, {"rect", "oval", "stadium"}), Ints("box", true, 0, PlanMaxMetres), Int("turn", false, 0, 345)}};
+        Str("id", true), Str("use", true), OneOf("shape", true, {"rect", "oval", "stadium"}), Ints("box", true, 0, PlanMaxMetres), Int("turn", false, 0, 345),
+        Str("inside", false)}};
     return s;
 }
 
 const TypeSchema& PlanPathSchema()
 {
     static const TypeSchema s{"campus_path", "", {
-        Str("id", true), OneOf("kind", true, {"avenue", "road", "walk"}), Int("width", true, 3, 14), Ints("points", false, 0, PlanMaxMetres),
+        Str("id", true), OneOf("kind", true, {"avenue", "road", "walk", "deck"}), Int("width", true, 3, 14), Ints("points", false, 0, PlanMaxMetres),
         Ints("ring", false, 1, PlanMaxMetres)}};
+    return s;
+}
+
+const TypeSchema& PlanDeviceSchema()
+{
+    static const TypeSchema s{"campus_device", "", {
+        Str("id", true), OneOf("kind", true, {"heart_spire", "rain_veil", "floating_bridge", "canopy"}), Ints("at", false, 0, PlanMaxMetres),
+        Int("radius", false, 2, 9), Str("ground", false), Str("from", false), Str("to", false), Int("floor", false, 1, 9), Ints("box", false, 0, PlanMaxMetres),
+        OneOf("shape", false, {"rect", "oval"})}};
     return s;
 }
 
@@ -611,11 +716,11 @@ const TypeSchema& CampusLayoutSchema()
 {
     static const TypeSchema s{"campus_layout", "campus_layout.", Base({
         Str("name", true), Ref("institution", true, "institution"),
-        OneOf("style", true, {"open_court", "closed_quadrangle", "covered_street", "river_workshops", "stadium_ring", "pond_pavilions", "studio_fan",
-                              "flower_court", "science_ring", "sal_terraces", "lake_shore", "formal_estate"}),
+        OneOf("style", true, {"leaf_roof", "garden_tower", "solar_street", "river_docks", "stadium_rim", "lantern_houses", "light_shells",
+                              "sun_petals", "particle_ring", "tree_houses", "lake_terraces", "floating_wings"}),
         OneOf("sizeClass", true, {"public", "private", "elite"}), Str("idea", true), Int("seed", true, 1, 1'000'000),
         Ints("boundary", true, 0, PlanMaxMetres), Obj("gates", true, &PlanGateSchema(), true), Obj("buildings", true, &PlanBuildingSchema(), true),
-        Obj("grounds", true, &PlanGroundSchema(), true), Obj("paths", true, &PlanPathSchema(), true), Str("landmarkTree", true),
+        Obj("grounds", true, &PlanGroundSchema(), true), Obj("paths", true, &PlanPathSchema(), true), Obj("devices", true, &PlanDeviceSchema(), true), Str("landmarkTree", true),
         Ints("landmarkAt", true, 0, PlanMaxMetres), Str("avenueTrees", true), Str("boundaryTrees", true), Obj("groves", false, &PlanGroveSchema(), true)})};
     return s;
 }

@@ -342,11 +342,11 @@ bool FCpCreationFlowTest::RunTest(const FString& Parameters)
         TArray<TArray<FString>> Steps;
         CpWalk(Screen, true, [&Steps](const TSharedRef<SWidget>& Widget, const bool bShown)
         {
-            if (bShown && Steps.Num() < 5 && Widget->GetTypeAsString() == TEXT("SButton")) Steps.Add(CpShownTexts(Widget));
+            if (bShown && Steps.Num() < PWUI::CreationStepCount && Widget->GetTypeAsString() == TEXT("SButton")) Steps.Add(CpShownTexts(Widget));
         });
-        if (!TestEqual(*(Name + TEXT(": the path of steps comes first")), Steps.Num(), 5)) continue;
+        if (!TestEqual(*(Name + TEXT(": the path of steps comes first")), Steps.Num(), 6)) continue;
         TestTrue(*(Name + TEXT(": the current step reads in full, number and name")), CpHas(Steps[0], TEXT("1")) && CpHas(Steps[0], TEXT("Household")));
-        for (int32 Step = 1; Step < 5; ++Step)
+        for (int32 Step = 1; Step < 6; ++Step)
         {
             TestTrue(*(Name + TEXT(": every step keeps its number")), CpHas(Steps[Step], FString::FromInt(Step + 1)));
             TestTrue(*(Name + TEXT(": other steps shrink to numbers only when narrow, and keep their names when there is room")),
@@ -365,7 +365,7 @@ bool FCpCreationFlowTest::RunTest(const FString& Parameters)
     Scene.Creator->BeginNewCreation();
     const TSharedRef<SPWCreationFlow> Screen = SNew(SPWCreationFlow, Scene.Creator).InitialStep(0);
     CpRefresh(Screen);
-    const EPWResumePoint Points[] = {EPWResumePoint::Allocation, EPWResumePoint::Identity, EPWResumePoint::Stream, EPWResumePoint::Review};
+    const EPWResumePoint Points[] = {EPWResumePoint::Allocation, EPWResumePoint::School, EPWResumePoint::Identity, EPWResumePoint::Stream, EPWResumePoint::Review};
     for (int32 Step = 1; Step < PWUI::CreationStepCount; ++Step)
     {
         TestTrue(*FString::Printf(TEXT("Next is offered on step %d"), Step), CpClick(Screen, PWCreationPause::CreationNextLabel(Step - 1).ToString()));
@@ -376,7 +376,7 @@ bool FCpCreationFlowTest::RunTest(const FString& Parameters)
     }
     TestFalse(TEXT("on Review the forward button is gone"), CpIsShown(Screen, TEXT("Next: Review")));
     TestTrue(TEXT("and Start Life stands in its place"), CpIsShown(Screen, TEXT("Start Life")));
-    TestTrue(TEXT("Back retreats one step"), CpClick(Screen, TEXT("Back")) && CpHas(CpShownTexts(Screen), PWCreationPause::CreationHeading(3).ToString()));
+    TestTrue(TEXT("Back retreats one step"), CpClick(Screen, TEXT("Back")) && CpHas(CpShownTexts(Screen), PWCreationPause::CreationHeading(4).ToString()));
     TestTrue(TEXT("a step of the path jumps to its page"), CpClick(Screen, TEXT("Household")) && CpHas(CpShownTexts(Screen), PWCreationPause::CreationHeading(0).ToString()));
     return true;
 }
@@ -390,7 +390,7 @@ bool FCpFocusOrderTest::RunTest(const FString& Parameters)
     FCpScene Scene(true);
     if (!TestNotNull(TEXT("creator"), Scene.Creator)) return false;
 
-    // Creation: the five steps of the path, then the page, then Back, then Next - top to bottom, left to right.
+    // Creation: the six steps of the path, then the page, then Back, then Next - top to bottom, left to right.
     PWCreationPause::SetCreationSpaceForTest(1232.0f, 688.0f);
     Scene.Creator->BeginNewCreation();
     const TSharedRef<SPWCreationFlow> Screen = SNew(SPWCreationFlow, Scene.Creator).InitialStep(0);
@@ -405,16 +405,16 @@ bool FCpFocusOrderTest::RunTest(const FString& Parameters)
         }
     });
     const int32 Chip1 = Order.IndexOfByKey(TEXT("1"));
-    const int32 Chip5 = Order.IndexOfByKey(TEXT("5"));
+    const int32 Chip6 = Order.IndexOfByKey(TEXT("6"));
     const int32 Back = Order.IndexOfByKey(TEXT("Back to title"));
     const int32 Next = Order.IndexOfByKey(TEXT("Next: Traits"));
-    TestTrue(TEXT("the path comes first, in order"), Chip1 >= 0 && Chip5 == Chip1 + 4);
-    TestTrue(TEXT("the page's own controls sit between the path and the footer"), Back > Chip5 + 1);
+    TestTrue(TEXT("the path comes first, in order"), Chip1 >= 0 && Chip6 == Chip1 + 5);
+    TestTrue(TEXT("the page's own controls sit between the path and the footer"), Back > Chip6 + 1);
     TestTrue(TEXT("Back precedes Next, both last"), Next == Back + 1 && Next == Order.Num() - 1);
 
     // A controller's B (Gamepad_FaceButton_Right) retreats exactly like Back.
     CpClick(Screen, TEXT("Next: Traits"));
-    CpClick(Screen, TEXT("Next: Identity"));
+    CpClick(Screen, TEXT("Next: School"));
     const FKeyEvent Cancel(EKeys::Gamepad_FaceButton_Right, FModifierKeysState(), 0, false, 0, 0);
     Screen->OnKeyDown(FGeometry(), Cancel);
     CpRefresh(Screen);
@@ -463,7 +463,7 @@ bool FCpReducedMotionTest::RunTest(const FString& Parameters)
         if (!Body.IsValid() && Widget->GetTypeAsString() == TEXT("SScrollBox")) Body = Widget;
     });
     if (!TestTrue(TEXT("the page body"), Body.IsValid())) return false;
-    for (int32 Step = 0; Step < 3; ++Step)
+    for (int32 Step = 0; Step < PWUI::CreationStepCount - 1; ++Step)
     {
         CpClick(Screen, PWCreationPause::CreationNextLabel(Step).ToString());
         Screen->Tick(FGeometry(), 0.0, 0.016f);
@@ -498,6 +498,7 @@ bool FCpReviewFirstMorningTest::RunTest(const FString& Parameters)
         const TArray<FString> Texts = CpShownTexts(Page);
         TestTrue(*(Name + TEXT(": the first-morning card and its date")), CpHas(Texts, TEXT("Your first morning")) && CpHas(Texts, TEXT("Monday 2 June 2042, 07:30")));
         TestTrue(*(Name + TEXT(": the household beat names the home as a place")), CpHas(Texts, Summary.bGrewUpInCare ? TEXT("You wake in a children's home.") : TEXT("You wake in a compact family flat.")));
+        TestTrue(*(Name + TEXT(": the school beat names the chosen school")), CpHasPart(Texts, TEXT("You start Class XI at Nabapara Vidyalaya.")));
         TestTrue(*(Name + TEXT(": the stream beat")), CpHasPart(Texts, TEXT("Your stream is ")));
         if (Summary.bGrewUpInCare && !Summary.CareNote.IsEmpty()) TestTrue(*(Name + TEXT(": the care note is told")), CpHasPart(Texts, Summary.CareNote.ToString()));
         const TSharedPtr<SWidget> Beside = CpFindTag(Page, TEXT("CpTraitsBeside"));
@@ -506,10 +507,10 @@ bool FCpReviewFirstMorningTest::RunTest(const FString& Parameters)
         TestTrue(*(Name + TEXT(": the background panel sits beside or below, never both")),
                  Beside.IsValid() && Below.IsValid() && Beside->GetVisibility().IsVisible() != Below->GetVisibility().IsVisible()
                  && Below->GetVisibility().IsVisible() == bStacked);
-        // Every Change button still opens the step it opened before: identity, household, stream, then the background.
+        // Every Change button still opens the step it opened before: identity, school, household, stream, then the background.
         const TArray<FCpButton> Changes = CpFindButtons(Page, TEXT("Change"));
         for (const FCpButton& Entry : Changes) if (Entry.bShown) Entry.Button->SimulateClick();
-        TestTrue(*(Name + TEXT(": Change buttons jump to the same steps")), Jumps == TArray<int32>({2, 0, 3, 1}));
+        TestTrue(*(Name + TEXT(": Change buttons jump to the same steps")), Jumps == TArray<int32>({3, 2, 0, 4, 1}));
     }
     return true;
 }
@@ -555,10 +556,10 @@ bool FCpLeaveAndLimitsTest::RunTest(const FString& Parameters)
     Screen = Open();
     if (!TestTrue(TEXT("no points spent"), Scene.Creator->ClearAllocation())) return false;
     CpClick(Screen, TEXT("Next: Traits"));
-    CpClick(Screen, TEXT("Next: Identity"));
+    CpClick(Screen, TEXT("Next: School"));
     TestTrue(TEXT("Traits is not ticked while points are left"), CpFirstButtons(Screen, 2) == TArray<FString>({FString(), TEXT("2")}));
     TestTrue(TEXT("points spent"), Scene.Creator->ApplyBalancedScholarPreset());
-    CpClick(Screen, TEXT("Next: Stream"));
+    CpClick(Screen, TEXT("Next: Identity"));
     TestTrue(TEXT("and is once they are spent"), CpFirstButtons(Screen, 2) == TArray<FString>({FString(), FString()}));
 
     // Characters are counted as the core counts them, and text is never cut inside a letter.

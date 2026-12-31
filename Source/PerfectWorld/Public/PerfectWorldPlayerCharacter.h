@@ -317,6 +317,9 @@ private:
     // Body (PerfectWorldPlayerCharacter.cpp).
     void BuildBody();
     void PaintBody();
+    /** Paints the shirt and trousers again when the player's school has changed: a new life, or another save. */
+    void WearSchoolUniform();
+    FName UniformSchool;
     void ApplyCameraMode();
 
     // Seating (PerfectWorldPlayerCharacter.cpp).

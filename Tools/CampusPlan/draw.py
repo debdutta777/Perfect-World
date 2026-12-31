@@ -14,13 +14,13 @@ from PIL import Image, ImageDraw, ImageFont
 GRASS, LAWN, PAVED, PATH, WALL, INK = '#B9CE94', '#A3C27C', '#E3D8C2', '#EADFC9', '#7A6A55', '#2B2A26'
 GROUND = {'running_track': '#C4674A', 'football_ground': '#86B45E', 'cricket_ground': '#93BE68', 'courts': '#5B8FA8', 'swimming_pool': '#D8D2C4',
           'pond': '#6FA9BE', 'lake': '#5F9DB8', 'garden': '#C2D68C', 'kitchen_garden': '#B4B36A', 'lawn': LAWN, 'forecourt': PAVED, 'assembly_ground': '#E8CFA6',
-          'bus_stand': '#C9C6BF', 'archery_ground': '#8DB866', 'hockey_ground': '#6FAF74', 'riding_ground': '#D3B98A', 'plaza': PAVED, 'parking': '#C9C6BF'}
+          'pod_stop': '#C9C6BF', 'hover_court': '#39506B', 'archery_ground': '#8DB866', 'hockey_ground': '#6FAF74', 'riding_ground': '#D3B98A', 'plaza': PAVED, 'parking': '#C9C6BF'}
 TREE = {'rain_tree': '#4C7A35', 'banyan': '#40692F', 'neem': '#6B9A48', 'krishnachura': '#C9653F', 'debdaru': '#3F7043', 'sal': '#5D8B3E', 'mango': '#557F36',
         'palm': '#7FA653', 'jarul': '#A58BBE'}
-ROOF = {'open_court': '#A9503A', 'closed_quadrangle': '#8E3B3B', 'covered_street': '#D9A441', 'river_workshops': '#6E8796', 'stadium_ring': '#C96B3B', 'pond_pavilions': '#5E8F76',
-        'studio_fan': '#6A5FA0', 'flower_court': '#D8B13A', 'science_ring': '#5B6A78', 'sal_terraces': '#4F6B4A', 'lake_shore': '#3F7F86', 'formal_estate': '#4A5378'}
+ROOF = {'leaf_roof': '#7E9C63', 'garden_tower': '#BF6B4C', 'solar_street': '#D9A441', 'river_docks': '#6E8796', 'stadium_rim': '#C96B3B', 'lantern_houses': '#5E8F76',
+        'light_shells': '#6A5FA0', 'sun_petals': '#D8B13A', 'particle_ring': '#5B6A78', 'tree_houses': '#8A6B45', 'lake_terraces': '#3F7F86', 'floating_wings': '#E9E6DC'}
 NAMES = {'assembly_ground': 'Assembly', 'running_track': '', 'football_ground': 'Track and football', 'cricket_ground': 'Cricket', 'courts': 'Courts', 'swimming_pool': 'Pool', 'pond': 'Pond',
-         'lake': 'Lake', 'garden': 'Garden', 'kitchen_garden': 'Kitchen garden', 'bus_stand': 'Buses', 'forecourt': '', 'archery_ground': 'Archery', 'hockey_ground': 'Hockey', 'riding_ground': 'Riding'}
+         'lake': 'Lake', 'garden': 'Garden', 'kitchen_garden': 'Kitchen garden', 'pod_stop': 'Pods', 'hover_court': 'Hover court', 'forecourt': '', 'archery_ground': 'Archery', 'hockey_ground': 'Hockey', 'riding_ground': 'Riding'}
 
 
 def font(size, bold=False):
@@ -40,7 +40,7 @@ def read(path):
     for line in open(path, encoding='utf-8'):
         c = line.rstrip('\n').split('\t')
         if c[0] == 'school':
-            schools.append({'name': c[1], 'id': c[2], 'style': c[3], 'area': int(c[4]), 'idea': c[5], 'ground': [], 'path': [], 'wing': [], 'door': [], 'tree': [], 'gate': []})
+            schools.append({'name': c[1], 'id': c[2], 'style': c[3], 'area': int(c[4]), 'idea': c[5], 'ground': [], 'path': [], 'wing': [], 'door': [], 'tree': [], 'gate': [], 'device': []})
         elif c[0] == 'boundary':
             schools[-1]['boundary'] = points(c[1:])
         elif c[0] == 'ground':
@@ -53,6 +53,8 @@ def read(path):
             schools[-1]['door'].append(tuple(int(v) for v in c[1:]))
         elif c[0] == 'tree':
             schools[-1]['tree'].append((c[1], int(c[2]), int(c[3]), int(c[4]), c[5] == '1'))
+        elif c[0] == 'device':
+            schools[-1]['device'].append((c[2], [int(v) for v in c[3:7]], c[7], [int(v) for v in c[8:12]], points(c[12:])))
         elif c[0] == 'gate':
             schools[-1]['gate'].append((c[1], int(c[2]), int(c[3]), int(c[4])))
     return schools
@@ -81,8 +83,12 @@ def draw_plan(school, metres_w, metres_h, scale, labels):
     hard = [g for g in school['ground'] if g[0] not in order]
     for use, centre, turn, outline in soft:
         d.polygon([at(p) for p in outline], fill=GROUND.get(use, LAWN), outline=shade(GROUND.get(use, LAWN), .85))
+    water = ('pond', 'lake')  # under islands, walks and decks
     for use, centre, turn, outline in hard:
-        if use in ('forecourt', 'assembly_ground', 'bus_stand', 'plaza', 'parking'):
+        if use in water:
+            d.polygon([at(p) for p in outline], fill=GROUND[use], outline=shade(GROUND[use], .8))
+    for use, centre, turn, outline in hard:
+        if use in ('forecourt', 'assembly_ground', 'pod_stop', 'plaza', 'parking'):
             d.polygon([at(p) for p in outline], fill=GROUND[use])
     for kind, w, pts in school['path']:
         colour = '#CFCBC2' if kind == 'road' else PATH
@@ -92,7 +98,7 @@ def draw_plan(school, metres_w, metres_h, scale, labels):
         for x, y in line:
             d.ellipse([x - r, y - r, x + r, y + r], fill=colour)
     for use, centre, turn, outline in hard:
-        if use in ('forecourt', 'assembly_ground', 'bus_stand', 'plaza', 'parking'):
+        if use in ('forecourt', 'assembly_ground', 'pod_stop', 'plaza', 'parking') + water:
             continue
         poly = [at(p) for p in outline]
         d.polygon(poly, fill=GROUND.get(use, LAWN), outline=shade(GROUND.get(use, '#888888'), .8))
@@ -164,9 +170,30 @@ def draw_plan(school, metres_w, metres_h, scale, labels):
             cx, cy = at((x, y)); r *= k
             d.ellipse([cx - r * .85, cy - r * .85, cx + r * 1.15, cy + r * 1.15], fill=(30, 40, 20, 60))
             d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=TREE[species] + 'E0', outline=shade(TREE[species], .7), width=max(1, int(k * 40)))
+    teal = (24, 190, 178, 255)
+    for kind, (x, y, radius, floor), ground, (x0, y0, x1, y1), outline in school['device']:
+        if kind == 'floating_bridge':
+            d.line([at((x0, y0)), at((x1, y1))], fill=(24, 90, 96, 255), width=max(2, int(400 * k)))
+            d.line([at((x0, y0)), at((x1, y1))], fill=teal, width=max(1, int(150 * k)))
+        elif kind == 'heart_spire':
+            for r, fill in ((radius * 2.2, (24, 190, 178, 90)), (radius, teal), (radius * .4, (255, 255, 255, 255))):
+                cx, cy = at((x, y)); r = max(2, r * k)
+                d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=fill)
+        elif kind == 'canopy':
+            line = [at(p) for p in outline + outline[:1]]
+            d.polygon(line, fill=(255, 220, 130, 60))
+            for a, b in zip(line, line[1:]):
+                n = max(1, int(math.dist(a, b) / (9 * ss)))
+                for i in range(n):
+                    u, v = i / n, (i + .55) / n
+                    d.line([(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u), (a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v)], fill='#8A6B2F', width=max(1, int(k * 60)))
+        elif kind == 'rain_veil':
+            for use, centre, turn, edge in school['ground']:
+                if use == ('running_track' if ground == 'running_track' else 'assembly_ground'):
+                    d.line([at(p) for p in edge + edge[:1]], fill=teal, width=max(1, int(k * 90)))
     for role, x, y, w in school['gate']:
         cx, cy = at((x, y)); r = max(4, w * k * .7)
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill='#D13B2E' if role == 'main' else '#F0B429' if role == 'bus' else '#FFFFFF', outline=INK, width=max(1, int(ss)))
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill='#D13B2E' if role == 'main' else '#F0B429' if role == 'pod' else '#FFFFFF', outline=INK, width=max(1, int(ss)))
 
     def text(point, words, size, bold=False):
         f = font(size * ss, bold)
@@ -199,7 +226,7 @@ def main():
     sheet = Image.new('RGB', (cols * (pw + 20) + 20, tops[-1]), '#F4F1E9')
     d = ImageDraw.Draw(sheet)
     d.text((24, 14), 'The twelve campuses, all at one scale', font=font(34, True), fill=INK)
-    d.text((24, 54), 'Red dot main gate, yellow dot bus gate. Dark blue hall: the practice hall, the same in every school. Small cream dots: doors.', font=font(17), fill='#555048')
+    d.text((24, 54), 'Red dot main gate, yellow dot pod gate. Dark blue hall: the practice arena, the same in every school. Teal: heart spire, floating bridges, edge of the rain veils. Dashed line: a shared roof.', font=font(17), fill='#555048')
     for i, s in enumerate(schools):
         x, y = 20 + (i % cols) * (pw + 20), tops[i // cols]
         d.text((x + 4, y), '%d. %s' % (i + 1, s['name']), font=font(24, True), fill=INK)
