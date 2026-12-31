@@ -20,8 +20,14 @@ class APWDoorActor;
  *   push YAW SECONDS NAME      hold W and Shift towards YAW, jumping once a second; ends wherever it ends
  *   view first|third           camera
  *   shot YAW PITCH NAME        a picture <NAME>.png
+ *   turnshot YAW PITCH SPEED NAME   the same while the view turns at SPEED degrees a second and passes YAW: what moves is blurred, or not
+ *   key KEY NAME               press one key (T, G, ...) and wait a second and a half
+ *   wait SECONDS NAME          stand still, for measurements
  *   exec COMMAND... NAME       a console command, for measurements
  *   leave KEYS NAME            Escape twice, which must end the game
+ *
+ * Every order also gets its frames by the wall clock: mean, the slowest in a hundred and the slowest, and each frame over 33 ms is listed with what the
+ * game, the render thread and the graphics card took. Frames in which a picture is taken do not count.
  *
  * Writes walk.csv (ten rows a second: time, order, x, y, floor z, speed, falling, key) and walk.json in the -PWPlaceWalk= folder, then leaves the game.
  */
@@ -50,6 +56,9 @@ private:
         bool bOk = false;
         double Seconds = 0.0;
         double Fps = 0.0;
+        double MeanMs = 0.0;
+        double P99Ms = 0.0;
+        double WorstMs = 0.0;
     };
 
     void Hold(const FKey& Key, bool bDown);
@@ -62,7 +71,8 @@ private:
     void TickTry(const FOrder& Order);
     void TickJumps(const FOrder& Order);
     void TickPush(const FOrder& Order);
-    void TickShot(const FOrder& Order);
+    void TickShot(const FOrder& Order, bool bTurning);
+    void Measure();
     APWDoorActor* FindDoor(FName Id) const;
     double FloorZ() const;
     void Face(const FVector& Point) const;
@@ -82,6 +92,10 @@ private:
     double RealSeconds = 0.0; // of this order, not clamped
     double Longest = 0.0;
     int32 Frames = 0;
+    TArray<float> FrameMs; // of this order, by the wall clock
+    TArray<FString> Slow;
+    double LastClock = 0.0;
+    bool bPictureFrame = false;
     double NextRow = 0.0;
     double ProbeAt = 0.0;
     FVector ProbeFrom = FVector::ZeroVector;

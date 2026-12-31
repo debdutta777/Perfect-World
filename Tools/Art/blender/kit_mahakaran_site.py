@@ -12,9 +12,9 @@ import random
 from mathutils import Vector
 
 import kit_landmark_lib as lib
-import kit_renew_lib as rl
-from kit_landmark_lib import lerp, op
-from kit_landmark_parts import TRIM, lamp
+import kit_mahakaran_street as street
+import kit_renew_lib as rl  # noqa: F401
+from kit_landmark_lib import lerp
 from kit_landmark_tank import WATER
 
 MAP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "landmarks", "mahakaran_site.json"), encoding="utf-8"))
@@ -64,7 +64,9 @@ def places():
     garden = next(north(l["ring"]) for l in MAP["land"] if l["kind"] == 1)
     edge = sorted(zip(garden, garden[1:] + garden[:1]), key=lambda s: -(s[0][1] + s[1][1]) + abs(s[0][0] - s[1][0]) * -.5)[0]
     a, b = (Vector(e) for e in sorted(edge))
-    return dict(stage=mid, bank=along, garden=garden, front=(a, b))
+    side = street.track_side()
+    garden = [(-199.2, -244.8), (side[0][0], -244.8), *side[1:], tuple(b), tuple(a), (-137.2, -56.1)]
+    return dict(stage=mid, bank=along, garden=garden, front=(a, b), track_side=side)
 
 
 def spot(x, y):
@@ -91,12 +93,13 @@ def ground(out):
     P = places()
     m = out("ground_road")
     far = [(-420, -470), (420, -470), (420, 330), (-420, 330)]
-    m.poly([(x, y, ROAD) for x, y in far], "mahakaran_tar", (0, 1), [[(x, y, ROAD) for x, y in tank_ring(1.6)]])
+    m.poly([(x, y, ROAD) for x, y in far], "mahakaran_tar_road", (0, 1), [[(x, y, ROAD) for x, y in tank_ring(1.6)]])
     a, b = P["front"]
     paths = [north(l["ring"]) for l in MAP["land"] if l["kind"] in (12, 13)]
+    yard = paths[[l["kind"] for l in MAP["land"] if l["kind"] in (12, 13)].index(12)]    # the tram yard lies level with the road
     m = out("ground_paths")
     for ring in paths:
-        slab(m, ring, 0, "renew_sandstone_flag")
+        slab(m, ring, 0 if ring is not yard else ROAD + .012, "mahakaran_footpath" if ring is not yard else "renew_sett", (), ring is not yard)
     slab(m, west_ring(3.4), .008, "renew_sandstone_flag")
     # the lane behind the building: tar laid level with the flags between two granite edges
     a0, b0 = spot(198, 80.0 + 3.6), spot(2, 54.88 + 3.6)
@@ -112,7 +115,7 @@ def ground(out):
     d = (b - a).normalized()
     n = Vector((-d.y, d.x))
     c = [a - d * 2 + n * .2, b + d * 2 + n * .2, b + d * 2 + n * 30, a - d * 2 + n * 30]
-    m.poly([(p.x, p.y, ROAD + .01) for p in c], "mahakaran_tar", (0, 1))
+    m.poly([(p.x, p.y, ROAD + .01) for p in c], "mahakaran_tar_road", (0, 1))
     wide = 18.0                                                # kerb to kerb at the middle of the front
     for q in (.35, wide - .35):
         stripe(m, a + d * 6 + n * q, b - d * 6 + n * q, .06, ROAD + .016)
@@ -127,12 +130,12 @@ def ground(out):
     # the garden with a flagged walk along the road and round the tank, and the broad walk to the steps
     m = out("ground_garden")
     g = P["garden"]
-    slab(m, g, 0, "renew_turf", [tank_ring(1.6)])
+    slab(m, g, 0, "mahakaran_turf", [tank_ring(1.6)])
     f = m
     walk = tank_ring(6.2)
     f.poly([(x, y, .03) for x, y in walk], "renew_sandstone_flag", (0, 1), [[(x, y, .03) for x, y in tank_ring(1.7)]])
     f.sweep(walk, [(.16, -.05), (.16, .06), (.0, .06), (.0, .02)], KERB, True)
-    w = [a + n * -.3, a + n * -5.0, b + n * -5.0, b + n * -.3]
+    w = [a + n * -.3, a + n * -5.0, b - d * 3 + n * -5.0, b - d * 3 + n * -.3]
     f.poly([(p.x, p.y, .03) for p in w], "renew_sandstone_flag", (0, 1))
     f.sweep([tuple(w[1]), tuple(w[2])], [(.16, -.05), (.16, .06), (0, .06), (0, .02)], KERB)
     s, t = P["stage"], P["bank"]
@@ -151,82 +154,31 @@ def ground(out):
         f.poly([(p.x, p.y, .052) for p in (ring if turns > 0 else ring[::-1])], KERB, (0, 1))
     for u, v in ((q[1], q[2]), (q[3], q[0])):
         f.sweep([tuple(u), tuple(v)], [(.18, -.05), (.18, .09), (-.18, .09), (-.18, .02)], KERB)
+    # the churchyard, the painted kerbs, the marks on the other roads, the tram track
+    m = out("ground_church")
+    slab(m, street.ISLAND, 0, "mahakaran_turf")
+    import kit_mahakaran_around as around
+    for q in ([(-7.6, -3.5), (7.6, -3.5), (7.6, 0), (-7.6, 0)],):
+        m.poly([(x, y, .03) for x, y in around.church_frame(q)], "mahakaran_footpath", (0, 1))
+    for q in (street.STALLS, street.SHOPWALK):
+        m.poly([(x, y, .012) for x, y in q], "mahakaran_footpath", (0, 1))
+        m.sweep(q, [(0, ROAD - .1), (0, .012)], KERB, True)
+    m = out("kerb_paint")
+    main = [r for r in paths if r is not yard]
+    for ring in main + [g, street.ISLAND]:
+        street.painted_kerb(m, [p for p in ring], .004, lambda p: not _inside(p, west_ring(3.3)))
+    street.painted_kerb(m, west_ring(3.4), .012, lambda p: not any(_inside(p, r) for r in main))
+    for q in (street.STALLS, street.SHOPWALK):
+        street.painted_kerb(m, q, .014, lambda p: not any(_inside(p, r) for r in paths))
+    street.marks(out("marks"), main + [g, street.ISLAND, street.STALLS, street.SHOPWALK])
+    street.tracks(out("tram_track"))
     m = out("water")
     m.poly([(x, y, WATER) for x, y in tank_ring(-.9)], "mahakaran_water", (0, 1))
     return P
 
 
-def neighbours(out, reach=330.0):
-    """Plain cream neighbours from the map, so that the place does not stand in nothing: walls, flat windows, a cornice, a roof."""
-    colours = ("renew_lime_white", "renew_lime_stone", "renew_lime_straw", "renew_lime_pale")
-    rng = random.Random(4)
-    for b in MAP["buildings"]:
-        ring = north(b["ring"])
-        c = [sum(p[i] for p in ring) / len(ring) for i in (0, 1)]
-        if math.hypot(c[0] + 20, c[1] + 70) > reach or b["h"] < 5:
-            continue
-        m, wall, h = out("near_" + ("east" if c[0] > 20 else "west") + ("_n" if c[1] > -60 else "_s")), rng.choice(colours), b["h"]
-        for p, q in zip(ring, ring[1:] + ring[:1]):
-            L = math.dist(p, q)
-            if L < .3:
-                continue
-            with m.at(p[0], p[1], 0, math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))):
-                floors, bays = max(1, round(h / 3.9)), int(L / 3.4)
-                s = h / floors
-                ops = [op((i + .5) * L / bays, 1.3, k * s + (.9 if k else .3), s * .52) for k in range(floors) for i in range(bays)] if L > 3 else []
-                m.wall(0, L, -.2, h, ops, wall, .24)
-                for o in ops:
-                    x, z, a = o["x"], o["z"], o["w"] / 2
-                    m.poly([(x - a, .20, z), (x + a, .20, z), (x + a, .20, z + o["h"]), (x - a, .20, z + o["h"])], "renew_glass_old")
-                    m.box((x - .03, .14, z), (x + .03, .21, z + o["h"]), "renew_shutter_teak", 0, ("+y", "-z", "+z"))
-                    m.box((x - a, .14, z + o["h"] * .66), (x + a, .21, z + o["h"] * .66 + .06), "renew_shutter_teak", 0, ("+y", "-x", "+x"))
-                    m.box((x - a - .12, -.12, z - .14), (x + a + .12, .02, z), TRIM, 0, ("+y",))
-                    m.box((x - a - .12, -.09, z + o["h"]), (x + a + .12, .02, z + o["h"] + .20), TRIM, 0, ("+y",))
-                m.sweep([(0, 0), (L, 0)], [(.0, h - .7), (.35, h - .35), (.35, h), (0, h)], TRIM)
-                m.sweep([(0, 0), (L, 0)], [(.0, s - .1), (.16, s), (.16, s + .2), (0, s + .22)], TRIM)
-                m.sweep([(0, 0), (L, 0)], [(0, h), (0, h + .9), (-.25, h + .9), (-.25, h)], wall)
-        m.poly([(x, y, h + .01) for x, y in ring], "landmark_roof_terrace", (0, 1))
-
-
 # ------------------------------------------------------------ planting: each function fills a pwkit.Part
-def bush(p, r, h, n, mat, size):
-    """A clipped round shrub, r wide and h high, foot at z = 0."""
-    rows = []
-    for i in range(n):
-        z = 1 - (i + .5) / n
-        a = i * 2.39996
-        q = math.sqrt(1 - z * z)
-        o = Vector((math.cos(a) * q, math.sin(a) * q, max(.08, z)))
-        at = Vector((o.x * r, o.y * r, o.z * h)) * p.rng.uniform(.80, .96)
-        lean = (Vector((0, 0, 1)) + o * .9 + Vector((p.rng.gauss(0, .3), p.rng.gauss(0, .3), 0)))
-        s = size * p.rng.uniform(.8, 1.2)
-        rows.append((at - lean.normalized() * s * .5, lean, s, p.rng.choice("abc"), o))
-    rl.leaves(p, rows, mat, .6)
-
-
-def hedge(p, L=2.0, w=.7, h=.85, mat="renew_leaf_neem"):
-    """A clipped hedge, L long on X, tileable."""
-    rows, n = [], 460
-    for i in range(n):
-        x, k = (i + .5) / n * L - L / 2, p.rng.random()
-        if k < .36:
-            at, face = Vector((x, p.rng.uniform(-w / 2, w / 2), h)), Vector((0, 0, 1))
-            along = Vector((p.rng.gauss(0, 1), p.rng.gauss(0, 1), .25))
-        else:
-            s = 1 if k < .68 else -1
-            at, face = Vector((x, s * w / 2, p.rng.uniform(.02, h))), Vector((0, s, .1))
-            along = Vector((p.rng.gauss(0, .5), s * .15, 1))
-        if i % 9 == 0:                                         # the two ends, seen where a hedge stops
-            s = 1 if i % 2 else -1
-            at, face = Vector((s * (L / 2 - .02), p.rng.uniform(-w / 2 + .04, w / 2 - .04), p.rng.uniform(.04, h))), Vector((s, 0, .1))
-            along = Vector((s * .15, p.rng.gauss(0, .5), 1))
-        size = p.rng.uniform(.20, .30)
-        rows.append((at - along.normalized() * size * .5 - face * .04, along, size, p.rng.choice("abc"), face))
-    rl.leaves(p, rows, mat, .15)
-    p.box((-L / 2 + .12, -w / 2 + .12, 0), (L / 2 - .12, w / 2 - .12, h - .14), "mahakaran_hedge_dark", 0)
-
-
-def street(ident):
+def renewed(ident):
     """A piece of the renewed street kit under this family's name."""
     def fn(p):
         import pwkit
@@ -243,24 +195,19 @@ def bed(p, L=6.0, w=1.5, h=.52):
     for lo, hi in (((-L / 2 - e, -w / 2 - e, h - .07), (L / 2 + e, -w / 2 + .27, h)), ((-L / 2 - e, w / 2 - .27, h - .07), (L / 2 + e, w / 2 + e, h)), ((-L / 2 - e, -w / 2 + .27, h - .07), (-L / 2 + .27, w / 2 - .27, h)), ((L / 2 - .27, -w / 2 + .27, h - .07), (L / 2 + e, w / 2 - .27, h))):
         p.box(lo, hi, "renew_granite", .014)
     p.box((-L / 2 + .2, -w / 2 + .2, h - .2), (L / 2 - .2, w / 2 - .2, h - .06), "renew_soil", 0)
-    for k in range(int(L / .42)):
-        x = -L / 2 + .42 + k * (L - .84) / (int(L / .42) - 1)
-        for y in (-.30, .02, .32):
-            tall = .30 if y < 0 else .42 if y < .1 else .62
-            mat = ("renew_leaf_bougain", "renew_leaf_herb", "renew_leaf_herb")[(k // 2) % 3] if y < 0 else ("renew_leaf_neem", "renew_leaf_herb")[(k // 3) % 2] if y < .1 else "renew_leaf_neem"
-            rl.tuft(p, x + p.rng.uniform(-.08, .08), y + p.rng.uniform(-.05, .05), h - .07, .24, tall * p.rng.uniform(.8, 1.25), 15, mat, .24)
+    import kit_mahakaran_trees as kt
+    n = int(L / .62)
+    for row, (y, r, mat, bloom) in enumerate(((-.34, .26, "mahakaran_leaf_gold", None), (.02, .30, "mahakaran_leaf_herb", ("mahakaran_petal_magenta", .35, .042, .75)), (.32, .34, "mahakaran_leaf_dark", None))):
+        clouds = [(-L / 2 + .5 + k * (L - 1.0) / (n - 1) + p.rng.uniform(-.06, .06), y + p.rng.uniform(-.04, .04), h + .06 + .13 * row, r * p.rng.uniform(.85, 1.2), .95) for k in range(n)]
+        kt.cushion(p, 40 + row, clouds, (.040, .052, .062)[row], .5, (2, 3, 3)[row], (.10, .16, .18)[row], (230, 170, 130)[row], mat, bloom, stems=False)
 
 
 PLANTS = {
     "bed": bed,
-    "bench": street("kit.renewstreet.bench_180"),
-    "bin": street("kit.renewstreet.bin_pair"),
-    "pot": street("kit.renewstreet.planter_pot"),
-    "bollard": street("kit.renewstreet.bollard"),
-    "bush_round": lambda p: bush(p, .75, .95, 420, "renew_leaf_neem", .30),
-    "bush_low": lambda p: bush(p, .60, .55, 300, "renew_leaf_herb", .26),
-    "bush_flower": lambda p: bush(p, .70, .80, 380, "renew_leaf_bougain", .28),
-    "hedge": hedge,
+    "bench": renewed("kit.renewstreet.bench_180"),
+    "bin": renewed("kit.renewstreet.bin_pair"),
+    "pot": renewed("kit.renewstreet.planter_pot"),
+    "bollard": renewed("kit.renewstreet.bollard"),
 }
 
 
@@ -277,7 +224,11 @@ def layout(P, listed):
     e_side = Vector((.9334, -.3588))
     face_in = math.degrees(math.atan2(.9334, .3588))
 
+    trees = {}
+    plants = {"hedge": "green_hedge", "bush_low": "green_gold", "bush_flower": "green_croton", "bush_round": "green_dark"}
+
     def put(what, p, yaw=None, s=1.0, z=.0):
+        what = plants.get(what, what)
         rows.append((what, round(p[0], 3), round(p[1], 3), z, round(rng.uniform(0, 360) if yaw is None else yaw, 1), round(s, 3)))
     a, b = P["front"]
     d = (b - a).normalized()
@@ -320,33 +271,86 @@ def layout(P, listed):
         put(("bush_flower", "bush_low", "bush_round", "bush_low")[i % 4], p + inland * 1.4, None, rng.uniform(.85, 1.2))
         if i % 3 == 0:
             put("bush_round", p + inland * 3.4, None, rng.uniform(1.1, 1.5))
-    # trees stand where the map has them; before the front only slim ones, so that the facade is seen as in the owner's picture
-    pick = {"slim": "SM_renewtrees_debdaru_l0", "rain": "SM_renewtrees_rain_tree_l0", "neem": "SM_renewtrees_neem_l0", "radha": "SM_renewtrees_radhachura_l0"}
+    # trees: where the map has them, the kind by the room there is; a dense row before the front, open in the middle, as in the photographs;
+    # coconut palms round the water; small flowering ones on the lawns, so that the front is seen over the water between them
+    e = Vector((.9334, -.3588))
+    walls = [north(q["ring"]) for q in MAP["buildings"] if q["h"] > 2] + [lib.outline("secretariat"), west_ring(0)] + [[(x - 197.83, y - 71.09) for x, y in lib.outline("posthouse")]]
+
+    blocks = [grown(q, -.9) for q in [north(l["ring"]) for l in MAP["land"] if l["kind"] == 13] + [P["garden"], street.ISLAND]]
+
+    def room_at(p):
+        """Distance from p to the nearest wall, 0 inside."""
+        best = 99.0
+        for ring in walls:
+            if abs(ring[0][0] - p.x) + abs(ring[0][1] - p.y) > 260:
+                continue
+            if _inside(p, ring):
+                return 0
+            for q0, q1 in zip(ring, ring[1:] + ring[:1]):
+                q0, q1 = Vector(q0), Vector(q1)
+                t = max(0, min(1, (p - q0).dot(q1 - q0) / max((q1 - q0).length_squared, 1e-6)))
+                best = min(best, (p - q0 - (q1 - q0) * t).length)
+        return best
+
+    def tree(kind, p, s=1.0, apart=4.0):
+        p = Vector(p)
+        if street.on_track(p) or (abs(p.x) < 200 and not any(_inside(p, q) for q in blocks)) or _inside(p, tank_ring(6.7)) or any(math.dist(p, q) < apart for q in trees):
+            return False
+        if abs((p - top).dot(side)) < 13 and 12 < p.dot(OUT) < 118:
+            return False
+        trees[(p.x, p.y)] = kind
+        put("tree_" + kind, p, None, s * rng.uniform(.92, 1.08), -.02)
+        return True
+    for i, u in enumerate((-101, -92.5, -83, -73.5, -64, -55, -45.5, -36, -26, 27, 36.5, 46, 55.5, 65, 75, 84.5, 94)):
+        tree(("front_a", "front_b", "radha", "front_a", "neem", "front_b")[(i * 5 + i // 3) % 6], e * (u + rng.uniform(-1, 1)) + OUT * (10.9 + rng.uniform(-.4, .5)), rng.uniform(.80, .98))
     for x, y in MAP["trees"]:
         p = Vector((x, -y))
-        if any(_inside(p, north(q["ring"])) for q in MAP["buildings"]) or _inside(p, tank_ring(6.5)) or _inside(p, lib.outline("secretariat")) or _inside(p, west_ring(15.0)) or _rear(p):
+        r = room_at(p)
+        u, v = p.dot(e), p.dot(OUT)
+        if r < 2.2 or _rear(p) or _inside(p, west_ring(9.0)) or (abs(u) < 118 and -4 < v < 16) or street.kerb_from(p, Vector((1, 0)), [street.ISLAND], .8) < .7:
             continue
-        u, v = (p - Vector((0, 0))).dot(Vector((.9334, -.3588))), p.dot(OUT)
-        if abs((p - top).dot(side)) < 13 and 20 < v < 115:
-            continue
-        before = abs(u) < 116 and 0 < v < 118
-        if v < a.dot(OUT) + 7 and before:
-            continue                                           # nothing stands between the front and its road, as in the owner's picture
-        if before:                                             # the garden rises from the middle outwards: shrubs, small trees, shade trees
-            if abs(u) < 62:
-                put("bush_round", p, None, rng.uniform(1.5, 2.0))
-            elif abs(u) < 92:
-                put(pick["radha"], p, None, rng.uniform(.42, .56), -.02)
-            else:
-                put(pick[rng.choice(("neem", "radha", "neem"))], p, None, rng.uniform(.75, .98), -.02)
-            continue
-        put(pick[rng.choice(("rain", "neem", "radha", "rain"))], p, None, rng.uniform(.9, 1.15), -.02)
-    # a rain tree at each end of the garden frames the view over the water; two small flowering trees stand nearer the walk
-    e = Vector((.9334, -.3588))
-    for u, v, kind, s in ((-104, 92, "rain", 1.0), (101, 88, "rain", 1.05), (-118, 60, "rain", 1.1), (117, 52, "neem", 1.1), (-54, 47, "radha", .50), (57, 47, "radha", .54), (-80, 46, "radha", .62), (82, 46, "radha", .60)):
-        q = e * u + OUT * v
-        if not _inside(q, tank_ring(6.5)):
-            put(pick[kind], q, None, s, -.02)
+        lawns = abs(u) < 104 and 30 < v < 116
+        if lawns:
+            tree("small" if abs(u) < 58 else rng.choice(("radha", "krishna", "front_b")), p, rng.uniform(.8, 1.0))
+        else:
+            kinds = ["rain_a", "rain_b", "fig", "neem"] if r > 9.5 else ["rain_b", "krishna", "radha", "neem"] if r > 6.5 else ["neem", "radha", "front_a"] if r > 3.6 else ["front_b", "small"]
+            tree(rng.choice(kinds), p, 1.0, 6.0)
+    for u, v, kind in ((-108, 88, "rain_a"), (100, 60, "rain_b"), (-112, 52, "rain_b"), (-66, 40.5, "krishna"), (74, 38, "radha"), (-88, 44, "front_a"), (91, 41, "front_a"), (-31, 42, "small"), (34, 41, "small"), (52, 44, "krishna"),
+                       (-50, 88, "radha"), (47, 86, "front_b"), (-74, 98, "fig"), (76, 100, "rain_b"),
+                       (-24, 66, "small"), (-55, 65, "radha"), (-90, 71, "rain_b"), (-92, 104, "neem"), (-56, 105, "krishna"), (-30, 100, "small"), (24, 64, "small"), (54, 67, "front_a"), (92, 77, "rain_b"), (87, 98, "neem"), (28, 98, "small")):
+        tree(kind, e * u + OUT * v, 1.0, 6.5)
+    w0, w1 = Vector((-137.2, -56.1)), Vector((-199.2, -244.8))      # large old trees lean over the west road and its railing
+    for i in range(9):
+        q = Vector((-115.3, 10.7)).lerp(w0, .35 + i * .5) if i < 2 else w0.lerp(w1, (i - 1.6) / 7.2)
+        tree(("rain_b", "neem", "rain_a", "radha", "rain_b", "fig", "rain_a", "krishna", "rain_b")[i], q + Vector((.95, -.31)) * 5.2, 1.0, 7.5)
+    for q in ((131, -61.5), (150.5, -52), (160.5, -14), (163.2, 18), (152, 24), (127, -22), (141, 14)):   # the churchyard
+        tree(("front_b", "neem", "front_a", "neem", "small", "small", "front_a")[int(q[0]) % 7], q, .9, 4.0) if q[1] > -60 else None
+    ring = tank_ring(8.4)
+    k = 0
+    for q0, q1 in zip(ring, ring[1:] + ring[:1]):                  # the palms
+        q0, q1 = Vector(q0), Vector(q1)
+        n_ = int((q1 - q0).length / 8.5)
+        for i in range(n_):
+            p = q0.lerp(q1, (i + .5) / n_) + Vector((rng.uniform(-1.3, 1.3), rng.uniform(-1.3, 1.3)))
+            k += 1
+            if k % 7 == 3 or abs((p - stage).dot(t)) < 15 and (p - stage).length < 22 or room_at(p) < 3:
+                continue
+            tree("palm_" + "abacbcab"[k % 8], p, rng.uniform(.85, 1.1), 3.2)
+    # low palms, bougainvillea over the railing, leaves on the ground
+    for i in range(-13, 14):
+        q = e * (i * 8.2 + 3) + OUT * 0
+        q = q + n * ((a - q).dot(n) - 2.6)
+        if abs((q - top).dot(side)) > 13 and abs(i) < 13:
+            put(("green_areca_low", "green_bougain", "green_areca")[i % 3], q, None, rng.uniform(.8, 1.05))
+    for (x, y), kind in list(trees.items()):
+        if not kind.startswith("palm") and (abs(x) < 130):
+            put("green_fallen", (x, y), None, 1.0, .0 if Vector((x, y)).dot(OUT) < 16 or _inside((x, y), P["garden"]) else 0)
+    # pots of winter flowers between the walk and its hedge, in groups of one colour
+    for s in (-1, 1):
+        for i in range(int((reach - 16) / .62)):
+            k = 7 + i * .62
+            if i % 16 < 13:
+                put("green_pot_" + ("yellow", "purple", "white", "rust")[(i // 16 + (s > 0)) % 4], top + out * k + side * s * -(lerp(9, 11, k / reach) + .40), None, rng.uniform(.85, 1.05))
     # two oval flower beds in each lawn, low at the rim and full in the middle
     for u, v, a0, b0 in ((-37, 56, 13, 4.2), (37, 55, 13, 4.2), (-37, 74, 10, 3.6), (35, 73, 9, 3.6), (-72, 62, 10, 4.0), (72, 60, 10, 4.0)):
         for ring, what, step in ((1.0, "bush_low", 1.15), (.70, "bush_flower", 1.35), (.34, "bush_round", 1.6)):
@@ -363,7 +367,7 @@ def layout(P, listed):
             put("bed", e * (c + k * 8.6) + OUT * 4.6, face)
     for u in (-17.6, -6.9, 6.9, 17.6):
         put("pot", e * u + OUT * 1.7, None, 1.25)
-        put("bush_low", e * u + OUT * 1.7, None, .55, .52)
+        put("green_areca_low", e * u + OUT * 1.7, None, .62, .52)
     # behind the building: raised beds along the wall under the glass roof, round shrubs beside the carriage way
     p0, p1 = spot(205.76, 81.01), spot(-6.4, 53.82)
     back = (p1 - p0).normalized()
@@ -385,7 +389,7 @@ def layout(P, listed):
         if ring == 4:
             c -= ax * 3
         for f in (-1, 1):
-            put(pick["radha"], c + ax * (f * 6.2), None, .34, .0)
+            put("tree_small", c + ax * (f * 6.2), None, .85, .0)
             for u in (-1, 1):
                 put("bed", c + ax * (f * 5.0) + e_side * (u * 5.6), face_in)
                 put("bush_flower", c + ax * (f * 9.3) + e_side * (u * 3.0), None, .9)
@@ -418,21 +422,41 @@ def _inside(p, ring):
 
 
 def lamps(w, P):
-    """Street lamps on both kerbs of the front road and beside the broad walk."""
+    """Lamps, railings, signals and tram poles (kit_mahakaran_street.py)."""
+    import kit_mahakaran_around as around
+    walls = [r for r, _ in around.footprints().values()] + [[(x + around.POST_AT[0], y + around.POST_AT[1]) for x, y in lib.outline("posthouse")]]
+
+    def blocked(p, r):
+        return any(_inside(p, grown(q, r)) for q in walls if abs(q[0][0] - p.x) + abs(q[0][1] - p.y) < 160)
+    land = [north(l["ring"]) for l in MAP["land"] if l["kind"] == 13]
+    return street.furnish(w, P, land, P["garden"], tank_ring, blocked)
+
+
+def lawn(P, placed):
+    """Where single blades of grass stand: every free square metre of the garden and the churchyard."""
+    import kit_mahakaran_around as around
     a, b = P["front"]
     d = (b - a).normalized()
     n = Vector((-d.y, d.x))
     top, stage, side = P["walk"]
-    for i in range(8):
-        p = a + d * (12 + i * ((b - a).length - 24) / 7) - n * 1.0
-        if abs((p - top).dot(d)) > 9.5:
-            lamp(w, p.x, p.y, .03, 4.2)
-    e = Vector((.9334, -.3588))
-    for i in range(12):                                        # the footpath before the front: one every 18 m
-        q = e * (-99 + i * 18) + OUT * 8.2
-        lamp(w, q.x, q.y, 0, 4.2)
-    out = (stage - top).normalized()
-    for s in (-1, 1):
-        for k in range(3):
-            p = top + out * (10 + k * 16) + side * s * -(lerp(9, 11, (10 + k * 16) / (stage - top).length) - .7)
-            lamp(w, p.x, p.y, .045, 4.2)
+    tank, rng, rows = tank_ring(6.6), random.Random(2), []
+    walls = [grown(r, .5) for r, _ in around.footprints().values()]
+    beds = [Vector((x, y)) for what, x, y, z, yaw, s in placed if what in ("green_dark", "green_croton", "green_gold") and z < .1]
+    grid = {}
+    for q in beds:
+        grid.setdefault((int(q.x), int(q.y)), []).append(q)
+    for ring, inset in ((P["garden"], .8), (street.ISLAND, 1.3)):
+        ring = grown(ring, -inset)
+        near = [w for w in walls if any(_inside(p, grown(ring, 4)) for p in w)]
+        x0, x1, y0, y1 = (f(p[i] for p in ring) for i in (0, 1) for f in (min, max))
+        for i in range(int(x1 - x0)):
+            for j in range(int(y1 - y0)):
+                p = Vector((x0 + i + .5, y0 + j + .5))
+                if not _inside(p, ring) or _inside(p, tank) or any(_inside(p, w) for w in near):
+                    continue
+                if inset < 1 and ((p - a).dot(n) > -5.7 or (abs((p - top).dot(side)) < 11.7 and (p - top).dot(OUT) > -2 and (p - stage).dot(OUT) < 2)):
+                    continue
+                if any((p - q).length < .5 for gx in (-1, 0, 1) for gy in (-1, 0, 1) for q in grid.get((int(p.x) + gx, int(p.y) + gy), ())):
+                    continue
+                rows.append(("green_lawn", round(p.x, 2), round(p.y, 2), .0, 90.0 * rng.randrange(4), round(rng.uniform(1.0, 1.15), 2)))
+    return rows

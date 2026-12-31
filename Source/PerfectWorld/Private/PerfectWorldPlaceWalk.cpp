@@ -15,7 +15,10 @@
 #include "Misc/Paths.h"
 #include "PerfectWorldDoorActor.h"
 #include "PerfectWorldInteractionComponent.h"
+#include "PerfectWorldPlaceMood.h"
 #include "PerfectWorldPlayerCharacter.h"
+#include "RHIStats.h"
+#include "RenderTimer.h"
 #include "UnrealClient.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPWPlaceWalk, Log, All);
@@ -121,7 +124,21 @@ void APWPlaceWalk::Finish(const bool bOk, const FString& Note)
 {
     ReleaseAll();
     const FOrder& Order = Orders[Index];
-    Results.Add({Order.Name, Order.Verb, Note, bOk, Elapsed, Frames / FMath::Max(RealSeconds, 0.001)});
+    FResult Result{Order.Name, Order.Verb, Note, bOk, Elapsed, Frames / FMath::Max(RealSeconds, 0.001)};
+    if (FrameMs.Num() > 0)
+    {
+        FrameMs.Sort();
+        double Sum = 0.0;
+        for (const float Ms : FrameMs)
+        {
+            Sum += Ms;
+        }
+        Result.MeanMs = Sum / FrameMs.Num();
+        Result.P99Ms = FrameMs[FMath::Min(FrameMs.Num() - 1, FMath::FloorToInt32(FrameMs.Num() * 0.99))];
+        Result.WorstMs = FrameMs.Last();
+        FrameMs.Reset();
+    }
+    Results.Add(Result);
     Frames = 0;
     RealSeconds = 0.0;
     UE_LOG(LogPWPlaceWalk, Display, TEXT("PLACEWALK %s %s %s: %s"), bOk ? TEXT("ok") : TEXT("FAIL"), *Order.Verb, *Order.Name, *Note);
@@ -133,6 +150,26 @@ void APWPlaceWalk::Finish(const bool bOk, const FString& Note)
     WriteReport(false);
 }
 
+void APWPlaceWalk::Measure()
+{
+    const double Clock = FPlatformTime::Seconds();
+    const double Ms = LastClock > 0.0 ? (Clock - LastClock) * 1000.0 : 0.0;
+    LastClock = Clock;
+    const bool bPicture = bPictureFrame;
+    bPictureFrame = FScreenshotRequest::IsScreenshotRequested();
+    if (Ms <= 0.0 || bPicture || bPictureFrame || !Orders.IsValidIndex(Index) || Orders[Index].Verb == TEXT("at") || (Orders[Index].Verb.EndsWith(TEXT("shot")) && Phase > 0))
+    {
+        return;
+    }
+    FrameMs.Add(static_cast<float>(Ms));
+    if (Ms > 33.4 && Slow.Num() < 400)
+    {
+        Slow.Add(FString::Printf(TEXT("%.2f s %s: %.1f ms, game %.1f, render %.1f, card %.1f"), Total, *Orders[Index].Name, Ms, FPlatformTime::ToMilliseconds(GGameThreadTime),
+                                 FPlatformTime::ToMilliseconds(GRenderThreadTime), FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles())));
+        UE_LOG(LogPWPlaceWalk, Display, TEXT("PLACEWALK SLOW %s"), *Slow.Last());
+    }
+}
+
 void APWPlaceWalk::WriteReport(const bool bCompleted) const
 {
     int32 Failed = 0;
@@ -141,8 +178,8 @@ void APWPlaceWalk::WriteReport(const bool bCompleted) const
     {
         const FResult& R = Results[I];
         Failed += R.bOk ? 0 : 1;
-        Json += FString::Printf(TEXT("%s\n{\"name\":%s,\"verb\":%s,\"ok\":%s,\"seconds\":%.1f,\"fps\":%.0f,\"note\":%s}"), I ? TEXT(",") : TEXT(""), *Quoted(R.Name), *Quoted(R.Verb),
-                                R.bOk ? TEXT("true") : TEXT("false"), R.Seconds, R.Fps, *Quoted(R.Note));
+        Json += FString::Printf(TEXT("%s\n{\"name\":%s,\"verb\":%s,\"ok\":%s,\"seconds\":%.1f,\"fps\":%.0f,\"mean_ms\":%.2f,\"p99_ms\":%.1f,\"worst_ms\":%.1f,\"note\":%s}"), I ? TEXT(",") : TEXT(""), *Quoted(R.Name), *Quoted(R.Verb),
+                                R.bOk ? TEXT("true") : TEXT("false"), R.Seconds, R.Fps, R.MeanMs, R.P99Ms, R.WorstMs, *Quoted(R.Note));
     }
     const auto List = [](const TArray<FString>& Items)
     {
@@ -153,7 +190,7 @@ void APWPlaceWalk::WriteReport(const bool bCompleted) const
         }
         return Text + TEXT("]");
     };
-    Json += TEXT("],\n\"stuck\":") + List(Stuck) + TEXT(",\n\"falls\":") + List(Falls);
+    Json += TEXT("],\n\"stuck\":") + List(Stuck) + TEXT(",\n\"falls\":") + List(Falls) + TEXT(",\n\"slow\":") + List(Slow);
     Json += FString::Printf(TEXT(",\n\"planned\":%d,\"done\":%d,\"failed\":%d,\"jumps\":%d,\"landed\":%d,\"highest_cm\":%.1f,\"lowest_cm\":%.1f,\"mean_air_s\":%.3f,\"seconds\":%.0f,\"longest_frame_s\":%.2f,\"completed\":%s}\n"),
                             Orders.Num(), Results.Num(), Failed, Jumps, JumpsLanded, BestHeight, LeastHeight > 1.0e8 ? 0.0 : LeastHeight, JumpsLanded ? SumAir / JumpsLanded : 0.0, Total, Longest,
                             bCompleted ? TEXT("true") : TEXT("false"));
@@ -179,6 +216,7 @@ void APWPlaceWalk::Tick(const float DeltaSeconds)
     {
         return;
     }
+    Measure();
     Elapsed += FMath::Min(DeltaSeconds, 0.1f);
     RealSeconds += DeltaSeconds;
     Longest = FMath::Max(Longest, static_cast<double>(DeltaSeconds));
@@ -229,7 +267,25 @@ void APWPlaceWalk::RunOrder(const FOrder& Order, float)
     else if (Verb == TEXT("try")) { TickTry(Order); }
     else if (Verb == TEXT("jumps")) { TickJumps(Order); }
     else if (Verb == TEXT("push")) { TickPush(Order); }
-    else if (Verb == TEXT("shot")) { TickShot(Order); }
+    else if (Verb == TEXT("shot")) { TickShot(Order, false); }
+    else if (Verb == TEXT("turnshot")) { TickShot(Order, true); }
+    else if (Verb == TEXT("wait"))
+    {
+        if (Elapsed > FCString::Atod(*Order.Args[0]))
+        {
+            Finish(true, TEXT("waited"));
+        }
+    }
+    else if (Verb == TEXT("key"))
+    {
+        const FKey Key(*Order.Args[0]);
+        Hold(Key, Elapsed < 0.1);
+        if (Elapsed > 1.5)
+        {
+            const APWPlaceMood* const Light = APWPlaceMood::Get(GetWorld());
+            Finish(Key.IsValid(), Light != nullptr ? Light->GetNotice().ToString() : TEXT("no moods here"));
+        }
+    }
     else if (Verb == TEXT("view"))
     {
         const bool bThird = Order.Args[0] == TEXT("third");
@@ -480,10 +536,12 @@ void APWPlaceWalk::TickPush(const FOrder& Order)
     }
 }
 
-void APWPlaceWalk::TickShot(const FOrder& Order)
+void APWPlaceWalk::TickShot(const FOrder& Order, const bool bTurning)
 {
     const FString Path = OutDir / (Order.Name + TEXT(".png"));
-    Player->SetControlRotation(FRotator(FCString::Atod(*Order.Args[1]), FCString::Atod(*Order.Args[0]), 0.0));
+    // A turn starts two and a half seconds before the picture and goes on after it, so the frame that is taken is one of many moving ones.
+    const double Speed = bTurning ? FCString::Atod(*Order.Args[2]) : 0.0;
+    Player->SetControlRotation(FRotator(FCString::Atod(*Order.Args[1]), FCString::Atod(*Order.Args[0]) + Speed * (Phase == 0 ? Elapsed - 2.5 : Elapsed - PhaseAt), 0.0));
     if (Phase == 0 && Elapsed > 2.5)
     {
         Phase = 1;

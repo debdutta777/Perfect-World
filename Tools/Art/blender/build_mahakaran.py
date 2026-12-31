@@ -1,6 +1,6 @@
 """Exports everything the Mahakaran level needs: the secretariat, the tank, the ground, the planting, and where each thing goes.
 
-  blender -b --factory-startup --python build_mahakaran.py -- [--out D:\\PWWork\\artlab\\fbx\\mahakaran] [--only secretariat,tank,site,plants] [--check]
+  blender -b --factory-startup --python build_mahakaran.py -- [--out D:\\PWWork\\artlab\\fbx\\mahakaran] [--only secretariat,tank,site,around,posthouse,plants,trees] [--check]
 
 Writes SM_*.fbx with kit_mahakaran_<part>.json (the listing bake_kit.py reads) and ../landmarks/mahakaran_place_<part>.json (instances in
 game axes round the secretariat's pivot: X east, Y south, centimetres, yaw as Unreal turns). ../unreal/mahakaran_level.py builds the level.
@@ -160,8 +160,10 @@ def solid_meshes(a, site):
     pwkit.reset()
     plan = json.load(open(os.path.join(a.out, "solid_plan.json")))
     w, t, drawn, P = solid_works(site)
-    trees = {k: ks.trunk(f"D:/PWWork/artlab/fbx/renewtrees/{k}.fbx") for k in ("SM_renewtrees_neem_l0", "SM_renewtrees_radhachura_l0", "SM_renewtrees_rain_tree_l0")}
-    print("TRUNKS", trees, flush=True)
+    import kit_mahakaran_around as around
+    import kit_mahakaran_street as street
+    # the girth at breast height, as grown in kit_mahakaran_trees.py
+    trees = dict(tree_rain_a=.62, tree_rain_b=.50, tree_fig=.74, tree_front_a=.20, tree_front_b=.16, tree_neem=.24, tree_radha=.25, tree_krishna=.28, tree_small=.09, tree_palm_a=.16, tree_palm_b=.17, tree_palm_c=.15)
     out = {n: lib.Mesh() for n in ("ground", "steps", "building", "roof", "tank", "furniture", "planting", "near", "edge")}
 
     def copy(m, src, keep=lambda pts, n: True, move=None):
@@ -230,9 +232,9 @@ def solid_meshes(a, site):
         if what in trees:
             ks.prism(m, circle(x, y, max(.10, trees[what] * s)), z - .3, z + 7 * s)
             continue
-        kind, size, high = ks.SIZES[what]
-        if what.startswith("bush") and z > .2:                    # the shrub in a pot: the pot stands for both
+        if what not in ks.SIZES or z > .2:                        # low cushions, fallen leaves, the plant in a pot: nothing to run into
             continue
+        kind, size, high = ks.SIZES[what]
         if kind == "disc":
             ks.prism(m, circle(x, y, size * s), z - .1, z + high * max(.9, min(1.3, s)))
             continue
@@ -242,18 +244,54 @@ def solid_meshes(a, site):
         ks.prism(m, rect(-u, -v, u, v), z - .1, z + high)
         if kind == "bench":
             ks.prism(m, rect(-u, .12, u, .26), z, z + .87)
-    lamps = lib.Work("site")
-    site.lamps(lamps, P)
-    for n, t0, _ in lamps.items + [(n, tank @ q, g) for n, q, g in t.items]:
+    F = site.lamps(lib.Work("site"), P)
+    for x, y, r, high in F.discs:
+        ks.prism(m, circle(x, y, r, 8), -.3, high)
+    for p, q, half, high in F.lines:
+        d = (q - p).normalized()
+        n = Vector((-d.y, d.x)) * half
+        ks.prism(m, [tuple(v) for v in (p - n, q - n, q + n, p + n)], -.3, high)
+    for n, t0, _ in [(n, tank @ q, g) for n, q, g in t.items]:
         if n.startswith("lamp_post"):
             p = t0.translation
             ks.prism(m, circle(p.x, p.y, .20, 8), p.z - .2, p.z + 5)
-    # neighbours: the mapped walls, grown to their sills and lowest string
-    for b in site.MAP["buildings"]:
-        ring = site.north(b["ring"])
-        c = [sum(p[i] for p in ring) / len(ring) for i in (0, 1)]
-        if math.hypot(c[0] + 20, c[1] + 70) <= 330 and b["h"] >= 5:
-            ks.prism(out["near"], site.grown(ring, .13), -.5, b["h"] + .9)
+    # what stands in the road: the size of the model, a little less round the edges
+    sizes = {}
+    for f in ("vehicle/kit_vehicle.json", "transit/kit_transit.json", "transit/kit_transit_b.json"):
+        f = "D:/PWWork/artlab/fbx/" + f
+        if os.path.exists(f):
+            sizes.update({x["asset"]: x for x in json.load(open(f))})
+    for what, x, y, z, yaw in street.traffic():
+        lo, hi = sizes[what]["min_cm"], sizes[what]["max_cm"]
+        c, q = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        x0, x1, w0 = lo[0] / 100 + .06, hi[0] / 100 - .06, max(abs(lo[1]), abs(hi[1])) / 100 - .08
+        ks.prism(m, [(x + u * c - v * q, y + u * q + v * c) for u, v in ((x0, -w0), (x1, -w0), (x1, w0), (x0, w0))], z - .1, z + hi[2] / 100)
+    # neighbours: their walls, grown to the sills and the lowest string
+    for i, (ring, h) in around.footprints().items():
+        ks.prism(out["near"], site.grown(ring, .10), -.5, h + .9)
+    # the church: steps one can climb, columns, the front wall
+    F0 = around.church_frame
+    for k in range(4):
+        z = .15 * (k + 1)
+        x, y = 7.8 - k * .3, -1.7 + k * .34
+        ks.prism(out["steps"], F0([(-x, y), (x, y), (x, 5.3), (-x, 5.3)]), z - .3, z)
+    for x in (-6.0, -2.15, 2.15, 6.0):
+        c, = F0([(x, .75)])
+        ks.prism(out["near"], circle(*c, .70, 12), 0, 10)
+    ks.prism(out["near"], F0([(-6.9, 0), (6.9, 0), (6.9, 5.3), (-6.9, 5.3)]), 9.6, 12)
+    # the post office: round steps, the walk behind the columns, the walls
+    import kit_landmark_posthouse as post
+    pw = lib.Work("posthouse")
+    post.build(pw)
+    at = Matrix.Translation((*around.POST_AT, 0))
+    copy(out["steps"], pw.sections["corner"], lambda pts, n: max(p.z for p in pts) < post.STEP + .03 and min(p.z for p in pts) > -.5 and (n.z > .6 or abs(n.z) < .2), at)
+    ring = [q for q in lib.outline("posthouse") if math.hypot(*q) > 19 or q[0] < 0]
+    k = min(range(len(ring)), key=lambda i: math.dist(ring[i], (.4, -21.4)))
+    ring = ring[k + 1:] + ring[:k + 1] + lib.arc(0, 0, post.R_WALL - .1, post.a0r(), post.a1r(), 24)
+    ks.prism(out["near"], [(x + around.POST_AT[0], y + around.POST_AT[1]) for x, y in ring], -.5, 26)
+    for i in range(10):
+        a_ = math.radians(post.AXIS - post.HALF + i * 2 * post.HALF / 9)
+        ks.prism(out["near"], circle(around.POST_AT[0] + post.R_COL * math.cos(a_), around.POST_AT[1] + post.R_COL * math.sin(a_), .85, 12), 0, 18)
     # the end of the modelled world
     x0, y0, x1, y1 = -400, -450, 400, 310
     for r in ((x0 - 2, y0 - 2, x1 + 2, y0), (x0 - 2, y1, x1 + 2, y1 + 2), (x0 - 2, y0, x0, y1), (x1, y0, x1 + 2, y1)):
@@ -296,7 +334,7 @@ def check(work, objects, pieces, views):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="D:/PWWork/artlab/fbx/mahakaran")
-    ap.add_argument("--only", default="secretariat,tank,site,plants")
+    ap.add_argument("--only", default="secretariat,tank,site,around,posthouse,plants,trees")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--solid", action="store_true", help="only write what the collision plan needs")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -330,29 +368,52 @@ def main():
         def out(name, far=False):
             return meshes.setdefault(name, lib.Mesh(far))
         P = site.ground(out)
-        site.neighbours(out)
         site.lamps(w, P)
         objects = [m.object("SM_mahakaran_" + n) for n, m in meshes.items() if m.f]
         placed = {o.name: [game(Matrix.Identity(4))] for o in objects}
+        for n, m in w.sections.items():                            # the tram wires
+            if m.f:
+                objects.append(m.object("SM_mahakaran_street_" + n))
+                placed[objects[-1].name] = [game(Matrix.Identity(4))]
         for n in w.used():
             m = lib.Mesh()
             lib.PARTS[n](m)
             objects.append(m.object(f"SM_landmarkpart_{n}"))
         for n, m, _ in w.items:
             placed.setdefault("SM_landmarkpart_" + n, []).append(game(m))
-        for what, x, y, z, yaw, s in site.layout(P, None):
+        import kit_mahakaran_street as street
+        rows = site.layout(P, None)
+        blades = site.lawn(P, rows)
+        print("LAYOUT", len(rows), "square metres of grass", len(blades), flush=True)
+        for what, x, y, z, yaw, s in [*rows, *blades, *((*t, 1.0) for t in street.traffic())]:
             key = what if what.startswith("SM_") else f"SM_mahakaran_{what}"
             placed.setdefault(key, []).append(game(Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Scale(s, 4)))
         write("site", a, objects, placed, lamps_of(w, Matrix.Identity(4)))
         print("STAGE", {k: (tuple(v) if not isinstance(v, (list, tuple)) else [tuple(q) for q in v]) for k, v in P.items() if k != "garden"}, flush=True)
-    if "plants" in only:
+    if "around" in only:
         pwkit.reset()
-        objects = []
-        for n, fn in site.PLANTS.items():
-            p = pwkit.Part(f"SM_mahakaran_{n}", seed=sum(map(ord, n)))
-            fn(p)
-            objects.append(p.join())
-        write("plants", a, objects, {})
+        import kit_mahakaran_around as around
+        w = lib.Work("around")
+        around.build(w)
+        finish("around", a, w)
+    if "posthouse" in only:
+        pwkit.reset()
+        import kit_landmark_posthouse as post
+        import kit_mahakaran_around as around
+        w = lib.Work("posthouse")
+        post.build(w)
+        finish("posthouse", a, w, around.POST_AT)
+    if "plants" in only or "trees" in only:
+        import kit_mahakaran_trees as kt
+        for part, table in (("plants", {**site.PLANTS, **kt.GREEN}), ("trees", kt.TREES)):
+            if part in only:
+                pwkit.reset()
+                objects = []
+                for n, fn in table.items():
+                    p = pwkit.Part(f"SM_mahakaran_{n}", seed=sum(map(ord, n)))
+                    fn(p)
+                    objects.append(p.join())
+                write(part, a, objects, {})
 
 
 try:

@@ -68,7 +68,7 @@ def pushes():
         o=(p[0]+2.2*d[1]*-1*-1, p[1]-2.2*d[0]) if k in('tree','bed') else (p[0]-1.6*sg(p)*P['side'][0],p[1]-1.6*sg(p)*P['side'][1])
         if k=='hedge': o=(p[0]-d[1]*1.6,p[1]+d[0]*1.6)
         ring.append((o,.03 if k=='hedge' else .0 if k!='bench' else .045,p,'garden_'+k))
-    ring.append((S(22,3.5),.03,S(22,0),'tank_railing')); ring.append((S(0,-1.2),-.79,S(16,-1.2),'stage_wall')); ring.append((F(134,-17),-.15,F(134,-4),'kerb_and_lamp'))
+    ring.append((S(22,3.5),.03,S(22,0),'tank_railing')); ring.append((S(0,-1.2),-.64,S(16,-1.2),'stage_wall')); ring.append((F(134,-17),-.15,F(134,-4),'kerb_and_lamp'))
     for p,z,l,name in ring: at(p,z,l,'to_'+name); R.append('push %d 6 push_%s'%(yaw(p,l),name))
 def locked():
     ways=dict(east_end=F(129.8,10.85),west_end=F(101.4,10.85),enquiry_back=F(124.4,9.1),behind_the_desk=F(111,8.6),pavilion=F(14.6,1.0))

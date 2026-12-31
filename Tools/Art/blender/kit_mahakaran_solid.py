@@ -136,6 +136,7 @@ def trunk(path, z=1.3):
 
 
 SIZES = {  # simple shapes of the planting and street pieces: (kind, half sizes or radius, height)
-    "bed": ("box", (3.06, .81), 1.12), "hedge": ("box", (1.0, .33), 1.02), "bush_round": ("disc", .60, 1.05), "bush_low": ("disc", .46, .95), "bush_flower": ("disc", .55, .98),
+    "bed": ("box", (3.06, .81), 1.02), "green_hedge": ("box", (1.0, .30), 1.02), "green_dark": ("disc", .50, 1.0), "green_croton": ("disc", .36, .9), "green_bougain": ("disc", .75, 1.2),
+    "green_areca": ("disc", .40, 1.2), "green_pot_yellow": ("disc", .15, .5), "green_pot_purple": ("disc", .15, .5), "green_pot_white": ("disc", .15, .5), "green_pot_rust": ("disc", .15, .5),
     "pot": ("disc", .33, .95), "bollard": ("disc", .10, .95), "bin": ("box", (.50, .24), 1.05), "bench": ("bench", (.92, .24), .45),
 }

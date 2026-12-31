@@ -1,0 +1,45 @@
+view first first_view
+shot -69 5 01_start
+walk -350 3100 to_front_kerb
+walk -230 1920 front_road
+shot 201 4 02_front_road_west
+shot 21 4 03_front_road_east
+run -10177 -1395 front_road_west
+walk -12100 -1250 west_crossing_a
+walk -13300 -400 west_crossing_b
+shot 145 10 04_post_office_far
+shot -140 8 05_red_hall
+walk -14950 0 post_kerb
+run -16100 3400 post_footpath_a
+run -17000 7000 post_footpath_b
+walk -17530 8850 post_steps_foot
+shot -140 18 06_post_office_steps
+walk -18660 8020 post_steps_top
+shot 39 2 07_from_post_office
+walk -17550 8860 post_steps_down
+at 11600 7200 -15 -90 church_road
+walk 12690 6400 church_kerb
+shot -95 14 08_church
+walk 12795 6060 church_gate
+walk 12870 5815 church_steps_foot
+walk 12985 5460 church_portico
+shot 90 2 09_from_church
+walk 12870 5815 church_steps_down
+walk 12795 6060 church_gate_out
+walk 11400 8050 tram_corner
+walk 9780 9100 tram_yard_in
+shot 130 2 10_tram_yard
+walk 8000 10200 tram_yard
+at -3173 1566 -15 111 to_garden_railing
+push 111 5 push_garden_railing
+at 596 2157 -15 -69 to_front_railing
+push -69 5 push_front_railing
+at 1199 2454 -15 -69 to_taxi
+push -69 5 push_taxi
+at 4014 2379 0 111 to_front_tree
+push 111 5 push_front_tree
+at 3827 2585 0 111 to_lamp
+push 111 5 push_lamp
+at -14950 1200 0 160 to_red_hall
+push 160 6 push_red_hall_side
+leave esc leave_the_game

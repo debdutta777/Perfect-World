@@ -32,10 +32,8 @@ FX = f"{pm.ROOT}/Fx"
 MARK = "PWFX"
 NOISE = f"{pm.ROOT}/Textures/T_cement_render_ORMH"
 SKIES = ("noon", "low", "dusk", "night")
-SCALARS = {"Relief": 1.0, "ReliefReach": 1200.0, "Coat": 1.0, "CoatReach": 6000.0, "Mirror": 0.0, "LampScale": 0.45}
-VECTORS = {"MirrorPlace": (0.0, 0.0, 0.0, 0.0)}
-# Families whose relief a hand would feel. The amount is the share of 0.8 cm that a joint is deep.
-RELIEF = (("setts", 1.0), ("_sett", 1.0), ("cobble", 1.0), ("paving", 0.5), ("bark", 1.0), ("brick", 0.6), ("sandstone", 0.35))
+# Families whose relief a hand would feel. The amount is the share of pw_materials.RELIEF_CM.
+RELIEF = (("setts", 0.8), ("_sett", 0.8), ("cobble", 0.8), ("paving", 0.2), ("bark", 0.4), ("brick", 0.5), ("sandstone", 0.1))
 NO_RELIEF = ("leaf", "far", "card")
 
 
@@ -60,8 +58,8 @@ float3 To = Cam - (Obj + C);
 float Far = length(To);
 if (Far < Clear || Obj.z + C.z < Ground) return float3(0.0, 0.0, 0.0);
 float3 Y = normalize(Way);
-float3 X = normalize(cross(Y, To / Far)) * max(0.10, Far * 0.00055);
-Y *= 7.0 + 5.0 * SeedB.y;
+float3 X = normalize(cross(Y, To / Far)) * max(0.13, Far * 0.0009);
+Y *= 11.0 + 9.0 * SeedB.y;
 """ + OUT
 
 SPLASH = WRAP + """
@@ -175,7 +173,7 @@ return Uv + Whole;
 NODES = dict(pw_shaders.NODES)
 NODES.update({f"{MARK} {name}": (code, 3, PLACES) for name, code in (("Rain", RAIN), ("Splash", SPLASH), ("Leaf", LEAF), ("Dust", DUST), ("Mist", MIST), ("Steam", STEAM), ("Mote", MOTE))})
 NODES.update({
-    f"{MARK} Streak": ("return saturate(1.0 - abs(Corner.x * 2.0 - 1.0)) * saturate(1.0 - pow(abs(Corner.y * 2.0 - 1.0), 4.0)) * 0.30;", 1, dict(Corner=2)),
+    f"{MARK} Streak": ("return saturate(1.0 - abs(Corner.x * 2.0 - 1.0)) * saturate(1.0 - pow(abs(Corner.y * 2.0 - 1.0), 4.0)) * 0.45;", 1, dict(Corner=2)),
     f"{MARK} Ring": ("float R = length(Corner * 2.0 - 1.0); float Age = frac(Time * (3.0 + SeedB.y) + SeedB.x * 7.0);\n"
                      "return saturate(1.0 - abs(R - 0.78) / 0.20) * (1.0 - Age) * 0.42;", 1, dict(Corner=2, SeedB=2, Time=1)),
     f"{MARK} LeafShape": ("float2 Q = Corner * 2.0 - 1.0; return 1.0 - abs(Q.x) / max(0.02, 0.95 * (1.0 - Q.y * Q.y) * (0.75 - 0.25 * Q.y));", 1, dict(Corner=2)),
@@ -196,7 +194,6 @@ NODES.update({
     f"{MARK} Joints": (PARALLAX, 2, dict(Uv=2, Height=0, P=3, N=3, V=3, Cam=3, Tile=1, Depth=1, Relief=1, Reach=1)),
     f"{MARK} CoatReach": ("return Before * On * saturate((Reach - distance(P, Cam)) / max(Reach * 0.3, 1.0));", 1, dict(Before=1, P=3, Cam=3, On=1, Reach=1)),
     f"{MARK} Lamps": ("return Before * Scale;", 3, dict(Before=3, Scale=1)),
-    f"{MARK} Deep": ("return lerp(1.0, saturate(ORMH.a), Amount);", 1, dict(ORMH=4, Amount=1)),
 })
 
 
@@ -241,26 +238,7 @@ def before(m, prop):
 
 # ------------------------------------------------------------------ assets
 def collection():
-    mpc = pm.ensure("MPC_PW_CityFx", FX, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
-    scalars = {str(r.get_editor_property("parameter_name")) for r in mpc.get_editor_property("scalar_parameters")}
-    if scalars == set(SCALARS):
-        return mpc
-    rows = []
-    for name, value in SCALARS.items():
-        row = unreal.CollectionScalarParameter()
-        row.set_editor_property("parameter_name", name)
-        row.set_editor_property("default_value", value)
-        rows.append(row)
-    mpc.set_editor_property("scalar_parameters", rows)
-    rows = []
-    for name, value in VECTORS.items():
-        row = unreal.CollectionVectorParameter()
-        row.set_editor_property("parameter_name", name)
-        row.set_editor_property("default_value", unreal.LinearColor(*value))
-        rows.append(row)
-    mpc.set_editor_property("vector_parameters", rows)
-    pm.save(mpc)
-    return mpc
+    return pm.build_effects_collection()
 
 
 def mirror_target():
@@ -325,10 +303,13 @@ def particle(name, noise, lit=True):
 
     def soft(opacity, distance):
         fade = g.node(unreal.MaterialExpressionDepthFade, -300, 200, fade_distance_default=distance)
-        g.wire(opacity, "", fade, "InOpacity")
+        g.wire(opacity, "", fade, "Opacity")
         g.to(fade, "", MP.MP_OPACITY)
 
     corner, seed, clock = (uvs[0], ""), (uvs[2], ""), (time, "")
+    if name in ("Rain", "Splash"):                               # the light volume is coarse: a drop also shows a little of the lit sky, as much as its owner says
+        glint = g.vector("Shine", (0.0, 0.0, 0.0, 0.0), -1000, -100, "Fx")
+        g.to(glint, "", MP.MP_EMISSIVE_COLOR)
     if name == "Rain":
         colour(0.80, 0.85, 0.90)
         g.to(g.custom(f"{MARK} Streak", {"Corner": corner}, -600, 200), "", MP.MP_OPACITY)
@@ -452,17 +433,9 @@ def facade(mpc):
 
 
 def relief(noise):
-    """Only joints go down (the centre of the height is 1), so a wall never leaves its collision and pieces that touch still touch."""
+    """Moves finished surfaces to the master with relief (pw_materials.py builds it; a surface row can also ask for it itself with "relief")."""
     maps = {s: load(f"{pm.ROOT}/Textures/T_brick_{s}") or load(f"{pm.ROOT}/Textures/T_scan_brick_wall_006_{s}") for s in ("BC", "N", "ORMH")}
     m = pm.build_master("M_PW_SurfaceDisp", maps, noise)
-    g = pm.Graph(m)
-    orm = next(n for n in MEL.get_material_expressions(m) if isinstance(n, unreal.MaterialExpressionTextureSampleParameter2D) and str(n.get_editor_property("parameter_name")) == "ORMH")
-    deep = g.custom(f"{MARK} Deep", {"ORMH": (orm, "RGBA"), "Amount": (g.scalar("ReliefAmount", 0.6, -600, 800, "Fx"), "")}, -300, 800)
-    g.to(deep, "", MP.MP_DISPLACEMENT)
-    size = unreal.DisplacementScaling()
-    size.set_editor_properties(dict(magnitude=0.8, center=1.0))
-    m.set_editor_properties(dict(enable_tessellation=True, displacement_scaling=size, enable_displacement_fade=True))
-    compiled(m)
     plain, moved = load(f"{pm.ROOT}/Materials/M_PW_Surface"), []
     for path in EAL.list_assets(f"{pm.ROOT}/Surfaces", recursive=False):
         name = path.rsplit(".", 1)[-1].lower()

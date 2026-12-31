@@ -1,0 +1,607 @@
+{
+ "about": "Surfaces of the square round Lal Dighi (kit_mahakaran_trees.py, kit_mahakaran_street.py, kit_mahakaran_around.py). kind leaf: leaves that are real faces, two tones, sway in centimetres.",
+ "surfaces": [
+  {
+   "id": "mahakaran_leaf_rain",
+   "kind": "leaf",
+   "tint": [
+    64,
+    88,
+    36
+   ],
+   "young": [
+    104,
+    122,
+    48
+   ],
+   "sway": 6,
+   "glow": 0.55,
+   "roughness": 0.58
+  },
+  {
+   "id": "mahakaran_leaf_fig",
+   "kind": "leaf",
+   "tint": [
+    44,
+    72,
+    30
+   ],
+   "young": [
+    96,
+    116,
+    46
+   ],
+   "sway": 4,
+   "glow": 0.4,
+   "roughness": 0.42
+  },
+  {
+   "id": "mahakaran_leaf_dark",
+   "kind": "leaf",
+   "tint": [
+    46,
+    70,
+    30
+   ],
+   "young": [
+    92,
+    108,
+    44
+   ],
+   "sway": 4,
+   "glow": 0.45,
+   "roughness": 0.46
+  },
+  {
+   "id": "mahakaran_leaf_neem",
+   "kind": "leaf",
+   "tint": [
+    70,
+    98,
+    38
+   ],
+   "young": [
+    122,
+    138,
+    56
+   ],
+   "sway": 6,
+   "glow": 0.55,
+   "roughness": 0.58
+  },
+  {
+   "id": "mahakaran_leaf_fern",
+   "kind": "leaf",
+   "tint": [
+    74,
+    104,
+    36
+   ],
+   "young": [
+    116,
+    136,
+    48
+   ],
+   "sway": 6,
+   "glow": 0.55,
+   "roughness": 0.58
+  },
+  {
+   "id": "mahakaran_leaf_palm",
+   "kind": "leaf",
+   "tint": [
+    66,
+    94,
+    38
+   ],
+   "young": [
+    112,
+    128,
+    56
+   ],
+   "sway": 7,
+   "glow": 0.4,
+   "roughness": 0.4
+  },
+  {
+   "id": "mahakaran_leaf_dry",
+   "kind": "leaf",
+   "tint": [
+    132,
+    104,
+    60
+   ],
+   "young": [
+    164,
+    136,
+    84
+   ],
+   "sway": 2,
+   "glow": 0.3,
+   "roughness": 0.8
+  },
+  {
+   "id": "mahakaran_leaf_herb",
+   "kind": "leaf",
+   "tint": [
+    62,
+    96,
+    36
+   ],
+   "young": [
+    112,
+    134,
+    48
+   ],
+   "sway": 1.2,
+   "glow": 0.55,
+   "roughness": 0.58
+  },
+  {
+   "id": "mahakaran_leaf_hedge",
+   "kind": "leaf",
+   "tint": [
+    56,
+    88,
+    32
+   ],
+   "young": [
+    104,
+    126,
+    44
+   ],
+   "sway": 0.6,
+   "glow": 0.55,
+   "roughness": 0.58
+  },
+  {
+   "id": "mahakaran_leaf_gold",
+   "kind": "leaf",
+   "tint": [
+    128,
+    144,
+    34
+   ],
+   "young": [
+    172,
+    176,
+    52
+   ],
+   "sway": 0.8,
+   "glow": 0.55,
+   "roughness": 0.58
+  },
+  {
+   "id": "mahakaran_leaf_croton",
+   "kind": "leaf",
+   "tint": [
+    136,
+    44,
+    30
+   ],
+   "young": [
+    190,
+    132,
+    44
+   ],
+   "sway": 1.0,
+   "glow": 0.45,
+   "roughness": 0.4
+  },
+  {
+   "id": "mahakaran_petal_red",
+   "kind": "leaf",
+   "tint": [
+    186,
+    34,
+    16
+   ],
+   "young": [
+    214,
+    66,
+    24
+   ],
+   "sway": 6,
+   "glow": 0.5,
+   "roughness": 0.6
+  },
+  {
+   "id": "mahakaran_petal_yellow",
+   "kind": "leaf",
+   "tint": [
+    224,
+    176,
+    24
+   ],
+   "young": [
+    236,
+    200,
+    60
+   ],
+   "sway": 4,
+   "glow": 0.5,
+   "roughness": 0.6
+  },
+  {
+   "id": "mahakaran_petal_magenta",
+   "kind": "leaf",
+   "tint": [
+    176,
+    30,
+    92
+   ],
+   "young": [
+    206,
+    70,
+    130
+   ],
+   "sway": 2,
+   "glow": 0.55,
+   "roughness": 0.6
+  },
+  {
+   "id": "mahakaran_petal_purple",
+   "kind": "leaf",
+   "tint": [
+    104,
+    26,
+    92
+   ],
+   "young": [
+    140,
+    54,
+    124
+   ],
+   "sway": 0.3,
+   "glow": 0.4,
+   "roughness": 0.6
+  },
+  {
+   "id": "mahakaran_petal_white",
+   "kind": "leaf",
+   "tint": [
+    226,
+    222,
+    206
+   ],
+   "young": [
+    240,
+    236,
+    214
+   ],
+   "sway": 0.3,
+   "glow": 0.4,
+   "roughness": 0.6
+  },
+  {
+   "id": "mahakaran_petal_rust",
+   "kind": "leaf",
+   "tint": [
+    172,
+    74,
+    24
+   ],
+   "young": [
+    206,
+    118,
+    40
+   ],
+   "sway": 0.3,
+   "glow": 0.4,
+   "roughness": 0.6
+  },
+  {
+   "id": "mahakaran_grass",
+   "kind": "leaf",
+   "tint": [
+    56,
+    84,
+    24
+   ],
+   "young": [
+    80,
+    106,
+    36
+   ],
+   "sway": 1.0,
+   "glow": 0.12,
+   "roughness": 0.9
+  },
+  {
+   "id": "mahakaran_grass_dry",
+   "kind": "leaf",
+   "tint": [
+    104,
+    104,
+    48
+   ],
+   "young": [
+    124,
+    118,
+    60
+   ],
+   "sway": 1.0,
+   "glow": 0.12,
+   "roughness": 0.9
+  },
+  {
+   "id": "mahakaran_stalk",
+   "kind": "plain",
+   "tint": [
+    92,
+    104,
+    52
+   ],
+   "roughness": 0.6,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_paint_sky",
+   "kind": "plain",
+   "tint": [
+    42,
+    128,
+    206
+   ],
+   "roughness": 0.45,
+   "metallic": 0.0,
+   "clear_coat": 0.5,
+   "clear_coat_roughness": 0.22
+  },
+  {
+   "id": "mahakaran_paint_white",
+   "kind": "plain",
+   "tint": [
+    228,
+    230,
+    226
+   ],
+   "roughness": 0.45,
+   "metallic": 0.0,
+   "clear_coat": 0.5,
+   "clear_coat_roughness": 0.22
+  },
+  {
+   "id": "mahakaran_sign_red",
+   "kind": "plain",
+   "tint": [
+    196,
+    32,
+    30
+   ],
+   "roughness": 0.45,
+   "metallic": 0.0,
+   "clear_coat": 0.5,
+   "clear_coat_roughness": 0.22
+  },
+  {
+   "id": "mahakaran_wire",
+   "kind": "plain",
+   "tint": [
+    24,
+    24,
+    25
+   ],
+   "roughness": 0.6,
+   "metallic": 0.0
+  },
+  {
+   "id": "mahakaran_turf",
+   "set": "renew_turf",
+   "tile_m": 1.5,
+   "tint": [
+    46,
+    70,
+    20
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0,
+    "GroundSplash": 0,
+    "MacroVariation": 0.16,
+    "RoughnessBias": 0.4,
+    "WetResponse": 0.2
+   }
+  },
+  {
+   "id": "mahakaran_tar_road",
+   "set": "scan_asphalt_04",
+   "tile_m": 3.0,
+   "tint": [
+    62,
+    62,
+    64
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0,
+    "GroundSplash": 0,
+    "MacroVariation": 0.22
+   }
+  },
+  {
+   "id": "mahakaran_tar_patch",
+   "set": "scan_asphalt_04",
+   "tile_m": 2.2,
+   "tint": [
+    44,
+    44,
+    47
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0,
+    "GroundSplash": 0,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "mahakaran_line_worn",
+   "set": "scan_asphalt_04",
+   "tile_m": 3.0,
+   "tint": [
+    196,
+    195,
+    188
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0,
+    "GroundSplash": 0,
+    "MacroVariation": 0.12
+   }
+  },
+  {
+   "id": "mahakaran_footpath",
+   "set": "footpath_slab",
+   "tile_m": 2.0,
+   "tint": [
+    150,
+    144,
+    132
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0,
+    "GroundSplash": 0,
+    "MacroVariation": 0.12
+   },
+   "relief": [
+    0.3,
+    1.25
+   ]
+  },
+  {
+   "id": "mahakaran_bank_stone",
+   "set": "renew_stucco",
+   "tile_m": 3.0,
+   "tint": [
+    196,
+    176,
+    150
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0.1,
+    "GroundSplash": 0.08,
+    "MacroVariation": 0.08
+   }
+  },
+  {
+   "id": "mahakaran_white_wash",
+   "set": "renew_lime",
+   "tile_m": 3.0,
+   "tint": [
+    222,
+    221,
+    214
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0.14,
+    "GroundSplash": 0.1,
+    "MacroVariation": 0.08
+   }
+  },
+  {
+   "id": "mahakaran_cream_wash",
+   "set": "renew_lime",
+   "tile_m": 3.0,
+   "tint": [
+    214,
+    200,
+    164
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0.12,
+    "GroundSplash": 0.1,
+    "MacroVariation": 0.08
+   }
+  },
+  {
+   "id": "mahakaran_ochre_wash",
+   "set": "renew_lime",
+   "tile_m": 3.0,
+   "tint": [
+    188,
+    146,
+    88
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0.14,
+    "GroundSplash": 0.12,
+    "MacroVariation": 0.08
+   }
+  },
+  {
+   "id": "mahakaran_pink_wash",
+   "set": "renew_lime",
+   "tile_m": 3.0,
+   "tint": [
+    196,
+    134,
+    118
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0.14,
+    "GroundSplash": 0.12,
+    "MacroVariation": 0.08
+   }
+  },
+  {
+   "id": "mahakaran_grey_wash",
+   "set": "renew_lime",
+   "tile_m": 3.0,
+   "tint": [
+    164,
+    162,
+    152
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0.16,
+    "GroundSplash": 0.12,
+    "MacroVariation": 0.08
+   }
+  },
+  {
+   "id": "mahakaran_red_wash",
+   "set": "renew_brickpaint",
+   "tile_m": 2.3,
+   "tint": [
+    134,
+    44,
+    34
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0.08,
+    "GroundSplash": 0.05,
+    "MacroVariation": 0.08
+   },
+   "relief": [
+    0.8,
+    1.33
+   ]
+  },
+  {
+   "id": "mahakaran_roof_grit",
+   "set": "renew_lime",
+   "tile_m": 4.0,
+   "tint": [
+    122,
+    116,
+    106
+   ],
+   "scalars": {
+    "UseMeshUV": 0.0,
+    "Streaks": 0,
+    "GroundSplash": 0,
+    "MacroVariation": 0.2
+   }
+  }
+ ]
+}

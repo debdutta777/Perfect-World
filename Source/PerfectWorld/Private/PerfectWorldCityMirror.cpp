@@ -86,8 +86,19 @@ bool FMirror::Update(AActor& Root, const PWCity::FCityStreamer& Streamer, const 
             }
         }
     }
+    return Draw(Root, View, Screen, Level, Site != INDEX_NONE && bWaterKnown);
+}
+
+bool FMirror::UpdateAt(AActor& Root, const FMinimalViewInfo& View, const FIntPoint& Screen, const int32 Level, const double AtWaterZ)
+{
+    WaterZ = AtWaterZ;
+    return Draw(Root, View, Screen, Level, Level > 0 && Picture.IsValid());
+}
+
+bool FMirror::Draw(AActor& Root, const FMinimalViewInfo& View, const FIntPoint& Screen, const int32 Level, const bool bWater)
+{
     USceneCaptureComponent2D* Capture = Eye.Get();
-    bOn = Site != INDEX_NONE && bWaterKnown && View.Location.Z > WaterZ + 20.0 && Screen.X > 0 && Screen.Y > 0;
+    bOn = bWater && View.Location.Z > WaterZ + 20.0 && Screen.X > 0 && Screen.Y > 0;
     if (!bOn)
     {
         if (Capture != nullptr)

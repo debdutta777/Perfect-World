@@ -42,7 +42,52 @@ def noise_uv(metres_u, metres_v):
     return FRAME + f"\nreturn float2(dot(P, T) / {metres_u * 100.0:.1f}, dot(P, B) / {metres_v * 100.0:.1f});\n"
 
 
-BEND = "return float3(S.xy * Strength, S.z);"
+def spread(name):
+    return f"saturate(({name} - 0.533) * 3.0 + 0.5)"
+
+
+# How wet a point really is: the weather's wetness, but not inside the boxes that have a roof (centre and half size in cm, all turned alike).
+SOAK = """
+float Dry = 0.0;
+float4 Rooms[4] = { DryA, DryB, DryC, DryD };
+for (int I = 0; I < 4; ++I)
+{
+    float2 Away = P.xy - Rooms[I].xy;
+    float2 Own = abs(float2(Away.x * DryTurn.x + Away.y * DryTurn.y, Away.y * DryTurn.x - Away.x * DryTurn.y));
+    Dry = max(Dry, step(Own.x, Rooms[I].z) * step(Own.y, Rooms[I].w) * step(P.z, DryTurn.z));
+}
+return Wet * (1.0 - Dry);
+"""
+
+# Standing water after rain: x how much of the point is under water, yz the slope of the rings that falling drops make. Puddles lie where the
+# slow noise and the stone itself are low, so they follow joints and hollows. Rings are drawn within 25 m of the eye only.
+PUDDLE = f"""
+float Level = saturate((abs(N.z) - 0.90) * 20.0) * step(0.0, N.z);
+if (Wet * Level < 0.02) return float3(0.0, 0.0, 0.0);
+float Slow = {spread("Noise0")} * 0.55 + {spread("Noise1")} * 0.45;
+float Low = Slow * 0.88 + High * 0.12;
+float Pool = Level * smoothstep(0.62, 0.40, Low) * saturate((Wet - 0.35) * 2.0);
+float2 Rings = float2(0.0, 0.0);
+float Near = saturate(1.0 - distance(P, Cam) / 2500.0) * Rain;
+if (Near > 0.01)
+{{
+    for (int K = 0; K < 3; ++K)
+    {{
+        float2 Q = P.xy / (13.0 + 9.0 * K) + K * 0.37;
+        float2 C = floor(Q), F = frac(Q) - 0.5;
+        float3 H = frac(sin(float3(dot(C, float2(12.9898, 78.233)), dot(C, float2(39.346, 11.135)), dot(C, float2(73.156, 52.235)))) * 43758.5453);
+        float Age = frac(T * (1.1 + 0.5 * H.x) + H.z);
+        float2 D = F - (H.xy - 0.5) * 0.4;
+        float R = length(D);
+        float Wave = sin((R - Age * 0.42) * 55.0) * exp(-abs(R - Age * 0.42) * 24.0) * (1.0 - Age) * step(0.35, H.y);
+        Rings += D / max(R, 0.02) * Wave;
+    }}
+}}
+return float3(Pool, Rings * Near * (0.10 + 0.30 * Pool));
+"""
+
+# A film of water fills the small bumps; a puddle has none, only rings.
+BEND = "float Calm = lerp(1.0, 0.45, Wet) * (1.0 - 0.96 * Pool.x); return float3(S.xy * Strength * Calm + Pool.yz, S.z);"
 
 # Turns the sampled normal S (already scaled by NormalStrength) into world space. World-mapped faces use the frame above, squared up
 # against the real normal, so that bevels keep their shading. Mesh-mapped faces use the mesh's own tangents (MeshN).
@@ -57,8 +102,6 @@ return normalize(lerp(W, MeshN, UseMesh));
 # Rain streaks fall from the top of a wall, dirt splashes up from the ground, and everything varies slowly over metres. The noise is the
 # height channel of the noise texture (mean 0.533, deviation 0.071), spread out to a mean of 0.5 and a deviation of about 0.21. Its red and
 # green channels are occlusion and roughness: nearly constant (0.97 and 0.89), so they would only brighten and stain a whole wall evenly.
-def spread(name):
-    return f"saturate(({name} - 0.533) * 3.0 + 0.5)"
 
 
 WEATHER = f"""
@@ -86,13 +129,22 @@ float Porous = saturate(Rough * 1.25 - 0.2);
 return C * lerp(1.0, lerp(0.92, 0.58, Porous), Wet);
 """
 
+# Detail 0 gives one even roughness: the look without a roughness map. Slow is the same slow noise that varies the colour: feet and wheels polish
+# some patches and leave others dull.
 ROUGH = """
 float R = saturate(ORMH.g + Bias + W.y * 0.06 + W.z * 0.05);
-R = lerp(saturate(R + Rust.y * 0.12), 0.88, Rust.x);
 float Flat = 1.0 - W.w;
-float Puddle = Flat * saturate((Wet - 0.45) * 2.2) * saturate((0.52 - ORMH.a) * 6.0);
-return lerp(lerp(R, R * 0.55, Wet), 0.06, Puddle);
+float Slow = clamp((W.x - 1.0) / max(2.0 * MacroAmount, 0.02), -0.5, 0.5);
+R = saturate(R + Flat * Slow * 0.34 + (0.5 - ORMH.a) * 0.10);
+R = lerp(saturate(R + Rust.y * 0.12), 0.88, Rust.x);
+float Film = lerp(R, max(R * lerp(0.38, 0.72, W.w), 0.10), Wet);
+float Even = lerp(0.70, 0.38, Wet * Flat);
+return lerp(Even, lerp(Film, 0.035, Pool.x), Detail);
 """
+
+# Real relief: only joints and hollows go down (1 is the drawn face), so a wall never leaves its collision and pieces that touch still touch.
+DEEP = "return lerp(1.0, saturate(High * Gain), Amount * On);"
+HIDE = "return lerp(1.0, Occlusion, On);"
 
 # Rust where water stands: along the bottom of a painted sheet. Height is centimetres above the pivot, which is the ground or the foot of
 # the piece. At Base an Amount of 0.55 eats an eighth of the sheet and 0.9 over a third; it thins out over Span and ends in single spots.
@@ -142,10 +194,18 @@ float Curtain = smoothstep(0.30 + 0.14 * R, 0.24 + 0.14 * R, abs(F.x - (R > 0.5 
 float Fold = 0.72 + 0.28 * sin(Q.x * 190.0 + sin(Q.y * 5.0) * 1.4);
 float3 Cloth = lerp(float3(0.42, 0.13, 0.09), float3(0.50, 0.42, 0.22), frac(R * 7.0)) * Fold;
 float Fall = saturate(1.15 - 0.75 * Hit.z);
-return lerp(C * Fall, Cloth, Curtain * step(0.35, frac(R * 3.0)));
+return float4(lerp(C * Fall, Cloth, Curtain * step(0.35, frac(R * 3.0))), frac(R * 17.0));
 """
 
-GLOW = "return Room * Pane * (Lamp * Lit + Day);"
+# Room.a is the luck of one room: after dark four of ten are lit, always the same ones, each a little warmer or colder.
+GLOW = """
+float On = step(0.60, Room.a) * NightLit * Night;
+float3 Tone = lerp(Lamp, float3(1.0, 0.70, 0.40), frac(Room.a * 7.0) * 0.6);
+return Room.rgb * Pane * (Lamp * Lit + Day * (1.0 - 0.97 * Night) + Tone * On * (0.55 + 0.9 * frac(Room.a * 5.0)));
+"""
+# Lamps that burn only at night (NightOnly 1) are a plain pale thing by day.
+BURN = "return Tint * Strength * lerp(1.0, Night, NightOnly);"
+UNLIT = "return lerp(Tint, DayTint, NightOnly * (1.0 - Night));"
 
 # A prop's texture set is unwrapped for that prop, so it is read straight through UV0 with no tiling, no world projection and
 # no streaks or splash. It still gets wet with everything else. BC alpha is opacity here, not a tint mask.
@@ -160,25 +220,55 @@ PROP_ROUGH = "float R = saturate(Rough + Bias); return lerp(R, max(R * 0.55, 0.0
 # Leaves lose a little brightness to the light they pass on; the glow keeps the leaf's own colour, shifted towards yellow.
 LEAF_GLOW = "return saturate(BC.rgb * float3(1.25, 1.35, 0.55) * Amount);"
 
+# Leaves that are faces (kit_mahakaran_trees.py). U holds the number of the leaf before the point and the place across the leaf after it.
+LEAF_TONE = """
+float R = frac(sin(floor(UV.x) * 12.9898 + 4.1) * 43758.5453);
+float Across = abs(frac(UV.x) - 0.5) * 2.0;
+float Slow = 0.5 + 0.5 * sin(P.x * 0.011 + sin(P.y * 0.013) * 1.7 + P.z * 0.009);
+float3 C = lerp(Old, Young, saturate(R * R * 0.75 + Slow * 0.22));
+C *= 0.86 + 0.24 * frac(R * 7.31);
+C *= 1.0 + 0.30 * (1.0 - smoothstep(0.0, 0.16, Across)) - 0.10 * Across;
+return C;
+"""
+LEAF_LIGHT = "return saturate(C * float3(1.55, 1.60, 0.70) * Amount);"
+# Wind: the crown leans slowly, leaves tremble. Everything is in centimetres and starts from the place of the point, so neighbours move together.
+WIND = """
+float A = dot(P.xy, float2(0.0021, 0.0017));
+float S = sin(T * 0.9 + A) + 0.5 * sin(T * 2.1 + A * 2.7 + P.z * 0.004);
+float F = sin(T * 5.7 + P.x * 0.050 + P.y * 0.043 + P.z * 0.060) * (0.35 + 0.35 * sin(T * 0.6 + A * 1.9));
+return float3(0.82, 0.48, 0.0) * S * Sway * 0.5 + N * F * Sway * 0.45;
+"""
+
 # Every node as (title, body, result size, {input: size}): what the masters wire up, and what the test compiles.
 NODES = {
     "Project": (PROJECT, 2, dict(P=3, N=3, MeshUV=2, UseMesh=1, Tile=1)),
     "Noise11": (noise_uv(11.0, 11.0), 2, dict(P=3, N=3)),
     "Noise4": (noise_uv(3.7, 3.7), 2, dict(P=3, N=3)),
     "NoiseStreak": (noise_uv(1.6, 17.0), 2, dict(P=3, N=3)),
-    "Bend": (BEND, 3, dict(S=3, Strength=1)),
+    "Soak": (SOAK, 1, dict(P=3, Wet=1, DryA=4, DryB=4, DryC=4, DryD=4, DryTurn=4)),
+    "Puddle": (PUDDLE, 3, dict(P=3, N=3, Cam=3, T=1, Noise0=1, Noise1=1, High=1, Wet=1, Rain=1)),
+    "Deep": (DEEP, 1, dict(High=1, Gain=1, Amount=1, On=1)),
+    "Hide": (HIDE, 1, dict(Occlusion=1, On=1)),
+    "Bend": (BEND, 3, dict(S=3, Strength=1, Wet=1, Pool=3)),
     "WorldNormal": (TO_WORLD, 3, dict(S=3, N=3, MeshN=3, UseMesh=1)),
     "Weather": (WEATHER, 4, dict(P=3, N=3, Noise0=1, Noise1=1, StreakTex=1, Streaks=1, Splashes=1, MacroAmount=1, GroundZ=1)),
     "LowWear": (LOW_WEAR, 3, dict(Height=1, NoiseA=1, NoiseB=1, Amount=1, Base=1, Span=1)),
     "NoWear": (NO_WEAR, 3, dict(Zero=1)),
     "Dust": (DUST, 1, dict(NoiseA=1, N=3, V=3, Amount=1)),
     "Colour": (COLOUR, 3, dict(BC=4, Tint=3, TintNorm=3, Own=3, TintAmount=1, W=4, Wet=1, Rough=1, Rust=3)),
-    "Roughness": (ROUGH, 1, dict(ORMH=4, W=4, Wet=1, Bias=1, Rust=3)),
+    "Roughness": (ROUGH, 1, dict(ORMH=4, W=4, Wet=1, Bias=1, Rust=3, Pool=3, Detail=1, MacroAmount=1)),
     "RustedCoat": ("return Coat * (1.0 - saturate(Rust.x + Rust.y * 0.6));", 1, dict(Coat=1, Rust=3)),
     "InstanceTint": (PICK_TINT, 3, dict(I=3, T=3)),
-    "Room": (ROOM, 3, dict(P=3, N=3, Cam=3)),
-    "Glow": (GLOW, 3, dict(Room=3, Pane=3, Lamp=3, Lit=1, Day=1)),
+    "Room": (ROOM, 4, dict(P=3, N=3, Cam=3)),
+    "Glow": (GLOW, 3, dict(Room=4, Pane=3, Lamp=3, Lit=1, Day=1, NightLit=1, Night=1)),
+    "Burn": (BURN, 3, dict(Tint=3, Strength=1, NightOnly=1, Night=1)),
+    "Unlit": (UNLIT, 3, dict(Tint=3, DayTint=3, NightOnly=1, Night=1)),
+    "Bias": ("return (1.0 - On) * 13.0;", 1, dict(On=1)),
+    "WetLeaf": ("return lerp(R, R * 0.5, Wet);", 1, dict(R=1, Wet=1)),
     "PropColour": (PROP_COLOUR, 3, dict(BC=4, Tint=3, Rough=1, Metal=1, Wet=1)),
     "PropRoughness": (PROP_ROUGH, 1, dict(Rough=1, Bias=1, Wet=1)),
+    "LeafTone": (LEAF_TONE, 3, dict(UV=2, P=3, Old=3, Young=3)),
+    "LeafLight": (LEAF_LIGHT, 3, dict(C=3, Amount=1)),
+    "Wind": (WIND, 3, dict(P=3, N=3, T=1, Sway=1)),
     "LeafGlow": (LEAF_GLOW, 3, dict(BC=4, Amount=1)),
 }

@@ -76,6 +76,8 @@ def import_mesh(path, row):
         tools.set_lod_build_settings(mesh, 0, build)
     nanite = mesh.get_editor_property("nanite_settings").copy()  # the property itself is a live reference: an edit would rebuild
     nanite.set_editor_property("enabled", wanted["nanite"])
+    if wanted.get("leaves"):
+        nanite.set_editor_property("shape_preservation", getattr(unreal.NaniteShapePreservation, os.environ.get("PW_LEAVES", "PRESERVE_AREA")))
     mesh.set_editor_property("nanite_settings", nanite, notify_mode=LOUD)
     if wanted.get("lods"):
         steps = [unreal.StaticMeshReductionSettings(percent_triangles=share, screen_size=screen) for share, screen in wanted["lods"]]

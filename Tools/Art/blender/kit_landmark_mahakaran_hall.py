@@ -231,7 +231,7 @@ def palm():
             for k in range(13):
                 t = k / 12
                 th = lean * (.25 + 1.25 * t * t)
-                r = L * (t * math.sin(th * .75) + .02)
+                r = .8 * L * (t * math.sin(th * .75) + .02)         # .8: a leaf at 7.75 m went through the .4 m wall into the passage
                 line.append(Vector((r * math.cos(a) + .05 * math.cos(a), r * math.sin(a) + .05 * math.sin(a), .53 + L * t * math.cos(th * .62) - .10 * t ** 3)))
             b.tube([tuple(p) for p in line], [.011 - .008 * k / 12 for k in range(13)], "prom_fan_leaf", 5)
             for k in range(3, 13):

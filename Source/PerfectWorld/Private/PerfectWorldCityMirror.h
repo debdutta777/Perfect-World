@@ -46,6 +46,8 @@ public:
 
     /** After the camera has moved. Level 0 is off, 1 a third, 2 half and 3 the whole of the screen's size. True while a mirror is drawn. */
     bool Update(AActor& Root, const PWCity::FCityStreamer& Streamer, const FMinimalViewInfo& View, const FIntPoint& Screen, int32 Level);
+    /** The same over water whose height is known: a place of its own, without the city's streamer and its list of sites. */
+    bool UpdateAt(AActor& Root, const FMinimalViewInfo& View, const FIntPoint& Screen, int32 Level, double AtWaterZ);
     void Shutdown();
 
     bool IsOn() const { return bOn; }
@@ -53,6 +55,8 @@ public:
     int32 GetSite() const { return Site; }
 
 private:
+    bool Draw(AActor& Root, const FMinimalViewInfo& View, const FIntPoint& Screen, int32 Level, bool bWater);
+
     TStrongObjectPtr<UTextureRenderTarget2D> Picture;
     TWeakObjectPtr<USceneCaptureComponent2D> Eye;
     int32 Site = INDEX_NONE;
