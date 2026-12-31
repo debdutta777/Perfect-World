@@ -556,10 +556,10 @@ bool FCpLeaveAndLimitsTest::RunTest(const FString& Parameters)
     if (!TestTrue(TEXT("no points spent"), Scene.Creator->ClearAllocation())) return false;
     CpClick(Screen, TEXT("Next: Traits"));
     CpClick(Screen, TEXT("Next: Identity"));
-    TestTrue(TEXT("Traits is not ticked while points are left"), CpFindButtons(Screen, TEXT("2")).Num() == 1 && CpFindButtons(Screen, TEXT("1")).IsEmpty());
+    TestTrue(TEXT("Traits is not ticked while points are left"), CpFirstButtons(Screen, 2) == TArray<FString>({FString(), TEXT("2")}));
     TestTrue(TEXT("points spent"), Scene.Creator->ApplyBalancedScholarPreset());
     CpClick(Screen, TEXT("Next: Stream"));
-    TestTrue(TEXT("and is once they are spent"), CpFindButtons(Screen, TEXT("2")).IsEmpty());
+    TestTrue(TEXT("and is once they are spent"), CpFirstButtons(Screen, 2) == TArray<FString>({FString(), FString()}));
 
     // Characters are counted as the core counts them, and text is never cut inside a letter.
     const FString Bengali = TEXT("\u0995\u09CD\u09B7\u09BF"); // one letter with its signs, four characters

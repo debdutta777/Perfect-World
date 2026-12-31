@@ -9,7 +9,8 @@ Remove-Item "$m\$Log.done", "$m\$Log.log" -ErrorAction SilentlyContinue
 $busy = { ((Test-Path $hold) -and ((Get-Date) - (Get-Item $hold).LastWriteTime).TotalMinutes -lt 50) -or (Get-Process -Name 'UnrealEditor*', 'UnrealBuildTool', 'dotnet', 'UnrealPak' -ErrorAction SilentlyContinue) }
 foreach ($view in $Views.Split(',')) {
     $size, $scale = $view.Split('@'); $x, $y = $size.Split('x'); $name = $view.Replace('@', '_text')
-    $saved = "$w\Saved_acc_${Scenario}_$name"; if (Test-Path $saved) { Remove-Item $saved -Recurse -Force }
+    # The engine drops the dot from the folder name. Saves left from earlier runs would fill every slot.
+    $saved = "$w\Saved_acc_${Scenario}_$($name.Replace('.', ''))"; if (Test-Path $saved) { Remove-Item $saved -Recurse -Force }
     $out = "D:\PWWork\results\ui\$Step\$name"; New-Item -ItemType Directory -Force $out | Out-Null; Remove-Item "$out\*" -Force
     do { while (& $busy) { Start-Sleep -Milliseconds 200 }; Start-Sleep -Milliseconds 150 } while (& $busy)
     $a = @("`"$w\PerfectWorld.uproject`"", '-game', '-RenderOffScreen', '-unattended', '-nosound', '-nosplash', '-windowed', "-ResX=$x", "-ResY=$y",

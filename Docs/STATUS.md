@@ -1,3 +1,13 @@
+# 2026-12-31: the title and New Life screens in the new look
+
+| Work | Rung reached |
+|---|---|
+| New logo, title, Household, Traits, Identity, Stream and Review (`ui/renewed-screens`) | Unreal editor build succeeded; **148 of 148** UI automation tests; `ui_new_life` from the title to the first moment of play, 95 of 95 steps at 1920x1080, 1280x720 and 1280x720 with 150% text. Uncooked and offscreen: not packaged evidence |
+| Name limit of 40 and note limit of 240 characters in the core | Portable CTest, fresh build: **248 of 248** |
+| Repair after an independent check: focus follows the page, leaving asks first, text limits, steady Traits page | Focus, leaving and text limits tried again with real key and pointer input at 1920x1080; the rest by the walk's pictures and tests. The repair itself was not checked by anyone else |
+
+**Not done:** a controller-only walk, a packaged game, Settings, saved lives, pause and loading in the new look. The title background is a still picture. The Shipping game target compiles; it was not packaged or run.
+
 # 2026-12-30: fight rules, classes, life timeline and the first walk in the real city
 
 | Work | Rung reached |

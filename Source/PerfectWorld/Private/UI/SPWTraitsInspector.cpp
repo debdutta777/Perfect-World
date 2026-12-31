@@ -184,7 +184,7 @@ TSharedRef<SWidget> SPWTraitsPage::BuildInspector()
     if (Definition.Id == FName(TEXT("household_resources")))
     {
         Content->AddSlot().AutoHeight().Padding(0, 12, 0, 0)[PWUI::MakePx(LOCTEXT("OpeningHome", "Your opening home"), 16, EFontWeight::SemiBold, Style.Accent)];
-        Content->AddSlot().AutoHeight()[PWUI::MakePx(Proposal.OpeningHome, 15, EFontWeight::Regular, Style.TextPrimary, true)];
+        Content->AddSlot().AutoHeight()[PWUI::MakePx(bNarrow ? Proposal.OpeningHome : Proposal.OpeningHomeName, bNarrow ? 15 : 17, EFontWeight::Medium, Style.TextPrimary, true)];
     }
     // From here down everything keeps its place at the foot of the panel.
     Content->AddSlot().FillHeight(1)[SNew(SBox)];

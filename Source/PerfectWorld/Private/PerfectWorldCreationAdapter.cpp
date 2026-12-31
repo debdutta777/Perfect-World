@@ -16,6 +16,13 @@ FText HomeText(const PerfectWorld::OpeningHomePlan& Home)
         FText::FromString(PWCreatorFlow::FromUtf8(Home.DressingDescription)));
 }
 
+FText HomeNameText(const PerfectWorld::OpeningHomePlan& Home)
+{
+    return FText::Format(LOCTEXT("OpeningHomeName", "{0} · {1}"),
+        FText::FromString(PWCreatorFlow::FromUtf8(Home.HomeKitName)),
+        FText::FromString(PWCreatorFlow::FromUtf8(Home.DressingTierName)));
+}
+
 } // namespace
 
 FText PWCreationPresentation::EffectValueText(const PerfectWorld::EffectLine& Line)
@@ -229,7 +236,9 @@ FPWTraitChangePreview UPerfectWorldCharacterCreatorSubsystem::PreviewTraitRank(F
     View.MessageCode = ChangeMessageCode(Verdict.Error, true);
     View.MessageArgs = ChangeMessageArgs(View.Charge, Creator.Review().Remaining);
     View.Message = ChangeErrorText(Verdict.Error, View.Charge, Creator.Review().Remaining, true);
-    View.OpeningHome = HomeText(Probe.ResolveOpeningHome());
+    const PerfectWorld::OpeningHomePlan Home = Probe.ResolveOpeningHome();
+    View.OpeningHome = HomeText(Home);
+    View.OpeningHomeName = HomeNameText(Home);
     return View;
 }
 

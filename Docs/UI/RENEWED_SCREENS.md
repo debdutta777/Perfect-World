@@ -1,6 +1,6 @@
 # Renewed logo, start screens and creation screens
 
-**30 December 2026 designed; 31 December 2026: U1 to U4 are built and tested in the editor build, not in a packaged game.** The owner called the current start screens, menu and trait page very bad and asked for a great interface and a logo. Pictures are in `Docs/UI/renewed/`. They are design pictures: only the title background is a real Unreal render, darkened by hand.
+**30 December 2026 designed; 31 December 2026: U1, U2 and U3 are built and tested in the editor build; U4 is built and tested except for a controller-only walk. Nothing of this has run in a packaged game.** The owner called the current start screens, menu and trait page very bad and asked for a great interface and a logo. Pictures are in `Docs/UI/renewed/`. They are design pictures: only the title background is a real Unreal render, darkened by hand.
 
 ## Logo
 A Kolkata half-round stained glass window sits on a waterline, and its reflection completes the circle: a perfect world. Seven panes above and seven below are the fourteen worlds. The Tower stands in the middle and passes through the ring. All shapes and letters are drawn by `Tools/Art/ui/logo.py`; no font or outside art is used. At 64 px and below use `logo_mark_small.svg`. Files: `Content/UIResources/Brand/`.
@@ -42,4 +42,10 @@ Narrow screens, large text, reduced motion, visible focus and long Bengali names
 - **Household:** the arrows go left and right along the doors, up and down where they are stacked (below 1,000 units). At Household Resources rank 0 the lit door is the children's home, in the same panel and with the same care as the others; the chosen household stays marked as remembered.
 - **Review:** the first morning shows the lit door of the home in place of the seal.
 - Look at it: `look.ps1 -Scenario ui_new_life -Step creation` goes from the title to the first moment of play, presses the real buttons, sends real keys for the ranks, and asks the core whether each change happened.
+- **Focus:** a page opens with focus on the chosen door or stream, otherwise on its first control, by every way of changing page. A click on an empty spot or a disabled button leaves focus where it was.
+- **Leaving:** Back to title asks first when anything was chosen, with "Stay" focused; an untouched character is left at once.
+- **Limits:** a given or family name holds 40 characters and the note about the stream 240, counted as characters and not bytes, so Bengali has the same room as English. The core holds both limits and the screen reads them from it. A longer name in an older save still loads. Every keystroke of the note is kept.
+- **Step path:** a tick means finished. Traits passed with points left keeps its number and is marked.
+- **Trait panel:** the same height at all times in a wide window, with the refusal, cost and Apply at its foot. "Show all ranks" puts the list in place of the comparison. The page's scroll bar hangs in the margin, so nothing moves when it appears.
+- To try it by hand: `D:\PWWork\ui_design\PLAY_NEW_MENU.cmd` on the work PC opens the built game in a 1600x900 window with its own saves.
 - Not done: a controller-only walk of the whole of creation (single controller steps are covered by `PerfectWorld.CreationPause` and `PerfectWorld.Phase2`), and a packaged game.

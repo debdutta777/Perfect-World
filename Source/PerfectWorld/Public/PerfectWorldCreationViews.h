@@ -88,6 +88,8 @@ struct FPWTraitChangePreview
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") TMap<FName, FText> MessageArgs;
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") FText Message;
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") FText OpeningHome;
+    /** The same home in one line: its kind and how it is furnished. */
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") FText OpeningHomeName;
 };
 
 USTRUCT(BlueprintType)
