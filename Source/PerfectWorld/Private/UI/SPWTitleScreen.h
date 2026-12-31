@@ -32,26 +32,25 @@ public:
     SLATE_END_ARGS()
 
     /**
-     * Where everything goes at one logical window size (units are Slate units, after UI scaling). The menu sits in a
-     * readable column on the left over a dark surface; the Fivefold Aperture takes the right third. Ornament is
-     * suppressed before any control is compressed: the corner brackets and the aperture go first, then the menu column
-     * narrows, and only then does the page scroll.
+     * Where everything goes at one logical window size (units are Slate units, after UI scaling). Wide windows have the logo
+     * in the sky, one large action and the other choices in a row below it. A window too small for that has the same controls
+     * in one scrolling column. Ornament goes first: the corner work is dropped and the logo shrinks before any control does.
      */
     struct FLayout
     {
+        /** Free space kept at the left and right. */
         float LeftPad = 64.0f;
+        /** The width of the large action, and of every control in the column. */
         float MenuWidth = 560.0f;
-        /** Where the opaque reading surface ends and its fade begins. */
-        float SurfaceEdge = 664.0f;
-        bool bAperture = false;
-        /** The width of the box the aperture is centred in (the right third, less its margin). */
-        float ApertureSlot = 0.0f;
-        /** Diameter of the ring itself, 340 to 460 where space permits. */
-        float ApertureDiameter = 0.0f;
-        /** Drifting motes need the wider 1.5x envelope, so they appear only when the slot has that room. */
-        bool bMotes = false;
-        bool bBrackets = false;
-        /** Short windows join the save summary's lines in pairs; the page scrolls if even that is too tall. */
+        /** The choices stand in one row, over the picture. */
+        bool bWide = true;
+        /** Height of the logo picture, which includes the room for its shadow. */
+        float LogoHeight = 443.0f;
+        bool bCorners = true;
+        float CornerSize = 110.0f;
+        /** The width of the saved lives and credits panel. */
+        float PanelWidth = 860.0f;
+        /** Short windows join a save summary's lines in pairs; the page scrolls if even that is too tall. */
         bool bCompactSummary = false;
     };
     static FLayout ComputeLayout(float Width, float Height);
@@ -78,12 +77,16 @@ private:
     FReply ShowMain();
     FReply SwitchView(int32 View, const TWeakPtr<SWidget>& Focus);
     FLayout CurrentLayout() const;
-    TSharedRef<SWidget> MakeRow(const FText& Label, PWUI::EButtonKind Kind, FOnClicked Click, bool bEnabled = true);
+    TSharedRef<SWidget> MakeWord(const FText& Label, FOnClicked Click, bool bEnabled = true);
+    TSharedRef<SWidget> MakePrimary(FOnClicked Click);
+    TSharedRef<SWidget> MakeNotes();
+    TSharedRef<SWidget> MakeBack();
+    /** A titled panel in the middle of the screen, for the views behind the menu. */
+    TSharedRef<SWidget> MakeSheet(const FText& Heading, const FText& Introduction, TSharedRef<SWidget> Body, TSharedRef<SWidget> Back);
     TSharedRef<SWidget> BuildMainView();
     TSharedRef<SWidget> BuildCreditsView();
     TSharedRef<SWidget> BuildSavesView();
     TSharedRef<SWidget> BuildSaveCard(const PWTitleR5::FSlotSummary& Summary);
-    TAttribute<FMargin> PagePadding(float Top);
 
     FPWTryDelegate OnContinue;
     FSimpleDelegate OnNewGame;

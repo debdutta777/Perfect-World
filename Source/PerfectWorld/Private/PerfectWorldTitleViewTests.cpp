@@ -1,7 +1,7 @@
 // The title viewpoint and the title layout (LL-04, first submission): the composed frame puts the Shanti Chai shopfront in the
 // right third and the camera on the road, the drift is bounded and stops under reduced motion, the pawn is hidden and restored
-// without being moved, and the responsive layout keeps the aperture in the right third without ever overlapping the menu,
-// suppressing ornament before compressing controls. Run in the editor under "PerfectWorld.TitleView" (Session Frontend, or
+// without being moved, and the title's responsive layout gives up
+// ornament before it compresses a control. Run in the editor under "PerfectWorld.TitleView" (Session Frontend, or
 // the Unreal MCP AutomationTestToolset). Pure parts need no world; the actor tests spawn into a bare game world that never
 // begins play.
 
@@ -15,6 +15,7 @@
 #include "PerfectWorldLaneBlocks.h"
 #include "PerfectWorldPresentationSettings.h"
 #include "PerfectWorldTitleView.h"
+#include "UI/SPWBackdrop.h"
 #include "UI/SPWTitleScreen.h"
 
 namespace PWTitleViewTest
@@ -183,55 +184,68 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPWTitleLayoutTest, "PerfectWorld.TitleView.Res
                                  EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FPWTitleLayoutTest::RunTest(const FString& Parameters)
 {
-    // Where the aperture's box starts, and where the menu's reading column ends (left pad + column + its right padding).
-    const auto ApertureLeft = [](const float Width, const SPWTitleScreen::FLayout& L) { return Width - 24.0f - L.ApertureSlot; };
-    const auto MenuRight = [](const SPWTitleScreen::FLayout& L) { return L.LeftPad + L.MenuWidth + 24.0f; };
-
-    const SPWTitleScreen::FLayout Hd = SPWTitleScreen::ComputeLayout(1280.0f, 720.0f);
-    TestTrue(TEXT("1280x720: the aperture shows"), Hd.bAperture);
-    TestTrue(TEXT("1280x720: about 340 units where the right third allows"), Hd.ApertureDiameter >= 330.0f && Hd.ApertureDiameter <= 460.0f);
-    TestTrue(TEXT("1280x720: it lives in the right third"), Hd.ApertureSlot <= 1280.0f / 3.0f);
-    TestTrue(TEXT("1280x720: the menu stays at its full 560 column"), FMath::IsNearlyEqual(Hd.MenuWidth, 560.0f));
-    TestTrue(TEXT("1280x720: no overlap with the menu"), ApertureLeft(1280.0f, Hd) >= MenuRight(Hd));
-    TestTrue(TEXT("1280x720: the opaque surface covers the controls"), Hd.SurfaceEdge >= MenuRight(Hd));
-    TestFalse(TEXT("1280x720: the narrow slot has no motes"), Hd.bMotes);
+    // The renewed title (Docs/UI/RENEWED_SCREENS.md): the logo in the sky, the actions at the foot of a wide window, and one
+    // scrolling column in a small one. The rule of the earlier layout holds: ornament gives way before a control does.
+    const auto LogoWidth = [](const SPWTitleScreen::FLayout& L) { return L.LogoHeight * 1335.0f / 850.0f; };
 
     const SPWTitleScreen::FLayout Fhd = SPWTitleScreen::ComputeLayout(1920.0f, 1080.0f);
-    TestTrue(TEXT("1920x1080: the aperture shows at 340 to 460"), Fhd.bAperture && Fhd.ApertureDiameter >= 340.0f && Fhd.ApertureDiameter <= 460.0f);
-    TestTrue(TEXT("1920x1080: the motes have the room they need"), Fhd.bMotes);
-    TestTrue(TEXT("1920x1080: no overlap with the menu"), ApertureLeft(1920.0f, Fhd) >= MenuRight(Fhd));
+    TestTrue(TEXT("1920x1080: the choices stand in one row, with the corner work"), Fhd.bWide && Fhd.bCorners);
+    TestTrue(TEXT("1920x1080: the logo has its designed size"), FMath::IsNearlyEqual(Fhd.LogoHeight, 443.0f, 0.5f));
+    TestTrue(TEXT("1920x1080: the large action is 560 wide"), FMath::IsNearlyEqual(Fhd.MenuWidth, 560.0f));
+
+    const SPWTitleScreen::FLayout Hd = SPWTitleScreen::ComputeLayout(1280.0f, 720.0f);
+    TestTrue(TEXT("1280x720: still one row"), Hd.bWide);
+    TestTrue(TEXT("1280x720: the logo shrinks, the action does not"), Hd.LogoHeight < Fhd.LogoHeight && FMath::IsNearlyEqual(Hd.MenuWidth, 560.0f));
+    TestTrue(TEXT("1280x720: the logo leaves more than half the height to the picture and the actions"), Hd.LogoHeight <= 720.0f * 0.5f);
 
     // 150% UI scale on those windows is 853x480 and 1280x720 in logical units.
     const SPWTitleScreen::FLayout Scaled = SPWTitleScreen::ComputeLayout(1280.0f / 1.5f, 720.0f / 1.5f);
-    TestFalse(TEXT("150% on 1280x720: the aperture is suppressed, not squeezed against the menu"), Scaled.bAperture);
-    TestFalse(TEXT("150% on 1280x720: so are the corner brackets"), Scaled.bBrackets);
+    TestTrue(TEXT("150% on 1280x720: one column, no corner work"), !Scaled.bWide && !Scaled.bCorners);
     TestTrue(TEXT("150% on 1280x720: the controls keep their full column"), FMath::IsNearlyEqual(Scaled.MenuWidth, 560.0f));
-    const SPWTitleScreen::FLayout ScaledHd = SPWTitleScreen::ComputeLayout(1920.0f / 1.5f, 1080.0f / 1.5f);
-    TestTrue(TEXT("150% on 1920x1080 equals the 1280x720 composition"), ScaledHd.bAperture == Hd.bAperture
-             && FMath::IsNearlyEqual(ScaledHd.ApertureDiameter, Hd.ApertureDiameter, 0.01f));
 
-    // Sweeping every width: the aperture never overlaps the menu, and controls are compressed only after ornament is gone.
-    bool bNoOverlap = true;
+    // Sweeping every size: controls are compressed only after the ornament is gone, and everything fits the width.
     bool bOrnamentFirst = true;
     bool bBounded = true;
+    bool bFits = true;
     for (float Width = 320.0f; Width <= 3840.0f; Width += 16.0f)
     {
         for (const float Height : {360.0f, 480.0f, 720.0f, 1080.0f, 1440.0f})
         {
             const SPWTitleScreen::FLayout L = SPWTitleScreen::ComputeLayout(Width, Height);
-            bNoOverlap = bNoOverlap && (!L.bAperture || ApertureLeft(Width, L) >= MenuRight(L));
-            bOrnamentFirst = bOrnamentFirst && (L.MenuWidth >= 560.0f - 0.01f || (!L.bAperture && !L.bBrackets));
-            bBounded = bBounded && L.MenuWidth >= 280.0f - 0.01f && L.MenuWidth <= 560.0f + 0.01f
-                       && (!L.bAperture || (L.ApertureDiameter >= 220.0f && L.ApertureDiameter <= 460.0f))
-                       && (!L.bMotes || L.bAperture);
+            bOrnamentFirst = bOrnamentFirst && (L.MenuWidth >= 560.0f - 0.01f || (!L.bCorners && !L.bWide));
+            bBounded = bBounded && L.MenuWidth >= 280.0f - 0.01f && L.MenuWidth <= 560.0f + 0.01f && L.PanelWidth >= 280.0f - 0.01f && L.PanelWidth <= 860.01f;
+            bFits = bFits && L.MenuWidth <= Width && L.PanelWidth <= Width && LogoWidth(L) <= Width && L.LogoHeight <= Height;
         }
     }
-    TestTrue(TEXT("the aperture never overlaps the menu at any size"), bNoOverlap);
-    TestTrue(TEXT("controls are compressed only after the ornament is suppressed"), bOrnamentFirst);
-    TestTrue(TEXT("the menu column and the aperture stay within their bounds"), bBounded);
+    TestTrue(TEXT("controls are compressed only after the ornament is gone"), bOrnamentFirst);
+    TestTrue(TEXT("the action and the panel stay within their bounds"), bBounded);
+    TestTrue(TEXT("the logo, the action and the panel fit every width"), bFits);
 
     const SPWTitleScreen::FLayout Tiny = SPWTitleScreen::ComputeLayout(480.0f, 360.0f);
     TestTrue(TEXT("a very narrow window compresses the column, to no less than 280"), Tiny.MenuWidth < 560.0f && Tiny.MenuWidth >= 280.0f);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPWTitleBackdropTest, "PerfectWorld.TitleView.BackdropFillsEveryWindowUnstretched",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FPWTitleBackdropTest::RunTest(const FString& Parameters)
+{
+    bool bInside = true;
+    bool bUnstretched = true;
+    for (const FVector2f Window : {FVector2f(1920, 1080), FVector2f(1280, 720), FVector2f(853, 480), FVector2f(3440, 1440), FVector2f(1024, 768), FVector2f(600, 900)})
+    {
+        for (float Seconds = 0.0f; Seconds < 200.0f; Seconds += 1.3f)
+        {
+            const SPWBackdrop::FView View = SPWBackdrop::ComputeView(Window, Seconds);
+            bInside = bInside && View.From.X >= 0.0f && View.From.Y >= 0.0f && View.From.X + View.Size.X <= 1.0f && View.From.Y + View.Size.Y <= 1.0f;
+            const float Shown = (View.Size.X * 1920.0f) / (View.Size.Y * 1080.0f);
+            bUnstretched = bUnstretched && FMath::IsNearlyEqual(Shown, Window.X / Window.Y, 0.001f);
+        }
+    }
+    TestTrue(TEXT("the drift never shows past the picture's edge"), bInside);
+    TestTrue(TEXT("the picture is cropped, never stretched"), bUnstretched);
+    const FVector2f Hd(1920, 1080);
+    TestFalse(TEXT("it does drift"), SPWBackdrop::ComputeView(Hd, 20.0f).From.Equals(SPWBackdrop::ComputeView(Hd, 0.0f).From, 0.001f));
     return true;
 }
 

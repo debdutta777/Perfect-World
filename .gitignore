@@ -4,6 +4,12 @@ Intermediate/
 Saved/
 .vs/
 build/
+# Windows ignores case, so the rule above also hides the folder Unreal takes the game's own icon from.
+!/Build/
+/Build/*
+!/Build/Windows/
+/Build/Windows/*
+!/Build/Windows/Application.ico
 *.sln
 *.VC.db
 *.suo

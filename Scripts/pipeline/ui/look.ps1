@@ -1,0 +1,25 @@
+# Takes pictures of every front-end screen with the editor build in -game mode (NOT evidence for a packaged game).
+#   look.ps1 -Log look1 -Views 1920x1080,1280x720,1280x720@1.5
+# @1.5 is the 150% text size. Saves live in w-ui\Saved_acc_ui_look_*, never in the owner's folder.
+param([string]$Log = 'look', [string]$Views = '1920x1080,1280x720,1280x720@1.5', [string]$Step = 'title')
+$w = 'D:\PWWork\worktrees\w-ui'; $m = 'D:\PWWork\ui_design\build'; $hold = 'D:\PWWork\hold_editor_tests.txt'
+Remove-Item "$m\$Log.done", "$m\$Log.log" -ErrorAction SilentlyContinue
+# A hold older than 50 minutes is a forgotten one, as in run_automation.ps1.
+$busy = { ((Test-Path $hold) -and ((Get-Date) - (Get-Item $hold).LastWriteTime).TotalMinutes -lt 50) -or (Get-Process -Name 'UnrealEditor*', 'UnrealBuildTool', 'dotnet', 'UnrealPak' -ErrorAction SilentlyContinue) }
+foreach ($view in $Views.Split(',')) {
+    $size, $scale = $view.Split('@'); $x, $y = $size.Split('x'); $name = $view.Replace('@', '_text')
+    $saved = "$w\Saved_acc_ui_look_$name"; if (Test-Path $saved) { Remove-Item $saved -Recurse -Force }
+    $out = "D:\PWWork\results\ui\$Step\$name"; New-Item -ItemType Directory -Force $out | Out-Null; Remove-Item "$out\*" -Force
+    do { while (& $busy) { Start-Sleep -Milliseconds 400 }; Start-Sleep -Milliseconds 800 } while (& $busy)
+    $a = @("`"$w\PerfectWorld.uproject`"", '-game', '-RenderOffScreen', '-unattended', '-nosound', '-nosplash', '-windowed', "-ResX=$x", "-ResY=$y",
+        "-saveddirsuffix=acc_ui_look_$name", "-log=ui_look_$name.log", '-PWAcceptance=ui_look', "-PWAcceptanceOut=$($out.Replace('\', '/'))",
+        '-PWAcceptanceStart=new', '-PWAcceptanceSlot=0', '-PWAcceptanceClockWithoutFocus')
+    if ($scale) { $a += "-ini:Engine:[/Script/Engine.UserInterfaceSettings]:ApplicationScale=$scale" }
+    $p = Start-Process 'D:\TOOLS\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe' -PassThru -ArgumentList $a
+    if (-not $p.WaitForExit(900000)) { $p.Kill(); $p.WaitForExit(); "$view stopped after 15 minutes" | Add-Content "$m\$Log.log" }
+    $r = if (Test-Path "$out\ui_look.json") { Get-Content "$out\ui_look.json" -Raw | ConvertFrom-Json }
+    $bad = $r.steps | Where-Object { -not $_.ok } | Select-Object -First 1
+    $line = if ($r) { "$view passed=$($r.passed) steps=$(@($r.steps).Count) of $(@($r.planned_steps).Count) $($bad.name) $($bad.detail)" } else { "$view exit=$($p.ExitCode) no report" }
+    Add-Content "$m\$Log.log" $line
+}
+'finished' | Set-Content "$m\$Log.done"

@@ -1,3 +1,4 @@
+#include "CombatRules.h"
 #include "CombatInternal.h"
 
 #include <algorithm>

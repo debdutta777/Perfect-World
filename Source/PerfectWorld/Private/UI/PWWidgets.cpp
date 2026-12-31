@@ -1,18 +1,15 @@
 #include "UI/PWWidgets.h"
 
 #include "PerfectWorldPresentationSettings.h"
-#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Framework/Application/SlateApplication.h"
-#include "Rendering/DrawElements.h"
+#include "UI/PWPieces.h"
 #include "UI/PWStyle.h"
-#include "UI/SPWAwakeningSigil.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
-#include "Widgets/SLeafWidget.h"
 #include "Widgets/Text/STextBlock.h"
 
 #define LOCTEXT_NAMESPACE "PWWidgets"
@@ -36,44 +33,6 @@ struct FPendingFocus
 };
 
 TArray<FPendingFocus> PendingFocus;
-
-class SDialogShadow final : public SLeafWidget
-{
-public:
-    SLATE_BEGIN_ARGS(SDialogShadow) {}
-    SLATE_END_ARGS()
-
-    void Construct(const FArguments&)
-    {
-        for (int32 Index = 0; Index < UE_ARRAY_COUNT(Layers); ++Index)
-        {
-            const float Alpha = 0.026f + static_cast<float>(Index) * 0.012f;
-            Layers[Index] = FSlateRoundedBoxBrush(FStyle::Get().Background.CopyWithNewOpacity(Alpha), 20.0f);
-        }
-    }
-
-    virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D::ZeroVector; }
-
-    virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
-                          FSlateWindowElementList& Elements, int32 LayerId, const FWidgetStyle& WidgetStyle,
-                          bool) const override
-    {
-        const FVector2D Size = Geometry.GetLocalSize();
-        for (int32 Index = 0; Index < UE_ARRAY_COUNT(Layers); ++Index)
-        {
-            const float Spread = 24.0f - static_cast<float>(Index) * 3.0f;
-            const float Offset = 8.0f - static_cast<float>(Index);
-            const FVector2D PaintSize(Size.X + Spread * 2.0f, Size.Y + Spread * 2.0f);
-            const FVector2D PaintOffset(-Spread, Offset - Spread);
-            FSlateDrawElement::MakeBox(Elements, LayerId, Geometry.ToPaintGeometry(PaintSize, FSlateLayoutTransform(PaintOffset)),
-                                       &Layers[Index], ESlateDrawEffect::None, WidgetStyle.GetColorAndOpacityTint());
-        }
-        return LayerId;
-    }
-
-private:
-    FSlateBrush Layers[6];
-};
 }
 
 TSharedRef<STextBlock> MakeText(const TAttribute<FText>& Text, int32 Size, const FLinearColor& Color, bool bBold,
@@ -130,6 +89,7 @@ TSharedRef<SWidget> MakeContentButton(TSharedRef<SWidget> Content, EButtonKind K
             if (bDown) return &Style.BrushSecondaryPressed;
             if (bPicked) return bHot ? &Style.BrushCardSelectedHover : &Style.BrushCardSelected;
             return bHot ? &Style.BrushSecondaryHover : &Style.BrushSecondary;
+        case EButtonKind::Word: return bDown ? &Style.BrushTextRowPressed : &Style.BrushTextRow;
         case EButtonKind::Secondary:
         default:
             if (!bOn) return &Style.BrushDisabled;
@@ -138,12 +98,17 @@ TSharedRef<SWidget> MakeContentButton(TSharedRef<SWidget> Content, EButtonKind K
         }
     };
 
-    const auto ForegroundFor = [Kind, bEnabled]() -> FSlateColor
+    const auto ForegroundFor = [Handle, Kind, bEnabled]() -> FSlateColor
     {
         const FStyle& Style = FStyle::Get();
         if (!bEnabled.Get(true))
         {
             return FSlateColor(Style.TextMuted);
+        }
+        if (Kind == EButtonKind::Word)
+        {
+            const TSharedPtr<SButton> Word = Handle->Pin();
+            return FSlateColor(Word.IsValid() && (Word->IsHovered() || Word->HasKeyboardFocus()) ? Style.AccentBright : Style.TextPrimary);
         }
         return FSlateColor(Kind == EButtonKind::Primary ? Style.OnAccent : Style.TextPrimary);
     };
@@ -162,7 +127,7 @@ TSharedRef<SWidget> MakeContentButton(TSharedRef<SWidget> Content, EButtonKind K
                 SNew(SOverlay)
                 + SOverlay::Slot()
                 [
-                    SNew(SBorder).Padding(Padding).ShowEffectWhenDisabled(false)
+                    SNew(SPWPlate).Padding(Padding).ShowEffectWhenDisabled(false)
                     .BorderImage_Lambda(BrushFor).ForegroundColor_Lambda(ForegroundFor)
                     [
                         SNew(SHorizontalBox)
@@ -170,7 +135,7 @@ TSharedRef<SWidget> MakeContentButton(TSharedRef<SWidget> Content, EButtonKind K
                         + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.0f, 0.0f, 0.0f, 0.0f)
                         [
                             SNew(STextBlock).Text(LOCTEXT("SelectedCheckMark", "\u2713")).Font(Font(ETextRole::Control))
-                            .ColorAndOpacity(FSlateColor(FStyle::Get().Accent))
+                            .ColorAndOpacity(FSlateColor(FStyle::Get().TealBright))
                             .Visibility_Lambda([Kind, bSelected]()
                             {
                                 return (Kind == EButtonKind::Card || Kind == EButtonKind::TextRow || Kind == EButtonKind::Chip) && bSelected.Get(false)
@@ -181,7 +146,7 @@ TSharedRef<SWidget> MakeContentButton(TSharedRef<SWidget> Content, EButtonKind K
                 ]
                 + SOverlay::Slot()
                 [
-                    SNew(SBorder).Padding(0.0f).BorderImage(&FStyle::Get().BrushFocusRing)
+                    SNew(SPWPlate).Padding(0.0f).BorderImage(&FStyle::Get().BrushFocusRing)
                     .Visibility_Lambda([Handle]()
                     {
                         const TSharedPtr<SButton> FocusButton = Handle->Pin();
@@ -232,7 +197,7 @@ TSharedRef<SWidget> MakeButton(const TAttribute<FText>& Label, EButtonKind Kind,
         [
             SNew(STextBlock)
             .Text(Label)
-            .Font(Font(FontSize, EFontWeight::Medium))
+            .Font(Font(FontSize, EFontWeight::SemiBold))
             .ColorAndOpacity(FSlateColor::UseForeground())
             .Justification(Kind == EButtonKind::TextRow ? ETextJustify::Left : ETextJustify::Center)
             .AutoWrapText(true)
@@ -242,7 +207,7 @@ TSharedRef<SWidget> MakeButton(const TAttribute<FText>& Label, EButtonKind Kind,
 
 TSharedRef<SWidget> MakePanel(TSharedRef<SWidget> Content, const FMargin& Padding)
 {
-    return SNew(SBorder)
+    return SNew(SPWPlate)
         .BorderImage(&FStyle::Get().BrushPanel)
         .Padding(Padding)
         [
@@ -252,22 +217,19 @@ TSharedRef<SWidget> MakePanel(TSharedRef<SWidget> Content, const FMargin& Paddin
 
 TSharedRef<SWidget> MakeBracketPanel(TSharedRef<SWidget> Content, const FMargin& Padding)
 {
-    return SNew(SBorder).BorderImage(&FStyle::Get().BrushPanel).Padding(0)
-        [SNew(SOverlay)
-            + SOverlay::Slot()[SNew(SPWCornerBrackets)]
-            + SOverlay::Slot().Padding(Padding)[Content]];
+    return MakePanel(Content, Padding);
 }
 
 TSharedRef<SWidget> MakeDialog(TSharedRef<SWidget> Content, const FMargin& Padding)
 {
     return SNew(SOverlay)
-        + SOverlay::Slot()
+        + SOverlay::Slot().Padding(-40.0f)
         [
-            SNew(SDialogShadow)
+            SNew(SBorder).BorderImage(&FStyle::Get().BrushShadow).Visibility(EVisibility::HitTestInvisible)
         ]
         + SOverlay::Slot().Padding(0.0f, 0.0f, 0.0f, 4.0f)
         [
-            SNew(SBorder).BorderImage(&FStyle::Get().BrushDialog).Padding(Padding)[Content]
+            SNew(SPWPlate).BorderImage(&FStyle::Get().BrushDialog).Padding(Padding)[Content]
         ];
 }
 

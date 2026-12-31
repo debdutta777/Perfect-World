@@ -472,6 +472,7 @@ bool BuildScenario(const FString& Name, TArray<FStepDef>& OutSteps)
         {TEXT("frontages_round4"), AppendFrontagesRound4Steps},
         {TEXT("journal_state"), AppendJournalStateSteps},
         {TEXT("journal_today"), AppendJournalTodaySteps},
+        {TEXT("ui_look"), AppendUiLookSteps},
         {TEXT("homes_round5"), AppendHomesRound5Steps},
         {TEXT("frontages_round6"), AppendFrontagesRound6Steps},
         {TEXT("homes_round6"), AppendHomesRound6Steps},

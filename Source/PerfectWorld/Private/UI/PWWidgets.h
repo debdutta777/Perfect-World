@@ -23,7 +23,7 @@ void PlayMotion(FCurveSequence& Sequence, const TSharedRef<SWidget>& Owner);
 
 enum class EButtonKind : uint8
 {
-    /** The one saffron call to action on a screen. */
+    /** The one gold call to action on a screen. */
     Primary,
     /** An ordinary button. */
     Secondary,
@@ -32,7 +32,9 @@ enum class EButtonKind : uint8
     /** A compact, borderless navigation or list row. */
     TextRow,
     /** A small toggle; shows the selected look when selected. */
-    Chip
+    Chip,
+    /** A bare word (the title's row of choices, the steps): it brightens under the pointer and takes the focus ring. */
+    Word
 };
 
 TSharedRef<STextBlock> MakeText(const TAttribute<FText>& Text, int32 Size, const FLinearColor& Color, bool bBold = false,
@@ -50,12 +52,12 @@ TSharedRef<SWidget> MakeContentButton(TSharedRef<SWidget> Content, EButtonKind K
                                       TAttribute<bool> bSelected = false, TAttribute<bool> bEnabled = true,
                                       const FMargin& Padding = FMargin(16.0f));
 
-/** A rounded dark panel. */
+/** A dark glass panel with cut corners and a brass edge. */
 TSharedRef<SWidget> MakePanel(TSharedRef<SWidget> Content, const FMargin& Padding = FMargin(24.0f));
-/** Sparse brackets inside a reading surface's padding, beneath its text and controls. */
+/** The panel for a passage to read. */
 TSharedRef<SWidget> MakeBracketPanel(TSharedRef<SWidget> Content, const FMargin& Padding = FMargin(24.0f));
 
-/** A radius-14 modal surface with the visual system's only soft shadow. */
+/** A modal panel over a soft shadow. */
 TSharedRef<SWidget> MakeDialog(TSharedRef<SWidget> Content, const FMargin& Padding = FMargin(24.0f));
 
 /** A one-pixel horizontal line in the panel edge colour. */

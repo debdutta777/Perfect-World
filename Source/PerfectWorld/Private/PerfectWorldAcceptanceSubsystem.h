@@ -178,6 +178,8 @@ void AppendProprietorsWorkdaySteps(TArray<FStepDef>& OutSteps);
 void AppendJournalStateSteps(TArray<FStepDef>& OutSteps);
 /** R4-05: real conversations, then pause > Today shows core truth before and after Continue (PerfectWorldAcceptanceJournalUI.cpp). */
 void AppendJournalTodaySteps(TArray<FStepDef>& OutSteps);
+/** A picture of every front-end screen, reached by pressing its real buttons (PerfectWorldAcceptanceUiLook.cpp). */
+void AppendUiLookSteps(TArray<FStepDef>& OutSteps);
 /**
  * Whether to greet a person again who answered "walking" at game minute WalkingAt (-1: not greeted yet). Every conversation drops the clock's
  * sub-minute carry, so greeting again within the same minute, frame after frame, stops the clock and the person never arrives.

@@ -20,6 +20,18 @@ FSlateBrush Box(const FLinearColor& Fill, float Radius, const FLinearColor& Edge
     return Brush;
 }
 
+/** A picture read straight from a file under Content/UIResources (that folder is staged, so this works in a packaged game). */
+struct FPwFileBrush : public FSlateBrush
+{
+    FPwFileBrush(const FString& Path, ESlateBrushDrawType::Type Draw, const FMargin& InMargin, const FVector2f& Size)
+        : FSlateBrush(Draw, FName(*Path), InMargin, ESlateBrushTileType::NoTile, ESlateBrushImageType::FullColor, Size,
+                      FLinearColor::White, nullptr, true)
+    {
+    }
+};
+
+FString PwResource(const FString& Name) { return FPaths::ProjectContentDir() / TEXT("UIResources") / Name; }
+
 const TCHAR* WeightName(EFontWeight Weight)
 {
     switch (Weight)
@@ -27,6 +39,7 @@ const TCHAR* WeightName(EFontWeight Weight)
     case EFontWeight::Medium: return TEXT("Medium");
     case EFontWeight::SemiBold: return TEXT("SemiBold");
     case EFontWeight::Bold: return TEXT("Bold");
+    case EFontWeight::Heading: return TEXT("Heading");
     default: return TEXT("Regular");
     }
 }
@@ -50,6 +63,32 @@ TSharedPtr<const FCompositeFont> MakeHindSiliguriFont()
     Composite->DefaultTypeface.Fonts = MoveTemp(Entries);
     return Composite;
 }
+
+/** Tiro Bangla for headings; a letter it does not have comes from Hind Siliguri. */
+TSharedPtr<const FCompositeFont> MakeHeadingFont()
+{
+    const FString Path = PwResource(TEXT("Fonts/TiroBangla/TiroBangla-Regular.ttf"));
+    const FString Fallback = PwResource(TEXT("Fonts/HindSiliguri/HindSiliguri-Regular.ttf"));
+    if (!FPaths::FileExists(Path) || !FPaths::FileExists(Fallback))
+    {
+        UE_LOG(LogTemp, Warning, TEXT("PWUI: Tiro Bangla missing at %s; headings use Hind Siliguri."), *Path);
+        return nullptr;
+    }
+    TSharedPtr<FCompositeFont> Composite = MakeShared<FCompositeFont>();
+    Composite->DefaultTypeface.Fonts.Emplace(FName(TEXT("Heading")), Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+    Composite->FallbackTypeface.Typeface.Fonts.Emplace(FName(TEXT("Heading")), Fallback, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+    return Composite;
+}
+
+FSlateFontInfo PwMakeFont(const FStyle& Style, const float Points, const EFontWeight Weight)
+{
+    if (Weight == EFontWeight::Heading && Style.HeadingFont.IsValid())
+        return FSlateFontInfo(Style.HeadingFont, Points, FName(WeightName(Weight)));
+    const EFontWeight Plain = Weight == EFontWeight::Heading ? EFontWeight::SemiBold : Weight;
+    if (Style.CompositeFont.IsValid()) return FSlateFontInfo(Style.CompositeFont, Points, FName(WeightName(Plain)));
+    const bool bHeavy = Plain == EFontWeight::SemiBold || Plain == EFontWeight::Bold;
+    return FCoreStyle::GetDefaultFontStyle(bHeavy ? "Bold" : "Regular", Points);
+}
 } // namespace
 
 FLinearColor Srgb(uint8 R, uint8 G, uint8 B, uint8 A)
@@ -59,14 +98,44 @@ FLinearColor Srgb(uint8 R, uint8 G, uint8 B, uint8 A)
 
 FSlateFontInfo Font(int32 Size, EFontWeight Weight)
 {
-    if (const TSharedPtr<const FCompositeFont> Family = FStyle::Get().CompositeFont)
-        return FSlateFontInfo(Family, Size, FName(WeightName(Weight)));
-    const bool bHeavy = Weight == EFontWeight::SemiBold || Weight == EFontWeight::Bold;
-    return FCoreStyle::GetDefaultFontStyle(bHeavy ? "Bold" : "Regular", Size);
+    return PwMakeFont(FStyle::Get(), static_cast<float>(Size), Weight);
+}
+
+FSlateFontInfo FontPx(const float Pixels, const EFontWeight Weight)
+{
+    return PwMakeFont(FStyle::Get(), Pixels * 0.75f, Weight);
+}
+
+const FSlateBrush* FPicture::ForHeight(const float ScreenPixels) const
+{
+    for (const FSlateBrush& Brush : Sizes)
+        if (Brush.GetImageSize().Y >= ScreenPixels * 0.98f) return &Brush;
+    return Sizes.Num() > 0 ? &Sizes.Last() : nullptr;
+}
+
+const FPicture& Picture(const FName Path)
+{
+    static TMap<FName, TUniquePtr<FPicture>> Loaded;
+    TUniquePtr<FPicture>& Entry = Loaded.FindOrAdd(Path);
+    if (!Entry.IsValid())
+    {
+        Entry = MakeUnique<FPicture>();
+        // The heights Tools/Art/ui/export_ui.py writes. Only the height matters here: the width follows the box it is drawn in.
+        for (const int32 Height : {12, 24, 32, 48, 52, 60, 64, 88, 104, 120, 128, 168, 180, 192, 210, 240, 256, 300, 443, 540, 650, 886, 1080})
+        {
+            const FString File = PwResource(FString::Printf(TEXT("%s_%d.png"), *Path.ToString(), Height));
+            if (FPaths::FileExists(File))
+                Entry->Sizes.Add(FPwFileBrush(File, ESlateBrushDrawType::Image, FMargin(0.0f), FVector2f(static_cast<float>(Height))));
+        }
+        if (Entry->Sizes.IsEmpty()) UE_LOG(LogTemp, Warning, TEXT("PWUI: no picture named %s."), *Path.ToString());
+    }
+    return *Entry;
 }
 
 FSlateFontInfo Font(int32 Size, bool bBold)
 {
+    // Large bold text is always a heading here, and headings are serif.
+    if (bBold && Size >= 26) return Font(Size, EFontWeight::Heading);
     return Font(Size, bBold ? EFontWeight::Bold : EFontWeight::Regular);
 }
 
@@ -74,9 +143,9 @@ FSlateFontInfo Font(ETextRole Role)
 {
     switch (Role)
     {
-    case ETextRole::Title: return Font(60, EFontWeight::SemiBold);
-    case ETextRole::PageHeading: return Font(30, EFontWeight::SemiBold);
-    case ETextRole::SectionHeading: return Font(22, EFontWeight::SemiBold);
+    case ETextRole::Title: return Font(60, EFontWeight::Heading);
+    case ETextRole::PageHeading: return Font(32, EFontWeight::Heading);
+    case ETextRole::SectionHeading: return Font(24, EFontWeight::Heading);
     case ETextRole::Control: return Font(18, EFontWeight::Medium);
     case ETextRole::Meta: return Font(15, EFontWeight::Medium);
     default: return Font(18, EFontWeight::Regular);
@@ -92,52 +161,79 @@ const FStyle& FStyle::Get()
 FStyle::FStyle()
 {
     CompositeFont = MakeHindSiliguriFont();
-    Background = Srgb(0x10, 0x1A, 0x1D); Panel = Srgb(0x18, 0x26, 0x2A);
-    Raised = Srgb(0x22, 0x34, 0x39); Divider = Srgb(0x41, 0x53, 0x59);
-    TextPrimary = Srgb(0xF4, 0xEE, 0xDF); TextSecondary = Srgb(0xBB, 0xC8, 0xC7);
-    Accent = Srgb(0xE9, 0xB5, 0x68); OnAccent = Srgb(0x17, 0x1D, 0x1E);
-    Focus = Srgb(0x9C, 0xDC, 0xDD); // independent of selection (amber) and text (ivory), so focus always reads
-    Success = Srgb(0x91, 0xC6, 0xAC); Error = Srgb(0xF1, 0x9A, 0x8E);
+    HeadingFont = MakeHeadingFont();
+    // The colours of Tools/Art/ui/screens.py.
+    Background = Srgb(0x04, 0x17, 0x1B); Panel = Srgb(0x08, 0x27, 0x2E);
+    Raised = Srgb(0x10, 0x3A, 0x41); Divider = Srgb(0x4B, 0x6A, 0x6A);
+    TextPrimary = Srgb(0xF7, 0xEC, 0xD4); TextSecondary = Srgb(0xB9, 0xCB, 0xC6); TextMuted = Srgb(0x8B, 0xA5, 0xA2);
+    Accent = Srgb(0xE0, 0xB5, 0x66); AccentBright = Srgb(0xFF, 0xE3, 0xA6); OnAccent = Srgb(0x1A, 0x14, 0x08);
+    Teal = Srgb(0x53, 0xD9, 0xCA); TealBright = Srgb(0x8F, 0xF5, 0xE8);
+    Focus = Srgb(0x9C, 0xDC, 0xDD);
+    Success = Srgb(0x91, 0xD6, 0xAC); Error = Srgb(0xF4, 0x9C, 0x8C);
     Good = Success; Warn = Accent; Danger = Error;
-    TextMuted = TextSecondary.CopyWithNewOpacity(0.62f);
 
-    BrushPanel = Box(Panel, 10.0f, Divider, 1.0f); BrushInset = Box(Background, 10.0f, Divider, 1.0f);
-    BrushDialog = Box(Panel, 14.0f, Divider, 1.0f);
-    BrushDialogShadow = Box(Background.CopyWithNewOpacity(0.18f), 20.0f);
-    BrushCard = Box(Raised, 10.0f, Divider, 1.0f); BrushCardHover = Box(Srgb(0x2B, 0x41, 0x46), 10.0f, Accent, 1.0f);
-    BrushCardPressed = Box(Srgb(0x1D, 0x2E, 0x32), 10.0f, Accent, 1.5f);
-    BrushCardSelected = Box(Raised, 10.0f, Accent, 2.0f);
-    BrushCardSelectedHover = Box(Srgb(0x2B, 0x41, 0x46), 10.0f, Accent, 2.0f);
-    BrushCardDisabled = Box(Panel, 10.0f, Divider.CopyWithNewOpacity(0.5f), 1.0f);
-    BrushTextRow = Box(FLinearColor::Transparent, 6.0f); BrushTextRowHover = Box(Raised, 6.0f);
-    BrushTextRowPressed = Box(Panel, 6.0f, Accent, 1.0f); BrushFocusRing = Box(FLinearColor::Transparent, 10.0f, Focus, 2.0f);
-    BrushPrimary = Box(Accent, 6.0f); BrushPrimaryHover = Box(Srgb(0xF2, 0xC7, 0x87), 6.0f);
-    BrushPrimaryPressed = Box(Srgb(0xCF, 0x98, 0x4C), 6.0f);
-    BrushSecondary = Box(Raised, 6.0f, Divider, 1.0f); BrushSecondaryHover = Box(Srgb(0x2B, 0x41, 0x46), 6.0f, Accent, 1.0f);
-    BrushSecondaryPressed = Box(Panel, 6.0f, Accent, 1.5f); BrushDisabled = Box(Panel, 6.0f, Divider.CopyWithNewOpacity(0.5f), 1.0f);
-    BrushTrack = Box(Background, 6.0f, Divider, 1.0f); BrushFillAccent = Box(Accent, 6.0f);
-    BrushFillGood = Box(Success, 6.0f); BrushFillDanger = Box(Error, 6.0f); BrushPipOff = Box(Divider, 3.0f); BrushPipOn = Box(Accent, 3.0f);
-    BrushRule = FSlateColorBrush(Divider); BrushAccentRule = FSlateColorBrush(Accent);
-    BrushScrim = FSlateColorBrush(Background.CopyWithNewOpacity(0.78f)); BrushSideShade = FSlateColorBrush(Background.CopyWithNewOpacity(0.92f));
-    BrushToast = Box(Raised, 10.0f, Divider, 1.0f); // neutral: most notices are good news (saved, life begun)
+    // A cut-corner frame: a nine-slice picture, or a plain rounded box when its file is missing. Cut + 4 units stay fixed.
+    const auto Frame = [this](const TCHAR* Name, const float Cut, const FLinearColor& Fill, const FLinearColor& Edge) -> FSlateBrush
+    {
+        const FString Path = PwResource(FString::Printf(TEXT("Look/frame_%s_"), Name));
+        if (!FPaths::FileExists(Path + TEXT("1x.png"))) return Box(Fill, 6.0f, Edge, 1.5f);
+        const float Units = 2.0f * (Cut + 4.0f) + 24.0f;
+        const FMargin Fixed((Cut + 4.0f) / Units);
+        const FPwFileBrush Brush(Path + TEXT("1x.png"), ESlateBrushDrawType::Box, Fixed, FVector2f(Units));
+        if (FPaths::FileExists(Path + TEXT("2x.png")))
+            FineFrames.Add(Brush.GetResourceName(), FPwFileBrush(Path + TEXT("2x.png"), ESlateBrushDrawType::Box, Fixed, FVector2f(Units)));
+        return Brush;
+    };
+    constexpr float ControlCut = 12.0f; // every control has the same cut, so one focus ring fits all of them
+    BrushPanel = Frame(TEXT("panel"), 20.0f, Panel, Accent); BrushDialog = BrushPanel;
+    BrushInset = Frame(TEXT("inset"), ControlCut, Background, Divider);
+    BrushCard = Frame(TEXT("card"), ControlCut, Panel, Divider); BrushCardHover = Frame(TEXT("card_hover"), ControlCut, Raised, Accent);
+    BrushCardPressed = Frame(TEXT("card_pressed"), ControlCut, Background, Accent);
+    BrushCardSelected = Frame(TEXT("card_lit"), ControlCut, Raised, Teal);
+    BrushCardSelectedHover = Frame(TEXT("card_lit_hover"), ControlCut, Raised, TealBright);
+    BrushCardDisabled = Frame(TEXT("card_off"), ControlCut, Panel, Divider);
+    BrushTextRow = Box(FLinearColor::Transparent, 6.0f); BrushTextRowHover = Frame(TEXT("row"), ControlCut, Raised, Divider);
+    BrushTextRowPressed = Frame(TEXT("row_pressed"), ControlCut, Panel, Accent);
+    BrushFocusRing = Frame(TEXT("focus"), ControlCut, FLinearColor::Transparent, TextPrimary);
+    BrushPrimary = Frame(TEXT("gold"), ControlCut, Accent, AccentBright);
+    BrushPrimaryHover = Frame(TEXT("gold_hover"), ControlCut, AccentBright, AccentBright);
+    BrushPrimaryPressed = Frame(TEXT("gold_pressed"), ControlCut, Accent, Accent);
+    BrushSecondary = BrushCard; BrushSecondaryHover = BrushCardHover; BrushSecondaryPressed = BrushCardPressed; BrushDisabled = BrushCardDisabled;
+    BrushToast = Frame(TEXT("panel"), 20.0f, Panel, Accent); // neutral: most notices are good news (saved, life begun)
+    BrushTrack = Box(Background, 4.0f, Divider, 1.0f); BrushFillAccent = Box(Accent, 4.0f);
+    BrushFillGood = Box(Success, 4.0f); BrushFillDanger = Box(Error, 4.0f); BrushPipOff = Box(Divider, 3.0f); BrushPipOn = Box(Accent, 3.0f);
+    BrushRule = FSlateColorBrush(Srgb(0xE0, 0xB5, 0x66, 0x61)); BrushAccentRule = FSlateColorBrush(Accent);
+    BrushScrim = FSlateColorBrush(Background.CopyWithNewOpacity(0.80f)); BrushSideShade = FSlateColorBrush(Background.CopyWithNewOpacity(0.92f));
+    {
+        const FString Shadow = PwResource(TEXT("Look/frame_shadow.png"));
+        BrushShadow = FPaths::FileExists(Shadow) ? FSlateBrush(FPwFileBrush(Shadow, ESlateBrushDrawType::Box, FMargin(48.0f / 112.0f), FVector2f(112.0f)))
+                                                 : Box(FLinearColor(0.0f, 0.0f, 0.0f, 0.3f), 20.0f);
+    }
 
     NoButton = FButtonStyle().SetNormal(FSlateNoResource()).SetHovered(FSlateNoResource()).SetPressed(FSlateNoResource())
         .SetDisabled(FSlateNoResource()).SetNormalPadding(FMargin(0.0f)).SetPressedPadding(FMargin(0.0f));
-    const FSlateBrush Thumb = FSlateRoundedBoxBrush(Accent, 10.0f, FVector2f(20.0f, 20.0f));
-    const FSlateBrush ThumbHot = FSlateRoundedBoxBrush(Srgb(0xF2, 0xC7, 0x87), 10.0f, FVector2f(22.0f, 22.0f));
-    const FSlateBrush ThumbOff = FSlateRoundedBoxBrush(Divider, 10.0f, FVector2f(20.0f, 20.0f));
+    const auto Diamond = [](const TCHAR* Name, const float Size, const FLinearColor& Else) -> FSlateBrush
+    {
+        const FString Path = PwResource(FString::Printf(TEXT("Look/diamond_%s.png"), Name));
+        if (!FPaths::FileExists(Path)) return FSlateRoundedBoxBrush(Else, Size * 0.5f, FVector2f(Size));
+        return FPwFileBrush(Path, ESlateBrushDrawType::Image, FMargin(0.0f), FVector2f(Size));
+    };
     Slider = FSliderStyle().SetNormalBarImage(BrushTrack).SetHoveredBarImage(BrushTrack).SetDisabledBarImage(BrushTrack)
-        .SetNormalThumbImage(Thumb).SetHoveredThumbImage(ThumbHot).SetDisabledThumbImage(ThumbOff).SetBarThickness(8.0f);
+        .SetNormalThumbImage(Diamond(TEXT("pip_on_32"), 28.0f, Accent)).SetHoveredThumbImage(Diamond(TEXT("pip_on_32"), 32.0f, AccentBright))
+        .SetDisabledThumbImage(Diamond(TEXT("pip_off_32"), 28.0f, Divider)).SetBarThickness(6.0f);
 
+    constexpr float FieldCut = 8.0f;
     TextBox = FCoreStyle::Get().GetWidgetStyle<FEditableTextBoxStyle>("NormalEditableTextBox");
-    TextBox.SetBackgroundImageNormal(Box(Background, 6.0f, Divider, 1.0f)).SetBackgroundImageHovered(Box(Background, 6.0f, Accent, 1.0f))
-        .SetBackgroundImageFocused(Box(Background, 6.0f, Focus, 2.0f)).SetBackgroundImageReadOnly(Box(Panel, 6.0f, Divider, 1.0f))
+    TextBox.SetBackgroundImageNormal(Frame(TEXT("field"), FieldCut, Background, Divider))
+        .SetBackgroundImageHovered(Frame(TEXT("field_hover"), FieldCut, Background, Accent))
+        .SetBackgroundImageFocused(Frame(TEXT("field_focus"), FieldCut, Background, TextPrimary))
+        .SetBackgroundImageReadOnly(Frame(TEXT("card_off"), ControlCut, Panel, Divider))
         .SetPadding(FMargin(14.0f, 10.0f)).SetForegroundColor(FSlateColor(TextPrimary)).SetFocusedForegroundColor(FSlateColor(TextPrimary))
         .SetReadOnlyForegroundColor(FSlateColor(TextSecondary)).SetBackgroundColor(FSlateColor(FLinearColor::White))
-        .SetFont(CompositeFont.IsValid() ? FSlateFontInfo(CompositeFont, 18, FName(TEXT("Regular")))
-                                         : FCoreStyle::GetDefaultFontStyle("Regular", 18));
+        .SetFont(PwMakeFont(*this, 18.0f, EFontWeight::Regular));
     ScrollBar = FCoreStyle::Get().GetWidgetStyle<FScrollBarStyle>("Scrollbar");
-    ScrollBar.SetNormalThumbImage(Box(Divider, 4.0f)).SetHoveredThumbImage(Box(Accent, 4.0f)).SetDraggedThumbImage(Box(Accent, 4.0f))
-        .SetHorizontalBackgroundImage(Box(Background, 4.0f)).SetVerticalBackgroundImage(Box(Background, 4.0f)).SetThickness(8.0f);
+    ScrollBar.SetNormalThumbImage(Box(Divider, 3.0f)).SetHoveredThumbImage(Box(Accent, 3.0f)).SetDraggedThumbImage(Box(AccentBright, 3.0f))
+        .SetHorizontalBackgroundImage(Box(Background.CopyWithNewOpacity(0.6f), 3.0f))
+        .SetVerticalBackgroundImage(Box(Background.CopyWithNewOpacity(0.6f), 3.0f)).SetThickness(7.0f);
 }
 } // namespace PWUI

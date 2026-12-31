@@ -8,6 +8,7 @@
 #include "UI/PWStyle.h"
 #include "UI/PWWidgets.h"
 #include "UI/SPWAwakeningSigil.h"
+#include "UI/SPWBackdrop.h"
 #include "UI/SPWCreationFlow.h"
 #include "UI/SPWLoadPanel.h"
 #include "UI/SPWPauseMenu.h"
@@ -38,11 +39,18 @@ void SPWFrontEndRoot::Construct(const FArguments& InArgs)
     ChildSlot
     [
         SNew(SOverlay)
+        // The title has its own backdrop. The other screens before a life begins stand on the soft street view; the pause menu
+        // is the only one over the world itself, dimmed.
+        + SOverlay::Slot()
+        [
+            SNew(SPWBackdrop).Soft(true)
+            .Visibility_Lambda([this]() { return Screen == EScreen::Load || Screen == EScreen::Settings || Screen == EScreen::Creation ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+        ]
         + SOverlay::Slot()
         [
             SNew(SImage)
             .Image(&Style.BrushScrim)
-            .Visibility_Lambda([this]() { return (Screen == EScreen::None || Screen == EScreen::Title) ? EVisibility::Collapsed : EVisibility::Visible; })
+            .Visibility_Lambda([this]() { return Screen == EScreen::Pause ? EVisibility::Visible : EVisibility::Collapsed; })
         ]
         + SOverlay::Slot()
         [

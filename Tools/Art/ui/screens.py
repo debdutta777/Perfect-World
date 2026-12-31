@@ -122,4 +122,5 @@ def household():
     return CSS+f'''<body>{bg("b3_court.png")}{top(0,"Where did you grow up?","Choose your starting household. This choice costs no points.")}
     <div class=abs style="left:88px;right:88px;top:186px;display:flex;gap:20px">{cards}</div><div class=abs style="left:88px;right:88px;top:592px;height:250px">{fr("",det,"height:100%",c=20)}</div>
     <p class=abs style="left:88px;right:88px;top:866px;text-align:center;color:var(--soft)">Every starting home has a place to sleep, meals, storage and access to school.</p>{foot("Back to title","Next: Traits")}{corner(84)}</body>'''
-for n,f in(('1_title',title),('2_traits',traits),('3_household',household)): (O/f'{n}.html').write_text(f(),encoding='utf-8')
+if __name__=='__main__':
+  for n,f in(('1_title',title),('2_traits',traits),('3_household',household)): (O/f'{n}.html').write_text(f(),encoding='utf-8')
