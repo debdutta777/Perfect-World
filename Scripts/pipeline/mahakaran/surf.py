@@ -12,7 +12,7 @@ P=lambda i,t,r=.45,cc=True: rows.append(dict(id='mahakaran_'+i,kind='plain',tint
 P('stalk',[92,104,52],.6,False); P('paint_sky',[42,128,206]); P('paint_white',[228,230,226]); P('sign_red',[196,32,30]); P('wire',[24,24,25],.6,False)
 def S(i,tex,tile,t,st=0,gs=0,mv=.08,**k): rows.append(dict(id='mahakaran_'+i,set=tex,tile_m=tile,tint=t,scalars={'UseMeshUV':0.0,'Streaks':st,'GroundSplash':gs,'MacroVariation':mv,**k}))
 S('turf','renew_turf',1.5,[46,70,20],mv=.16,RoughnessBias=.4); S('tar_road','scan_asphalt_04',3.0,[62,62,64],mv=.22); S('tar_patch','scan_asphalt_04',2.2,[44,44,47],mv=.12); S('line_worn','scan_asphalt_04',3.0,[196,195,188],mv=.12)
-S('footpath','footpath_slab',2.0,[150,144,132],mv=.12)
+S('footpath','footpath_slab',2.0,[140,134,123],mv=.12)
 S('bank_stone','renew_stucco',3.0,[196,176,150],.10,.08); S('white_wash','renew_lime',3.0,[222,221,214],.14,.10); S('cream_wash','renew_lime',3.0,[214,200,164],.12,.10)
 S('ochre_wash','renew_lime',3.0,[188,146,88],.14,.12); S('pink_wash','renew_lime',3.0,[196,134,118],.14,.12); S('grey_wash','renew_lime',3.0,[164,162,152],.16,.12)
 S('red_wash','renew_brickpaint',2.3,[134,44,34],.08,.05); S('roof_grit','renew_lime',4.0,[122,116,106],0,0,.2)

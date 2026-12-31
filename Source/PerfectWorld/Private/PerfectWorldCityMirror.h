@@ -50,6 +50,8 @@ public:
     bool UpdateAt(AActor& Root, const FMinimalViewInfo& View, const FIntPoint& Screen, int32 Level, double AtWaterZ);
     void Shutdown();
 
+    /** Small things that no ripple would show: drawn once, not twice. */
+    void LeaveOut(const TArray<TObjectPtr<AActor>>& Actors) { LeftOut = Actors; }
     bool IsOn() const { return bOn; }
     double GetWaterZ() const { return WaterZ; }
     int32 GetSite() const { return Site; }
@@ -59,6 +61,7 @@ private:
 
     TStrongObjectPtr<UTextureRenderTarget2D> Picture;
     TWeakObjectPtr<USceneCaptureComponent2D> Eye;
+    TArray<TObjectPtr<AActor>> LeftOut; // owned by the level, which outlives the mirror
     int32 Site = INDEX_NONE;
     double WaterZ = 0.0;
     bool bWaterKnown = false;

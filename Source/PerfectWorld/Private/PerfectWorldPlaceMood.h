@@ -138,6 +138,9 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<UMaterialInstanceDynamic> DomePaint;
 
+    /** Is any of the mirror water in the view with nothing in front of it? */
+    bool SeesWater(const struct FMinimalViewInfo& View) const;
+
     TArray<FRoomLook> RoomLooks;
     TArray<FLamp> Lamps;
     TArray<TWeakObjectPtr<UPrimitiveComponent>> Scattered;
@@ -153,6 +156,9 @@ private:
     float NaturalFov = 90.0f;
     double Focus = 600.0;
     double NextLamps = 0.0;
+    double NextLook = 0.0;
+    double LastSeen = -10.0;
+    bool bMirrored = false;
     bool bLensHeld = false;
     bool bLensFov = false;
 };

@@ -59,6 +59,7 @@ private:
         double MeanMs = 0.0;
         double P99Ms = 0.0;
         double WorstMs = 0.0;
+        FVector PartMs = FVector::ZeroVector; // mean of the game thread, the render thread and the card
     };
 
     void Hold(const FKey& Key, bool bDown);
@@ -92,6 +93,7 @@ private:
     double RealSeconds = 0.0; // of this order, not clamped
     double Longest = 0.0;
     int32 Frames = 0;
+    FVector PartMs = FVector::ZeroVector;
     TArray<float> FrameMs; // of this order, by the wall clock
     TArray<FString> Slow;
     double LastClock = 0.0;

@@ -212,11 +212,57 @@ void APWPlaceMood::BeginPlay()
     }
     Particles = MakeUnique<PWCityFx::FParticles>();
     Mirror = MakeUnique<PWCityFx::FMirror>();
+    TArray<TObjectPtr<AActor>> Small;
+    for (const TWeakObjectPtr<UPrimitiveComponent>& Set : Scattered)
+    {
+        if (Set.IsValid())
+        {
+            Small.Add(Set->GetOwner());
+        }
+    }
+    Mirror->LeaveOut(Small);
     // Costs that nobody sees at this size of place: fewer shadow rays for small lamps, a smaller air grid.
-    SetConsole(TEXT("r.Shadow.Virtual.SMRT.RayCountLocal"), TEXT("3"));
+    SetConsole(TEXT("r.Shadow.Virtual.SMRT.RayCountLocal"), TEXT("2"));
     SetConsole(TEXT("r.Shadow.Virtual.SMRT.SamplesPerRayLocal"), TEXT("4"));
-    SetConsole(TEXT("r.VolumetricFog.GridPixelSize"), TEXT("8"));
-    SetConsole(TEXT("r.VolumetricFog.GridSizeZ"), TEXT("96"));
+    SetConsole(TEXT("r.Shadow.Virtual.SMRT.RayCountDirectional"), TEXT("4"));
+    SetConsole(TEXT("r.VolumetricFog.GridPixelSize"), TEXT("12"));
+    SetConsole(TEXT("r.VolumetricFog.GridSizeZ"), TEXT("80"));
+    // Bounced light at the engine's own 60-frames setting ("High"); measured on an RTX 4060 in the hall and the garden, no visible loss.
+    static const TCHAR* const Lighter[][2] = {{TEXT("r.TSR.History.ScreenPercentage"), TEXT("100")},
+                                              {TEXT("r.TSR.History.UpdateQuality"), TEXT("2")},
+                                              {TEXT("r.TSR.RejectionAntiAliasingQuality"), TEXT("1")},
+                                              {TEXT("r.Lumen.TraceMeshSDFs.Allow"), TEXT("0")},
+                                              {TEXT("r.LumenScene.DirectLighting.MaxLightsPerTile"), TEXT("4")},
+                                              {TEXT("r.LumenScene.DirectLighting.UpdateFactor"), TEXT("64")},
+                                              {TEXT("r.LumenScene.Radiosity.UpdateFactor"), TEXT("128")},
+                                              {TEXT("r.LumenScene.Radiosity.ProbeSpacing"), TEXT("8")},
+                                              {TEXT("r.Lumen.ScreenProbeGather.DownsampleFactor"), TEXT("32")},
+                                              {TEXT("r.Lumen.ScreenProbeGather.NumAdaptiveProbes"), TEXT("16")},
+                                              {TEXT("r.Lumen.ScreenProbeGather.RadianceCache.ProbeResolution"), TEXT("16")},
+                                              {TEXT("r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget"), TEXT("100")},
+                                              {TEXT("r.Lumen.ScreenProbeGather.StochasticInterpolation"), TEXT("1")},
+                                              {TEXT("r.Lumen.Reflections.DownsampleFactor"), TEXT("2")},
+                                              {TEXT("r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples"), TEXT("3")},
+                                              {TEXT("r.DistanceFieldShadowing"), TEXT("0")}, // the virtual shadow map reaches as far as one can see here
+                                              {TEXT("r.NumBufferedOcclusionQueries"), TEXT("2")}};
+    // Two thirds of the pixels each way, joined to the full picture by TSR; frames in step with a 60 Hz screen. A number given at the start stays.
+    const auto Unset = [](const TCHAR* const Name)
+    {
+        const IConsoleVariable* const Var = IConsoleManager::Get().FindConsoleVariable(Name);
+        return Var != nullptr && Var->GetFloat() <= 0.0f;
+    };
+    if (Unset(TEXT("r.ScreenPercentage")))
+    {
+        SetConsole(TEXT("r.ScreenPercentage"), TEXT("67"));
+    }
+    if (Unset(TEXT("t.MaxFPS")))
+    {
+        SetConsole(TEXT("t.MaxFPS"), TEXT("60"));
+    }
+    for (const auto& Pair : Lighter)
+    {
+        SetConsole(Pair[0], Pair[1]);
+    }
     SetConsole(TEXT("r.Lumen.ScreenProbeGather.ShortRangeAO.MaxMultibounceAlbedo"), TEXT("0.2")); // corners of pale rooms stay dark
     SetConsole(TEXT("r.MotionBlurQuality"), TEXT("3"));
     SetConsole(TEXT("r.DepthOfFieldQuality"), TEXT("2"));
@@ -376,7 +422,7 @@ void APWPlaceMood::ApplyLight()
     }
     if (Clouds != nullptr)
     {
-        Clouds->SetActorHiddenInGame(Row.Night > 0.5f);
+        Clouds->SetActorHiddenInGame(Row.Night > 0.5f || bPicture); // the dome has clouds of its own
     }
     if (UExponentialHeightFogComponent* const Air = Fog != nullptr ? Fog->GetComponent() : nullptr)
     {
@@ -530,19 +576,29 @@ void APWPlaceMood::UpdateParticles(const FVector& Eye, const FRotator& Look)
         }
         else if (!bStill)
         {
-            // Leaves come down under the crown of the nearest tree, not in the open.
-            const FVector* Nearest = nullptr;
+            // Leaves come down under the crowns of the nearest three trees in front, not in the open.
+            const FVector Front = Eye + (Ahead - Eye) * 2.5;
+            TArray<TPair<double, FVector>, TInlineAllocator<4>> Nearest;
             for (const FVector& Tree : Trees)
             {
-                if (FVector::DistSquared2D(Tree, Ahead) < FMath::Square(1800.0) && (Nearest == nullptr || FVector::DistSquared2D(Tree, Ahead) < FVector::DistSquared2D(*Nearest, Ahead)))
+                const double Far = FVector::DistSquared2D(Tree, Front);
+                if (Far < FMath::Square(2500.0) && (Nearest.Num() < 3 || Far < Nearest.Last().Key))
                 {
-                    Nearest = &Tree;
+                    if (Nearest.Num() == 3)
+                    {
+                        Nearest.Pop();
+                    }
+                    Nearest.Emplace(Far, Tree);
+                    Nearest.Sort([](const TPair<double, FVector>& A, const TPair<double, FVector>& B) { return A.Key < B.Key; });
                 }
             }
-            for (int32 I = 0; Nearest != nullptr && !bInside && I < 3; ++I)
+            for (int32 I = 0; !bInside && I < Nearest.Num(); ++I)
             {
-                Particles->Show(*this, EEmitter::Leaf, I, *Nearest + FVector(I * 130.0 - 130.0, I * 90.0 - 90.0, 320.0), 1.0f, Ground);
-                Particles->SetVector(EEmitter::Leaf, I, TEXT("HalfBox"), FLinearColor(500.0f, 500.0f, 330.0f, 0.0f));
+                // The wind carries them from the crown towards the open path.
+                FVector Drift = Front - Nearest[I].Value;
+                Drift.Z = 0.0;
+                Particles->Show(*this, EEmitter::Leaf, I, Nearest[I].Value + (Drift * 0.45).GetClampedToMaxSize(500.0) + FVector(0.0, 0.0, 300.0), 1.0f, Nearest[I].Value.Z);
+                Particles->SetVector(EEmitter::Leaf, I, TEXT("HalfBox"), FLinearColor(480.0f, 480.0f, 320.0f, 0.0f));
             }
             Particles->Show(*this, EEmitter::Dust, 0, Ahead, Mood() == 1 ? 1.0f : bInside ? 0.8f : 0.3f, Ground);
         }
@@ -590,14 +646,47 @@ void APWPlaceMood::Tick(const float DeltaSeconds)
     UpdateParticles(View.Location, View.Rotation);
 
     // The mirror draws the place once more, so only while its water is on the screen.
-    const bool bSees = Surface != nullptr && Surface->WasRecentlyRendered(0.25f) && FVector::Dist2D(Water, View.Location) < WaterRadius * 1.6;
+    const double Clock = GetWorld()->GetTimeSeconds();
+    if (Clock >= NextLook)
+    {
+        NextLook = Clock + 0.1;
+        LastSeen = SeesWater(View) ? Clock : LastSeen;
+    }
+    const bool bSees = Surface != nullptr && Clock - LastSeen < 0.5 && FVector::Dist2D(Water, View.Location) < WaterRadius * 1.6;
     const FIntPoint Screen = GEngine != nullptr && GEngine->GameViewport != nullptr && GEngine->GameViewport->Viewport != nullptr ? GEngine->GameViewport->Viewport->GetSizeXY() : FIntPoint::ZeroValue;
-    const bool bMirror = Mirror->UpdateAt(*this, View, Screen, IsOn(EFx::PlanarReflection) && bSees ? 2 : 0, Water.Z);
+    const bool bMirror = Mirror->UpdateAt(*this, View, Screen, IsOn(EFx::PlanarReflection) && bSees ? 1 : 0, Water.Z);
+    if (bMirror != bMirrored)
+    {
+        bMirrored = bMirror;
+        UE_LOG(LogPWPlaceMood, Display, TEXT("PLACEMOOD mirror %s at %.0f %.0f"), bMirror ? TEXT("on") : TEXT("off"), View.Location.X, View.Location.Y);
+    }
     Write(TEXT("Mirror"), bMirror ? 1.0f : 0.0f);
     if (UMaterialParameterCollectionInstance* const Values = bMirror && Effects != nullptr ? GetWorld()->GetParameterCollectionInstance(Effects) : nullptr)
     {
         Values->SetVectorParameterValue(TEXT("MirrorPlace"), FLinearColor(Water.X, Water.Y, Water.Z, WaterRadius));
     }
+}
+
+// "Rendered recently" is no answer: Nanite says so for everything in the view, walls in between or not, and the mirror's own picture counts too.
+bool APWPlaceMood::SeesWater(const FMinimalViewInfo& View) const
+{
+    const FVector Ahead = View.Rotation.Vector();
+    const double Edge = FMath::Cos(FMath::DegreesToRadians(FMath::Min(View.FOV * 0.5 + 8.0, 85.0)));
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(PWMirror), false, GetWorld()->GetFirstPlayerController() != nullptr ? GetWorld()->GetFirstPlayerController()->GetPawn() : nullptr);
+    for (int32 I = 0; I < 40; ++I)
+    {
+        const double Turn = I * 2.399963;
+        const FVector Spot = Water + FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0.0) * WaterRadius * 0.7 * FMath::Sqrt((I + 0.5) / 40.0) + FVector(0.0, 0.0, 15.0);
+        const FVector Way = Spot - View.Location;
+        FHitResult Hit;
+        // Farther off the water is a sliver, and Lumen's own reflection does.
+        if (Way.Size2D() < 4500.0 && (Way.GetSafeNormal2D() | Ahead.GetSafeNormal2D()) > Edge &&
+            (!GetWorld()->LineTraceSingleByChannel(Hit, View.Location, Spot, ECC_Visibility, Query) || Hit.Distance > Way.Size() * 0.8))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 #undef LOCTEXT_NAMESPACE

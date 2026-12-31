@@ -456,9 +456,9 @@
    "set": "footpath_slab",
    "tile_m": 2.0,
    "tint": [
-    150,
-    144,
-    132
+    140,
+    134,
+    123
    ],
    "scalars": {
     "UseMeshUV": 0.0,
