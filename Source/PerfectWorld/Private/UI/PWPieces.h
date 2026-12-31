@@ -4,7 +4,9 @@
 #include "Styling/SlateColor.h"
 #include "Styling/SlateTypes.h"
 #include "Widgets/DeclarativeSyntaxSupport.h"
+#include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
 #include "Widgets/SLeafWidget.h"
 
 /** The drawn pieces of the renewed look (Docs/UI/RENEWED_SCREENS.md): plates, pictures, icons, rank diamonds, steps, key hints. */
@@ -16,6 +18,27 @@ public:
     void Construct(const FArguments& InArgs) { SBorder::Construct(InArgs); }
     virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Culling, FSlateWindowElementList& Elements,
                           int32 Layer, const FWidgetStyle& WidgetStyle, bool bParentEnabled) const override;
+};
+
+/** A button whose content draws its own focus state, without the engine's blue rectangle on top of it. Made with PW_ASSIGN_BUTTON. */
+class SPWOwnFocusButton : public SButton
+{
+public:
+    virtual const FSlateBrush* GetFocusBrush() const override { return nullptr; }
+};
+/** SAssignNew for it. Its type name stays "SButton", by which tests and tools find the buttons of a page. */
+#define PW_ASSIGN_BUTTON(ExposeAs) \
+    MakeTDecl<SPWOwnFocusButton>("SButton", __FILE__, __LINE__, RequiredArgs::MakeRequiredArgs()).Expose(ExposeAs) <<= SPWOwnFocusButton::FArguments()
+
+/**
+ * A box two units wider than the words in it. A wrapping text given exactly the width it asked for can break its line at a
+ * fractional interface scale (seen at 1280x720: "Week planner", "Back to title"), so button labels stand in this.
+ */
+class SPWLabelRoom final : public SBox
+{
+public:
+    void Construct(const FArguments& InArgs) { SBox::Construct(InArgs); }
+    virtual FVector2D ComputeDesiredSize(float Scale) const override { return SBox::ComputeDesiredSize(Scale) + FVector2D(2.0, 0.0); }
 };
 
 /** A picture of PWUI::Picture at a chosen size in Slate units. Decorative: no hits, no focus, not in the reading order. */
@@ -59,6 +82,7 @@ public:
 private:
     FText Shown() const;
     FText Key, Pad;
+    mutable FSlateBrush Edge;
 };
 
 namespace PWUI
@@ -82,7 +106,10 @@ TSharedRef<SWidget> MakePip(const TAttribute<bool>& bOn, float Size = 32.0f);
 /** The small brass square between words of a menu. */
 TSharedRef<SWidget> MakeMark();
 
-/** The path of numbered steps across the top of a long form. Each step is a button; the current one is Current. */
+/**
+ * The path of numbered steps across the top of a long form. Each step is a button; the current one is Current. A step already
+ * passed carries a tick only if IsComplete says so; otherwise it keeps its number and its name is marked.
+ */
 TSharedRef<SWidget> MakeStepPath(const TArray<FText>& Names, const TAttribute<int32>& Current, TFunction<void(int32)> OnStep,
-                                 const TAttribute<bool>& bNumbersOnly = false);
+                                 const TAttribute<bool>& bNumbersOnly = false, TFunction<bool(int32)> IsComplete = nullptr);
 } // namespace PWUI

@@ -196,13 +196,30 @@ std::string DescribeLanguagesProblem(std::string_view primary, const std::vector
 
 std::string DescribeSchoolReasonProblem(std::string_view reason)
 {
-    if (reason.size() > MaxSchoolReasonBytes)
+    if (CountCharacters(reason) > MaxSchoolReasonCharacters)
     {
-        return "The reason may be at most " + std::to_string(MaxSchoolReasonBytes) + " bytes long.";
+        return "The reason may be at most " + std::to_string(MaxSchoolReasonCharacters) + " characters long.";
     }
     if (!IdentityTextIsClean(reason))
     {
         return "The reason must be plain text on one line.";
+    }
+    return {};
+}
+
+std::size_t CountCharacters(std::string_view text) noexcept
+{
+    return static_cast<std::size_t>(std::count_if(text.begin(), text.end(), [](const char byte)
+    {
+        return !IdentityTextIsContinuation(static_cast<unsigned char>(byte));
+    }));
+}
+
+std::string DescribeNameProblem(std::string_view name)
+{
+    if (CountCharacters(name) > MaxNameCharacters)
+    {
+        return "A name may be at most " + std::to_string(MaxNameCharacters) + " characters long.";
     }
     return {};
 }
@@ -233,6 +250,15 @@ OperationResult CharacterCreator::SetIdentity(IdentityProfile identity)
     if (std::string problem = DescribeIdentityProblem(identity); !problem.empty())
     {
         return OperationResult::Failure(CreationError::InvalidIdentity, std::move(problem));
+    }
+    // Only a name that is being changed is measured, so a longer one from an older save does not block other edits.
+    for (const auto& [fresh, current] : {std::pair{&identity.GivenName, &Identity_.GivenName}, std::pair{&identity.FamilyName, &Identity_.FamilyName}})
+    {
+        if (*fresh == *current) continue;
+        if (std::string problem = DescribeNameProblem(*fresh); !problem.empty())
+        {
+            return OperationResult::Failure(CreationError::InvalidIdentity, std::move(problem));
+        }
     }
     Identity_ = std::move(identity);
     return OperationResult::Success();

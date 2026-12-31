@@ -2,6 +2,7 @@
 
 #include "Framework/Application/SlateApplication.h"
 #include "Input/Events.h"
+#include "Layout/WidgetPath.h"
 #include "InputCoreTypes.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "UI/PWDelegates.h"
@@ -39,12 +40,12 @@ void SPWFrontEndRoot::Construct(const FArguments& InArgs)
     ChildSlot
     [
         SNew(SOverlay)
-        // The title has its own backdrop. The other screens before a life begins stand on the soft street view; the pause menu
+        // The title and New Life have their own backdrops. Settings and saved games stand on the soft street view; the pause menu
         // is the only one over the world itself, dimmed.
         + SOverlay::Slot()
         [
             SNew(SPWBackdrop).Soft(true)
-            .Visibility_Lambda([this]() { return Screen == EScreen::Load || Screen == EScreen::Settings || Screen == EScreen::Creation ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+            .Visibility_Lambda([this]() { return Screen == EScreen::Load || Screen == EScreen::Settings ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
         ]
         + SOverlay::Slot()
         [
@@ -107,6 +108,7 @@ void SPWFrontEndRoot::Tick(const FGeometry& AllottedGeometry, double InCurrentTi
     SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
     if (PWUI::IsReducedMotion()) PageTransition.JumpToEnd();
     ScreenHolder->SetRenderOpacity(PWUI::MotionLerp(PageReveal.GetLerp()));
+    if (HasFocusedDescendants()) LastFocus = FSlateApplication::Get().GetKeyboardFocusedWidget();
 }
 
 void SPWFrontEndRoot::SetScreen(EScreen NewScreen, const TSharedRef<SWidget>& Content)
@@ -129,8 +131,10 @@ void SPWFrontEndRoot::ShowTitle()
         return;
     }
     bChooserOpen = false;
+    Toast = FText::GetEmpty(); // a notice about the life just left would cover the menu
+    TSharedPtr<SPWTitleScreen> Title;
     SetScreen(EScreen::Title,
-              SNew(SPWTitleScreen, Owner->GetCreator())
+              SAssignNew(Title, SPWTitleScreen, Owner->GetCreator())
               .OnNewGame(FSimpleDelegate::CreateSP(this, &SPWFrontEndRoot::HandleNewGame))
               .OnContinue(FPWTryDelegate::CreateSPLambda(this, [this]()
               {
@@ -152,6 +156,8 @@ void SPWFrontEndRoot::ShowTitle()
                       Target->QuitGame();
                   }
               })));
+    // SetScreen aims at the first control; the title knows better when Continue is blocked.
+    Title->FocusMenu();
 }
 
 void SPWFrontEndRoot::ShowLoad()
@@ -193,26 +199,11 @@ void SPWFrontEndRoot::ShowCreation(int32 Step)
     bChooserOpen = false;
     TSharedPtr<SPWCreationFlow> Flow;
     SetScreen(EScreen::Creation,
-              SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
-              [
-                  SNew(SBox)
-                  .WidthOverride_Lambda([this]()
-                  {
-                      const float Width = GetCachedGeometry().GetLocalSize().X;
-                      return Width < 1440.0f ? FMath::Max(1.0f, Width - 48.0f) : Width * .9f;
-                  })
-                  .HeightOverride_Lambda([this]()
-                  {
-                      const FVector2D Size = GetCachedGeometry().GetLocalSize();
-                      return Size.X < 1440.0f ? FMath::Max(1.0f, Size.Y - 32.0f) : Size.Y * .9f;
-                  })
-                  [
-                      SAssignNew(Flow, SPWCreationFlow, Owner->GetCreator())
-                        .NarrowLayout_Lambda([this]() { return GetCachedGeometry().GetLocalSize().X < 1440.f; })
-                      .InitialStep(Step)
-                      .OnStartLife(FPWTryDelegate::CreateSP(this, &SPWFrontEndRoot::HandleStartLife))
-                      .OnBackToTitle(FSimpleDelegate::CreateSP(this, &SPWFrontEndRoot::ShowTitle))
-                  ]]);
+              SAssignNew(Flow, SPWCreationFlow, Owner->GetCreator())
+              .NarrowLayout_Lambda([this]() { return GetCachedGeometry().GetLocalSize().X < 1440.f; })
+              .InitialStep(Step)
+              .OnStartLife(FPWTryDelegate::CreateSP(this, &SPWFrontEndRoot::HandleStartLife))
+              .OnBackToTitle(FSimpleDelegate::CreateSP(this, &SPWFrontEndRoot::ShowTitle)));
     Flow->FocusActivePage();
 }
 
@@ -416,6 +407,16 @@ void SPWFrontEndRoot::CloseOverwriteChooser()
     const bool bInvokerUsable = Invoker.IsValid() && PWUI::FindFirstFocusable(Invoker.ToSharedRef()).IsValid();
     PWUI::FocusWhenReady(AsShared(), bInvokerUsable ? TWeakPtr<SWidget>(Invoker) : TWeakPtr<SWidget>(ScreenHolder));
     ChooserInvokingControl.Reset();
+}
+
+FReply SPWFrontEndRoot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+    if (Screen == EScreen::None && !bChooserOpen) return SCompoundWidget::OnMouseButtonDown(MyGeometry, MouseEvent);
+    TSharedPtr<SWidget> Keep = HasFocusedDescendants() ? FSlateApplication::Get().GetKeyboardFocusedWidget() : LastFocus.Pin();
+    FWidgetPath Path;
+    if (!Keep.IsValid() || !FSlateApplication::Get().FindPathToWidget(Keep.ToSharedRef(), Path) || !Path.ContainsWidget(this))
+        Keep = PWUI::FindFirstFocusable((bChooserOpen ? ChooserHolder : ScreenHolder).ToSharedRef());
+    return Keep.IsValid() ? FReply::Handled().SetUserFocus(Keep.ToSharedRef(), EFocusCause::Mouse) : FReply::Handled();
 }
 
 FReply SPWFrontEndRoot::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)

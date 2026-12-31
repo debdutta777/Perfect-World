@@ -180,6 +180,8 @@ void AppendJournalStateSteps(TArray<FStepDef>& OutSteps);
 void AppendJournalTodaySteps(TArray<FStepDef>& OutSteps);
 /** A picture of every front-end screen, reached by pressing its real buttons (PerfectWorldAcceptanceUiLook.cpp). */
 void AppendUiLookSteps(TArray<FStepDef>& OutSteps);
+/** New Life from the title to the first moment of play, by its real buttons and keys, with a picture of every page (same file). */
+void AppendUiNewLifeSteps(TArray<FStepDef>& OutSteps);
 /**
  * Whether to greet a person again who answered "walking" at game minute WalkingAt (-1: not greeted yet). Every conversation drops the clock's
  * sub-minute carry, so greeting again within the same minute, frame after frame, stops the clock and the person never arrives.

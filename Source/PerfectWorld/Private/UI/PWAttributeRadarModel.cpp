@@ -8,19 +8,7 @@ namespace PWRadar
 {
 namespace
 {
-/** Labels push outward along an axis; the factor makes the side axes clear the vertex and the top and bottom ones centre. */
-constexpr float PgPushFactor = 1.6f;
 constexpr float PgDisplayExponent = 0.6f;
-constexpr int32 PgBisectSteps = 24;
-
-FVector2f PgLabelOffset(const FPlan& Plan, int32 Index, int32 Count)
-{
-    const FVector2f Dir = Direction(Index, Count);
-    const FVector2f Anchor = Dir * (Plan.Radius + Plan.Metrics.Gap);
-    const float PushX = FMath::Clamp(Dir.X * PgPushFactor, -1.0f, 1.0f);
-    const float PushY = FMath::Clamp(Dir.Y * PgPushFactor, -1.0f, 1.0f);
-    return Anchor + FVector2f(PushX * Plan.Metrics.Width * 0.5f, PushY * Plan.Metrics.Height * 0.5f);
-}
 } // namespace
 
 bool FSnapshot::SameValues(const FSnapshot& Other) const
@@ -107,24 +95,37 @@ float DisplayRadius(float InFraction)
     return FMath::Pow(FMath::Clamp(InFraction, 0.0f, 1.0f), PgDisplayExponent);
 }
 
-FVector2f Direction(int32 Index, int32 Count)
+float FillRadius(const float InFraction)
 {
-    if (Count <= 0) return FVector2f::ZeroVector;
-    const float Angle = 2.0f * PI * static_cast<float>(Index) / static_cast<float>(Count);
-    return FVector2f(FMath::Sin(Angle), -FMath::Cos(Angle));
+    return FMath::Lerp(HubRadius, RimRadius, DisplayRadius(InFraction));
 }
 
-FVector2f Vertex(FVector2f Centre, float Radius, int32 Index, int32 Count, float InFraction)
+FVector2f PaneAngles(const int32 Index, const int32 Count)
 {
-    return Centre + Direction(Index, Count) * (Radius * DisplayRadius(InFraction));
+    const float Step = 180.0f / static_cast<float>(FMath::Max(1, Count));
+    return FVector2f(180.0f - static_cast<float>(Index + 1) * Step, 180.0f - static_cast<float>(Index) * Step);
 }
 
-TArray<FVector2f> Polygon(FVector2f Centre, float Radius, const TArray<float>& Fractions)
+FVector2f WindowPoint(const float Radius, const float Degrees)
 {
-    TArray<FVector2f> Result;
-    for (int32 Index = 0; Index < Fractions.Num(); ++Index)
-        Result.Add(Vertex(Centre, Radius, Index, Fractions.Num(), Fractions[Index]));
-    return Result;
+    const float Angle = FMath::DegreesToRadians(Degrees);
+    return WindowHub + FVector2f(FMath::Cos(Angle), -FMath::Sin(Angle)) * Radius;
+}
+
+int32 PaneAt(const FVector2f At, const float Width, const int32 Count)
+{
+    if (Width <= 0.0f || Count <= 0) return INDEX_NONE;
+    const FVector2f From = At * (WindowBox.X / Width) - WindowHub;
+    const float Radius = From.Size();
+    if (From.Y > 0.0f || Radius < HubRadius || Radius > RimRadius) return INDEX_NONE;
+    const float Degrees = FMath::RadiansToDegrees(FMath::Atan2(-From.Y, From.X));
+    return FMath::Clamp(FMath::FloorToInt32((180.0f - Degrees) * static_cast<float>(Count) / 180.0f), 0, Count - 1);
+}
+
+float WindowWidth(const float PageWidth, const bool bNarrow)
+{
+    // Wide: the full width of its 440 unit column. Narrow: beside the group chooser, at most a third of the page.
+    return bNarrow ? FMath::Clamp(PageWidth * 0.34f, 220.0f, 330.0f) : 440.0f;
 }
 
 float EaseOut(float T)
@@ -132,84 +133,5 @@ float EaseOut(float T)
     const float Clamped = FMath::Clamp(T, 0.0f, 1.0f);
     const float Inverse = 1.0f - Clamped;
     return 1.0f - Inverse * Inverse * Inverse;
-}
-
-FLabelMetrics MetricsFor(bool bCompact)
-{
-    FLabelMetrics Metrics;
-    if (bCompact)
-    {
-        Metrics.Width = 76.0f;
-        Metrics.Height = 32.0f;
-        Metrics.Gap = 5.0f;
-        Metrics.NameFont = 12;
-        Metrics.ValueFont = 13;
-    }
-    return Metrics;
-}
-
-bool FRect::IsInside(FVector2f Size, float Tolerance) const
-{
-    return Min.X >= -Tolerance && Min.Y >= -Tolerance && Max.X <= Size.X + Tolerance && Max.Y <= Size.Y + Tolerance;
-}
-
-FRect FPlan::LabelBox(int32 Index, int32 Count) const
-{
-    const FVector2f Centre2 = Centre() + PgLabelOffset(*this, Index, Count);
-    const FVector2f Half(Metrics.Width * 0.5f, Metrics.Height * 0.5f);
-    FRect Box;
-    Box.Min = Centre2 - Half;
-    Box.Max = Centre2 + Half;
-    return Box;
-}
-
-FPlan PlanForRadius(float Radius, int32 AxisCount, bool bCompact)
-{
-    FPlan Plan;
-    Plan.Radius = FMath::Max(0.0f, Radius);
-    Plan.bCompact = bCompact;
-    Plan.Metrics = MetricsFor(bCompact);
-    // The labels decide the extent: measure them around the centre, then make the widget symmetric about it.
-    float ExtentX = Plan.Radius, ExtentY = Plan.Radius;
-    for (int32 Index = 0; Index < AxisCount; ++Index)
-    {
-        const FVector2f Offset = PgLabelOffset(Plan, Index, AxisCount);
-        ExtentX = FMath::Max(ExtentX, FMath::Abs(Offset.X) + Plan.Metrics.Width * 0.5f);
-        ExtentY = FMath::Max(ExtentY, FMath::Abs(Offset.Y) + Plan.Metrics.Height * 0.5f);
-    }
-    Plan.Size = FVector2f(2.0f * ExtentX, 2.0f * ExtentY);
-    return Plan;
-}
-
-FPlan PlanForWidth(float AvailableWidth, float MaxRadius, int32 AxisCount, bool bCompact)
-{
-    FPlan Best = PlanForRadius(0.0f, AxisCount, bCompact);
-    if (Best.Size.X > AvailableWidth) return Best;
-    float Low = 0.0f, High = FMath::Max(0.0f, MaxRadius);
-    if (PlanForRadius(High, AxisCount, bCompact).Size.X <= AvailableWidth) return PlanForRadius(High, AxisCount, bCompact);
-    for (int32 Step = 0; Step < PgBisectSteps; ++Step)
-    {
-        const float Mid = (Low + High) * 0.5f;
-        if (PlanForRadius(Mid, AxisCount, bCompact).Size.X <= AvailableWidth) Low = Mid;
-        else High = Mid;
-    }
-    return PlanForRadius(Low, AxisCount, bCompact);
-}
-
-FPageSlot PageSlot(float PageWidth, bool bNarrow)
-{
-    const float Width = FMath::Max(0.0f, PageWidth);
-    FPageSlot Slot;
-    Slot.bCompact = bNarrow;
-    // Wide: the chart has its own left column, 30% of the page less the 24-unit gutter. Narrow: a row of the full width.
-    Slot.AvailableWidth = bNarrow ? Width : FMath::Max(0.0f, Width * 0.30f - 24.0f);
-    Slot.MaxRadius = bNarrow ? 84.0f : 150.0f;
-    return Slot;
-}
-
-FPlan PlanForPage(float PageWidth, bool bNarrow, int32 AxisCount)
-{
-    const FPageSlot Slot = PageSlot(PageWidth, bNarrow);
-    return PlanForWidth(Slot.AvailableWidth, Slot.MaxRadius, AxisCount, Slot.bCompact);
 }
 } // namespace PWRadar

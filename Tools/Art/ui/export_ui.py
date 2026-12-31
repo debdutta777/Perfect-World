@@ -1,6 +1,6 @@
 """Makes every picture the Slate front end loads: cut-corner frames, diamonds, icons, corner work, logo sizes, backdrops.
 
-Run from anywhere:  python Tools/Art/ui/export_ui.py [frames] [icons] [logo] [backdrops] [app]     (no word: all of them)
+Run from anywhere:  python Tools/Art/ui/export_ui.py [frames] [icons] [creation] [logo] [backdrops] [app]     (no word: all of them)
 Colours and shapes come from screens.py and logo.py. Icons, corner work and logo go through headless Chrome (SVG to PNG);
 the rest is drawn here. Frames and diamonds come in two sizes, one and two pixels for each Slate unit: Slate's own nine-slice
 needs the first, and SPWPlate draws the second when the interface is scaled up, so the edges stay crisp from 720p to 4K.
@@ -9,6 +9,7 @@ import math, subprocess, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+import creation_art
 import screens
 from logo import lockup
 
@@ -97,6 +98,11 @@ def frames():
     frame('row', 12, ('#e0b566/.35', '#e0b566/.2'), ('#10424a/.75', '#0a3138/.75'), 1.2)
     frame('row_pressed', 12, ('#c79a50', '#8b6229'), ('#062329/.9', '#04191e/.9'), 1.5)
     frame('focus', 12, ('#fffaf0', '#fffaf0'), ('#04171b/0', '#04171b/0'), 2.2, (1.4, '#04171b/.8'))
+    # Edges alone, drawn over a picture that fills a card (the doorways).
+    clear = ('#04171b/0', '#04171b/0')
+    frame('edge', 12, SOFT, clear)
+    frame('edge_hover', 12, ('#f3d596', '#b98a45'), clear, 2)
+    frame('edge_lit', 12, LIT, clear, 2)
     frame('field', 8, ('#4b6a6a', '#4b6a6a'), ('#041a1f', '#04171b'), 1.2)
     frame('field_hover', 8, ('#e0b566', '#b98a45'), ('#062329', '#041a1f'), 1.2)
     frame('field_focus', 8, ('#fffaf0', '#fffaf0'), ('#062329', '#041a1f'), 2)
@@ -145,9 +151,9 @@ def chrome(name, body, w, h, scale=1):
 def icons():
     """Every icon of screens.py as white line work on clear ground, in three sizes; the game tints it and picks the size."""
     LOOK.mkdir(parents=True, exist_ok=True)
-    names = list(screens.ICON); cell = 48
+    shapes = {**screens.ICON, **creation_art.ICON}; names = list(shapes); cell = 48
     style = 'fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round'
-    row = '<div style="display:flex">' + ''.join(f'<svg width={cell} height={cell} viewBox="0 0 48 48" style="{style}">{screens.ICON[n]}</svg>' for n in names) + '</div>'
+    row = '<div style="display:flex">' + ''.join(f'<svg width={cell} height={cell} viewBox="0 0 48 48" style="{style}">{shapes[n]}</svg>' for n in names) + '</div>'
     sheet = chrome('icons', row, cell * len(names), cell, 8)
     for i, n in enumerate(names):
         big = np.asarray(sheet.crop((i * cell * 8, 0, (i + 1) * cell * 8, cell * 8))).copy(); big[..., :3] = 255
@@ -158,6 +164,20 @@ def icons():
     big = chrome('corner', f'<svg width=120 height=120 viewBox="0 0 120 120" fill="none" stroke="#e0b566" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{corner}</svg>', 120, 120, 8)
     for px in (64, 88, 120, 168, 240): shrink(big, (px, px)).save(LOOK / f'corner_{px}.png')
     print('icons', *names)
+
+WINDOW_HEIGHTS, DOOR_HEIGHTS = (156, 233, 350, 466), (167, 250, 375, 500)     # 720p, 1080p, 1440p and twice 1080p
+def creation():
+    """The seven-pane window in layers and the doorways of the New Life screens."""
+    LOOK.mkdir(parents=True, exist_ok=True)
+    W, H = creation_art.BOX[2:]
+    for layer in creation_art.WINDOW:
+        big = chrome(f'window_{layer}', creation_art.window_layer(layer), W, H, 6)
+        for h in WINDOW_HEIGHTS: shrink(big, (round(W * h / H), h)).save(LOOK / f'window_{layer}_{h}.png')
+    for name in creation_art.DOORS:
+        for lit in (True, False):
+            big = chrome(f'door_{name}', creation_art.door(name, lit), 336, 250, 6).convert('RGB')
+            for h in DOOR_HEIGHTS: big.resize((round(336 * h / 250), h), Image.LANCZOS).save(LOOK / f'door_{name}_{"lit" if lit else "dim"}_{h}.png', optimize=True)
+    print('creation', *creation_art.WINDOW, *creation_art.DOORS)
 
 def logos():
     svg = lockup('stack', 'full', 't'); W, H = (float(v) for v in svg.split('viewBox="0 0 ')[1].split('"')[0].split())
@@ -202,12 +222,13 @@ def backdrops():
     glow = np.clip(1 - np.hypot((x - W / 2) / 700, (y - H * .22) / 420) / .7, 0, 1)[..., None] * .20
     im = over(im, np.dstack([rgba('#53d9ca')[:3] * glow, glow]))
     save_graded(im, BRAND / 'backdrop_title_1080.png')
-    # Behind settings, saved games and character creation: a street view, out of focus and dark.
-    soft = Image.open(RENDERS / '6_along_the_road.png').convert('RGB').resize((960, 540), Image.LANCZOS).filter(ImageFilter.GaussianBlur(3.2))
-    im = np.asarray(soft).astype(np.float64) / 255 * .7
-    lum = im @ np.array([.213, .715, .072]); im = lum[..., None] + (im - lum[..., None]) * .8
-    im = over(im, css_gradient(540, [('#031418/.90', 0), ('#041b20/.80', 45), ('#031216/.93', 100)]))
-    save_graded(im, BRAND / 'backdrop_soft_540.png')
+    # Behind settings, saved games and the five steps of New Life: our own views, out of focus and dark.
+    for name, view in (('soft', '6_along_the_road'), ('court', 'b3_court'), ('path', '3_footpath'), ('garden', 'm5_garden'), ('water', '2_across_the_water_centre')):
+        soft = Image.open(RENDERS / f'{view}.png').convert('RGB').resize((960, 540), Image.LANCZOS).filter(ImageFilter.GaussianBlur(3.2))
+        im = np.asarray(soft).astype(np.float64) / 255 * .7
+        lum = im @ np.array([.213, .715, .072]); im = lum[..., None] + (im - lum[..., None]) * .8
+        im = over(im, css_gradient(540, [('#031418/.90', 0), ('#041b20/.80', 45), ('#031216/.93', 100)]))
+        save_graded(im, BRAND / f'backdrop_{name}_540.png')
 
 def app():
     """Program icon and the picture Windows shows while the game starts."""
@@ -219,6 +240,6 @@ def app():
     logo = Image.open(BRAND / 'logo_stack_300.png'); base.alpha_composite(logo, ((W - logo.width) // 2, 28))
     (ROOT / 'Content/Splash').mkdir(exist_ok=True); base.convert('RGB').save(ROOT / 'Content/Splash/Splash.bmp')
 
-JOBS = {'frames': frames, 'icons': icons, 'logo': logos, 'backdrops': backdrops, 'app': app}
+JOBS = {'frames': frames, 'icons': icons, 'creation': creation, 'logo': logos, 'backdrops': backdrops, 'app': app}
 if __name__ == '__main__':
     for job in sys.argv[1:] or JOBS: JOBS[job]()

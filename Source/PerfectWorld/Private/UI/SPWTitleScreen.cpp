@@ -32,6 +32,7 @@ constexpr float TiWideHeight = 640.0f;
 constexpr float TiLogoHeight = 443.0f;      // at 1080 units: the height the design gives the logo, with its shadow
 constexpr float TiLogoAspect = 1335.0f / 850.0f;
 constexpr float TiLogoStar = 99.0f / 850.0f; // the light at the Tower's top, from the top of the logo picture
+constexpr float TiLogoRise = 11.0f / 443.0f;  // the spare room above the logo that may leave the screen
 constexpr float TiFallbackWidth = 1280.0f;  // used before the first layout pass has given the widget a size
 constexpr float TiFallbackHeight = 720.0f;
 constexpr float TiCompactHeight = 600.0f;   // below this logical height a save summary joins its lines in pairs
@@ -104,7 +105,7 @@ TSharedRef<SWidget> SPWTitleScreen::MakePrimary(FOnClicked Click)
     const bool bContinue = State != PWTitleR5::EContinueState::None && Target != nullptr;
     const TSharedRef<SVerticalBox> Words = SNew(SVerticalBox);
     // Never wider than the button less its mark and padding, so a long name wraps inside it.
-    const auto Room = [this]() { return FMath::Max(120.0f, CurrentLayout().MenuWidth - 148.0f); };
+    const auto Room = [this]() { return FMath::Max(120.0f, CurrentLayout().MenuWidth - 124.0f); };
     const auto AddLine = [&Words, Room](const FText& Text, const float Pixels, const PWUI::EFontWeight Weight, const float Opacity)
     {
         if (Text.IsEmpty()) return;
@@ -125,8 +126,8 @@ TSharedRef<SWidget> SPWTitleScreen::MakePrimary(FOnClicked Click)
     }
     const TSharedRef<SWidget> Content = SNew(SHorizontalBox)
         + SHorizontalBox::Slot().FillWidth(1.0f)
-        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 24.0f, 0.0f)
-        [SNew(SPWPicture).Path(FName(TEXT("Brand/mark_ink"))).Size(FVector2D(64.0, 64.0)).Tint(FSlateColor::UseForeground())]
+        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 20.0f, 0.0f)
+        [SNew(SPWPicture).Path(FName(TEXT("Brand/mark_ink"))).Size(FVector2D(60.0, 60.0)).Tint(FSlateColor::UseForeground())]
         + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
         [SNew(SBox).Tag(bContinue ? FName(TEXT("TitleR5ContinueCard")) : NAME_None).MaxDesiredWidth_Lambda(Room)[Words]]
         + SHorizontalBox::Slot().FillWidth(1.0f);
@@ -136,7 +137,7 @@ TSharedRef<SWidget> SPWTitleScreen::MakePrimary(FOnClicked Click)
         [SNew(SBorder).BorderImage(&PWUI::FStyle::Get().BrushShadow).Visibility(EVisibility::HitTestInvisible)]
         + SOverlay::Slot()
         [SNew(SBox).MinDesiredHeight(98.0f)
-            [PWUI::MakeContentButton(Content, PWUI::EButtonKind::Primary, Click, false, State != PWTitleR5::EContinueState::Blocked, FMargin(24.0f, 10.0f))]]];
+            [PWUI::MakeContentButton(Content, PWUI::EButtonKind::Primary, Click, false, State != PWTitleR5::EContinueState::Blocked, FMargin(20.0f, 10.0f))]]];
 }
 
 /** What must be read beside the actions: why Continue is blocked, a recovered or unfinished save, and what Load offers. */
@@ -236,8 +237,10 @@ void SPWTitleScreen::Construct(const FArguments& InArgs, UPerfectWorldCharacterC
         + SOverlay::Slot()
         [SAssignNew(ViewSwitcher, SWidgetSwitcher)
             + SWidgetSwitcher::Slot()[MainView] + SWidgetSwitcher::Slot()[CreditsView] + SWidgetSwitcher::Slot()[SavesView]]];
-    PWUI::FocusWhenReady(AsShared(), MainFocusTarget);
+    FocusMenu();
 }
+
+void SPWTitleScreen::FocusMenu() { PWUI::FocusWhenReady(AsShared(), MainFocusTarget); }
 
 TSharedRef<SWidget> SPWTitleScreen::BuildMainView()
 {
@@ -316,19 +319,30 @@ TSharedRef<SWidget> SPWTitleScreen::BuildMainView()
         + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f)
         [TiText(LOCTEXT("BuildVersion", "0.1.0 · Development build"), 14.0f, PWUI::EFontWeight::Regular, FSlateColor(Style.TextMuted))];
 
+    // A note about the save pushes the choices up from the water onto the pale stone; a soft shade keeps them readable there.
+    const bool bLongNote = bHasContinue && !Saves.ContinueTarget()->Note.IsEmpty();
+
     // One scrolling page. When everything fits (always, in the wide form) the middle gap opens and pushes the actions to the
     // foot of the screen; when it does not, the page scrolls and nothing is cut off.
     return SNew(SScrollBox).ScrollBarStyle(&Style.ScrollBar).ScrollWhenFocusChanges(EScrollWhenFocusChanges::InstantScroll)
         + SScrollBox::Slot()
         [SNew(SBox)
-            .MinDesiredHeight_Lambda([this]() { return static_cast<float>(GetCachedGeometry().GetLocalSize().Y); })
+            .MinDesiredHeight_Lambda([this]() { return FMath::Max(0.0f, static_cast<float>(GetCachedGeometry().GetLocalSize().Y) - 2.0f); })
             [SNew(SVerticalBox)
-                + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Logo]
+                + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+                .Padding(TAttribute<FMargin>::CreateLambda([this]() { const FLayout L = CurrentLayout(); return FMargin(0.0f, L.bWide ? -TiLogoRise * L.LogoHeight : 0.0f, 0.0f, 0.0f); }))[Logo]
                 + SVerticalBox::Slot().FillHeight(1.0f)
                 + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Primary]
-                + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(8.0f, 14.0f, 8.0f, 6.0f)[Choices]
                 + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-                [SNew(SBox).WidthOverride_Lambda([this]() { const FLayout L = CurrentLayout(); return L.bWide ? 900.0f : L.MenuWidth; })[MakeNotes()]]
+                [SNew(SOverlay)
+                    + SOverlay::Slot().Padding(-70.0f, -20.0f)
+                    [SNew(SBorder).BorderImage(&Style.BrushShadow).BorderBackgroundColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.72f))
+                        .Visibility(bLongNote ? EVisibility::HitTestInvisible : EVisibility::Collapsed)]
+                    + SOverlay::Slot()
+                    [SNew(SVerticalBox)
+                        + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(8.0f, 14.0f, 8.0f, 6.0f)[Choices]
+                        + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+                        [SNew(SBox).WidthOverride_Lambda([this]() { const FLayout L = CurrentLayout(); return L.bWide ? 900.0f : L.MenuWidth; })[MakeNotes()]]]]
                 + SVerticalBox::Slot().AutoHeight()
                 .Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(8.0f, 6.0f, 8.0f, CurrentLayout().bWide ? 26.0f : 20.0f); }))[Foot]]];
 }
@@ -359,6 +373,12 @@ TSharedRef<SWidget> SPWTitleScreen::BuildSaveCard(const PWTitleR5::FSlotSummary&
 {
     const int32 Slot = Summary.Slot;
     const TAttribute<bool> Compact = TAttribute<bool>::CreateLambda([this]() { return CurrentLayout().bCompactSummary; });
+    // A save that cannot be read is nothing to press: a plain plate, so its reason stays in full contrast.
+    if (!Summary.CanLoad())
+    {
+        return SNew(SBox).Tag(TEXT("TitleR5SaveCard"))
+            [SNew(SPWPlate).BorderImage(&PWUI::FStyle::Get().BrushInset).Padding(FMargin(24.0f, 16.0f))[PWTitleR5::MakeSummaryBody(Summary, Compact)]];
+    }
     return SNew(SBox).Tag(TEXT("TitleR5SaveCard"))
         [PWUI::MakeContentButton(
             PWTitleR5::MakeSummaryBody(Summary, Compact), PWUI::EButtonKind::Card,
@@ -367,7 +387,7 @@ TSharedRef<SWidget> SPWTitleScreen::BuildSaveCard(const PWTitleR5::FSlotSummary&
                 if (OnLoadSlot.IsBound()) LoadStatus = OnLoadSlot.Execute(Slot);
                 return FReply::Handled();
             }),
-            false, Summary.CanLoad(), FMargin(24.0f, 16.0f))];
+            false, true, FMargin(24.0f, 16.0f))];
 }
 
 // Load, on the title: every saved life as the same summary, newest first. A slot that cannot be read is listed with its

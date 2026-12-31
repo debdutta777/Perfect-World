@@ -147,26 +147,3 @@ int32 FPWSigilPainter::Paint(const FPWSigilGeometry& Paths, EPWSigilSizeClass Si
         Line(Elements, Layer, Geometry, Path, Colour(Palette.TextPrimary, .55f), 1.0f, Effects);
     return Layer;
 }
-
-void FPWBracketGeometry::Rebuild(FVector2f InSize)
-{
-    if (Size == InSize) return;
-    Size = InSize;
-    Lines.Reset();
-    for (int32 X = 0; X < 2; ++X) for (int32 Y = 0; Y < 2; ++Y)
-    {
-        const FVector2f Corner(X ? Size.X - 8 : 8, Y ? Size.Y - 8 : 8);
-        const FVector2f H(X ? -1 : 1, 0), V(0, Y ? -1 : 1);
-        Lines.Add({Corner + H * 12, Corner, Corner + V * 12});
-        const FVector2f Inset = Corner + (H + V) * 4;
-        Lines.Add({Inset, Inset + H * 4});
-    }
-}
-
-int32 FPWSigilPainter::PaintBrackets(const FPWBracketGeometry& Paths, const FGeometry& Geometry,
-                                    FSlateWindowElementList& Elements, int32 Layer, const FWidgetStyle& WidgetStyle)
-{
-    const FLinearColor Colour = PWUI::FStyle::Get().Divider.CopyWithNewOpacity(.45f) * WidgetStyle.GetColorAndOpacityTint();
-    for (const auto& Path : Paths.Lines) Line(Elements, Layer, Geometry, Path, Colour, 1, ESlateDrawEffect::None);
-    return Layer;
-}

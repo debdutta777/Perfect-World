@@ -113,6 +113,13 @@ TSharedPtr<SWidget> R88FindTag(const TSharedRef<SWidget>& Root, const FName Tag)
     return nullptr;
 }
 
+void R88Click(const TSharedPtr<SWidget>& Button)
+{
+#if !UE_BUILD_SHIPPING // the engine leaves SimulateClick out of a Shipping build
+    StaticCastSharedPtr<SButton>(Button)->SimulateClick();
+#endif
+}
+
 TSharedPtr<SWidget> R88ScreenTag(const TCHAR* Tag)
 {
     if (!FSlateApplication::IsInitialized()) return nullptr;
@@ -238,7 +245,7 @@ void R88AppendCommerceSteps(TArray<FStepDef>& Out, const bool bShantiSmoke)
         }
         auto Button = R88ScreenTag(TEXT("R88PauseInventory"));
         if (Rt.Phase == 1 && Button && Button->GetTypeAsString() == TEXT("SButton"))
-        { StaticCastSharedPtr<SButton>(Button)->SimulateClick(); State->PausedAt = Life->GetNow(); Rt.NextPhase(); }
+        { R88Click(Button); State->PausedAt = Life->GetNow(); Rt.NextPhase(); }
         const auto Inventory = R88ScreenTag(PWInventory::PanelTag);
         return Inventory && R88ContainsText(Inventory.ToSharedRef(), PWCommerce::CmFormatPaise(State->Receipt.BalanceAfterPaise)) &&
             R88ContainsText(Inventory.ToSharedRef(), State->ItemName) ?
@@ -254,7 +261,7 @@ void R88AppendCommerceSteps(TArray<FStepDef>& Out, const bool bShantiSmoke)
         if (Rt.Phase == 0)
         {
             if (!Use || !Use->IsEnabled() || Use->GetTypeAsString() != TEXT("SButton")) return FStepOutcome::Fail(TEXT("no enabled Consume action"));
-            StaticCastSharedPtr<SButton>(Use)->SimulateClick(); Rt.NextPhase();
+            R88Click(Use); Rt.NextPhase();
         }
         const auto Inventory = Bridge->ReadInventory();
         const bool Remaining = Inventory.Stacks.ContainsByPredicate([State](const auto& Stack) { return Stack.ItemId == State->Item; });

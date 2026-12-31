@@ -4,10 +4,9 @@
 #include "Input/Events.h"
 #include "Input/NavigationReply.h"
 #include "InputCoreTypes.h"
+#include "UI/PWPieces.h"
 #include "UI/PWStyle.h"
-#include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
-#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
@@ -17,7 +16,7 @@
 
 namespace
 {
-class SPWRankPosition final : public SButton
+class SPWRankPosition final : public SPWOwnFocusButton
 {
 public:
     virtual FReply OnAnalogValueChanged(const FGeometry& Geometry, const FAnalogInputEvent& Event) override
@@ -41,46 +40,20 @@ void SPWRankSelector::Construct(const FArguments& InArgs)
     OnMoveRow = InArgs._OnMoveRow;
     OnTraverse = InArgs._OnTraverse;
     OnAnalogGate = InArgs._OnAnalogGate;
+    Costs = InArgs._Costs;
     Positions.Reset();
 
-    const PWUI::FStyle& Style = PWUI::FStyle::Get();
-    TSharedRef<SHorizontalBox> PositionRow = SNew(SHorizontalBox);
-    for (int32 Rank = 0; Rank <= 4; ++Rank)
-    {
-        PositionRow->AddSlot().FillWidth(1.0f).Padding(Rank == 0 ? 0.0f : 3.0f, 0.0f)
-        [
-            BuildPosition(Rank)
-        ];
-    }
-
-    ChildSlot
-    [
-        SNew(SBox).MinDesiredHeight(44.0f)
-        [
-            SNew(SOverlay)
-            + SOverlay::Slot()[PositionRow]
-            + SOverlay::Slot()
-            [
-                SNew(SBorder)
-                .BorderImage(&Style.BrushFocusRing)
-                .Padding(0.0f)
-                .Visibility_Lambda([this]()
-                {
-                    return HasKeyboardFocus() || HasFocusedDescendants()
-                        ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
-                })
-            ]
-        ]
-    ];
+    const TSharedRef<SHorizontalBox> PositionRow = SNew(SHorizontalBox);
+    for (int32 Rank = 0; Rank <= 4; ++Rank) PositionRow->AddSlot().AutoWidth().Padding(1.0f, 0.0f)[BuildPosition(Rank)];
+    ChildSlot[PositionRow];
 }
 
 TSharedRef<SWidget> SPWRankSelector::BuildPosition(int32 Rank)
 {
-    const PWUI::FStyle& Style = PWUI::FStyle::Get();
     const TSharedRef<TWeakPtr<SButton>> Handle = MakeShared<TWeakPtr<SButton>>();
     TSharedPtr<SButton> Button;
     SAssignNew(Button, SPWRankPosition)
-        .ButtonStyle(&Style.NoButton)
+        .ButtonStyle(&PWUI::FStyle::Get().NoButton)
         .ContentPadding(0.0f)
         .IsFocusable(true)
         .AccessibleText_Lambda([this, Rank]()
@@ -102,71 +75,65 @@ TSharedRef<SWidget> SPWRankSelector::BuildPosition(int32 Rank)
             }
             return FText::Format(LOCTEXT("AccessibleRank", "Rank {0}"), FText::AsNumber(Rank));
         })
-        .ToolTipText(FText::Format(LOCTEXT("RankTooltip", "Propose rank {0}"), FText::AsNumber(Rank)))
         .OnClicked_Lambda([this, Rank]() { return FocusAndPropose(Rank); })
         [
-            SNew(SBox).MinDesiredWidth(44.0f).MinDesiredHeight(44.0f)
+            SNew(SVerticalBox)
+            + SVerticalBox::Slot().AutoHeight()
             [
-                SNew(SOverlay)
-                + SOverlay::Slot()
+                SNew(SBox).WidthOverride(60.0f).HeightOverride(60.0f)
                 [
-                    SNew(SBorder)
-                    .Padding(2.0f)
-                    .BorderImage_Lambda([this, Rank, Handle]() -> const FSlateBrush*
-                    {
-                        const PWUI::FStyle& S = PWUI::FStyle::Get();
-                        const TSharedPtr<SButton> Position = Handle->Pin();
-                        if (ProposedRank.Get(0) == Rank) return &S.BrushCardSelected;
-                        return Position.IsValid() && Position->IsHovered() ? &S.BrushCardHover : &S.BrushCard;
-                    })
+                    SNew(SOverlay)
+                    + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
                     [
-                        SNew(STextBlock)
-                        .Text(FText::AsNumber(Rank))
-                        .Font(PWUI::Font(PWUI::ETextRole::Control))
-                        .Justification(ETextJustify::Center)
-                        .ColorAndOpacity(FSlateColor(Style.TextPrimary))
+                        PWUI::MakeDiamond(TAttribute<PWUI::EDiamond>::CreateLambda([this, Rank]()
+                        {
+                            // Brass is what the player has, teal what is being looked at, an outline what would be given back.
+                            const int32 Now = CurrentRank.Get(0), Then = ProposedRank.Get(0);
+                            if (Rank == Then && Then != Now) return PWUI::EDiamond::Proposed;
+                            if (Rank == 0) return Now == 0 ? PWUI::EDiamond::OffHere : PWUI::EDiamond::Off;
+                            if (Rank <= FMath::Min(Now, Then)) return PWUI::EDiamond::Owned;
+                            return Rank <= Now ? PWUI::EDiamond::OffHere : PWUI::EDiamond::Off;
+                        }), FText::AsNumber(Rank), 52.0f)
+                    ]
+                    + SOverlay::Slot()
+                    [
+                        SNew(SPWPicture).Path(FName(TEXT("Look/diamond_ring"))).Size(FVector2D(60.0, 60.0))
+                        .Tint_Lambda([Handle]()
+                        {
+                            const TSharedPtr<SButton> Position = Handle->Pin();
+                            if (!Position.IsValid()) return FSlateColor(FLinearColor::Transparent);
+                            if (Position->HasKeyboardFocus()) return FSlateColor(FLinearColor::White);
+                            return FSlateColor(PWUI::FStyle::Get().AccentBright.CopyWithNewOpacity(Position->IsPressed() ? 1.0f : Position->IsHovered() ? 0.7f : 0.0f));
+                        })
                     ]
                 ]
-                + SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(3.0f)
-                [
-                    SNew(STextBlock)
-                    .Text(LOCTEXT("CurrentCheck", "\u2713"))
-                    .Font(PWUI::Font(PWUI::ETextRole::Meta))
-                    .ColorAndOpacity(FSlateColor(Style.Success))
-                    .Visibility_Lambda([this, Rank]()
-                    {
-                        return CurrentRank.Get(0) == Rank ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
-                    })
-                ]
-                + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(2.0f)
-                [
-                    SNew(STextBlock)
-                    .Text(LOCTEXT("ProposedMarker", "Proposed"))
-                    .Font(PWUI::Font(9, true))
-                    .ColorAndOpacity(FSlateColor(Style.Accent))
-                    .Visibility_Lambda([this, Rank]()
-                    {
-                        return ProposedRank.Get(0) == Rank && CurrentRank.Get(0) != Rank
-                            ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
-                    })
-                ]
-                + SOverlay::Slot()
-                [
-                    SNew(SBorder)
-                    .BorderImage(&Style.BrushFocusRing)
-                    .Padding(0.0f)
-                    .Visibility_Lambda([Handle]()
-                    {
-                        const TSharedPtr<SButton> Position = Handle->Pin();
-                        return Position.IsValid() && Position->HasKeyboardFocus()
-                            ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
-                    })
-                ]
+            ]
+            + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+            [
+                SNew(STextBlock)
+                .Text(Costs.IsValidIndex(Rank) ? FText::AsNumber(Costs[Rank]) : FText::GetEmpty())
+                .Font(PWUI::FontPx(14.0f, PWUI::EFontWeight::Medium))
+                .ColorAndOpacity_Lambda([this, Rank]()
+                {
+                    return FSlateColor(ProposedRank.Get(0) == Rank ? PWUI::FStyle::Get().TextPrimary : PWUI::FStyle::Get().TextMuted);
+                })
             ]
         ];
     *Handle = Button;
     Positions.Add(Button);
     return Button.ToSharedRef();
+}
+
+void SPWRankSelector::Tick(const FGeometry& Geometry, const double Time, const float Delta)
+{
+    SCompoundWidget::Tick(Geometry, Time, Delta);
+    // A cancelled proposal, an undo or a starting background changes the rank from outside: the focus ring goes with it.
+    const int32 Rank = ProposedRank.Get(0);
+    if (ShownRank == INDEX_NONE) ShownRank = Rank;
+    // Changed while the drawer had focus: it is put right once, when focus comes back.
+    if (ShownRank == Rank || !HasFocusedDescendants()) return;
+    ShownRank = Rank;
+    FocusPosition(Rank, EFocusCause::SetDirectly);
 }
 
 FReply SPWRankSelector::OnFocusReceived(const FGeometry& Geometry, const FFocusEvent& FocusEvent)

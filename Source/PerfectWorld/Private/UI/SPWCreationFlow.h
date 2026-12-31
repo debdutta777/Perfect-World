@@ -46,7 +46,7 @@ public:
     virtual FReply OnAnalogValueChanged(const FGeometry&, const FAnalogInputEvent&) override;
     virtual FNavigationReply OnNavigation(const FGeometry&, const FNavigationEvent&) override;
 
-    /** Moves keyboard focus to the first control on the page now showing. */
+    /** Moves keyboard focus to the page now showing: the chosen door or stream, otherwise its first control. */
     void FocusActivePage();
 
 private:
@@ -64,6 +64,13 @@ private:
     void BeginStartConfirmation();
     void CancelStartConfirmation();
 
+    /** Back to title loses the unfinished character. When anything was chosen it asks first, with Stay focused. */
+    void BeginLeaveConfirmation();
+    void CancelLeaveConfirmation();
+    bool IsConfirming() const { return bConfirmingStart || bConfirmingLeave; }
+    /** Everything chosen so far as one text, without the page the player is on. Empty when there is nothing to compare. */
+    FString ReadDraft() const;
+
     TSharedPtr<FPWCreationModel> Model;
     TSharedPtr<SWidgetSwitcher> Pages;
     TSharedPtr<SScrollBox> PageBody;
@@ -80,10 +87,11 @@ private:
     FCurveHandle PageReveal;
     FCurveSequence ModalTransition;
     FCurveHandle ModalReveal;
-    TSharedPtr<SWidget> CancelStartButton;
+    TSharedPtr<SWidget> CancelStartButton, StayButton;
+    FString DraftAtOpening;
     FPWTryDelegate OnStartLife;
     FSimpleDelegate OnBackToTitle;
     int32 CurrentStep = 0;
-    bool bConfirmingStart = false;
+    bool bConfirmingStart = false, bConfirmingLeave = false;
     TAttribute<bool> NarrowLayout;
 };

@@ -26,6 +26,8 @@ public:
     virtual void Tick(const FGeometry& AllottedGeometry, double InCurrentTime, float InDeltaTime) override;
 
     virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
+    /** A click on an empty spot or a disabled button leaves keyboard focus where it was, never on the world behind. */
+    virtual FReply OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 
     void ShowTitle();
     /** Opens the creation flow on a step, as PWUI::ECreationStep. */
@@ -70,6 +72,7 @@ private:
     TSharedPtr<SBox> ChooserHolder;
     TSharedPtr<SPWAwakeningSigil> StartCue;
     TWeakPtr<SWidget> ChooserInvokingControl;
+    TWeakPtr<SWidget> LastFocus;
     EScreen Screen = EScreen::None;
     bool bChooserOpen = false;
     FText ChooserStatus;

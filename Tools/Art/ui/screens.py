@@ -26,8 +26,8 @@ ICON={ # 48 box, drawn lines
 'talents':'<path d="m24 4 5 14 14 1-11 9 4 15-12-8-12 8 4-15L5 19l14-1Z"/>',
 'social':'<circle cx="16" cy="16" r="6"/><circle cx="33" cy="18" r="5"/><path d="M5 40c0-9 5-14 11-14s11 5 11 14ZM28 28c8-3 15 2 15 12H32"/>',
 'prior':'<circle cx="24" cy="24" r="18"/><path d="M24 12v12l8 6M24 6v3M24 39v3M6 24h3M39 24h3"/>',
-'analytical':'<circle cx="24" cy="8" r="4"/><circle cx="9" cy="38" r="4"/><circle cx="39" cy="38" r="4"/><circle cx="24" cy="27" r="5"/><path d="M24 12v10M20 30l-8 5M28 30l8 5M13 38h22"/>',
-'learning':'<path d="M9 42h30M13 42V30h22v12M16 30v-7h18v7M24 23v-6M24 5c4 5 5 7 5 9a5 5 0 0 1-10 0c0-2 1-4 5-9Z"/>',
+'analytical_reasoning':'<circle cx="24" cy="8" r="4"/><circle cx="9" cy="38" r="4"/><circle cx="39" cy="38" r="4"/><circle cx="24" cy="27" r="5"/><path d="M24 12v10M20 30l-8 5M28 30l8 5M13 38h22"/>',
+'learning_discipline':'<path d="M9 42h30M13 42V30h22v12M16 30v-7h18v7M24 23v-6M24 5c4 5 5 7 5 9a5 5 0 0 1-10 0c0-2 1-4 5-9Z"/>',
 'perception':'<path d="M4 25c6-9 13-13 20-13s14 4 20 13c-6 8-13 12-20 12S10 33 4 25Z"/><circle cx="24" cy="25" r="7"/><circle cx="24" cy="25" r="2"/><path d="M24 3v4M11 6l2 4M37 6l-2 4"/>',
 'tick':'<path d="M10 25l10 10 19-22"/>','coin':'<circle cx="24" cy="24" r="17"/><path d="M17 15h14M17 21h14M20 15c9 0 9 11 0 11l9 9"/>'}
 def ic(n,s=48,extra=''): return f'<svg class=i width={s} height={s} viewBox="0 0 48 48" style="{extra}">{ICON[n]}</svg>'
@@ -83,10 +83,10 @@ def ranks(cur,prop=None):
     return f'<div style="display:flex">{o}</div>'
 def traits():
     nav=''.join(fr('lit' if i==3 else 'soft',f'<div style="display:flex;align-items:center;height:100%;padding:0 20px;gap:16px">{ic(ico,28)}<span style="flex:1;font-weight:{600 if i==3 else 500};font-size:18px">{n}</span><b style="font:600 18px Hind;color:var(--brass)">{v}</b></div>','height:54px;margin-top:8px',c=10) for i,(ico,n,v) in enumerate(GR))
-    rows=[('analytical','Analytical Reasoning','Practice taking problems apart and working through the pieces.',2,3),('learning','Learning Discipline',"Study routines you've developed through practice.",3,None),('perception','Perception','Practice pausing to notice details around you.',1,None)]
+    rows=[('analytical_reasoning','Analytical Reasoning','Practice taking problems apart and working through the pieces.',2,3),('learning_discipline','Learning Discipline',"Study routines you've developed through practice.",3,None),('perception','Perception','Practice pausing to notice details around you.',1,None)]
     mid=''.join(fr('lit' if p else 'soft',f'''<div style="display:flex;height:100%;padding:24px 26px;gap:24px;align-items:center"><div class=cut style="--c:12px;width:92px;height:92px;background:#0a2a30;display:flex;align-items:center;justify-content:center;flex:none">{ic(i,60)}</div>
       <div style="flex:1"><h3 style="font-size:29px;line-height:1.15">{n}</h3><p style="color:var(--soft);font-size:18px;margin:4px 0 12px">{d}</p>{ranks(c,p)}</div></div>''','height:198px;margin-bottom:16px') for i,n,d,c,p in rows)
-    ins=f'''<div style="padding:30px 32px;height:100%;display:flex;flex-direction:column"><div style="display:flex;gap:22px;align-items:center">{ic("analytical",84)}<div><h2 style="font-size:35px;line-height:1.1">Analytical Reasoning</h2><span style="color:var(--brass);font-weight:600">Cognition</span></div></div>
+    ins=f'''<div style="padding:30px 32px;height:100%;display:flex;flex-direction:column"><div style="display:flex;gap:22px;align-items:center">{ic("analytical_reasoning",84)}<div><h2 style="font-size:35px;line-height:1.1">Analytical Reasoning</h2><span style="color:var(--brass);font-weight:600">Cognition</span></div></div>
      <div style="display:flex;align-items:center;gap:20px;margin:26px 0 20px"><div style="flex:1"><div style="color:var(--dim);font-size:16px">Now</div><div class=serif style="font-size:30px">Rank 2</div></div><span class=serif style="font-size:36px;color:var(--teal)">→</span><div style="flex:1"><div style="color:var(--teal);font-size:16px;font-weight:600">If you choose this</div><div class=serif style="font-size:30px">Rank 3</div></div></div>
      <p style="font-size:20px;padding:16px 0;border-top:1px solid var(--line)">You've spent plenty of time comparing explanations and checking your reasoning.</p>
      <div style="border-top:1px solid var(--line);padding:18px 0"><div style="color:var(--soft);font-size:17px">Progress from logic and problem-solving activities</div><div style="display:flex;align-items:baseline;gap:16px;margin-top:4px"><span class=serif style="font-size:34px;color:var(--dim)">+2%</span><span style="color:var(--teal);font-size:24px">→</span><span class=serif style="font-size:46px;color:#8ff5e8">+3%</span></div></div>

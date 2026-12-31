@@ -9,6 +9,7 @@
 #include "PerfectWorldCommerceText.h" // R88
 #include "UI/PWStyle.h"
 #include "UI/PWWidgets.h"
+#include "UI/PWPieces.h"
 #include "UI/SPWAwakeningSigil.h"
 #include "UI/SPWJournalPanel.h"
 #include "UI/PWQuestText.h"
@@ -111,8 +112,11 @@ TSharedRef<SWidget> CpPauseButton(const FText& Label, const PWUI::EButtonKind Ki
     return PWUI::MakeContentButton(
         SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
         [
-            SNew(STextBlock).Text(Label).Font(PWUI::Font(20, PWUI::EFontWeight::Medium))
-            .ColorAndOpacity(FSlateColor::UseForeground()).Justification(ETextJustify::Center).AutoWrapText(true)
+            SNew(SPWLabelRoom)
+            [
+                SNew(STextBlock).Text(Label).Font(PWUI::Font(20, PWUI::EFontWeight::Medium))
+                .ColorAndOpacity(FSlateColor::UseForeground()).Justification(ETextJustify::Center).AutoWrapText(true)
+            ]
         ],
         Kind, OnClicked, false, true, FMargin(22.0f, 6.0f));
 }
@@ -279,7 +283,7 @@ TSharedRef<SWidget> SPWPauseMenu::BuildMenuContent()
         return SNew(SHorizontalBox)
             + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)
             [
-                SNew(SBox).WidthOverride(68.0f)
+                SNew(SBox).MinDesiredWidth(84.0f)
                 .Visibility_Lambda([CompactVisibility]() { return CompactVisibility(false); })
                 [
                     PWUI::MakeText(Label, PWUI::ETextRole::Meta, Style.Accent)
@@ -382,7 +386,7 @@ TSharedRef<SWidget> SPWPauseMenu::BuildMenuContent()
             + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.0f, 0.0f, 0.0f, 12.0f)
             [
                 SNew(SBox).Visibility_Lambda([CompactVisibility]() { return CompactVisibility(false); })
-                [SNew(SPWAwakeningSigil).SizeClass(EPWSigilSizeClass::Seal).Diameter(48)]
+                [SNew(SPWPicture).Path(FName(TEXT("Brand/mark_ink"))).Size(FVector2D(56.0, 56.0)).Tint(FSlateColor(Style.Accent))]
             ]
             + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
             [

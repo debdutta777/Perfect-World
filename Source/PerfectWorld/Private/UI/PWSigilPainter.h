@@ -20,18 +20,9 @@ struct FPWSigilGeometry
     void Rebuild(FVector2f InSize, EPWSigilSizeClass SizeClass);
 };
 
-struct FPWBracketGeometry
-{
-    FVector2f Size = FVector2f(-1, -1);
-    TArray<TArray<FVector2f>> Lines;
-    void Rebuild(FVector2f InSize);
-};
-
 struct FPWSigilPainter
 {
     static int32 Paint(const FPWSigilGeometry& Paths, EPWSigilSizeClass SizeClass, EPWSigilPictogram Pictogram,
                        const FGeometry& Geometry, FSlateWindowElementList& Elements, int32 Layer,
                        const FWidgetStyle& Style, float Reveal, float Rotation, bool bMotes, bool bEnabled);
-    static int32 PaintBrackets(const FPWBracketGeometry& Paths, const FGeometry& Geometry,
-                               FSlateWindowElementList& Elements, int32 Layer, const FWidgetStyle& Style);
 };

@@ -215,10 +215,3 @@ void SPWCornerBrackets::Construct(const FArguments&)
     SetAccessibleBehavior(EAccessibleBehavior::NotAccessible);
 #endif
 }
-
-int32 SPWCornerBrackets::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
-                                FSlateWindowElementList& Elements, int32 Layer, const FWidgetStyle& Style, bool) const
-{
-    Paths.Rebuild(FVector2f(Geometry.GetLocalSize()));
-    return FPWSigilPainter::PaintBrackets(Paths, Geometry, Elements, Layer, Style);
-}

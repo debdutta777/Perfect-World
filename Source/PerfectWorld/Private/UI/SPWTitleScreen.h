@@ -67,6 +67,8 @@ public:
     /** 0 the menu, 1 credits, 2 the saved lives. */
     int32 GetActiveView() const { return ActiveView; }
     /** The widget whose first focusable child takes focus when the menu opens; null once it is gone. */
+    /** Puts focus where the menu starts: Continue, or Load when the newest save is damaged but another can load. */
+    void FocusMenu();
     TSharedPtr<SWidget> GetMainFocusTarget() const { return MainFocusTarget.Pin(); }
 
 private:

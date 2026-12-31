@@ -88,6 +88,8 @@ FPWIdentityView UPerfectWorldCharacterCreatorSubsystem::GetIdentity() const
     View.BirthMonth = Source.Birth.Month;
     View.BirthDay = Source.Birth.Day;
     View.AgeOnCampaignStart = static_cast<int32>(PerfectWorld::AgeOnCampaignStart(Source.Birth));
+    View.MaxNameCharacters = static_cast<int32>(PerfectWorld::MaxNameCharacters);
+    View.MaxReasonCharacters = static_cast<int32>(PerfectWorld::MaxSchoolReasonCharacters);
     View.EarliestYear = PerfectWorld::EarliestDateOfBirth.Year;
     View.EarliestMonth = PerfectWorld::EarliestDateOfBirth.Month;
     View.EarliestDay = PerfectWorld::EarliestDateOfBirth.Day;
@@ -168,7 +170,6 @@ FString UPerfectWorldCharacterCreatorSubsystem::GetSchoolReason() const
 
 bool UPerfectWorldCharacterCreatorSubsystem::SetSchoolStream(FName StreamId, const FString& Reason)
 {
-    // TODO(core reason validation metadata): expose grapheme limits. The core's byte limit remains authoritative.
     return RecordResult(Creator.SetSchoolStream(PWCreatorFlow::ToUtf8(StreamId.ToString()), PWCreatorFlow::ToUtf8(Reason)));
 }
 

@@ -1,6 +1,6 @@
 # Renewed logo, start screens and creation screens
 
-**30 December 2026. Designed, not built.** The owner called the current start screens, menu and trait page very bad and asked for a great interface and a logo. Pictures are in `Docs/UI/renewed/`. They are design pictures: only the title background is a real Unreal render, darkened by hand.
+**30 December 2026 designed; 31 December 2026: U1 to U4 are built and tested in the editor build, not in a packaged game.** The owner called the current start screens, menu and trait page very bad and asked for a great interface and a logo. Pictures are in `Docs/UI/renewed/`. They are design pictures: only the title background is a real Unreal render, darkened by hand.
 
 ## Logo
 A Kolkata half-round stained glass window sits on a waterline, and its reflection completes the circle: a perfect world. Seven panes above and seven below are the fourteen worlds. The Tower stands in the middle and passes through the ring. All shapes and letters are drawn by `Tools/Art/ui/logo.py`; no font or outside art is used. At 64 px and below use `logo_mark_small.svg`. Files: `Content/UIResources/Brand/`.
@@ -8,14 +8,15 @@ A Kolkata half-round stained glass window sits on a waterline, and its reflectio
 ## Look, shared by every screen
 - Dark teal glass panels with cut corners, thin brass edges, brass corner work, ivory text. It follows the owner's status window picture (`52_status_window.png`).
 - Teal edge = selected or proposed. Brass = owned or main action. Colour is never the only sign: ranks also have numbers, the current step has a number and a label.
-- Headings in one serif, everything else in Hind Siliguri. The serif is not chosen: the pictures use a Windows font that must not ship. Proposal: Tiro Bangla (SIL OFL, covers Bengali and Latin), waiting for the owner's yes to download.
+- Headings in one serif, everything else in Hind Siliguri. The serif is Tiro Bangla (SIL OFL, covers Bengali and Latin), approved by the owner; the pictures still show the Windows font they were drawn with.
 - Wording, trait numbers, order of steps and input rules stay as in `UI_FRONTEND_SPEC.md`. Rules stay in the core; no rule maths in Slate.
 
 ## Screens
 1. **Title:** live Mahakaran across the water behind the logo, one large Continue with the saved life's summary, the other choices in one row. New Life takes the large place when there is no save.
 2. **Household:** five doorways; the chosen one is lit.
 3. **Traits:** a seven-pane window, one pane for each trait group, fills as points are spent. Three large trait cards for the open group, a detail panel with before and after, all ranks, cost and Apply.
-4. **To design in the same look:** starting backgrounds, Identity, Stream, Review, saved lives, Settings, pause menu, loading screen, status windows.
+4. **Built in the same look without a picture:** starting backgrounds, Identity, Stream, Review.
+5. **To design in the same look:** saved lives, Settings, pause menu, loading screen, status windows.
 
 ## Build order, one at a time, after Mahakaran can be walked
 | Step | Done when |
@@ -28,3 +29,17 @@ A Kolkata half-round stained glass window sits on a waterline, and its reflectio
 | U6 Status windows from `core/class-progress` moved to this look | same |
 
 Narrow screens, large text, reduced motion, visible focus and long Bengali names must all keep working. The title scene must hold 60 fps.
+
+## How it is built
+- `Tools/Art/ui/export_ui.py` makes every picture from `screens.py` and `logo.py`: frames, diamonds, icons and corner work in `Content/UIResources/Look`, logo sizes and backdrops in `Content/UIResources/Brand`, the program icon and the splash picture.
+- `PWStyle` holds colours, fonts and frame brushes. `PWPieces` holds the plate, picture, icon, rank diamond, step path and key hint. `SPWBackdrop` draws the picture behind the title; its `LiveScene` attribute is the place for a real 3D scene, which is not made yet.
+- Look at it: `Scripts/pipeline/ui/look.ps1` walks the screens by pressing the real buttons (`ui_look` scenario) and takes a picture of each, in its own save folder.
+
+## New Life (U3 and U4)
+- **Frame:** `SPWCreationFlow` fills the window: the page's question, the path of five steps (beside the question from 1,660 units, above it below that), corner work and a dim render of ours for each step. Ctrl+Enter or RB goes on, since plain Enter belongs to the control that has focus.
+- **Traits:** `SPWTraitWindow` took the place of the radar chart. The points of a group fill its pane; a pane opens its group by pointer, or with the arrows and Enter. A proposal is drawn as faint light, a refusal shakes the points. Its five pictures and all icons come from `Tools/Art/ui/creation_art.py`; an icon carries the stable ID of its trait.
+- **Starting backgrounds:** the drawer also holds "Clear allocation", so the old "More" menu is gone. Its "Reset" gave the same points as Balanced Scholar and is not repeated.
+- **Household:** the arrows go left and right along the doors, up and down where they are stacked (below 1,000 units). At Household Resources rank 0 the lit door is the children's home, in the same panel and with the same care as the others; the chosen household stays marked as remembered.
+- **Review:** the first morning shows the lit door of the home in place of the seal.
+- Look at it: `look.ps1 -Scenario ui_new_life -Step creation` goes from the title to the first moment of play, presses the real buttons, sends real keys for the ranks, and asks the core whether each change happened.
+- Not done: a controller-only walk of the whole of creation (single controller steps are covered by `PerfectWorld.CreationPause` and `PerfectWorld.Phase2`), and a packaged game.

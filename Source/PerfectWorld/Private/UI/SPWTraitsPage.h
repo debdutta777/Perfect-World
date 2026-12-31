@@ -7,12 +7,14 @@
 
 class FPWCreationModel;
 class SBox;
-class SPWAttributeRadar;
-class SComboButton;
+class SPWTraitWindow;
 DECLARE_DELEGATE_TwoParams(FPWCreationModalDelegate, TSharedRef<SWidget>, TSharedPtr<SWidget>);
 DECLARE_DELEGATE_OneParam(FPWCreationRevealDelegate, TSharedPtr<SWidget>);
 
-/** Proposals are local; every ledger edit goes through the subsystem. */
+/**
+ * The traits page (Docs/UI/renewed/2_traits.png): the window and the groups, the open group's cards, and what the chosen rank
+ * means. Proposals are local; every ledger edit goes through the subsystem.
+ */
 class SPWTraitsPage : public SCompoundWidget
 {
 public:
@@ -37,9 +39,17 @@ private:
     TSharedRef<SWidget> BuildNavigator();
     TSharedRef<SWidget> BuildRow(int32 Index);
     TSharedRef<SWidget> BuildInspector();
-    TSharedRef<SWidget> BuildRadar();
-    void TickRadar(float PageWidthNow);
-    TSharedRef<SWidget> BuildRank(const FPWTraitRankView& Rank, const FText& Label);
+    TSharedRef<SWidget> BuildWindow();
+    /** The heading over the cards: the open group's name, and in a wide window the toolbar beside it. */
+    TSharedRef<SWidget> BuildGroupHeading();
+    /** What the page says once under the cards: the keys, the history and the background in use. */
+    TSharedRef<SWidget> BuildNotes();
+    void TickWindow(float PageWidthNow);
+    TSharedRef<SWidget> BuildEffects(const FPWTraitRankView& Now, const FPWTraitRankView& Then);
+    TSharedRef<SWidget> BuildRankBoxes(const FPWTraitDefinitionView& Definition);
+    TSharedRef<SWidget> BuildLadder(const FPWTraitDefinitionView& Definition);
+    void OpenGroup(FName Id);
+    const FPWTraitGroupView* FindGroup(FName Id) const;
     void Reflow();
     void RefreshInspector();
     void SelectTrait(int32 Index);
@@ -47,16 +57,17 @@ private:
     void Propose(int32 Index, int32 Rank);
     void ApplyRank();
     void History(bool bRedo);
+    TSharedRef<SWidget> BuildDrawerChoices();
     void OpenDrawer(FName Preset, int32 Operation);
     void RefreshDrawer();
     void CloseDrawer();
     void ApplyDrawer();
 
     TSharedPtr<FPWCreationModel> Model;
-    TSharedPtr<SBox> Body, Inspector, DrawerPreview, BudgetBox;
-    TSharedPtr<SPWAttributeRadar> Radar;
+    TSharedPtr<SBox> Body, Inspector, DrawerPreview;
+    TSharedPtr<SPWTraitWindow> Window;
     TSharedPtr<SWidget> Toolbar, Navigator, LadderToggle;
-    TSharedPtr<SComboButton> MoreMenu;
+    TArray<TSharedPtr<SWidget>> Tools;
     TArray<TSharedPtr<SWidget>> Selectors, Rows;
     FPWTraitChangePreview Proposal;
     FPWAllocationPreview Allocation;

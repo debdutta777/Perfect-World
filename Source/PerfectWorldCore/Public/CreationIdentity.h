@@ -53,7 +53,9 @@ constexpr std::string_view DefaultSchoolStreamId = "science";
 constexpr std::size_t MaxPronounsBytes = 64;
 constexpr std::size_t MaxLanguageBytes = 64;
 constexpr std::size_t MaxAdditionalLanguages = 6;
-constexpr std::size_t MaxSchoolReasonBytes = 240;
+/** These two count characters (Unicode code points), so a Bengali name or note has the same room as an English one. */
+constexpr std::size_t MaxNameCharacters = 40;
+constexpr std::size_t MaxSchoolReasonCharacters = 240;
 
 struct SchoolStreamDefinition
 {
@@ -103,5 +105,12 @@ struct SchoolChoice
                                                                         const std::vector<std::string>& additional);
 [[nodiscard]] PERFECTWORLDCORE_API std::string DescribeSchoolReasonProblem(std::string_view reason);
 /** The date, pronouns and languages of a profile together. Names are not bounded here. */
+/** The number of characters (code points) in UTF-8 text. */
+[[nodiscard]] PERFECTWORLDCORE_API std::size_t CountCharacters(std::string_view text) noexcept;
+/**
+ * Why a newly typed given or family name is refused, or empty. Checked when a name is changed, not when a save is read:
+ * a longer name in an older save still loads.
+ */
+[[nodiscard]] PERFECTWORLDCORE_API std::string DescribeNameProblem(std::string_view name);
 [[nodiscard]] PERFECTWORLDCORE_API std::string DescribeIdentityProblem(const IdentityProfile& identity);
 } // namespace PerfectWorld

@@ -10,6 +10,7 @@
 #include "Widgets/DeclarativeSyntaxSupport.h"
 #include "UI/PWStyle.h"
 
+class IToolTip;
 class STextBlock;
 class SWidget;
 
@@ -33,6 +34,8 @@ enum class EButtonKind : uint8
     TextRow,
     /** A small toggle; shows the selected look when selected. */
     Chip,
+    /** A list row in a card's frame that is lit when selected; what it opens stands beside it, so it carries no tick. */
+    Row,
     /** A bare word (the title's row of choices, the steps): it brightens under the pointer and takes the focus ring. */
     Word
 };
@@ -62,6 +65,9 @@ TSharedRef<SWidget> MakeDialog(TSharedRef<SWidget> Content, const FMargin& Paddi
 
 /** A one-pixel horizontal line in the panel edge colour. */
 TSharedRef<SWidget> MakeRule();
+
+/** A tooltip in the game's dark panel look; nothing is shown while Text is empty. */
+TSharedRef<IToolTip> MakeTip(const TAttribute<FText>& Text);
 
 /** The first widget under Root that can take keyboard focus, or null. */
 TSharedPtr<SWidget> FindFirstFocusable(const TSharedRef<SWidget>& Root);

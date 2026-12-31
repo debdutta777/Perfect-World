@@ -3,6 +3,8 @@
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Input/Events.h"
+#include "InputCoreTypes.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
@@ -11,6 +13,7 @@
 #include "UI/PWStyle.h"
 #include "UI/PWWidgets.h"
 #include "UI/SPWBackdrop.h"
+#include "UI/SPWTraitWindow.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
@@ -18,6 +21,7 @@
 #include "Widgets/SWindow.h"
 #include "Widgets/Text/STextBlock.h"
 
+// ui_new_life, at the end: New Life from the title to the first moment of play, every page and every trait group.
 // ui_look: a walk through the front end for looking at it (Docs/UI/RENEWED_SCREENS.md). It presses the real buttons by their
 // words, so a button that does nothing fails the walk, and takes a picture of every screen: the title without a save, credits,
 // settings, creation, the pause menu, the title with a save, the saved lives, a title whose newest save is damaged, and a sheet
@@ -70,8 +74,12 @@ FStepDef UlPress(const FString& Name, const FString& Label)
             const TSharedPtr<SButton> Button = UlFindButton(Window, Label);
             if (!Button.IsValid()) continue;
             if (!Button->IsEnabled()) return FStepOutcome::Fail(FString::Printf(TEXT("'%s' is disabled"), *Label));
+#if UE_BUILD_SHIPPING // the engine leaves SimulateClick out of it
+            return FStepOutcome::Fail(TEXT("a Shipping build cannot press buttons by itself"));
+#else
             Button->SimulateClick();
             return FStepOutcome::Pass(FString::Printf(TEXT("pressed '%s'"), *Label));
+#endif
         }
         Rt.Note = FString::Printf(TEXT("no shown button says '%s'"), *Label);
         return FStepOutcome::Wait();
@@ -85,6 +93,99 @@ FStepDef UlShot(const FString& Name)
     auto Shoot = MoveTemp(Def.Run);
     Def.Run = [Shoot = MoveTemp(Shoot)](UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt) { return Rt.Elapsed < 1.2 ? FStepOutcome::Wait() : Shoot(Sub, Rt); };
     return Def;
+}
+
+TSharedPtr<SWidget> UlFindType(const TSharedRef<SWidget>& Widget, const TCHAR* Type)
+{
+    if (!Widget->GetVisibility().IsVisible()) return nullptr;
+    if (Widget->GetTypeAsString() == Type) return Widget;
+    FChildren* Children = Widget->GetChildren();
+    for (int32 Index = 0; Children != nullptr && Index < Children->Num(); ++Index)
+        if (const TSharedPtr<SWidget> Found = UlFindType(Children->GetChildAt(Index), Type)) return Found;
+    return nullptr;
+}
+
+/** A key as the keyboard sends it, down and up, to whatever has focus. */
+void UlKey(const FKey& Key, const bool bControl = false)
+{
+    const FModifierKeysState Held(false, false, bControl, bControl, false, false, false, false, false);
+    FSlateApplication::Get().ProcessKeyDownEvent(FKeyEvent(Key, Held, 0, false, 0, 0));
+    FSlateApplication::Get().ProcessKeyUpEvent(FKeyEvent(Key, Held, 0, false, 0, 0));
+}
+
+FStepDef UlSendKey(const FString& Name, const FKey Key, const bool bControl = false)
+{
+    return UlStep(Name, [Key, bControl](UPWAcceptanceSubsystem&, FStepRuntime& Rt) -> FStepOutcome
+    {
+        if (Rt.Elapsed < 0.6) return FStepOutcome::Wait(); // the page has taken focus by then
+        const TSharedPtr<SWidget> Focus = FSlateApplication::Get().GetKeyboardFocusedWidget();
+        UlKey(Key, bControl);
+        return FStepOutcome::Pass(FString::Printf(TEXT("%s to %s"), *Key.ToString(), Focus.IsValid() ? *Focus->GetTypeAsString() : TEXT("nothing")));
+    });
+}
+
+/** Waits until keyboard focus is inside the page (or widget) of this type. */
+FStepDef UlFocusIn(const FString& Name, const TCHAR* Type)
+{
+    return UlStep(Name, [Type = FString(Type)](UPWAcceptanceSubsystem&, FStepRuntime& Rt) -> FStepOutcome
+    {
+        const TSharedPtr<SWidget> Focus = FSlateApplication::Get().GetKeyboardFocusedWidget();
+        for (TSharedPtr<SWidget> Up = Focus; Up.IsValid(); Up = Up->GetParentWidget())
+            if (Up->GetTypeAsString() == Type) return FStepOutcome::Pass(FString::Printf(TEXT("%s '%s' in %s"), *Focus->GetTypeAsString(), *UlFirstText(Focus.ToSharedRef()), *Type));
+        Rt.Note = FString::Printf(TEXT("focus is on %s, not in %s"), Focus.IsValid() ? *Focus->GetTypeAsString() : TEXT("nothing"), *Type);
+        return FStepOutcome::Wait();
+    });
+}
+
+/** Opens a trait group by its pane of the window. */
+FStepDef UlPane(const FString& Name, const int32 Pane)
+{
+    return UlStep(Name, [Pane](UPWAcceptanceSubsystem&, FStepRuntime&) -> FStepOutcome
+    {
+        for (const TSharedRef<SWindow>& Window : FSlateApplication::Get().GetTopLevelWindows())
+            if (const TSharedPtr<SWidget> Found = UlFindType(Window, TEXT("SPWTraitWindow")))
+            {
+                // A press and a release of the pointer in the middle of the pane, in the window's own geometry.
+                const TSharedRef<SPWTraitWindow> Panes = StaticCastSharedRef<SPWTraitWindow>(Found.ToSharedRef());
+                const FGeometry& Where = Panes->GetCachedGeometry();
+                const FVector2f Angles = PWRadar::PaneAngles(Pane, Panes->GetSnapshot().Axes.Num());
+                const FVector2f At = PWRadar::WindowPoint(150.0f, (Angles.X + Angles.Y) * 0.5f) * (static_cast<float>(Where.GetLocalSize().X) / PWRadar::WindowBox.X);
+                const FVector2D Screen(Where.LocalToAbsolute(At));
+                const FPointerEvent Down(0, 0, Screen, Screen, TSet<FKey>({EKeys::LeftMouseButton}), EKeys::LeftMouseButton, 0.0f, FModifierKeysState());
+                Panes->OnMouseButtonDown(Where, Down);
+                Panes->OnMouseButtonUp(Where, Down);
+                return FStepOutcome::Pass(Panes->GetSnapshot().Axes[Pane].FullName.ToString());
+            }
+        return FStepOutcome::Wait();
+    });
+}
+
+/** Takes the trait whose ranks have focus to Rank with the arrow keys and Enter, and asks the core whether it happened. */
+FStepDef UlRank(const FString& Name, const TCHAR* TraitId, const int32 Rank, const bool bExpect)
+{
+    return UlStep(Name, [Id = FName(TraitId), Rank, bExpect](UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt) -> FStepOutcome
+    {
+        if (Rt.Elapsed < 0.6) return FStepOutcome::Wait();
+        const auto* Creator = Sub.GetHud() ? Sub.GetHud()->GetCreator() : nullptr;
+        if (Creator == nullptr) return FStepOutcome::Fail(TEXT("no creator"));
+        const auto Now = [Creator, Id]() { for (const FPWTraitView& Trait : Creator->GetTraits()) if (Trait.Id == Id) return Trait.Rank; return -1; };
+        const int32 Before = Now();
+        for (int32 Step = 0; Step < FMath::Abs(Rank - Before); ++Step) UlKey(Rank > Before ? EKeys::Right : EKeys::Left);
+        UlKey(EKeys::Enter);
+        const bool bDone = Now() == Rank;
+        const FString Said = FString::Printf(TEXT("rank %d, asked for %d, now %d"), Before, Rank, Now());
+        return bDone == bExpect ? FStepOutcome::Pass(Said) : FStepOutcome::Fail(Said);
+    });
+}
+
+/** Checks the core's own answer. */
+FStepDef UlCheck(const FString& Name, TFunction<bool(const UPerfectWorldCharacterCreatorSubsystem&)> Holds)
+{
+    return UlStep(Name, [Holds = MoveTemp(Holds)](UPWAcceptanceSubsystem& Sub, FStepRuntime&) -> FStepOutcome
+    {
+        const auto* Creator = Sub.GetHud() ? Sub.GetHud()->GetCreator() : nullptr;
+        return Creator != nullptr && Holds(*Creator) ? FStepOutcome::Pass(TEXT("the core agrees")) : FStepOutcome::Wait();
+    });
 }
 
 /** Every shared piece in every state it can be shown in, for comparing with the design. */
@@ -108,14 +209,14 @@ TSharedRef<SWidget> UlSheet()
     Add(Diamonds);
     const TSharedRef<SHorizontalBox> Icons = SNew(SHorizontalBox);
     for (const TCHAR* Name : {TEXT("appearance"), TEXT("family"), TEXT("physical"), TEXT("cognition"), TEXT("talents"), TEXT("social"), TEXT("prior"),
-                              TEXT("analytical"), TEXT("learning"), TEXT("perception"), TEXT("tick"), TEXT("coin")})
+                              TEXT("analytical_reasoning"), TEXT("learning_discipline"), TEXT("perception"), TEXT("tick"), TEXT("coin")})
         Icons->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f)[PWUI::MakeIcon(FName(Name), 44.0f, FSlateColor(Style.Accent))];
     Add(Icons);
     const TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox);
     Buttons->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f)[PWUI::MakeButton(Text(TEXT("Main")), PWUI::EButtonKind::Primary, Nothing)];
     Buttons->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f)[PWUI::MakeButton(Text(TEXT("Soft")), PWUI::EButtonKind::Secondary, Nothing)];
     Buttons->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f)[PWUI::MakeButton(Text(TEXT("Off")), PWUI::EButtonKind::Secondary, Nothing, false)];
-    Buttons->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f)[PWUI::MakeButton(Text(TEXT("Chosen")), PWUI::EButtonKind::Chip, Nothing, true, true)];
+    Buttons->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f)[PWUI::MakeButton(Text(TEXT("Chosen")), PWUI::EButtonKind::Chip, Nothing, true, 20, 0.0f, true)];
     Buttons->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f)[PWUI::MakeButton(Text(TEXT("Word")), PWUI::EButtonKind::Word, Nothing)];
     Buttons->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SPWKeyHint).Key(Text(TEXT("Esc"))).Pad(Text(TEXT("B")))];
     Add(Buttons);
@@ -180,5 +281,93 @@ void AppendUiLookSteps(TArray<FStepDef>& OutSteps)
         return FStepOutcome::Pass(TEXT("the sheet is up"));
     }));
     OutSteps.Add(UlShot(TEXT("pieces")));
+}
+
+void AppendUiNewLifeSteps(TArray<FStepDef>& OutSteps)
+{
+    const auto Uses = [](const TCHAR* Preset, const bool bExpect)
+    {
+        return [Preset = FString(Preset), bExpect](const UPerfectWorldCharacterCreatorSubsystem& Creator)
+        {
+            for (const FPWPresetView& Entry : Creator.GetPresets()) if (Entry.DisplayName.ToString() == Preset) return Entry.bMatchesCurrent == bExpect;
+            return false;
+        };
+    };
+    OutSteps.Add(MakeWorldReadyStep());
+    OutSteps.Add(UlShot(TEXT("01_title")));
+    OutSteps.Add(UlPress(TEXT("open_new_life"), TEXT("New Life")));
+    OutSteps.Add(UlFocusIn(TEXT("focus_in_household"), TEXT("SPWHouseholdPage")));
+    OutSteps.Add(UlShot(TEXT("02_household")));
+    OutSteps.Add(UlPress(TEXT("choose_extended_family"), TEXT("Extended family")));
+    OutSteps.Add(UlShot(TEXT("03_household_extended")));
+    OutSteps.Add(UlSendKey(TEXT("escape_asks_before_leaving"), EKeys::Escape));
+    OutSteps.Add(UlShot(TEXT("03b_leave_question")));
+    OutSteps.Add(UlPress(TEXT("stay"), TEXT("Stay")));
+    OutSteps.Add(UlFocusIn(TEXT("focus_back_in_household"), TEXT("SPWHouseholdPage")));
+    OutSteps.Add(UlPress(TEXT("edit_resources"), TEXT("Edit Household Resources")));
+    OutSteps.Add(UlShot(TEXT("04_traits_resources")));
+    OutSteps.Add(UlRank(TEXT("resources_to_zero"), TEXT("household_resources"), 0, true));
+    OutSteps.Add(UlSendKey(TEXT("escape_to_household"), EKeys::Escape));
+    OutSteps.Add(UlFocusIn(TEXT("focus_follows_escape"), TEXT("SPWHouseholdPage")));
+    OutSteps.Add(UlShot(TEXT("05_household_childrens_home")));
+    OutSteps.Add(UlSendKey(TEXT("ctrl_enter_to_traits"), EKeys::Enter, true));
+    OutSteps.Add(UlFocusIn(TEXT("focus_follows_ctrl_enter"), TEXT("SPWTraitsPage")));
+    OutSteps.Add(UlPane(TEXT("open_cognition"), 3));
+    OutSteps.Add(UlRank(TEXT("reasoning_to_one"), TEXT("analytical_reasoning"), 1, true));
+    OutSteps.Add(UlSendKey(TEXT("propose_two"), EKeys::Right));
+    OutSteps.Add(UlShot(TEXT("06_traits_proposed")));
+    OutSteps.Add(UlSendKey(TEXT("escape_cancels_the_proposal"), EKeys::Escape));
+    OutSteps.Add(UlPress(TEXT("open_backgrounds"), TEXT("Choose a starting background")));
+    OutSteps.Add(UlShot(TEXT("07_backgrounds")));
+    OutSteps.Add(UlPress(TEXT("look_at_clear"), TEXT("Clear allocation")));
+    OutSteps.Add(UlShot(TEXT("08_backgrounds_clear")));
+    OutSteps.Add(UlPress(TEXT("pick_organizer"), TEXT("Athletic Organizer")));
+    OutSteps.Add(UlPress(TEXT("apply_background"), TEXT("Apply background")));
+    OutSteps.Add(UlCheck(TEXT("background_applied"), Uses(TEXT("Athletic Organizer"), true)));
+    OutSteps.Add(UlShot(TEXT("09_traits_background_applied")));
+    OutSteps.Add(UlPress(TEXT("undo"), TEXT("Undo")));
+    OutSteps.Add(UlCheck(TEXT("undone"), Uses(TEXT("Athletic Organizer"), false)));
+    OutSteps.Add(UlShot(TEXT("10_traits_undone")));
+    OutSteps.Add(UlPress(TEXT("redo"), TEXT("Redo")));
+    OutSteps.Add(UlCheck(TEXT("redone"), Uses(TEXT("Athletic Organizer"), true)));
+    const TCHAR* Groups[] = {TEXT("appearance"), TEXT("family"), TEXT("physical"), TEXT("cognition"), TEXT("talents"), TEXT("social"), TEXT("prior")};
+    // The first trait of three of the groups has rank 0 in this background, so there the look is upwards.
+    for (int32 Pane = 0; Pane < UE_ARRAY_COUNT(Groups); ++Pane)
+    {
+        OutSteps.Add(UlPane(FString(TEXT("open_")) + Groups[Pane], Pane));
+        OutSteps.Add(UlSendKey(FString(TEXT("look_")) + Groups[Pane], Pane == 1 || Pane == 3 || Pane == 4 ? EKeys::Right : EKeys::Left));
+        OutSteps.Add(UlShot(FString::Printf(TEXT("11_group_%d_%s"), Pane + 1, Groups[Pane])));
+        OutSteps.Add(UlSendKey(FString(TEXT("drop_")) + Groups[Pane], EKeys::Escape));
+    }
+    OutSteps.Add(UlRank(TEXT("no_points_for_more"), TEXT("academic_foundation"), 4, false));
+    OutSteps.Add(UlShot(TEXT("12_traits_refused")));
+    OutSteps.Add(UlSendKey(TEXT("drop_refused"), EKeys::Escape));
+    OutSteps.Add(UlPress(TEXT("show_all_ranks"), TEXT("Show all ranks")));
+    OutSteps.Add(UlShot(TEXT("12b_all_ranks")));
+    OutSteps.Add(UlPress(TEXT("hide_all_ranks"), TEXT("Hide all ranks")));
+    OutSteps.Add(UlPress(TEXT("next_identity"), TEXT("Next: Identity")));
+    OutSteps.Add(UlFocusIn(TEXT("focus_follows_next"), TEXT("SPWIdentityPage")));
+    OutSteps.Add(UlPress(TEXT("pronouns"), TEXT("they/them")));
+    OutSteps.Add(UlShot(TEXT("13_identity")));
+    OutSteps.Add(UlPress(TEXT("next_stream"), TEXT("Next: Stream")));
+    OutSteps.Add(UlFocusIn(TEXT("focus_in_stream"), TEXT("SPWStreamPage")));
+    OutSteps.Add(UlPress(TEXT("back_to_identity"), TEXT("Back")));
+    OutSteps.Add(UlFocusIn(TEXT("focus_follows_back"), TEXT("SPWIdentityPage")));
+    OutSteps.Add(UlSendKey(TEXT("ctrl_enter_to_stream"), EKeys::Enter, true));
+    OutSteps.Add(UlFocusIn(TEXT("focus_in_stream_again"), TEXT("SPWStreamPage")));
+    OutSteps.Add(UlPress(TEXT("choose_humanities"), TEXT("Humanities")));
+    OutSteps.Add(UlShot(TEXT("14_stream")));
+    OutSteps.Add(UlPress(TEXT("next_review"), TEXT("Next: Review")));
+    OutSteps.Add(UlFocusIn(TEXT("focus_in_review"), TEXT("SPWReviewPage")));
+    OutSteps.Add(UlShot(TEXT("15_review")));
+    OutSteps.Add(UlPress(TEXT("step_to_stream"), TEXT("Stream")));
+    OutSteps.Add(UlFocusIn(TEXT("focus_follows_a_step"), TEXT("SPWStreamPage")));
+    OutSteps.Add(UlPress(TEXT("review_again"), TEXT("Next: Review")));
+    OutSteps.Add(UlPress(TEXT("start_life"), TEXT("Start Life")));
+    OutSteps.Add(UlShot(TEXT("16_confirm")));
+    OutSteps.Add(UlPress(TEXT("begin_this_life"), TEXT("Begin this life")));
+    OutSteps.Add(UlCheck(TEXT("life_started"), [](const UPerfectWorldCharacterCreatorSubsystem& Creator) { return Creator.HasLifeStarted(); }));
+    OutSteps.Add(UlStep(TEXT("let_the_morning_settle"), [](UPWAcceptanceSubsystem&, FStepRuntime& Rt) { return Rt.Elapsed < 6.0 ? FStepOutcome::Wait() : FStepOutcome::Pass(TEXT("six seconds of play")); }));
+    OutSteps.Add(UlShot(TEXT("17_first_moment")));
 }
 } // namespace PWAcceptance

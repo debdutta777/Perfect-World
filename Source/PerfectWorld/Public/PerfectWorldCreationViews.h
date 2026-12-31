@@ -21,6 +21,18 @@ struct FPWLaneOriginView
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") bool bGrewUpInCare = false;
 };
 
+/** One stated effect in parts, so a screen can set the number large. The words and the way to write the number come from the adapter. */
+USTRUCT(BlueprintType)
+struct FPWTraitEffectView
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") FText Subject;
+    /** Written out with its unit: "+3%", "3% lower", "+45 XP", "₹2,000". */
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") FText Value;
+    /** The core's caveat, or empty. */
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") FText Note;
+};
+
 USTRUCT(BlueprintType)
 struct FPWTraitRankView
 {
@@ -29,6 +41,8 @@ struct FPWTraitRankView
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") int32 CumulativeCost = 0;
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") FText Meaning;
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") TArray<FText> EffectLines;
+    /** The same effects in parts; empty when the rank adds none. */
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") TArray<FPWTraitEffectView> Effects;
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") FText AvailabilityNote;
 };
 
@@ -97,6 +111,8 @@ struct FPWAllocationPreview
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") TArray<int32> SourceRanks;
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") TArray<FPWAllocationChangeView> Changes;
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") TArray<FPWAllocationChangeView> StrongestTraits;
+    /** The core's points for each trait group after the change, in the core's group order. */
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") TArray<int32> GroupPoints;
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") int32 Spent = 0;
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") int32 TotalBudget = 0;
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation") int32 Remaining = 0;
@@ -209,6 +225,13 @@ struct FPWIdentityView
 
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation")
     int32 BirthDay = 1;
+
+    /** The core's own limits, in characters, for a given or family name and for the note about the stream. */
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation")
+    int32 MaxNameCharacters = 40;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation")
+    int32 MaxReasonCharacters = 240;
 
     /** Whole years old on 2 June 2042, which the core requires to be 16. */
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation")

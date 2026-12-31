@@ -180,12 +180,38 @@ void TestStream()
     }
     Check(creator.School().StreamId == "commerce" && creator.School().Reason == "keep this", "a refused stream changes nothing");
 
-    Check(creator.SetSchoolStream("science", Bytes(MaxSchoolReasonBytes)).Succeeded(), "a reason at the limit is accepted");
-    Check(creator.SetSchoolStream("humanities", Bytes(MaxSchoolReasonBytes + 1)).Error == CreationError::InvalidSchoolReason, "a long reason is refused");
+    Check(creator.SetSchoolStream("science", Bytes(MaxSchoolReasonCharacters)).Succeeded(), "a reason at the limit is accepted");
+    Check(creator.SetSchoolStream("humanities", Bytes(MaxSchoolReasonCharacters + 1)).Error == CreationError::InvalidSchoolReason, "a long reason is refused");
     Check(creator.SetSchoolStream("humanities", "line one\nline two").Error == CreationError::InvalidSchoolReason, "a reason with a newline is refused");
     Check(creator.SetSchoolStream("humanities", "\xff").Error == CreationError::InvalidSchoolReason, "a reason with invalid UTF-8 is refused");
-    Check(creator.School().StreamId == "science" && creator.School().Reason.size() == MaxSchoolReasonBytes, "a refused reason changes nothing");
+    Check(creator.School().StreamId == "science" && creator.School().Reason.size() == MaxSchoolReasonCharacters, "a refused reason changes nothing");
+    // The limit counts characters: a Bengali letter is three bytes and still one character.
+    const auto Bengali = [](const std::size_t count) { std::string text; for (std::size_t i = 0; i < count; ++i) text += "\xe0\xa6\x95"; return text; };
+    Check(CountCharacters(Bengali(7)) == 7 && CountCharacters("abc") == 3 && CountCharacters("") == 0, "characters are counted, not bytes");
+    Check(creator.SetSchoolStream("commerce", Bengali(MaxSchoolReasonCharacters)).Succeeded(), "a Bengali reason has the same room");
+    const std::string longReason = SerializeCreationSave(creator.CaptureSave());
+    CharacterCreator reopened;
+    CharacterCreationSave reread;
+    Check(DeserializeCreationSave(longReason, reread).Succeeded() && reopened.RestoreSave(reread).Succeeded() && reopened.School().Reason == Bengali(MaxSchoolReasonCharacters),
+          "and it survives a save");
+    Check(creator.SetSchoolStream("science", Bengali(MaxSchoolReasonCharacters + 1)).Error == CreationError::InvalidSchoolReason && creator.School().StreamId == "commerce",
+          "one more is refused");
     Check(creator.SetSchoolStream("humanities", "").Succeeded(), "the reason may be empty");
+
+    // Names stop at the same number the screen shows. A longer name in an older save still loads and does not block other edits.
+    IdentityProfile named = creator.Identity();
+    named.GivenName = Bengali(MaxNameCharacters);
+    Check(creator.SetIdentity(named).Succeeded(), "a name at the limit is accepted");
+    const std::string familyBefore = creator.Identity().FamilyName;
+    named.FamilyName = Bengali(MaxNameCharacters + 1);
+    Check(creator.SetIdentity(named).Error == CreationError::InvalidIdentity && creator.Identity().FamilyName == familyBefore, "a longer name is refused");
+    CharacterCreationSave older = creator.CaptureSave();
+    older.Identity.GivenName = Bengali(MaxNameCharacters + 20);
+    CharacterCreator loaded;
+    Check(loaded.RestoreSave(older).Succeeded(), "an older save with a longer name still loads");
+    named = loaded.Identity();
+    named.FamilyName = "Sen";
+    Check(loaded.SetIdentity(named).Succeeded() && loaded.Identity().FamilyName == "Sen", "and its other fields can still be changed");
 
     // Everything is locked once life begins, and Reset gives a clean draft.
     Check(creator.SetDateOfBirth({2026, 1, 1}).Succeeded() && creator.StartLife().Succeeded(), "life starts");
@@ -281,7 +307,7 @@ void TestRoundTrip()
     restoreMessage(bad);
     bad = parsed; bad.Identity.Birth = {2026, 2, 30}; restoreMessage(bad);
     bad = parsed; bad.School.StreamId = "arts"; restoreMessage(bad);
-    bad = parsed; bad.School.Reason = Bytes(MaxSchoolReasonBytes + 1); restoreMessage(bad);
+    bad = parsed; bad.School.Reason = Bytes(MaxSchoolReasonCharacters + 1); restoreMessage(bad);
     bad = parsed; bad.Identity.Pronouns = Bytes(MaxPronounsBytes + 1); restoreMessage(bad);
     bad = parsed; bad.Identity.AdditionalLanguages = {"Hindi", "hindi"}; restoreMessage(bad);
     bad = parsed; bad.SchemaVersion = SaveSchemaVersion + 1;
@@ -376,7 +402,7 @@ void TestMigration()
     Check(started.SetDateOfBirth({2025, 9, 9}).Error == CreationError::CreationAlreadyStarted, "an ordinary edit is still locked");
     Check(started.ConfirmMigratedIdentity({2024, 1, 1}, "commerce", "").Error == CreationError::InvalidDateOfBirth, "a bad confirmation date is refused");
     Check(started.ConfirmMigratedIdentity({2025, 9, 9}, "arts", "").Error == CreationError::UnknownSchoolStream, "an unknown confirmation stream is refused");
-    Check(started.ConfirmMigratedIdentity({2025, 9, 9}, "commerce", Bytes(MaxSchoolReasonBytes + 1)).Error == CreationError::InvalidSchoolReason, "a long confirmation reason is refused");
+    Check(started.ConfirmMigratedIdentity({2025, 9, 9}, "commerce", Bytes(MaxSchoolReasonCharacters + 1)).Error == CreationError::InvalidSchoolReason, "a long confirmation reason is refused");
     Check(started.IdentityNeedsConfirmation() && started.Identity().Birth == DefaultDateOfBirth, "a refused confirmation changes nothing");
     Check(started.ConfirmMigratedIdentity({2025, 9, 9}, "commerce", "numbers make sense to me").Succeeded(), "the player can confirm");
     Check(!started.IdentityNeedsConfirmation() && started.Identity().Birth == DateOfBirth{2025, 9, 9} &&

@@ -1,15 +1,18 @@
 #include "UI/SPWIdentityPage.h"
 
 #include "Fonts/FontCache.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Misc/DateTime.h"
 #include "UI/PWCreationModel.h"
+#include "UI/PWForm.h"
+#include "UI/PWPieces.h"
 #include "UI/PWStyle.h"
 #include "UI/PWWidgets.h"
 #include "Widgets/Input/SEditableTextBox.h"
-#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SNullWidget.h"
 #include "Widgets/Text/STextBlock.h"
 
 #define LOCTEXT_NAMESPACE "PerfectWorldIdentityPage"
@@ -46,7 +49,7 @@ TSharedRef<SWidget> IdentityLabelled(const FText& Label, const TSharedRef<SWidge
     return SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(2.0f, 0.0f, 0.0f, 6.0f)
         [
-            PWUI::MakeText(Label, 13, Style.Accent, true)
+            PWUI::MakePx(Label, 17, PWUI::EFontWeight::SemiBold, Style.Accent)
         ]
         + SVerticalBox::Slot().AutoHeight()
         [
@@ -54,108 +57,117 @@ TSharedRef<SWidget> IdentityLabelled(const FText& Label, const TSharedRef<SWidge
         ];
 }
 
-TSharedRef<SEditableTextBox> IdentityMakeBox(const FString& Initial, const FText& Hint, int32 MaxLength,
-                                     TFunction<void(const FString&)> OnChanged)
+/** The box with the line under it that shows the limit. Out is the box itself. */
+TSharedRef<SWidget> IdentityMakeBox(TSharedPtr<SEditableTextBox>& Out, const FString& Initial, const FText& Hint, int32 Max,
+                                    TFunction<void(const FString&)> OnChanged)
 {
-    return SNew(SEditableTextBox)
-        .Style(&PWUI::FStyle::Get().TextBox)
-        .TextShapingMethod(ETextShapingMethod::FullShaping)
-        .Text(FText::FromString(Initial))
-        .HintText(Hint)
-        .MaximumLength(MaxLength)
-        .OnTextChanged_Lambda([OnChanged](const FText& NewText) { OnChanged(NewText.ToString()); });
+    const PWUI::FLimitedText Made = PWUI::MakeLimitedText(Initial, Hint, Max, false, MoveTemp(OnChanged));
+    Out = Made.Box;
+    return SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight()[Made.Box.ToSharedRef()]
+        + SVerticalBox::Slot().AutoHeight()[Made.Note.ToSharedRef()];
 }
 } // namespace
 
 void SPWIdentityPage::Construct(const FArguments& InArgs, const TSharedRef<FPWCreationModel>& InModel)
 {
     Model = InModel;
-    const PWUI::FStyle& Style = PWUI::FStyle::Get();
     const FPWIdentityView& Start = Model->Identity;
 
-    const TSharedRef<SEditableTextBox> GivenBox = IdentityMakeBox(
-        Start.GivenName, LOCTEXT("GivenHint", "Given name"), 40,
+    TSharedPtr<SEditableTextBox> Given, Family;
+    const TSharedRef<SWidget> GivenBox = IdentityMakeBox(
+        Given, Start.GivenName, LOCTEXT("GivenHint", "Given name"), Start.MaxNameCharacters,
         [this](const FString& Value) { Model->Edit([&Value](UPerfectWorldCharacterCreatorSubsystem& Creator) { return Creator.SetGivenName(Value); }); });
-    const TSharedRef<SEditableTextBox> FamilyBox = IdentityMakeBox(
-        Start.FamilyName, LOCTEXT("FamilyHint", "Family name"), 40,
+    const TSharedRef<SWidget> FamilyBox = IdentityMakeBox(
+        Family, Start.FamilyName, LOCTEXT("FamilyHint", "Family name"), Start.MaxNameCharacters,
         [this](const FString& Value) { Model->Edit([&Value](UPerfectWorldCharacterCreatorSubsystem& Creator) { return Creator.SetFamilyName(Value); }); });
-    PronounsBox = IdentityMakeBox(
-        Start.Pronouns, LOCTEXT("PronounsHint", "For example she/her, he/him, they/them, or your own"), 16,
+    const TSharedRef<SWidget> PronounsField = IdentityMakeBox(
+        PronounsBox, Start.Pronouns, LOCTEXT("PronounsHint", "For example she/her, he/him, they/them, or your own"), 16,
         [this](const FString& Value) { Model->Edit([&Value](UPerfectWorldCharacterCreatorSubsystem& Creator) { return Creator.SetPronouns(Value); }); });
-    LanguageBox = IdentityMakeBox(
-        Start.PrimaryLanguage, LOCTEXT("LanguageHint", "The language you speak most at home"), 16,
+    const TSharedRef<SWidget> LanguageField = IdentityMakeBox(
+        LanguageBox, Start.PrimaryLanguage, LOCTEXT("LanguageHint", "The language you speak most at home"), 16,
         [this](const FString& Value) { Model->Edit([&Value](UPerfectWorldCharacterCreatorSubsystem& Creator) { return Creator.SetPrimaryLanguage(Value); }); });
 
-    const TArray<FString> PronounChoices = {TEXT("she/her"), TEXT("he/him"), TEXT("they/them")};
-    const TArray<FString> LanguageChoices = {TEXT("Bengali"), TEXT("Hindi"), TEXT("English"), TEXT("Urdu"), TEXT("Nepali")};
+    NamesPanel = BuildNamesPanel(GivenBox, FamilyBox, PronounsField, LanguageField);
+    DatePanel = BuildDatePanel();
+    SchoolCard = BuildSchoolCard();
+    ChildSlot[SAssignNew(Body, SBox)];
+    Arrange(false);
+}
 
-    ChildSlot
-    [
-        SNew(SVerticalBox)
+void SPWIdentityPage::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
+{
+    SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+    const float Width = static_cast<float>(AllottedGeometry.GetLocalSize().X);
+    if (Width <= 1.0f || (Width < 1060.0f) == bStacked) return;
+    const TSharedPtr<SWidget> Focused = FSlateApplication::Get().GetKeyboardFocusedWidget();
+    const bool bMine = HasFocusedDescendants();
+    Arrange(Width < 1060.0f);
+    if (bMine && Focused.IsValid()) FSlateApplication::Get().SetKeyboardFocus(Focused, EFocusCause::SetDirectly);
+}
+
+void SPWIdentityPage::Arrange(const bool bInStacked)
+{
+    bStacked = bInStacked;
+    Body->SetContent(SNullWidget::NullWidget);
+    const TSharedRef<SVerticalBox> Birth = SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight()[DatePanel.ToSharedRef()]
+        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 24.0f, 0.0f, 0.0f)[SchoolCard.ToSharedRef()];
+    if (bStacked) Body->SetContent(SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight()[NamesPanel.ToSharedRef()]
+        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 16.0f, 0.0f, 0.0f)[Birth]);
+    else Body->SetContent(SNew(SHorizontalBox)
+        + SHorizontalBox::Slot().FillWidth(1.15f).Padding(0.0f, 0.0f, 28.0f, 0.0f)[NamesPanel.ToSharedRef()]
+        + SHorizontalBox::Slot().FillWidth(1.0f)[Birth]);
+}
+
+TSharedRef<SWidget> SPWIdentityPage::BuildNamesPanel(const TSharedRef<SWidget>& GivenBox, const TSharedRef<SWidget>& FamilyBox,
+                                                     const TSharedRef<SWidget>& PronounsField, const TSharedRef<SWidget>& LanguageField)
+{
+    const PWUI::FStyle& Style = PWUI::FStyle::Get();
+    const auto WithChips = [](const TSharedRef<SWidget>& Box, const TSharedRef<SWidget>& Chips)
+    {
+        return SNew(SVerticalBox)
+            + SVerticalBox::Slot().AutoHeight()[Box]
+            + SVerticalBox::Slot().AutoHeight()[Chips];
+    };
+    return PWUI::MakePanel(SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight()
         [
-            PWUI::MakeText(LOCTEXT("Title", "Who are you?"), 32, Style.TextPrimary, true)
+            SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().FillWidth(1.0f).Padding(0.0f, 0.0f, 12.0f, 0.0f)[IdentityLabelled(LOCTEXT("GivenLabel", "Given name"), GivenBox)]
+            + SHorizontalBox::Slot().FillWidth(1.0f).Padding(12.0f, 0.0f, 0.0f, 0.0f)[IdentityLabelled(LOCTEXT("FamilyLabel", "Family name"), FamilyBox)]
         ]
-        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 22.0f)
-        [
-            PWUI::MakeText(LOCTEXT("Subtitle",
-                "None of this costs points or changes your stats. You are 16 and in Class XI when the story opens in Kolkata "
-                "on 2 June 2042."),
-                16, Style.TextSecondary, false, true)
-        ]
-        + SVerticalBox::Slot().FillHeight(1.0f)
+        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 12.0f, 0.0f, 0.0f)
+        [IdentityLabelled(LOCTEXT("PronounsLabel", "Pronouns"), WithChips(PronounsField, BuildChipRow({TEXT("she/her"), TEXT("he/him"), TEXT("they/them")}, true)))]
+        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 28.0f, 0.0f, 0.0f)
+        [IdentityLabelled(LOCTEXT("LanguageLabel", "Primary language"), WithChips(LanguageField,
+            BuildChipRow({TEXT("Bengali"), TEXT("Hindi"), TEXT("English"), TEXT("Urdu"), TEXT("Nepali")}, false)))]
+        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 28.0f, 0.0f, 0.0f)
+        [IdentityLabelled(LOCTEXT("HomeCityLabel", "Home city"),
+            PWUI::MakePx(TAttribute<FText>::CreateLambda([this]() { return FText::FromString(Model->Identity.HomeCity); }), 24.0f, PWUI::EFontWeight::Heading, Style.TextPrimary, true))],
+        FMargin(38.0f, 32.0f));
+}
+
+TSharedRef<SWidget> SPWIdentityPage::BuildSchoolCard()
+{
+    const PWUI::FStyle& Style = PWUI::FStyle::Get();
+    const auto Live = [](TFunction<FText()> Read) { return TAttribute<FText>::CreateLambda(MoveTemp(Read)); };
+    // Nothing here is a new fact: it is what the fields say, on the card this student carries.
+    return SNew(SPWPlate).BorderImage(&Style.BrushCard).Padding(FMargin(26.0f, 22.0f))
         [
             SNew(SHorizontalBox)
-            + SHorizontalBox::Slot().FillWidth(1.0f).Padding(0.0f, 0.0f, 28.0f, 0.0f)
+            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 26.0f, 0.0f)[PWUI::MakeIconTile(FName(TEXT("person")), 124.0f, 84.0f)]
+            + SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
             [
                 SNew(SVerticalBox)
+                + SVerticalBox::Slot().AutoHeight()[PWUI::MakePx(LOCTEXT("School", "Nabapara Vidyalaya · Class XI"), 17.0f, PWUI::EFontWeight::SemiBold, Style.Accent, true)]
+                + SVerticalBox::Slot().AutoHeight()[PWUI::MakePx(Live([this]() { return Model->Summary.FullName; }), 30.0f, PWUI::EFontWeight::Heading, Style.TextPrimary, true)]
+                + SVerticalBox::Slot().AutoHeight()[PWUI::MakePx(Live([this]() { return FText::Format(LOCTEXT("CardBorn", "Born {0}"), Model->Summary.BirthDateText); }), 18.0f, PWUI::EFontWeight::Regular, Style.TextSecondary, true)]
                 + SVerticalBox::Slot().AutoHeight()
-                [
-                    SNew(SHorizontalBox)
-                    + SHorizontalBox::Slot().FillWidth(1.0f).Padding(0.0f, 0.0f, 10.0f, 0.0f)
-                    [
-                        IdentityLabelled(LOCTEXT("GivenLabel", "GIVEN NAME"), GivenBox)
-                    ]
-                    + SHorizontalBox::Slot().FillWidth(1.0f).Padding(10.0f, 0.0f, 0.0f, 0.0f)
-                    [
-                        IdentityLabelled(LOCTEXT("FamilyLabel", "FAMILY NAME"), FamilyBox)
-                    ]
-                ]
-                + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 20.0f, 0.0f, 0.0f)
-                [
-                    IdentityLabelled(LOCTEXT("PronounsLabel", "PRONOUNS"),
-                             SNew(SVerticalBox)
-                             + SVerticalBox::Slot().AutoHeight()[PronounsBox.ToSharedRef()]
-                             + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f)[BuildChipRow(PronounChoices, true)])
-                ]
-                + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 20.0f, 0.0f, 0.0f)
-                [
-                    IdentityLabelled(LOCTEXT("LanguageLabel", "PRIMARY LANGUAGE"),
-                             SNew(SVerticalBox)
-                             + SVerticalBox::Slot().AutoHeight()[LanguageBox.ToSharedRef()]
-                             + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f)[BuildChipRow(LanguageChoices, false)])
-                ]
-                + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 20.0f, 0.0f, 0.0f)
-                [
-                    SNew(STextBlock)
-                    .Text_Lambda([this]()
-                    {
-                        return FText::Format(LOCTEXT("HomeCityFmt", "Home city: {0}"), FText::FromString(Model->Identity.HomeCity));
-                    })
-                    .Font(PWUI::Font(16))
-                    .ColorAndOpacity(FSlateColor(Style.TextSecondary))
-                ]
+                [PWUI::MakePx(Live([this]() { return FText::Format(LOCTEXT("CardSpeaks", "{0} · {1}"), Model->Summary.PronounsText, Model->Summary.LanguageText); }), 18.0f, PWUI::EFontWeight::Regular, Style.TextSecondary, true)]
             ]
-            + SHorizontalBox::Slot().AutoWidth()
-            [
-                SNew(SBox)
-                .WidthOverride(560.0f)
-                [
-                    BuildDatePanel()
-                ]
-            ]
-        ]
-    ];
+        ];
 }
 
 TSharedRef<SWidget> SPWIdentityPage::BuildChipRow(const TArray<FString>& Choices, bool bPronouns)
@@ -193,107 +205,57 @@ TSharedRef<SWidget> SPWIdentityPage::BuildChipRow(const TArray<FString>& Choices
 TSharedRef<SWidget> SPWIdentityPage::BuildDatePart(const FText& Label, TAttribute<FText> Value, int32 Part)
 {
     const PWUI::FStyle& Style = PWUI::FStyle::Get();
+    const auto Stepper = [this, Part, &Style, &Label](const FText& Sign, const int32 Direction)
+    {
+        const TSharedRef<SWidget> Button = PWUI::MakeContentButton(SNew(SBox).WidthOverride(44.0f).HeightOverride(44.0f).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            [PWUI::MakePx(Sign, 24.0f, PWUI::EFontWeight::SemiBold, Style.TextPrimary)], PWUI::EButtonKind::Secondary,
+            FOnClicked::CreateLambda([this, Part, Direction]() { StepBirth(Part, Direction); return FReply::Handled(); }), false, true, FMargin(0.0f));
+#if WITH_ACCESSIBILITY
+        Button->SetAccessibleBehavior(EAccessibleBehavior::Custom, FText::Format(Direction > 0 ? LOCTEXT("Later", "{0}: later") : LOCTEXT("Earlier", "{0}: earlier"), Label));
+#endif
+        return Button;
+    };
     return SNew(SVerticalBox)
-        + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-        [
-            PWUI::MakeText(Label, 13, Style.TextMuted, true)
-        ]
-        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
+        + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[PWUI::MakePx(Label, 16.0f, PWUI::EFontWeight::Medium, Style.TextSecondary)]
+        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
         [
             SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth()[Stepper(INVTEXT("\u2212"), -1)]
             + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
             [
-                PWUI::MakeButton(INVTEXT("-"), PWUI::EButtonKind::Secondary,
-                                 FOnClicked::CreateLambda([this, Part]() { StepBirth(Part, -1); return FReply::Handled(); }),
-                                 true, 22, 40.0f)
-            ]
-            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-            [
-                SNew(SBox)
-                .WidthOverride(Part == 1 ? 130.0f : 70.0f)
+                SNew(SBox).WidthOverride(Part == 1 ? 124.0f : Part == 0 ? 52.0f : 72.0f)
                 [
-                    SNew(STextBlock)
-                    .Text(Value)
-                    .Font(PWUI::Font(22, true))
-                    .ColorAndOpacity(FSlateColor(Style.TextPrimary))
-                    .Justification(ETextJustify::Center)
+                    SNew(STextBlock).Text(Value).Font(PWUI::FontPx(24.0f, PWUI::EFontWeight::SemiBold))
+                    .ColorAndOpacity(FSlateColor(Style.TextPrimary)).Justification(ETextJustify::Center)
                 ]
             ]
-            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-            [
-                PWUI::MakeButton(INVTEXT("+"), PWUI::EButtonKind::Secondary,
-                                 FOnClicked::CreateLambda([this, Part]() { StepBirth(Part, +1); return FReply::Handled(); }),
-                                 true, 22, 40.0f)
-            ]
+            + SHorizontalBox::Slot().AutoWidth()[Stepper(INVTEXT("+"), +1)]
         ];
 }
 
 TSharedRef<SWidget> SPWIdentityPage::BuildDatePanel()
 {
     const PWUI::FStyle& Style = PWUI::FStyle::Get();
-    return SNew(SBorder)
-        .BorderImage(&Style.BrushInset)
-        .Padding(FMargin(26.0f, 22.0f))
-        [
-            SNew(SVerticalBox)
-            + SVerticalBox::Slot().AutoHeight()
-            [
-                PWUI::MakeText(LOCTEXT("DobLabel", "DATE OF BIRTH"), 13, Style.Accent, true)
-            ]
-            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f)
-            [
-                SNew(STextBlock)
-                .Text_Lambda([this]() { return Model->Summary.BirthDateText; })
-                .Font(PWUI::Font(34, true))
-                .ColorAndOpacity(FSlateColor(Style.TextPrimary))
-            ]
-            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 18.0f)
-            [
-                SNew(STextBlock)
-                .Text_Lambda([this]()
-                {
-                    return FText::Format(LOCTEXT("AgeFmt", "Age on 2 June 2042: {0}"), IdentityPlain(Model->Identity.AgeOnCampaignStart));
-                })
-                .Font(PWUI::Font(17))
-                .ColorAndOpacity(FSlateColor(Style.Good))
-            ]
-            + SVerticalBox::Slot().AutoHeight()
-            [
-                SNew(SHorizontalBox)
-                + SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f)
-                [
-                    BuildDatePart(LOCTEXT("DayLabel", "DAY"),
-                                  TAttribute<FText>::CreateLambda([this]() { return IdentityPlain(Model->Identity.BirthDay); }), 0)
-                ]
-                + SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f)
-                [
-                    BuildDatePart(LOCTEXT("MonthLabel", "MONTH"),
-                                  TAttribute<FText>::CreateLambda([this]() { return IdentityMonthName(Model->Identity.BirthMonth); }), 1)
-                ]
-                + SHorizontalBox::Slot().AutoWidth()
-                [
-                    BuildDatePart(LOCTEXT("YearLabel", "YEAR"),
-                                  TAttribute<FText>::CreateLambda([this]() { return IdentityPlain(Model->Identity.BirthYear); }), 2)
-                ]
-            ]
-            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 20.0f, 0.0f, 0.0f)
-            [
-                SNew(STextBlock)
-                .Text_Lambda([this]()
-                {
-                    const FPWIdentityView& Id = Model->Identity;
-                    return FText::Format(
-                        LOCTEXT("WindowFmt",
-                                "You are exactly 16 when the story opens, so the date must fall between {0} {1} {2} and {3} {4} {5}. "
-                                "The buttons stop at those two dates."),
-                        IdentityPlain(Id.EarliestDay), IdentityMonthName(Id.EarliestMonth), IdentityPlain(Id.EarliestYear),
-                        IdentityPlain(Id.LatestDay), IdentityMonthName(Id.LatestMonth), IdentityPlain(Id.LatestYear));
-                })
-                .Font(PWUI::Font(15))
-                .ColorAndOpacity(FSlateColor(Style.TextSecondary))
-                .AutoWrapText(true)
-            ]
-        ];
+    const auto Live = [](TFunction<FText()> Read) { return TAttribute<FText>::CreateLambda(MoveTemp(Read)); };
+    const TSharedRef<SWrapBox> Parts = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(22.0, 14.0));
+    Parts->AddSlot()[BuildDatePart(LOCTEXT("DayLabel", "Day"), Live([this]() { return IdentityPlain(Model->Identity.BirthDay); }), 0)];
+    Parts->AddSlot()[BuildDatePart(LOCTEXT("MonthLabel", "Month"), Live([this]() { return IdentityMonthName(Model->Identity.BirthMonth); }), 1)];
+    Parts->AddSlot()[BuildDatePart(LOCTEXT("YearLabel", "Year"), Live([this]() { return IdentityPlain(Model->Identity.BirthYear); }), 2)];
+    return PWUI::MakePanel(SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight()[PWUI::MakePx(LOCTEXT("DobLabel", "Date of birth"), 17.0f, PWUI::EFontWeight::SemiBold, Style.Accent)]
+        + SVerticalBox::Slot().AutoHeight()[PWUI::MakePx(Live([this]() { return Model->Summary.BirthDateText; }), 38.0f, PWUI::EFontWeight::Heading, Style.TextPrimary, true)]
+        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 18.0f)
+        [PWUI::MakePx(Live([this]() { return FText::Format(LOCTEXT("AgeFmt", "Age on 2 June 2042: {0}"), IdentityPlain(Model->Identity.AgeOnCampaignStart)); }), 19.0f, PWUI::EFontWeight::SemiBold, Style.Good)]
+        + SVerticalBox::Slot().AutoHeight()[Parts]
+        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 18.0f, 0.0f, 0.0f)
+        [PWUI::MakePx(Live([this]()
+        {
+            const FPWIdentityView& Id = Model->Identity;
+            return FText::Format(
+                LOCTEXT("WindowFmt", "You are exactly 16 when the story opens, so the date must fall between {0} {1} {2} and {3} {4} {5}. The buttons stop at those two dates."),
+                IdentityPlain(Id.EarliestDay), IdentityMonthName(Id.EarliestMonth), IdentityPlain(Id.EarliestYear),
+                IdentityPlain(Id.LatestDay), IdentityMonthName(Id.LatestMonth), IdentityPlain(Id.LatestYear));
+        }), 17.0f, PWUI::EFontWeight::Regular, Style.TextSecondary, true)], FMargin(38.0f, 28.0f));
 }
 
 void SPWIdentityPage::StepBirth(int32 Part, int32 Direction)

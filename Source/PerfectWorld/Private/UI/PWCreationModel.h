@@ -51,6 +51,8 @@ public:
 
     /** The last refusal from the core, shown on the active page; empty when there is none. */
     FText Message;
+    /** True while Message reports something that worked, so it is not shown as a refusal. */
+    bool bMessageIsGood = false;
 
     /** Rises by one for each refused edit; never reset. */
     int32 RejectionSerial = 0;

@@ -49,6 +49,8 @@ struct FStyle
 
     FSlateBrush BrushPanel, BrushInset, BrushDialog, BrushShadow;
     FSlateBrush BrushCard, BrushCardHover, BrushCardPressed, BrushCardSelected, BrushCardSelectedHover, BrushCardDisabled;
+    /** The edges of a card without its fill, for drawing over a picture. */
+    FSlateBrush BrushEdge, BrushEdgeHover, BrushEdgeSelected;
     FSlateBrush BrushTextRow, BrushTextRowHover, BrushTextRowPressed, BrushFocusRing;
     FSlateBrush BrushPrimary, BrushPrimaryHover, BrushPrimaryPressed;
     FSlateBrush BrushSecondary, BrushSecondaryHover, BrushSecondaryPressed, BrushDisabled;

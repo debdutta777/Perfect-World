@@ -18,7 +18,7 @@ FText HomeText(const PerfectWorld::OpeningHomePlan& Home)
 
 } // namespace
 
-FText PWCreationPresentation::EffectText(const PerfectWorld::EffectLine& Line)
+FText PWCreationPresentation::EffectValueText(const PerfectWorld::EffectLine& Line)
 {
     FText Value;
     const FText Number = FText::AsNumber(Line.Value);
@@ -33,8 +33,13 @@ FText PWCreationPresentation::EffectText(const PerfectWorld::EffectLine& Line)
     case PerfectWorld::EffectUnit::Xp: Value = FText::Format(LOCTEXT("XpIncrease", "+{0} XP"), Number); break;
     case PerfectWorld::EffectUnit::Leads: Value = Number; break;
     }
+    return Value;
+}
+
+FText PWCreationPresentation::EffectText(const PerfectWorld::EffectLine& Line)
+{
     FText Text = FText::Format(LOCTEXT("EffectLine", "{0}: {1}."),
-        FText::FromString(PWCreatorFlow::FromUtf8(Line.Subject)), Value);
+        FText::FromString(PWCreatorFlow::FromUtf8(Line.Subject)), EffectValueText(Line));
     if (!Line.Note.empty())
         Text = FText::Format(LOCTEXT("EffectWithNote", "{0} {1}"), Text,
             FText::FromString(PWCreatorFlow::FromUtf8(Line.Note)));
@@ -135,6 +140,7 @@ FPWAllocationPreview AdaptPreview(const PerfectWorld::CharacterCreator& Creator,
             break;
         }
     }
+    for (const std::int32_t Points : PerfectWorld::GroupAllocationTotals(Source.Review.Allocations)) View.GroupPoints.Add(Points);
     View.Spent = Source.Review.Spent;
     View.TotalBudget = Source.Review.TotalBudget;
     View.Remaining = Source.Review.Remaining;
@@ -191,6 +197,9 @@ FPWTraitDefinitionView UPerfectWorldCharacterCreatorSubsystem::GetTraitDefinitio
         RankView.EffectLines = PWCreationPresentation::RankEffectTexts(Rank);
         for (int32 Index = 0; Index < Rank.LineCount; ++Index)
         {
+            const PerfectWorld::EffectLine& Line = Rank.Lines[Index];
+            RankView.Effects.Add({FText::FromString(PWCreatorFlow::FromUtf8(Line.Subject)), PWCreationPresentation::EffectValueText(Line),
+                FText::FromString(PWCreatorFlow::FromUtf8(Line.Note))});
             if (!Rank.Lines[Index].Note.empty())
                 RankView.AvailabilityNote = FText::FromString(PWCreatorFlow::FromUtf8(Rank.Lines[Index].Note));
         }

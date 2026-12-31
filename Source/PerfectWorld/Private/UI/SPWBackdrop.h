@@ -9,7 +9,8 @@
  *
  * Title: a render of the game's own Mahakaran across the water, brought to dusk by Tools/Art/ui/export_ui.py. The view
  * drifts very slowly and the reflection in the water moves; both hold still under reduced motion.
- * Soft: the street view behind settings, saved games and character creation, dark and out of focus.
+ * Soft: a view behind settings, saved games and character creation, dark and out of focus. Place says which: "soft" is the
+ * street, "court", "path", "garden" and "water" are the others export_ui.py makes.
  *
  * LiveScene is the place for a real 3D title scene: while it is true no picture is drawn, the world shows through, and only
  * the veils that keep the logo and the menu readable remain. The camera is APWTitleView (PerfectWorldTitleView.h), which the
@@ -18,9 +19,10 @@
 class SPWBackdrop final : public SLeafWidget
 {
 public:
-    SLATE_BEGIN_ARGS(SPWBackdrop) : _Soft(false), _LiveScene(false) { _Visibility = EVisibility::HitTestInvisible; }
+    SLATE_BEGIN_ARGS(SPWBackdrop) : _Soft(false), _LiveScene(false), _Place(FName(TEXT("soft"))) { _Visibility = EVisibility::HitTestInvisible; }
         SLATE_ATTRIBUTE(bool, Soft)
         SLATE_ATTRIBUTE(bool, LiveScene)
+        SLATE_ATTRIBUTE(FName, Place)
     SLATE_END_ARGS()
 
     /** The part of the picture shown, in picture fractions. */
@@ -36,5 +38,6 @@ public:
 private:
     TAttribute<bool> Soft;
     TAttribute<bool> LiveScene;
+    TAttribute<FName> Place;
     mutable double StartTime = -1.0;
 };

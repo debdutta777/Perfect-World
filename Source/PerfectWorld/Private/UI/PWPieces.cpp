@@ -132,6 +132,7 @@ void SPWKeyHint::Construct(const FArguments& InArgs)
 {
     Key = InArgs._Key;
     Pad = InArgs._Pad;
+    Edge = FSlateRoundedBoxBrush(FLinearColor::Transparent, 5.0f, FLinearColor::White, 1.5f);
 #if WITH_ACCESSIBILITY
     SetAccessibleBehavior(EAccessibleBehavior::NotAccessible);
 #endif
@@ -149,8 +150,9 @@ int32 SPWKeyHint::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FS
                           const int32 Layer, const FWidgetStyle& WidgetStyle, bool) const
 {
     const FLinearColor Colour = (WidgetStyle.GetForegroundColor() * WidgetStyle.GetColorAndOpacityTint()).CopyWithNewOpacity(0.75f * WidgetStyle.GetColorAndOpacityTint().A);
-    static const FSlateBrush Edge = FSlateRoundedBoxBrush(FLinearColor::Transparent, 5.0f, FLinearColor::White, 1.5f);
-    FSlateDrawElement::MakeBox(Elements, Layer, Geometry.ToPaintGeometry(), &Edge, ESlateDrawEffect::None, Colour);
+    // The tint of a rounded box colours its fill only; the outline takes its colour from the brush, which is copied when drawn.
+    Edge.OutlineSettings.Color = FSlateColor(Colour);
+    FSlateDrawElement::MakeBox(Elements, Layer, Geometry.ToPaintGeometry(), &Edge, ESlateDrawEffect::None, FLinearColor::Transparent);
     const FSlateFontInfo Font = PWUI::FontPx(14.0f, PWUI::EFontWeight::SemiBold);
     const FText Text = Shown();
     const FVector2f Size(FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(Text, Font));
@@ -195,7 +197,7 @@ TSharedRef<SWidget> MakeDiamondButton(const TAttribute<EDiamond>& State, const T
     const TSharedRef<TWeakPtr<SButton>> Handle = MakeShared<TWeakPtr<SButton>>();
     const float RingSize = Size * 60.0f / 52.0f;
     TSharedPtr<SButton> Button;
-    SAssignNew(Button, SButton).ButtonStyle(&FStyle::Get().NoButton).ContentPadding(FMargin(0.0f)).OnClicked(OnClicked).IsEnabled(bEnabled)
+    PW_ASSIGN_BUTTON(Button).ButtonStyle(&FStyle::Get().NoButton).ContentPadding(FMargin(0.0f)).OnClicked(OnClicked).IsEnabled(bEnabled)
     [SNew(SBox).WidthOverride(RingSize).HeightOverride(RingSize)
         [SNew(SOverlay)
             + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[MakeDiamond(State, Label, Size)]
@@ -223,33 +225,39 @@ TSharedRef<SWidget> MakePip(const TAttribute<bool>& bOn, const float Size)
 TSharedRef<SWidget> MakeMark() { return SNew(SPWPicture).Path(FName(TEXT("Look/diamond_mark"))).Size(FVector2D(12.0, 12.0)); }
 
 TSharedRef<SWidget> MakeStepPath(const TArray<FText>& Names, const TAttribute<int32>& Current, TFunction<void(int32)> OnStep,
-                                 const TAttribute<bool>& bNumbersOnly)
+                                 const TAttribute<bool>& bNumbersOnly, TFunction<bool(int32)> IsComplete)
 {
     const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+    const auto Done = [Current, IsComplete](const int32 Step) { return Step < Current.Get() && (!IsComplete || IsComplete(Step)); };
+    const auto Open = [Current, IsComplete](const int32 Step) { return Step < Current.Get() && IsComplete && !IsComplete(Step); };
     for (int32 Step = 0; Step < Names.Num(); ++Step)
     {
-        const TAttribute<EDiamond> State = TAttribute<EDiamond>::CreateLambda([Current, Step]()
+        const TAttribute<EDiamond> State = TAttribute<EDiamond>::CreateLambda([Current, Step, Done, Open]()
         {
-            const int32 Here = Current.Get();
-            return Step == Here ? EDiamond::StepHere : Step < Here ? EDiamond::StepDone : EDiamond::StepAhead;
+            return Step == Current.Get() ? EDiamond::StepHere : Done(Step) ? EDiamond::StepDone : Open(Step) ? EDiamond::OffHere : EDiamond::StepAhead;
         });
         const FText Name = Names[Step];
         const TSharedRef<SWidget> Content = SNew(SHorizontalBox)
             + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-            [MakeDiamond(State, TAttribute<FText>::CreateLambda([Current, Step]()
-                { return Step < Current.Get() ? LOCTEXT("StepDoneTick", "\u2713") : FText::AsNumber(Step + 1); }), 48.0f)]
+            [SNew(SOverlay)
+                + SOverlay::Slot()
+                [MakeDiamond(State, TAttribute<FText>::CreateLambda([Step, Done]()
+                    { return Done(Step) ? FText::GetEmpty() : FText::AsNumber(Step + 1); }), 48.0f)]
+                + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+                [SNew(SPWPicture).Path(FName(TEXT("Look/icon_tick"))).Size(FVector2D(22.0, 22.0))
+                    .Tint_Lambda([Step, Done]() { return FSlateColor(FStyle::Get().TextPrimary.CopyWithNewOpacity(Done(Step) ? 1.0f : 0.0f)); })]]
             + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.0f, 0.0f, 4.0f, 0.0f)
             [SNew(STextBlock).Text(Name)
                 .Visibility_Lambda([Current, bNumbersOnly, Step]() { return bNumbersOnly.Get(false) && Step != Current.Get() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
                 .Font_Lambda([Current, Step]() { return FontPx(18.0f, Step == Current.Get() ? EFontWeight::SemiBold : EFontWeight::Medium); })
-                .ColorAndOpacity_Lambda([Current, Step]() { return FSlateColor(Step > Current.Get() ? FStyle::Get().TextMuted : FStyle::Get().TextPrimary); })];
+                .ColorAndOpacity_Lambda([Current, Step, Open]() { return FSlateColor(Open(Step) ? FStyle::Get().Danger : Step > Current.Get() ? FStyle::Get().TextMuted : FStyle::Get().TextPrimary); })];
         const TSharedRef<SWidget> Button = MakeContentButton(Content, EButtonKind::Word,
             FOnClicked::CreateLambda([OnStep, Step]() { if (OnStep) OnStep(Step); return FReply::Handled(); }), false, true, FMargin(6.0f, 0.0f));
 #if WITH_ACCESSIBILITY
-        Button->SetAccessibleBehavior(EAccessibleBehavior::Custom, TAttribute<FText>::CreateLambda([Current, Step, Name]()
+        Button->SetAccessibleBehavior(EAccessibleBehavior::Custom, TAttribute<FText>::CreateLambda([Current, Step, Name, Done, Open]()
         {
-            const int32 Here = Current.Get();
-            const FText Status = Step == Here ? LOCTEXT("StepCurrent", "Current") : Step < Here ? LOCTEXT("StepVisited", "Visited") : LOCTEXT("StepAhead", "Not yet visited");
+            const FText Status = Step == Current.Get() ? LOCTEXT("StepCurrent", "Current") : Done(Step) ? LOCTEXT("StepComplete", "Complete")
+                : Open(Step) ? LOCTEXT("StepOpen", "Needs attention") : LOCTEXT("StepAhead", "Not yet visited");
             return FText::Format(LOCTEXT("AccessibleStep", "Step {0}: {1}, {2}"), FText::AsNumber(Step + 1), Name, Status);
         }));
 #endif

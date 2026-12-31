@@ -329,7 +329,7 @@ public:
     [[nodiscard]] OperationResult SetPronouns(std::string pronouns);
     /** One primary language and up to MaxAdditionalLanguages others, no repeats. */
     [[nodiscard]] OperationResult SetLanguages(std::string primary, std::vector<std::string> additional);
-    /** A stable stream ID from SchoolStreams() and a reason of at most MaxSchoolReasonBytes. Costs nothing and changes no stat. */
+    /** A stable stream ID from SchoolStreams() and a reason of at most MaxSchoolReasonCharacters. Costs nothing and changes no stat. */
     [[nodiscard]] OperationResult SetSchoolStream(std::string_view streamId, std::string reason);
 
     [[nodiscard]] const SchoolChoice& School() const noexcept { return School_; }

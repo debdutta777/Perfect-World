@@ -26,6 +26,7 @@ void FPWCreationModel::Refresh()
 
 bool FPWCreationModel::Commit(bool bSucceeded)
 {
+    bMessageIsGood = false;
     if (bSucceeded)
     {
         Message = FText::GetEmpty();
@@ -50,5 +51,6 @@ bool FPWCreationModel::Edit(TFunctionRef<bool(UPerfectWorldCharacterCreatorSubsy
 
 void FPWCreationModel::ClearMessage()
 {
+    bMessageIsGood = false;
     Message = FText::GetEmpty();
 }

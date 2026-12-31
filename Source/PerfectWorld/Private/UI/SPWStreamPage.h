@@ -24,13 +24,16 @@ public:
     virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
     virtual FNavigationReply OnNavigation(const FGeometry&, const FNavigationEvent&) override;
     void FocusRegion(bool bReverse, bool bFromFooter = false);
+    /** The card of the chosen stream: where focus lands when the page opens. */
+    TSharedPtr<SWidget> GetChosenCard() const;
 private:
     void RebuildLayout(bool bUseNarrowLayout);
     TSharedRef<SWidget> BuildCard(int32 Index);
     TSharedRef<SWidget> BuildDetails();
     /** Rebuilds the sample-day rows from the selected stream's view. */
     void PopulateSampleRows();
-    void CommitReason(const FText& Text, ETextCommit::Type CommitType);
+    /** Every keystroke reaches the core, so nothing typed can be lost by leaving the page. */
+    void KeepReason(const FString& Reason);
     FName SelectedStreamId() const;
     const FPWStreamView* SelectedStream() const;
     TSharedPtr<FPWCreationModel> Model;
@@ -41,6 +44,7 @@ private:
     TSharedPtr<SWidget> SampleDayRegion;
     TSharedPtr<SVerticalBox> SampleRowsBox;
     TSharedPtr<SEditableTextBox> ReasonBox;
+    TSharedPtr<SWidget> ReasonNote;
     FCurveSequence DetailTransition;
     FCurveHandle DetailReveal;
     FName LastStream;

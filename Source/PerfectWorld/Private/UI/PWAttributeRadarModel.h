@@ -7,14 +7,14 @@
 class FPWCreationModel;
 
 /**
- * Pure data and geometry for the allocation radar. Nothing here knows about Slate, so every rule the chart
- * relies on is testable without a window. The chart has one axis for each trait domain the core publishes
- * (the core has seven, so the polygon is a heptagon). Values are the core's own per-domain point totals and
- * each axis is scaled by a cap taken from the core's own rank cost table. The UI invents no rule.
+ * Pure data and geometry for the seven-pane window on the traits page (it took the place of the radar chart, whose
+ * name the files keep). Nothing here knows about Slate, so every rule the window relies on is testable without one.
+ * There is one pane for each trait domain the core publishes. Values are the core's own per-domain point totals and
+ * each is scaled by a cap taken from the core's own rank cost table. The UI invents no rule.
  */
 namespace PWRadar
 {
-/** One trait domain as the chart shows it. */
+/** One trait domain as the window shows it. */
 struct FAxis
 {
     FName Id;
@@ -60,68 +60,31 @@ float Fraction(int32 Points, int32 Cap);
 
 /**
  * How far out an axis value is drawn. A gentle curve (power 0.6) so that one rank step, which is a few percent of
- * a domain's cap, still moves the polygon visibly. It is monotonic, 0 at 0 and 1 at 1, and display only.
+ * a domain's cap, still moves the light visibly. It is monotonic, 0 at 0 and 1 at 1, and display only.
  */
 float DisplayRadius(float Fraction);
 
-/** Unit direction of axis Index of Count: the first axis points up and the rest follow clockwise. */
-FVector2f Direction(int32 Index, int32 Count);
+/** The window's picture in its own units, as Tools/Art/ui/creation_art.py draws it: its size, the hub, and the panes' two radii. */
+inline const FVector2f WindowBox(472.0f, 250.0f);
+inline const FVector2f WindowHub(236.0f, 236.0f);
+inline constexpr float HubRadius = 66.0f;
+inline constexpr float RimRadius = 212.0f;
 
-/** The polygon vertex of an axis at a value fraction, around Centre with the outer ring at Radius. */
-FVector2f Vertex(FVector2f Centre, float Radius, int32 Index, int32 Count, float Fraction);
+/** How far from the hub the light reaches in a pane at a value fraction: the hub at 0, the rim at 1. */
+float FillRadius(float Fraction);
 
-TArray<FVector2f> Polygon(FVector2f Centre, float Radius, const TArray<float>& Fractions);
+/** A pane's right and left edges in degrees, counted anticlockwise from the right. Pane 0 is at the far left. */
+FVector2f PaneAngles(int32 Index, int32 Count);
+
+/** A point of the picture, in its own units. */
+FVector2f WindowPoint(float Radius, float Degrees);
+
+/** The pane under a point of a window drawn Width wide, or INDEX_NONE for the hub, the frame and outside. */
+int32 PaneAt(FVector2f At, float Width, int32 Count);
+
+/** The width the traits page gives the window. */
+float WindowWidth(float PageWidth, bool bNarrow);
 
 /** Cubic ease-out, 0 to 1. */
 float EaseOut(float T);
-
-/** What the label text and its box look like at one density. */
-struct FLabelMetrics
-{
-    float Width = 88.0f;
-    float Height = 36.0f;
-    float Gap = 6.0f;
-    int32 NameFont = 13;
-    int32 ValueFont = 15;
-};
-
-FLabelMetrics MetricsFor(bool bCompact);
-
-struct FRect
-{
-    FVector2f Min = FVector2f::ZeroVector;
-    FVector2f Max = FVector2f::ZeroVector;
-    bool IsInside(FVector2f Size, float Tolerance = 0.01f) const;
-};
-
-/** Where the chart sits inside its widget. Size is the widget's desired size; the centre is its middle. */
-struct FPlan
-{
-    float Radius = 0.0f;
-    FVector2f Size = FVector2f::ZeroVector;
-    bool bCompact = false;
-    FLabelMetrics Metrics;
-
-    FVector2f Centre() const { return Size * 0.5f; }
-    /** The label box of an axis, in the widget's own space. Boxes sit just outside the outer ring. */
-    FRect LabelBox(int32 Index, int32 Count) const;
-};
-
-/** The size a chart of Radius needs, labels included. */
-FPlan PlanForRadius(float Radius, int32 AxisCount, bool bCompact);
-
-/** The largest chart not wider than AvailableWidth and not larger than MaxRadius. */
-FPlan PlanForWidth(float AvailableWidth, float MaxRadius, int32 AxisCount, bool bCompact);
-
-/** What the traits page gives the chart: a column of the page when wide, the page's whole width as a row when narrow. */
-struct FPageSlot
-{
-    float AvailableWidth = 0.0f;
-    float MaxRadius = 0.0f;
-    bool bCompact = false;
-};
-
-FPageSlot PageSlot(float PageWidth, bool bNarrow);
-
-FPlan PlanForPage(float PageWidth, bool bNarrow, int32 AxisCount);
 } // namespace PWRadar

@@ -64,6 +64,7 @@ void SPWBackdrop::Construct(const FArguments& InArgs)
 {
     Soft = InArgs._Soft;
     LiveScene = InArgs._LiveScene;
+    Place = InArgs._Place;
     ForceVolatile(true);
 #if WITH_ACCESSIBILITY
     SetAccessibleBehavior(EAccessibleBehavior::NotAccessible);
@@ -82,7 +83,7 @@ int32 SPWBackdrop::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, co
         BdVeil(Elements, Layer, Geometry, Tint);
         return Layer;
     }
-    const FSlateBrush* Brush = PWUI::Picture(FName(bSoft ? TEXT("Brand/backdrop_soft") : TEXT("Brand/backdrop_title"))).ForHeight(1.0f);
+    const FSlateBrush* Brush = PWUI::Picture(bSoft ? FName(*(TEXT("Brand/backdrop_") + Place.Get().ToString())) : FName(TEXT("Brand/backdrop_title"))).ForHeight(1.0f);
     const FSlateResourceHandle Handle = Brush != nullptr ? Brush->GetRenderingResource() : FSlateResourceHandle();
     if (!Handle.IsValid())
     {

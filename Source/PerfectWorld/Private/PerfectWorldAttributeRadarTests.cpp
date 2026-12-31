@@ -1,4 +1,5 @@
-// The allocation radar on the traits page. Run in the editor under "PerfectWorld.AttributeRadar". The values come from a
+// The seven-pane window on the traits page. It took the place of the radar chart; the values, the motion and the refusal are the
+// same and are held to the same tests, whose name is kept. Run in the editor under "PerfectWorld.AttributeRadar". The values come from a
 // real creator subsystem in a throw-away game world (play never begins, no save slot is touched); the geometry, the morph
 // and the fit are exercised on the pure model with exact time steps; the widget and the page are the real ones, built
 // without a window and evaluated with SlatePrepass. Window sizes follow the other creation tests: 1280x720, 1920x1080 and
@@ -12,12 +13,16 @@
 #include "CreationPresentation.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Input/Events.h"
+#include "Input/NavigationReply.h"
+#include "InputCoreTypes.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "PerfectWorldPresentationSettings.h"
 #include "UI/PWAttributeRadarModel.h"
 #include "UI/PWAttributeRadarMotion.h"
 #include "UI/PWCreationModel.h"
-#include "UI/SPWAttributeRadar.h"
+#include "UI/PWStyle.h"
+#include "UI/SPWTraitWindow.h"
 #include "UI/SPWTraitsPage.h"
 
 namespace PWAttributeRadarTest
@@ -144,46 +149,64 @@ bool FPgRadarCoreValuesTest::RunTest(const FString& Parameters)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPgRadarGeometryTest, "PerfectWorld.AttributeRadar.PolygonVerticesSitWhereTheValuesPutThem",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPgRadarGeometryTest, "PerfectWorld.AttributeRadar.PanesFillAsFarAsTheValuesPutThem",
                                  EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FPgRadarGeometryTest::RunTest(const FString& Parameters)
 {
-    const FVector2f Centre(100.0f, 100.0f);
-    // Four axes: up, right, down, left, clockwise from the top.
-    const TArray<float> Full = {1.0f, 1.0f, 1.0f, 1.0f};
-    const TArray<FVector2f> Square = PWRadar::Polygon(Centre, 50.0f, Full);
-    TestEqual(TEXT("four vertices"), Square.Num(), 4);
-    TestTrue(TEXT("up"), Square[0].Equals(FVector2f(100.0f, 50.0f), 0.01f));
-    TestTrue(TEXT("right"), Square[1].Equals(FVector2f(150.0f, 100.0f), 0.01f));
-    TestTrue(TEXT("down"), Square[2].Equals(FVector2f(100.0f, 150.0f), 0.01f));
-    TestTrue(TEXT("left"), Square[3].Equals(FVector2f(50.0f, 100.0f), 0.01f));
-    TestTrue(TEXT("an empty axis is at the centre"), PWRadar::Vertex(Centre, 50.0f, 2, 4, 0.0f).Equals(Centre, 0.001f));
+    TestEqual(TEXT("an empty pane is dark to the hub"), PWRadar::FillRadius(0.0f), PWRadar::HubRadius);
+    TestEqual(TEXT("a full pane is lit to the rim"), PWRadar::FillRadius(1.0f), PWRadar::RimRadius);
     TestEqual(TEXT("the display curve is 0 at 0"), PWRadar::DisplayRadius(0.0f), 0.0f);
     TestEqual(TEXT("and 1 at 1"), PWRadar::DisplayRadius(1.0f), 1.0f);
     float Previous = -1.0f;
     bool bMonotonic = true;
     for (int32 Step = 0; Step <= 20; ++Step)
     {
-        const float Value = PWRadar::DisplayRadius(static_cast<float>(Step) / 20.0f);
+        const float Value = PWRadar::FillRadius(static_cast<float>(Step) / 20.0f);
         bMonotonic = bMonotonic && Value > Previous;
         Previous = Value;
     }
-    TestTrue(TEXT("the display curve rises with the value"), bMonotonic);
+    TestTrue(TEXT("the light rises with the value"), bMonotonic);
     TestTrue(TEXT("a small value is still visible"), PWRadar::DisplayRadius(0.05f) > 0.15f);
 
-    // Seven axes: all on the outer ring, evenly spaced, the first straight up, the vertices summing to the centre.
+    // Seven panes share the half circle evenly from left to right, and a point in a pane finds that pane at every size.
     const int32 Count = static_cast<int32>(PerfectWorld::TraitGroupCount);
-    FVector2f Sum = FVector2f::ZeroVector;
+    TestEqual(TEXT("the first pane begins at the far left"), PWRadar::PaneAngles(0, Count).Y, 180.0f, 0.001f);
+    TestEqual(TEXT("the last ends at the far right"), PWRadar::PaneAngles(Count - 1, Count).X, 0.0f, 0.001f);
     for (int32 Index = 0; Index < Count; ++Index)
     {
-        const FVector2f Vertex = PWRadar::Vertex(FVector2f::ZeroVector, 80.0f, Index, Count, 1.0f);
-        TestEqual(TEXT("on the outer ring"), Vertex.Size(), 80.0f, 0.01f);
-        Sum += Vertex;
-        const FVector2f Next = PWRadar::Vertex(FVector2f::ZeroVector, 80.0f, (Index + 1) % Count, Count, 1.0f);
-        TestEqual(TEXT("evenly spaced"), FVector2f::DotProduct(Vertex, Next) / (80.0f * 80.0f), FMath::Cos(2.0f * PI / Count), 0.001f);
+        const FVector2f Angles = PWRadar::PaneAngles(Index, Count);
+        TestEqual(TEXT("panes are equally wide"), Angles.Y - Angles.X, 180.0f / Count, 0.001f);
+        if (Index > 0) TestEqual(TEXT("and meet"), Angles.Y, PWRadar::PaneAngles(Index - 1, Count).X, 0.001f);
+        for (const float Width : {440.0f, 260.0f})
+            for (const float Radius : {PWRadar::HubRadius + 4.0f, 140.0f, PWRadar::RimRadius - 4.0f})
+            {
+                const FVector2f At = PWRadar::WindowPoint(Radius, (Angles.X + Angles.Y) * 0.5f);
+                TestTrue(TEXT("the pane is inside the picture"), At.X >= 0.0f && At.Y >= 0.0f && At.X <= PWRadar::WindowBox.X && At.Y <= PWRadar::WindowBox.Y);
+                TestEqual(TEXT("a point in the pane finds it"), PWRadar::PaneAt(At * (Width / PWRadar::WindowBox.X), Width, Count), Index);
+            }
     }
-    TestTrue(TEXT("the first axis points up"), PWRadar::Direction(0, Count).Equals(FVector2f(0.0f, -1.0f), 0.0001f));
-    TestTrue(TEXT("a regular polygon is balanced about its centre"), Sum.Size() < 0.01f);
+    TestEqual(TEXT("the hub is no pane"), PWRadar::PaneAt(PWRadar::WindowHub - FVector2f(0.0f, 20.0f), PWRadar::WindowBox.X, Count), static_cast<int32>(INDEX_NONE));
+    TestEqual(TEXT("nor is the frame's corner"), PWRadar::PaneAt(FVector2f(2.0f, 2.0f), PWRadar::WindowBox.X, Count), static_cast<int32>(INDEX_NONE));
+
+    // The icons are part of the pictures, so the pictures must be in the core's order (Tools/Art/ui/creation_art.py GROUPS).
+    const TCHAR* Drawn[] = {TEXT("appearance_presentation"), TEXT("family_resources_support"), TEXT("physical"), TEXT("cognition"), TEXT("talents"), TEXT("social"), TEXT("prior_experiences")};
+    TestEqual(TEXT("one drawn icon for each group"), static_cast<int32>(UE_ARRAY_COUNT(Drawn)), Count);
+    for (const PerfectWorld::TraitGroup& Entry : PerfectWorld::TraitGroups())
+        TestEqual(TEXT("the drawn order is the core's"), FString(UTF8_TO_TCHAR(std::string(Entry.Id).c_str())), FString(Drawn[Entry.DisplayOrder]));
+    for (const TCHAR* Layer : {TEXT("base"), TEXT("lit"), TEXT("lines"), TEXT("pick_even"), TEXT("pick_odd")})
+        TestTrue(*FString::Printf(TEXT("the window's %s picture is there"), Layer), PWUI::Picture(FName(*(FString(TEXT("Look/window_")) + Layer))).Sizes.Num() == 4);
+    for (const PerfectWorld::TraitDefinition& Trait : PerfectWorld::CharacterCreator::TraitDefinitions())
+    {
+        const FString Id = UTF8_TO_TCHAR(std::string(Trait.Id).c_str());
+        TestTrue(*(TEXT("a drawn icon for ") + Id), PWUI::Picture(FName(*(TEXT("Look/icon_") + Id))).Sizes.Num() == 4);
+    }
+    for (const PerfectWorld::HouseholdDefinition& Home : PerfectWorld::CharacterCreator::HouseholdDefinitions())
+        for (const TCHAR* Light : {TEXT("lit"), TEXT("dim")})
+        {
+            const FString Door = FString::Printf(TEXT("Look/door_%s_%s"), UTF8_TO_TCHAR(std::string(Home.Id).c_str()), Light);
+            TestTrue(*(TEXT("a doorway picture ") + Door), PWUI::Picture(FName(*Door)).Sizes.Num() == 4);
+        }
+    TestTrue(TEXT("and one for the children's home"), PWUI::Picture(FName(TEXT("Look/door_childrens_home_lit"))).Sizes.Num() == 4);
     return true;
 }
 
@@ -287,7 +310,7 @@ bool FPgRadarReducedMotionTest::RunTest(const FString& Parameters)
     {
         FPgMotionScope Scope(bReduced);
         TestTrue(TEXT("restore"), Model->Edit([](UPerfectWorldCharacterCreatorSubsystem& Creator) { return Creator.ApplyBalancedScholarPreset(); }));
-        const TSharedRef<SPWAttributeRadar> Radar = SNew(SPWAttributeRadar, Model);
+        const TSharedRef<SPWTraitWindow> Radar = SNew(SPWTraitWindow, Model);
         // Lower the first trait that holds any points; its domain's axis must fall.
         FName Lowered, LoweredGroup;
         for (const FPWTraitView& Trait : Model->Traits)
@@ -322,7 +345,7 @@ bool FPgRadarRejectionTest::RunTest(const FString& Parameters)
     if (!TestNotNull(TEXT("creator"), Scene.Creator)) return false;
     Scene.Creator->ApplyBalancedScholarPreset();
     const TSharedRef<FPWCreationModel> Model = MakeShared<FPWCreationModel>(Scene.Creator);
-    const TSharedRef<SPWAttributeRadar> Radar = SNew(SPWAttributeRadar, Model);
+    const TSharedRef<SPWTraitWindow> Radar = SNew(SPWTraitWindow, Model);
     const PWRadar::FSnapshot Before = Radar->GetSnapshot();
     const int32 Serial = Model->RejectionSerial;
 
@@ -339,7 +362,7 @@ bool FPgRadarRejectionTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("the refusal is counted once"), Model->RejectionSerial, Serial + 1);
     Radar->Sync();
     TestTrue(TEXT("nothing moved"), Radar->GetSnapshot().SameValues(Before));
-    TestFalse(TEXT("and the polygon does not morph"), Radar->GetMotion().IsMorphing());
+    TestFalse(TEXT("and the light does not move"), Radar->GetMotion().IsMorphing());
     TestTrue(TEXT("the budget shakes and flashes"), Radar->GetMotion().RejectFlash() > 0.9f);
     Radar->Advance(0.04f);
     TestTrue(TEXT("sideways"), FMath::Abs(Radar->GetShakeOffset()) > 0.0f);
@@ -353,66 +376,69 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPgRadarFitTest, "PerfectWorld.AttributeRadar.F
 bool FPgRadarFitTest::RunTest(const FString& Parameters)
 {
     using namespace PWAttributeRadarTest;
-    const int32 Count = static_cast<int32>(PerfectWorld::TraitGroupCount);
     for (const FPgSize& Window : PgSizes)
     {
-        // The creation flow is 90% of the window from 1440 up, else the window less 48 by 32; the page is what is left
-        // of the flow after its padding (up to 64) and its scroll gutter (12).
-        const FVector2f Flow = Window.Width >= 1440.0f ? FVector2f(Window.Width * 0.9f, Window.Height * 0.9f) : FVector2f(Window.Width - 48.0f, Window.Height - 32.0f);
-        const float PageWidth = Flow.X - 76.0f;
-        const bool bNarrow = Flow.X < 1320.0f;
+        // The page is the window less the flow's own margins: 88 on each side when wide, at most 56 when narrow.
+        const bool bNarrow = Window.Width < 1440.0f;
+        const float PageWidth = Window.Width - (bNarrow ? 112.0f : 176.0f);
         const FString Name = FString::Printf(TEXT("%.0fx%.0f"), Window.Width, Window.Height);
-        const PWRadar::FPlan Plan = PWRadar::PlanForPage(PageWidth, bNarrow, Count);
-        const PWRadar::FPageSlot Slot = PWRadar::PageSlot(PageWidth, bNarrow);
-        TestTrue(*(Name + TEXT(": the chart is not wider than the room it is given")), Plan.Size.X <= Slot.AvailableWidth + 0.01f);
-        TestTrue(*(Name + TEXT(": nor wider than the page")), Plan.Size.X <= PageWidth);
-        TestTrue(*(Name + TEXT(": it stays readable")), Plan.Radius >= (bNarrow ? 60.0f : 80.0f));
-        TestTrue(*(Name + TEXT(": and does not take over the screen")), Plan.Size.Y <= Flow.Y * 0.6f);
-        TestEqual(*(Name + TEXT(": narrow pages use the compact labels")), Plan.bCompact, bNarrow);
-        for (int32 Index = 0; Index < Count; ++Index)
-            TestTrue(*FString::Printf(TEXT("%s: label %d is inside the widget"), *Name, Index), Plan.LabelBox(Index, Count).IsInside(Plan.Size));
-        for (int32 Index = 0; Index < Count; ++Index)
-        {
-            const FVector2f Tip = PWRadar::Vertex(Plan.Centre(), Plan.Radius, Index, Count, 1.0f);
-            TestTrue(*FString::Printf(TEXT("%s: vertex %d is inside the widget"), *Name, Index),
-                     Tip.X >= 0.0f && Tip.Y >= 0.0f && Tip.X <= Plan.Size.X && Tip.Y <= Plan.Size.Y);
-        }
-        // Labels sit outside the outer ring, so none can overlap another's polygon vertex.
-        for (int32 Index = 0; Index < Count; ++Index)
-        {
-            const PWRadar::FRect Box = Plan.LabelBox(Index, Count);
-            const FVector2f Tip = PWRadar::Vertex(Plan.Centre(), Plan.Radius, Index, Count, 1.0f);
-            const bool bOverlaps = Tip.X > Box.Min.X && Tip.X < Box.Max.X && Tip.Y > Box.Min.Y && Tip.Y < Box.Max.Y;
-            TestFalse(*FString::Printf(TEXT("%s: label %d does not cover its own vertex"), *Name, Index), bOverlaps);
-        }
+        const float Width = PWRadar::WindowWidth(PageWidth, bNarrow), Height = Width * PWRadar::WindowBox.Y / PWRadar::WindowBox.X;
+        TestTrue(*(Name + TEXT(": the window leaves room beside it")), Width <= PageWidth * 0.5f);
+        TestTrue(*(Name + TEXT(": it stays readable")), Width >= 220.0f);
+        TestTrue(*(Name + TEXT(": and does not take over the screen")), Height <= Window.Height * 0.6f);
+        // Seven panes to hit with a pointer: the narrowest place of a pane where the icon stands.
+        TestTrue(*(Name + TEXT(": a pane is wide enough to click")), Width / PWRadar::WindowBox.X * 154.0f * FMath::DegreesToRadians(180.0f / 7.0f) >= 30.0f);
     }
 
-    // The real widget reports the same size, and shrinks with the room it is given.
     FPgScene Scene;
     if (!TestNotNull(TEXT("creator"), Scene.Creator)) return false;
     Scene.Creator->ApplyBalancedScholarPreset();
     const TSharedRef<FPWCreationModel> Model = MakeShared<FPWCreationModel>(Scene.Creator);
-    float Available = 600.0f;
-    const TSharedRef<SPWAttributeRadar> Radar = SNew(SPWAttributeRadar, Model)
-        .AvailableWidth_Lambda([&Available]() { return Available; })
-        .MaxRadius(150.0f);
-    float LastWidth = 1.0e9f;
-    for (const float Room : {600.0f, 420.0f, 340.0f, 300.0f})
+    float Available = 440.0f;
+    FName Picked;
+    const TSharedRef<SPWTraitWindow> Radar = SNew(SPWTraitWindow, Model).Width_Lambda([&Available]() { return Available; })
+        .Selected_Lambda([&Picked]() { return Picked; })
+        .OnPick(FPWTraitGroupDelegate::CreateLambda([&Picked](const FName Id) { Picked = Id; }));
+    for (const float Room : {440.0f, 330.0f, 220.0f})
     {
         Available = Room;
         const FVector2D Desired = Radar->ComputeDesiredSize(1.0f);
-        TestTrue(*FString::Printf(TEXT("widget at %.0f wide fits"), Room), Desired.X <= Room + 0.01);
-        TestTrue(TEXT("a smaller room never gives a larger chart"), Desired.X <= LastWidth + 0.01f);
-        LastWidth = static_cast<float>(Desired.X);
+        TestEqual(TEXT("the window is as wide as its place"), static_cast<float>(Desired.X), Room, 0.01f);
+        TestEqual(TEXT("and keeps its shape"), static_cast<float>(Desired.X / Desired.Y), PWRadar::WindowBox.X / PWRadar::WindowBox.Y, 0.01f);
     }
-    TestFalse(TEXT("the chart is display only: it takes no focus"), Radar->SupportsKeyboardFocus());
-    TestTrue(TEXT("and is invisible to hit tests"), Radar->GetVisibility() == EVisibility::HitTestInvisible);
+
+    // It is one focus stop: the arrows walk the panes and Enter opens the one they stand on.
+    TestTrue(TEXT("the window takes focus"), Radar->SupportsKeyboardFocus());
+    const FKeyEvent Enter(EKeys::Enter, FModifierKeysState(), 0, false, 0, 0);
+    Radar->OnKeyDown(FGeometry(), Enter);
+    TestTrue(TEXT("Enter opens the first pane"), Picked == Radar->GetSnapshot().Axes[0].Id);
+    const FNavigationReply Right = Radar->OnNavigation(FGeometry(), FNavigationEvent(FModifierKeysState(), 0, EUINavigation::Right, ENavigationGenesis::Keyboard));
+    if (TestTrue(TEXT("Right stays in the window"), Right.GetBoundaryRule() == EUINavigationRule::Custom)) Right.GetFocusDelegate().Execute(EUINavigation::Right);
+    TestEqual(TEXT("on the next pane"), Radar->GetFocusPane(), 1);
+    Radar->OnKeyDown(FGeometry(), Enter);
+    TestTrue(TEXT("which Enter opens"), Picked == Radar->GetSnapshot().Axes[1].Id);
+    const FNavigationReply Down = Radar->OnNavigation(FGeometry(), FNavigationEvent(FModifierKeysState(), 0, EUINavigation::Down, ENavigationGenesis::Keyboard));
+    TestTrue(TEXT("Down leaves it"), Down.GetBoundaryRule() != EUINavigationRule::Custom);
+
+    // Without a use it is only a picture, as in the drawer of starting backgrounds, and shows what it is given.
+    PWRadar::FSnapshot Given = PWRadar::ReadSnapshot(*Model);
+    Given.Axes[0].Points = 17;
+    const TSharedRef<SPWTraitWindow> Shown = SNew(SPWTraitWindow, Model).Fixed(Given);
+    TestFalse(TEXT("a picture takes no focus"), Shown->SupportsKeyboardFocus());
+    TestTrue(TEXT("and is invisible to hit tests"), Shown->GetVisibility() == EVisibility::HitTestInvisible);
+    Shown->Sync();
+    TestEqual(TEXT("and does not follow the live points"), Shown->GetSnapshot().Axes[0].Points, 17);
     TestTrue(TEXT("a screen reader is told every domain and the points left"),
              Radar->GetSummaryText().ToString().Contains(TEXT("points remaining")) && Radar->GetSummaryText().ToString().Contains(TEXT("Physical")));
+
+    // A preview carries the core's totals for each group, so the drawer's window is the core's answer too.
+    const FPWAllocationPreview Preview = Scene.Creator->PreviewClearAllocation();
+    TestEqual(TEXT("a preview has a total for each group"), Preview.GroupPoints.Num(), static_cast<int32>(PerfectWorld::TraitGroupCount));
+    for (const int32 Points : Preview.GroupPoints) TestEqual(TEXT("cleared"), Points, 0);
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPgRadarPageTest, "PerfectWorld.AttributeRadar.TheTraitsPageHostsTheChartAtEverySize",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPgRadarPageTest, "PerfectWorld.AttributeRadar.TheTraitsPageHostsTheWindowAtEverySize",
                                  EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FPgRadarPageTest::RunTest(const FString& Parameters)
 {
@@ -425,7 +451,7 @@ bool FPgRadarPageTest::RunTest(const FString& Parameters)
         const TSharedRef<FPWCreationModel> Model = MakeShared<FPWCreationModel>(Scene.Creator);
         const TSharedRef<SPWTraitsPage> Page = SNew(SPWTraitsPage, Model).NarrowLayout(bNarrow);
         Page->SlatePrepass(1.0f);
-        TestEqual(*FString::Printf(TEXT("narrow=%d: one radar is on the page"), bNarrow ? 1 : 0), PgCountType(Page, TEXT("SPWAttributeRadar")), 1);
+        TestEqual(*FString::Printf(TEXT("narrow=%d: one window is on the page"), bNarrow ? 1 : 0), PgCountType(Page, TEXT("SPWTraitWindow")), 1);
         TestTrue(*FString::Printf(TEXT("narrow=%d: and there are rank selectors to focus"), bNarrow ? 1 : 0), PgCountType(Page, TEXT("SPWRankSelector")) > 0);
     }
     return true;

@@ -44,6 +44,18 @@ const TCHAR* WeightName(EFontWeight Weight)
     }
 }
 
+/** Neither lettering has arrows, ticks or dots, so those come from the engine's own fallback font, which every build carries. */
+void AddMarks(FCompositeFont& Font)
+{
+    const FString Path = FPaths::EngineContentDir() / TEXT("Slate/Fonts/DroidSansFallback.ttf");
+    if (!FPaths::FileExists(Path)) return;
+    FCompositeSubFont Marks;
+    Marks.Typeface.Fonts.Emplace(FName(TEXT("Regular")), Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+    Marks.CharacterRanges.Add(FInt32Range(FInt32Range::BoundsType::Inclusive(0x2190), FInt32Range::BoundsType::Inclusive(0x21FF)));
+    Marks.CharacterRanges.Add(FInt32Range(FInt32Range::BoundsType::Inclusive(0x2500), FInt32Range::BoundsType::Inclusive(0x27BF)));
+    Font.SubTypefaces.Add(MoveTemp(Marks));
+}
+
 TSharedPtr<const FCompositeFont> MakeHindSiliguriFont()
 {
     const FString Directory = FPaths::ProjectContentDir() / TEXT("UIResources/Fonts/HindSiliguri");
@@ -61,6 +73,7 @@ TSharedPtr<const FCompositeFont> MakeHindSiliguriFont()
     }
     TSharedPtr<FCompositeFont> Composite = MakeShared<FCompositeFont>();
     Composite->DefaultTypeface.Fonts = MoveTemp(Entries);
+    AddMarks(*Composite);
     return Composite;
 }
 
@@ -77,6 +90,7 @@ TSharedPtr<const FCompositeFont> MakeHeadingFont()
     TSharedPtr<FCompositeFont> Composite = MakeShared<FCompositeFont>();
     Composite->DefaultTypeface.Fonts.Emplace(FName(TEXT("Heading")), Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
     Composite->FallbackTypeface.Typeface.Fonts.Emplace(FName(TEXT("Heading")), Fallback, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+    AddMarks(*Composite);
     return Composite;
 }
 
@@ -121,7 +135,7 @@ const FPicture& Picture(const FName Path)
     {
         Entry = MakeUnique<FPicture>();
         // The heights Tools/Art/ui/export_ui.py writes. Only the height matters here: the width follows the box it is drawn in.
-        for (const int32 Height : {12, 24, 32, 48, 52, 60, 64, 88, 104, 120, 128, 168, 180, 192, 210, 240, 256, 300, 443, 540, 650, 886, 1080})
+        for (const int32 Height : {12, 24, 32, 48, 52, 60, 64, 88, 104, 120, 128, 156, 167, 168, 180, 192, 210, 233, 240, 250, 256, 300, 350, 375, 443, 466, 500, 540, 650, 886, 1080})
         {
             const FString File = PwResource(FString::Printf(TEXT("%s_%d.png"), *Path.ToString(), Height));
             if (FPaths::FileExists(File))
@@ -192,6 +206,9 @@ FStyle::FStyle()
     BrushCardSelected = Frame(TEXT("card_lit"), ControlCut, Raised, Teal);
     BrushCardSelectedHover = Frame(TEXT("card_lit_hover"), ControlCut, Raised, TealBright);
     BrushCardDisabled = Frame(TEXT("card_off"), ControlCut, Panel, Divider);
+    BrushEdge = Frame(TEXT("edge"), ControlCut, FLinearColor::Transparent, Divider);
+    BrushEdgeHover = Frame(TEXT("edge_hover"), ControlCut, FLinearColor::Transparent, Accent);
+    BrushEdgeSelected = Frame(TEXT("edge_lit"), ControlCut, FLinearColor::Transparent, Teal);
     BrushTextRow = Box(FLinearColor::Transparent, 6.0f); BrushTextRowHover = Frame(TEXT("row"), ControlCut, Raised, Divider);
     BrushTextRowPressed = Frame(TEXT("row_pressed"), ControlCut, Panel, Accent);
     BrushFocusRing = Frame(TEXT("focus"), ControlCut, FLinearColor::Transparent, TextPrimary);

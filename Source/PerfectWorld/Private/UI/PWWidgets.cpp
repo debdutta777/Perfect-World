@@ -2,6 +2,7 @@
 
 #include "PerfectWorldPresentationSettings.h"
 #include "Framework/Application/SlateApplication.h"
+#include "UI/PWForm.h"
 #include "UI/PWPieces.h"
 #include "UI/PWStyle.h"
 #include "Widgets/Images/SImage.h"
@@ -10,6 +11,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
+#include "Widgets/SToolTip.h"
 #include "Widgets/Text/STextBlock.h"
 
 #define LOCTEXT_NAMESPACE "PWWidgets"
@@ -33,6 +35,20 @@ struct FPendingFocus
 };
 
 TArray<FPendingFocus> PendingFocus;
+
+class SPWTip final : public SToolTip
+{
+public:
+    void Construct(const FArguments& InArgs, const TAttribute<FText>& InText)
+    {
+        Words = InText;
+        SToolTip::Construct(InArgs);
+    }
+    virtual bool IsEmpty() const override { return Words.Get().IsEmpty(); }
+
+private:
+    TAttribute<FText> Words;
+};
 }
 
 TSharedRef<STextBlock> MakeText(const TAttribute<FText>& Text, int32 Size, const FLinearColor& Color, bool bBold,
@@ -74,6 +90,7 @@ TSharedRef<SWidget> MakeContentButton(TSharedRef<SWidget> Content, EButtonKind K
             if (!bOn) return &Style.BrushDisabled;
             if (bDown) return &Style.BrushPrimaryPressed;
             return bHot ? &Style.BrushPrimaryHover : &Style.BrushPrimary;
+        case EButtonKind::Row:
         case EButtonKind::Card:
             if (!bOn) return &Style.BrushCardDisabled;
             if (bDown) return &Style.BrushCardPressed;
@@ -114,7 +131,7 @@ TSharedRef<SWidget> MakeContentButton(TSharedRef<SWidget> Content, EButtonKind K
     };
 
     TSharedPtr<SButton> Button;
-    SAssignNew(Button, SButton)
+    PW_ASSIGN_BUTTON(Button)
         .ButtonStyle(&FStyle::Get().NoButton)
         .ContentPadding(FMargin(0.0f))
         .HAlign(HAlign_Fill)
@@ -134,8 +151,8 @@ TSharedRef<SWidget> MakeContentButton(TSharedRef<SWidget> Content, EButtonKind K
                         + SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[Content]
                         + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.0f, 0.0f, 0.0f, 0.0f)
                         [
-                            SNew(STextBlock).Text(LOCTEXT("SelectedCheckMark", "\u2713")).Font(Font(ETextRole::Control))
-                            .ColorAndOpacity(FSlateColor(FStyle::Get().TealBright))
+                            SNew(SPWPicture).Path(FName(TEXT("Look/icon_tick"))).Size(FVector2D(24.0, 24.0))
+                            .Tint(FSlateColor(FStyle::Get().TealBright))
                             .Visibility_Lambda([Kind, bSelected]()
                             {
                                 return (Kind == EButtonKind::Card || Kind == EButtonKind::TextRow || Kind == EButtonKind::Chip) && bSelected.Get(false)
@@ -195,12 +212,15 @@ TSharedRef<SWidget> MakeButton(const TAttribute<FText>& Label, EButtonKind Kind,
         .VAlign(VAlign_Center)
         .MinDesiredWidth(MinWidth)
         [
-            SNew(STextBlock)
-            .Text(Label)
-            .Font(Font(FontSize, EFontWeight::SemiBold))
-            .ColorAndOpacity(FSlateColor::UseForeground())
-            .Justification(Kind == EButtonKind::TextRow ? ETextJustify::Left : ETextJustify::Center)
-            .AutoWrapText(true)
+            SNew(SPWLabelRoom)
+            [
+                SNew(STextBlock)
+                .Text(Label)
+                .Font(Font(FontSize, EFontWeight::SemiBold))
+                .ColorAndOpacity(FSlateColor::UseForeground())
+                .Justification(Kind == EButtonKind::TextRow ? ETextJustify::Left : ETextJustify::Center)
+                .AutoWrapText(true)
+            ]
         ];
     return MakeContentButton(Content, Kind, OnClicked, bSelected, bEnabled, FMargin(22.0f, 12.0f));
 }
@@ -236,10 +256,16 @@ TSharedRef<SWidget> MakeDialog(TSharedRef<SWidget> Content, const FMargin& Paddi
 TSharedRef<SWidget> MakeRule()
 {
     return SNew(SBox)
-        .HeightOverride(1.0f)
+        .HeightOverride(1.5f) // still a whole pixel at 1280x720, where one unit is two thirds of one
         [
             SNew(SImage).Image(&FStyle::Get().BrushRule)
         ];
+}
+
+TSharedRef<IToolTip> MakeTip(const TAttribute<FText>& Text)
+{
+    return SNew(SPWTip, Text).BorderImage(&FStyle::Get().BrushToast).TextMargin(FMargin(16.0f, 10.0f))
+        [MakePx(Text, 16.0f, EFontWeight::Medium, FStyle::Get().TextPrimary)];
 }
 
 TSharedPtr<SWidget> FindFirstFocusable(const TSharedRef<SWidget>& Root)

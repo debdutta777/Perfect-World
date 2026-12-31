@@ -12,11 +12,13 @@
 #include "UI/SPWReviewPage.h"
 #include "UI/SPWStreamPage.h"
 #include "UI/SPWTraitsPage.h"
-#include "UI/SPWAwakeningSigil.h"
-#include "Widgets/Images/SImage.h"
+#include "UI/PWForm.h"
+#include "UI/PWPieces.h"
+#include "UI/SPWBackdrop.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SWidgetSwitcher.h"
+#include "Widgets/Layout/SScrollBar.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
@@ -37,6 +39,13 @@ FVector2D CpFlowSpace(const SWidget& Flow)
     const FVector2D Size(Flow.GetCachedGeometry().GetLocalSize());
     return Size.X > 1.0 && Size.Y > 1.0 ? Size : FVector2D(1920.0, 1080.0);
 }
+
+/** The page's scroll region with the game's own focus ring. Its type name stays "SScrollBox", by which tools and tests find it. */
+class SPWPageScroll final : public SScrollBox
+{
+public:
+    virtual const FSlateBrush* GetFocusBrush() const override { return &PWUI::FStyle::Get().BrushFocusRing; }
+};
 } // namespace
 
 namespace PWCreationPause
@@ -53,10 +62,38 @@ FText CreationStepName(const int32 Step)
     }
 }
 
+/** The question each step asks: the heading of its page. */
+FText CreationHeading(const int32 Step)
+{
+    switch (Step)
+    {
+    case 0: return LOCTEXT("HeadHousehold", "Where did you grow up?");
+    case 1: return LOCTEXT("HeadTraits", "What is your background?");
+    case 2: return LOCTEXT("HeadIdentity", "Who are you?");
+    case 3: return LOCTEXT("HeadStream", "Which stream will you study?");
+    default: return LOCTEXT("HeadReview", "Ready to begin?");
+    }
+}
+
+FText CreationSubtitle(const int32 Step)
+{
+    switch (Step)
+    {
+    case 0: return LOCTEXT("SubHousehold", "Choose your starting household. This choice costs no points. Household Resources can change your opening home.");
+    case 1: return LOCTEXT("SubTraits", "Spend exactly 1,000 points across twenty traits. You can change any choice before starting.");
+    case 2: return LOCTEXT("SubIdentity", "None of this costs points or changes your stats. You are 16 and in Class XI when the story opens in Kolkata on 2 June 2042.");
+    case 3: return LOCTEXT("SubStream", "A stream sets a timetable, not a destiny.");
+    default: return LOCTEXT("SubReview", "Everything you chose, in one place. You can still change any of it.");
+    }
+}
+
+/** From 1660 units wide the path of steps stands beside the heading. */
+bool CreationPathBeside(const float Width) { return Width >= 1660.0f; }
+
 /** Below 1000 units wide, steps other than the current one show their number alone, so the current name keeps its room. */
 bool CreationRailNumbersOnly(const float Width) { return Width < 1000.0f; }
 
-/** The small "New life" label and some spacing go first when the flow is short (1280x720 at 150% is 448 units tall). */
+/** When the flow is short (1280x720 at 150% is 480 units tall) the heading scrolls with the page and the spacing closes up. */
 bool CreationCompactChrome(const float Height) { return Height < 560.0f; }
 
 /** The label of the forward button: it names the page it leads to. */
@@ -80,59 +117,8 @@ void SPWCreationFlow::Construct(const FArguments& InArgs, UPerfectWorldCharacter
     ModalReveal = ModalTransition.AddCurve(0.0f, 0.18f, ECurveEaseFunction::CubicOut);
 
     const auto Compact = [this]() { return PWCreationPause::CreationCompactChrome(static_cast<float>(CpFlowSpace(*this).Y)); };
-    const auto NumbersOnly = [this]() { return PWCreationPause::CreationRailNumbersOnly(static_cast<float>(CpFlowSpace(*this).X)); };
-    const TSharedRef<SHorizontalBox> StepRow = SNew(SHorizontalBox);
-    const EPWSigilPictogram Pictograms[PWUI::CreationStepCount] = {
-        EPWSigilPictogram::Doorway, EPWSigilPictogram::Ledger, EPWSigilPictogram::Person,
-        EPWSigilPictogram::Paths, EPWSigilPictogram::FirstMorning};
-    for (int32 Step = 0; Step < PWUI::CreationStepCount; ++Step)
-    {
-        const FText StepName = PWCreationPause::CreationStepName(Step);
-        // The current step reads in full and bold; steps already visited keep ivory; steps ahead step back to the secondary
-        // tone (still well above 4.5:1 on the chip). Every chip stays a button, so navigation is unchanged.
-        const TSharedRef<STextBlock> ChipText = SNew(STextBlock)
-            .Text_Lambda([this, Step, StepName, NumbersOnly]()
-            {
-                return Step != CurrentStep && NumbersOnly() ? FText::AsNumber(Step + 1)
-                    : FText::Format(LOCTEXT("StepChipFmt", "{0}  {1}"), FText::AsNumber(Step + 1), StepName);
-            })
-            .Font_Lambda([this, Step]() { return PWUI::Font(15, Step == CurrentStep); })
-            .ColorAndOpacity_Lambda([this, Step]() { return FSlateColor(Step > CurrentStep ? PWUI::FStyle::Get().TextSecondary : PWUI::FStyle::Get().TextPrimary); })
-            .TextShapingMethod(ETextShapingMethod::FullShaping)
-            .AutoWrapText(true);
-        const auto StepButton = PWUI::MakeContentButton(
-                ChipText,
-                PWUI::EButtonKind::Chip,
-                FOnClicked::CreateLambda([this, Step]()
-                {
-                    GoToStep(Step);
-                    return FReply::Handled();
-                }),
-                TAttribute<bool>::CreateLambda([this, Step]() { return CurrentStep == Step; }), true, FMargin(8));
-#if WITH_ACCESSIBILITY
-        StepButton->SetAccessibleBehavior(EAccessibleBehavior::Custom, TAttribute<FText>::CreateLambda([this, Step, StepName]()
-        {
-            const FText Status = CurrentStep == Step ? LOCTEXT("StepCurrent", "Current")
-                : Step < CurrentStep ? LOCTEXT("StepVisited", "Visited") : LOCTEXT("StepAhead", "Not yet visited");
-            return FText::Format(LOCTEXT("AccessibleStep", "Step {0}: {1}, {2}"), FText::AsNumber(Step + 1), StepName, Status);
-        }));
-#endif
-        // A short rule under each chip fills up to the current step: progress without a second control to focus.
-        const TSharedRef<SWidget> Track = SNew(SBox).HeightOverride(3.0f)
-            [SNew(SImage).Image_Lambda([this, Step]() { return Step <= CurrentStep ? &PWUI::FStyle::Get().BrushAccentRule : &PWUI::FStyle::Get().BrushRule; })];
-        StepRow->AddSlot()
-        .FillWidth(TAttribute<float>::CreateLambda([this, Step, NumbersOnly]() { return Step != CurrentStep ? 1.0f : (NumbersOnly() ? 3.0f : 1.7f); }))
-        .Padding(0.0f, 0.0f, 8.0f, 0.0f)
-        [SNew(SVerticalBox)
-            + SVerticalBox::Slot().AutoHeight()
-            [SNew(SHorizontalBox)
-                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 4, 0)
-                [SNew(SBox)
-                    .Visibility_Lambda([this]() { return CpFlowSpace(*this).X >= 640.0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
-                    [SNew(SPWAwakeningSigil).SizeClass(EPWSigilSizeClass::Seal).Diameter(32).Pictogram(Pictograms[Step])]]
-                + SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[StepButton]]
-            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)[Track]];
-    }
+    const auto Narrow = [this]() { return NarrowLayout.Get(false); };
+    const auto Shown = [](TFunction<bool()> When) { return TAttribute<bool>::CreateLambda(MoveTemp(When)); };
 
     Pages = SNew(SWidgetSwitcher)
         .WidgetIndex_Lambda([this]() { return CurrentStep; })
@@ -161,194 +147,210 @@ void SPWCreationFlow::Construct(const FArguments& InArgs, UPerfectWorldCharacter
             .OnJumpToStep(FPWStepDelegate::CreateSP(this, &SPWCreationFlow::GoToStep))
         ];
 
-    const TSharedRef<SWidget> BackButton = PWUI::MakeButton(
-        TAttribute<FText>::CreateLambda([this]()
-        {
-            return CurrentStep == 0 ? LOCTEXT("BackToTitle", "Back to title") : LOCTEXT("Back", "Back");
-        }),
-        PWUI::EButtonKind::Secondary,
-        FOnClicked::CreateLambda([this]()
-        {
-            GoBack();
-            return FReply::Handled();
-        }),
-        true, 20, 150.0f);
+    const auto Heading = [this, &Style, Compact, Narrow]()
+    {
+        return SNew(STextBlock).Tag(TEXT("CpStepHeader"))
+            .Text_Lambda([this]() { return PWCreationPause::CreationHeading(CurrentStep); })
+            .Font_Lambda([Compact, Narrow]() { return PWUI::FontPx(Compact() ? 28.0f : Narrow() ? 36.0f : 46.0f, PWUI::EFontWeight::Heading); })
+            .LineHeightPercentage(0.86f).Margin(FMargin(0.0f, 0.0f, 0.0f, 8.0f)).ColorAndOpacity(FSlateColor(Style.TextPrimary));
+    };
+    const auto Subtitle = [this, &Style, Compact, Narrow]()
+    {
+        return SNew(STextBlock)
+            .Text_Lambda([this]() { return PWCreationPause::CreationSubtitle(CurrentStep); })
+            .Font_Lambda([Compact, Narrow]() { return PWUI::FontPx(Compact() ? 16.0f : Narrow() ? 18.0f : 20.0f); })
+            .ColorAndOpacity(FSlateColor(Style.TextSecondary)).AutoWrapText(true);
+    };
+    TArray<FText> StepNames;
+    for (int32 Step = 0; Step < PWUI::CreationStepCount; ++Step) StepNames.Add(PWCreationPause::CreationStepName(Step));
+    const auto StepPath = [this, StepNames]()
+    {
+        return PWUI::MakeStepPath(StepNames, TAttribute<int32>::CreateLambda([this]() { return CurrentStep; }), [this](const int32 Step) { GoToStep(Step); },
+            TAttribute<bool>::CreateLambda([this]() { return PWCreationPause::CreationRailNumbersOnly(static_cast<float>(CpFlowSpace(*this).X)); }),
+            // Every page but Traits starts with an answer that stands. The points must all be spent.
+            [this](const int32 Step) { return Step != static_cast<int32>(PWUI::ECreationStep::Traits) || Model->Summary.Remaining == 0; });
+    };
+    // The steps stand beside the heading when the window has room for both, and above it otherwise.
+    const auto PathBeside = [this]() { return PWCreationPause::CreationPathBeside(static_cast<float>(CpFlowSpace(*this).X)); };
 
-    const TSharedRef<SWidget> NextButton = PWUI::MakeButton(
+    const auto HintUnlessCompact = [Compact](const FText& Key, const FText& Pad) -> TSharedRef<SWidget>
+    { return PWUI::MakeShown(SNew(SPWKeyHint).Key(Key).Pad(Pad), TAttribute<bool>::CreateLambda([Compact]() { return !Compact(); })); };
+    const auto FooterButton = [](const TAttribute<FText>& Label, const PWUI::EButtonKind Kind, TFunction<void()> Act, const TAttribute<bool>& bEnabled,
+                                 TSharedPtr<SWidget> Hint, const bool bHintFirst, const float MinWidth)
+    {
+        return PWUI::MakeFormButton(Label, Kind, FOnClicked::CreateLambda([Act = MoveTemp(Act)]() { Act(); return FReply::Handled(); }),
+                                    bEnabled, 62.0f, 21.0f, Hint, bHintFirst, MinWidth);
+    };
+    const TSharedRef<SWidget> BackButton = FooterButton(
+        TAttribute<FText>::CreateLambda([this]() { return CurrentStep == 0 ? LOCTEXT("BackToTitle", "Back to title") : LOCTEXT("Back", "Back"); }),
+        PWUI::EButtonKind::Secondary, [this]() { GoBack(); }, true, HintUnlessCompact(LOCTEXT("BackKey", "Esc"), LOCTEXT("BackPad", "B")), true, 150.0f);
+    BackButton->SetVisibility(TAttribute<EVisibility>::CreateLambda([this]() { return IsConfirming() ? EVisibility::Collapsed : EVisibility::Visible; }));
+
+    const TSharedRef<SWidget> NextButton = FooterButton(
         TAttribute<FText>::CreateLambda([this]() { return PWCreationPause::CreationNextLabel(CurrentStep); }),
-        PWUI::EButtonKind::Primary,
-        FOnClicked::CreateLambda([this]()
-        {
-            GoToStep(CurrentStep + 1);
-            return FReply::Handled();
-        }),
-        true, 20, 210.0f);
+        PWUI::EButtonKind::Primary, [this]() { GoToStep(CurrentStep + 1); }, true,
+        // On a narrow page the points and Apply rank need the room of the key's name.
+        PWUI::MakeShown(SNew(SPWKeyHint).Key(LOCTEXT("NextKey", "Ctrl+Enter")).Pad(LOCTEXT("NextPad", "RB")),
+            TAttribute<bool>::CreateLambda([this, Compact, Narrow]() { return !Compact() && !(Narrow() && CurrentStep == static_cast<int32>(PWUI::ECreationStep::Traits)); })), false, 190.0f);
     NextButton->SetVisibility(TAttribute<EVisibility>::CreateLambda(
-        [this]() { return CurrentStep < PWUI::CreationStepCount - 1 ? EVisibility::Visible : EVisibility::Collapsed; }));
-    BackButton->SetVisibility(TAttribute<EVisibility>::CreateLambda(
-        [this]() { return bConfirmingStart ? EVisibility::Collapsed : EVisibility::Visible; }));
+        [this]() { return CurrentStep < PWUI::CreationStepCount - 1 && !bConfirmingLeave ? EVisibility::Visible : EVisibility::Collapsed; }));
 
-    const TSharedRef<SWidget> StartButton = PWUI::MakeButton(
-        LOCTEXT("StartLife", "Start Life"), PWUI::EButtonKind::Primary,
-        FOnClicked::CreateLambda([this]()
-        {
-            BeginStartConfirmation();
-            return FReply::Handled();
-        }),
-        TAttribute<bool>::CreateLambda([this]() { return Model->Summary.bReadyToStart; }), 22, 200.0f);
+    const TSharedRef<SWidget> StartButton = FooterButton(LOCTEXT("StartLife", "Start Life"), PWUI::EButtonKind::Primary, [this]() { BeginStartConfirmation(); },
+        TAttribute<bool>::CreateLambda([this]() { return Model->Summary.bReadyToStart; }), nullptr, false, 220.0f);
     StartButton->SetVisibility(TAttribute<EVisibility>::CreateLambda([this]()
     {
         return CurrentStep == PWUI::CreationStepCount - 1 && !bConfirmingStart ? EVisibility::Visible : EVisibility::Collapsed;
     }));
 
-    const TSharedRef<SWidget> CancelButton = PWUI::MakeButton(
-        LOCTEXT("CancelStart", "Not yet"), PWUI::EButtonKind::Secondary,
-        FOnClicked::CreateLambda([this]()
-        {
-            CancelStartConfirmation();
-            return FReply::Handled();
-        }),
-        true, 20, 150.0f);
-    CancelButton->SetVisibility(TAttribute<EVisibility>::CreateLambda(
-        [this]() { return bConfirmingStart ? EVisibility::Visible : EVisibility::Collapsed; }));
+    const TSharedRef<SWidget> CancelButton = FooterButton(LOCTEXT("CancelStart", "Not yet"), PWUI::EButtonKind::Secondary,
+        [this]() { CancelStartConfirmation(); }, true, HintUnlessCompact(LOCTEXT("BackKey", "Esc"), LOCTEXT("BackPad", "B")), true, 150.0f);
+    CancelButton->SetVisibility(TAttribute<EVisibility>::CreateLambda([this]() { return bConfirmingStart ? EVisibility::Visible : EVisibility::Collapsed; }));
     CancelStartButton = CancelButton;
 
-    const TSharedRef<SWidget> ConfirmButton = PWUI::MakeButton(
-        LOCTEXT("ConfirmStart", "Begin this life"), PWUI::EButtonKind::Primary,
-        FOnClicked::CreateLambda([this]()
-        {
-            // The confirmation stays up while Start Life runs (a slot chooser remembers a visible button to return to).
-            RequestStartLife();
-            return FReply::Handled();
-        }),
-        true, 22, 220.0f);
-    ConfirmButton->SetVisibility(TAttribute<EVisibility>::CreateLambda(
-        [this]() { return bConfirmingStart ? EVisibility::Visible : EVisibility::Collapsed; }));
+    const TSharedRef<SWidget> Stay = FooterButton(LOCTEXT("Stay", "Stay"), PWUI::EButtonKind::Secondary,
+        [this]() { CancelLeaveConfirmation(); }, true, HintUnlessCompact(LOCTEXT("BackKey", "Esc"), LOCTEXT("BackPad", "B")), true, 150.0f);
+    Stay->SetVisibility(TAttribute<EVisibility>::CreateLambda([this]() { return bConfirmingLeave ? EVisibility::Visible : EVisibility::Collapsed; }));
+    StayButton = Stay;
+    const TSharedRef<SWidget> LeaveButton = FooterButton(LOCTEXT("Leave", "Leave this character"), PWUI::EButtonKind::Secondary,
+        [this]() { OnBackToTitle.ExecuteIfBound(); }, true, nullptr, false, 220.0f);
+    LeaveButton->SetVisibility(TAttribute<EVisibility>::CreateLambda([this]() { return bConfirmingLeave ? EVisibility::Visible : EVisibility::Collapsed; }));
+
+    // The confirmation stays up while Start Life runs (a slot chooser remembers a visible button to return to).
+    const TSharedRef<SWidget> ConfirmButton = FooterButton(LOCTEXT("ConfirmStart", "Begin this life"), PWUI::EButtonKind::Primary,
+        [this]() { RequestStartLife(); }, true, nullptr, false, 220.0f);
+    ConfirmButton->SetVisibility(TAttribute<EVisibility>::CreateLambda([this]() { return bConfirmingStart ? EVisibility::Visible : EVisibility::Collapsed; }));
+
+    // What the core said last. In a wide window it stands in the footer over the points, so the page never moves for it.
+    const auto MessageLine = [this](const float Pixels)
+    {
+        return SNew(STextBlock)
+            .Text_Lambda([this]() { return Model->bMessageIsGood ? FText::Format(LOCTEXT("GoodFmt", "\u2713  {0}"), Model->Message) : Model->Message; })
+            .Font(PWUI::FontPx(Pixels, PWUI::EFontWeight::SemiBold))
+            .ColorAndOpacity_Lambda([this]() { return FSlateColor(Model->bMessageIsGood ? PWUI::FStyle::Get().Good : PWUI::FStyle::Get().Danger); })
+            .AutoWrapText(true).Justification(ETextJustify::Center);
+    };
+    // The bar hangs in the page's margin: the page has the same width whether or not it scrolls.
+    TSharedPtr<SScrollBar> PageBar;
+    SAssignNew(PageBar, SScrollBar).Style(&Style.ScrollBar).Thickness(FVector2D(8.0, 8.0)).Padding(FMargin(2.0f, 0.0f));
 
     ChildSlot
     [
         SNew(SOverlay)
         + SOverlay::Slot()
         [
-        SNew(SBox).IsEnabled_Lambda([this]() { return !bAllocationModal; })
-        [
-        SNew(SBorder).BorderImage(&Style.BrushPanel)
-        .Padding_Lambda([this]() { return NarrowLayout.Get(false) ? FMargin(16) : FMargin(32); })
-        [
-            SNew(SVerticalBox)
-            + SVerticalBox::Slot().AutoHeight()
-            .Padding(TAttribute<FMargin>::CreateLambda([Compact]() { return Compact() ? FMargin(0, 0, 0, 4) : FMargin(0, 0, 0, 10); }))
-            [
-                // Where the player is, said first: the step's number and name, large beside the small "New life" label.
-                SNew(SHorizontalBox)
-                .Tag(TEXT("CpStepHeader"))
-                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0.0f, 0.0f, 12.0f, 3.0f)
-                [
-                    SNew(STextBlock)
-                    .Text_Lambda([this]() { return FText::Format(LOCTEXT("StepOfFmt", "Step {0} of {1}"), FText::AsNumber(CurrentStep + 1), FText::AsNumber(PWUI::CreationStepCount)); })
-                    .Font(PWUI::Font(16, true))
-                    .ColorAndOpacity(FSlateColor(Style.Accent))
-                ]
-                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)
-                [
-                    SNew(STextBlock)
-                    .Text_Lambda([this]() { return PWCreationPause::CreationStepName(CurrentStep); })
-                    .Font_Lambda([Compact]() { return PWUI::Font(Compact() ? 20 : 22, true); })
-                    .ColorAndOpacity(FSlateColor(Style.TextPrimary))
-                ]
-                + SHorizontalBox::Slot().FillWidth(1.0f)[SNullWidget::NullWidget]
-                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0.0f, 0.0f, 0.0f, 3.0f)
-                [
-                    SNew(SBox).Visibility_Lambda([Compact]() { return Compact() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
-                    [PWUI::MakeText(LOCTEXT("NewLife", "New life"), PWUI::ETextRole::Meta, Style.TextSecondary)]
-                ]
-            ]
-            + SVerticalBox::Slot().AutoHeight()
-            [
-                SNew(SHorizontalBox)
-                + SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
-                [
-                    SNew(SBox).MinDesiredHeight_Lambda([this]() { return NarrowLayout.Get(false) ? 48.f : 64.f; })[StepRow]
-                ]
-            ]
-            + SVerticalBox::Slot().AutoHeight()
-            .Padding(TAttribute<FMargin>::CreateLambda([Compact]() { return Compact() ? FMargin(0, 8, 0, 10) : FMargin(0, 16, 0, 20); }))
-            [
-                PWUI::MakeRule()
-            ]
-            + SVerticalBox::Slot().FillHeight(1.0f)
-            [
-                SAssignNew(PageBody, SScrollBox)
-                .ScrollBarStyle(&Style.ScrollBar)
-                .AllowOverscroll(EAllowOverscroll::No)
-                .NavigationDestination(EDescendantScrollDestination::IntoView)
-                .ScrollWhenFocusChanges(EScrollWhenFocusChanges::InstantScroll)
-                + SScrollBox::Slot().Padding(0.0f, 0.0f, 12.0f, 0.0f)
-                [
-                    Pages.ToSharedRef()
-                ]
-            ]
-            + SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)
-            [
-                SNew(SBox).Visibility_Lambda([this]() { return CurrentStep == 1 ? EVisibility::Visible : EVisibility::Collapsed; })
-                [TraitsPage->BuildBudget()]
-            ]
-            + SVerticalBox::Slot().AutoHeight()
-            .Padding(TAttribute<FMargin>::CreateLambda([Compact]() { return Compact() ? FMargin(0, 8, 0, 8) : FMargin(0, 16, 0, 16); }))
-            [
-                PWUI::MakeRule()
-            ]
-            + SVerticalBox::Slot().AutoHeight()
-            [
-                SAssignNew(FooterControls, SBox)
-                .MinDesiredHeight_Lambda([this]() { return NarrowLayout.Get(false) ? 56.f : 72.f; })
-                [
-                SNew(SHorizontalBox)
-                + SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center).Padding(0.0f, 0.0f, 24.0f, 0.0f)
-                [
-                    SNew(STextBlock)
-                    .Text_Lambda([this]()
-                    {
-                        return bConfirmingStart
-                            ? LOCTEXT("ConfirmPrompt", "Begin this life? Your choices are then fixed and the story starts.")
-                            : Model->Message;
-                    })
-                    .Font(PWUI::Font(17, true))
-                    .ColorAndOpacity_Lambda([this]()
-                    {
-                        const PWUI::FStyle& S = PWUI::FStyle::Get();
-                        return FSlateColor(bConfirmingStart ? S.TextPrimary : S.Danger);
-                    })
-                    .AutoWrapText(true)
-                ]
-                + SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 12.0f, 0.0f)
-                [
-                    BackButton
-                ]
-                + SHorizontalBox::Slot().AutoWidth()
-                [
-                    NextButton
-                ]
-                + SHorizontalBox::Slot().AutoWidth()
-                [
-                    StartButton
-                ]
-                + SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 12.0f, 0.0f)
-                [
-                    CancelButton
-                ]
-                + SHorizontalBox::Slot().AutoWidth()
-                [
-                    ConfirmButton
-                ]
-                ]
-            ]
+            SNew(SPWBackdrop).Soft(true)
+            .Place_Lambda([this]()
+            {
+                static const FName Places[PWUI::CreationStepCount] = {TEXT("court"), TEXT("soft"), TEXT("garden"), TEXT("path"), TEXT("water")};
+                return Places[CurrentStep];
+            })
         ]
-        ]
+        + SOverlay::Slot()[PWUI::MakeCornerWork(TAttribute<float>::CreateLambda([Narrow]() { return Narrow() ? 0.0f : 84.0f; }))]
+        + SOverlay::Slot()[PWUI::MakeCornerWork(TAttribute<float>::CreateLambda([Narrow, Compact]() { return Narrow() && !Compact() ? 60.0f : 0.0f; }), 8.0f)]
+        + SOverlay::Slot()
+        .Padding(TAttribute<FMargin>::CreateLambda([this, Narrow, Compact]()
+        {
+            if (Compact()) return FMargin(20, 8, 20, 10);
+            if (Narrow()) return FMargin(56, 26, 56, 26);
+            // On a wider screen than 16:9 the page keeps its width and stands in the middle.
+            const float Side = FMath::Max(88.0f, static_cast<float>((CpFlowSpace(*this).X - 1920.0) * 0.5));
+            return FMargin(Side, 46, Side, 46);
+        }))
+        [
+            SNew(SBox).IsEnabled_Lambda([this]() { return !bAllocationModal; })
+            [
+                SNew(SVerticalBox)
+                + SVerticalBox::Slot().AutoHeight()
+                .Padding(TAttribute<FMargin>::CreateLambda([Compact]() { return Compact() ? FMargin(0, 0, 0, 4) : FMargin(0, 0, 0, 8); }))
+                [SNew(SBox).Tag(TEXT("CpStepPath"))[PWUI::MakeShown(StepPath(), Shown([PathBeside]() { return !PathBeside(); }))]]
+                + SVerticalBox::Slot().AutoHeight()
+                [
+                    PWUI::MakeShown(SNew(SOverlay)
+                        + SOverlay::Slot()
+                        [
+                            SNew(SVerticalBox)
+                            + SVerticalBox::Slot().AutoHeight()[Heading()]
+                            + SVerticalBox::Slot().AutoHeight()[PWUI::MakeShown(Subtitle(), Shown([Narrow]() { return !Narrow(); }))]
+                        ]
+                        + SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0.0f, 8.0f, 0.0f, 0.0f)
+                        [PWUI::MakeShown(StepPath(), Shown(PathBeside))],
+                        Shown([Compact]() { return !Compact(); }))
+                ]
+                + SVerticalBox::Slot().AutoHeight()
+                .Padding(TAttribute<FMargin>::CreateLambda([Compact, Narrow]() { return Compact() ? FMargin(0, 2, 0, 6) : Narrow() ? FMargin(0, 8, 0, 14) : FMargin(0, 8, 0, 20); }))
+                [PWUI::MakeRule()]
+                + SVerticalBox::Slot().FillHeight(1.0f)
+                [
+                    SNew(SOverlay)
+                    + SOverlay::Slot().HAlign(HAlign_Right)
+                    .Padding(TAttribute<FMargin>::CreateLambda([Narrow]() { return FMargin(0.0f, 0.0f, Narrow() ? -17.0f : -30.0f, 0.0f); }))
+                    [PageBar.ToSharedRef()]
+                    + SOverlay::Slot()
+                    [
+                    MakeTDecl<SPWPageScroll>("SScrollBox", __FILE__, __LINE__, RequiredArgs::MakeRequiredArgs()).Expose(PageBody) <<= SPWPageScroll::FArguments()
+                    .ExternalScrollbar(PageBar)
+                    .AllowOverscroll(EAllowOverscroll::No)
+                    .NavigationDestination(EDescendantScrollDestination::IntoView)
+                    .ScrollWhenFocusChanges(EScrollWhenFocusChanges::InstantScroll)
+                    + SScrollBox::Slot()[PWUI::MakeShown(Heading(), Shown(Compact))]
+                    + SScrollBox::Slot().Padding(0.0f, 0.0f, 0.0f, 12.0f)[PWUI::MakeShown(Subtitle(), Shown(Narrow))]
+                    + SScrollBox::Slot()[Pages.ToSharedRef()]
+                    ]
+                ]
+                + SVerticalBox::Slot().AutoHeight()
+                [
+                    // It takes no room while there is nothing to say.
+                    SNew(SBox)
+                    .Visibility_Lambda([this, Narrow]() { return Model->Message.IsEmpty() || IsConfirming() || !Narrow() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+                    .Padding(FMargin(0.0f, 8.0f, 0.0f, 0.0f)).HAlign(HAlign_Center)
+                    [MessageLine(18.0f)]
+                ]
+                + SVerticalBox::Slot().AutoHeight()
+                [
+                    PWUI::MakeShown(SNew(SBox).Padding(FMargin(0.0f, 6.0f, 0.0f, 0.0f)).HAlign(HAlign_Center)[TraitsPage->BuildBudget()],
+                                    Shown([this, Compact]() { return CurrentStep == 1 && Compact(); }))
+                ]
+                + SVerticalBox::Slot().AutoHeight()
+                .Padding(TAttribute<FMargin>::CreateLambda([Compact, Narrow]() { return FMargin(0, Compact() ? 6 : Narrow() ? 12 : 20, 0, 0); }))
+                [
+                    SAssignNew(FooterControls, SBox)
+                    [
+                        SNew(SHorizontalBox)
+                        + SHorizontalBox::Slot().AutoWidth()[BackButton]
+                        + SHorizontalBox::Slot().AutoWidth()[CancelButton]
+                        + SHorizontalBox::Slot().AutoWidth()[Stay]
+                        + SHorizontalBox::Slot().FillWidth(1.0f).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(24.0f, 0.0f)
+                        [
+                            SNew(SVerticalBox)
+                            + SVerticalBox::Slot().AutoHeight()
+                            [PWUI::MakeShown(MessageLine(17.0f), Shown([this, Narrow]() { return !Model->Message.IsEmpty() && !IsConfirming() && !Narrow(); }))]
+                            + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+                            [PWUI::MakeShown(TraitsPage->BuildBudget(), Shown([this, Compact]() { return CurrentStep == 1 && !Compact(); }))]
+                            + SVerticalBox::Slot().AutoHeight()
+                            [
+                                PWUI::MakeShown(PWUI::MakePx(LOCTEXT("ConfirmPrompt", "Begin this life? Your choices are then fixed and the story starts."),
+                                                             20.0f, PWUI::EFontWeight::SemiBold, Style.TextPrimary, true),
+                                                Shown([this]() { return bConfirmingStart; }))
+                            ]
+                            + SVerticalBox::Slot().AutoHeight()
+                            [
+                                PWUI::MakeShown(PWUI::MakePx(LOCTEXT("LeavePrompt", "Leave this character? What you chose is not saved and will be lost."),
+                                                             20.0f, PWUI::EFontWeight::SemiBold, Style.TextPrimary, true),
+                                                Shown([this]() { return bConfirmingLeave; }))
+                            ]
+                        ]
+                        + SHorizontalBox::Slot().AutoWidth()[NextButton]
+                        + SHorizontalBox::Slot().AutoWidth()[StartButton]
+                        + SHorizontalBox::Slot().AutoWidth()[ConfirmButton]
+                        + SHorizontalBox::Slot().AutoWidth()[LeaveButton]
+                    ]
+                ]
+            ]
         ]
         + SOverlay::Slot()
         [
-            SNew(SBorder).BorderImage(&Style.BrushScrim).Padding(16)
+            SNew(SBorder).BorderImage(&Style.BrushScrim)
+            .Padding_Lambda([Narrow]() { return Narrow() ? FMargin(12.0f) : FMargin(32.0f); })
             .Visibility_Lambda([this]() { return bAllocationModal ? EVisibility::Visible : EVisibility::Collapsed; })
             .HAlign(HAlign_Right).VAlign(VAlign_Fill)
             [
@@ -356,13 +358,16 @@ void SPWCreationFlow::Construct(const FArguments& InArgs, UPerfectWorldCharacter
                 .WidthOverride_Lambda([this]()
                 {
                     const float Width = GetCachedGeometry().GetLocalSize().X;
-                    return FMath::Max(1.0f, NarrowLayout.Get(Width < 1320.0f) ? Width - 32.0f : Width * .55f);
+                    return FMath::Max(1.0f, NarrowLayout.Get(Width < 1320.0f) ? Width - 24.0f : FMath::Min(1240.0f, Width * .66f));
                 })
             ]
         ]
     ];
 
     PageBody->SetIsFocusable(true);
+    if (UPerfectWorldCharacterCreatorSubsystem* Creator = Model->GetSubsystem())
+        if (!Creator->HasLifeStarted()) Creator->SetResumePoint(EPWResumePoint::Appearance); // GoToStep sets the real one below
+    DraftAtOpening = ReadDraft();
     GoToStep(CurrentStep);
 }
 
@@ -382,9 +387,11 @@ void SPWCreationFlow::GoToStep(int32 Step)
 {
     if (bAllocationModal) return;
     PWUI::CancelPendingFocus(AsShared());
+    // Focus leaves the old page at once: no key may reach a control that is no longer shown.
+    if (Pages.IsValid() && Pages->HasFocusedDescendants()) FSlateApplication::Get().SetKeyboardFocus(PageBody, EFocusCause::SetDirectly);
     PageTransition.JumpToEnd();
     CurrentStep = FMath::Clamp(Step, 0, PWUI::CreationStepCount - 1);
-    bConfirmingStart = false;
+    bConfirmingStart = bConfirmingLeave = false;
     Model->ClearMessage();
 
     // Remember where the player got to, so a save written now resumes on this page.
@@ -415,10 +422,37 @@ void SPWCreationFlow::GoBack()
 {
     if (CurrentStep <= 0)
     {
+        if (ReadDraft() != DraftAtOpening)
+        {
+            BeginLeaveConfirmation();
+            return;
+        }
         OnBackToTitle.ExecuteIfBound();
         return;
     }
     GoToStep(CurrentStep - 1);
+}
+
+FString SPWCreationFlow::ReadDraft() const
+{
+    const UPerfectWorldCharacterCreatorSubsystem* Creator = Model->GetSubsystem();
+    if (Creator == nullptr || Model->Traits.IsEmpty()) return FString();
+    // Only read with the resume point on the first page, which is where Back to title stands.
+    return Creator->PreviewTraitRank(Model->Traits[0].Id, Model->Traits[0].Rank).SourceDraftSnapshot;
+}
+
+void SPWCreationFlow::BeginLeaveConfirmation()
+{
+    Model->ClearMessage();
+    PWUI::CancelPendingFocus(AsShared());
+    bConfirmingLeave = true;
+    PWUI::FocusWhenReady(AsShared(), StayButton);
+}
+
+void SPWCreationFlow::CancelLeaveConfirmation()
+{
+    bConfirmingLeave = false;
+    FocusActivePage();
 }
 
 void SPWCreationFlow::RequestStartLife()
@@ -461,10 +495,13 @@ void SPWCreationFlow::CancelStartConfirmation()
 
 void SPWCreationFlow::FocusActivePage()
 {
-    if (Pages.IsValid() && Pages->GetActiveWidget().IsValid())
-    {
-        PWUI::FocusWhenReady(AsShared(), Pages->GetActiveWidget());
-    }
+    if (!Pages.IsValid()) return;
+    // Not GetActiveWidget(): the switcher still names the page before until its next layout pass.
+    TSharedPtr<SWidget> Target;
+    if (CurrentStep == static_cast<int32>(PWUI::ECreationStep::Household)) Target = HouseholdPage->GetChosenDoor();
+    else if (CurrentStep == static_cast<int32>(PWUI::ECreationStep::Stream)) Target = StreamPage->GetChosenCard();
+    if (!Target.IsValid()) Target = Pages->GetWidget(CurrentStep);
+    if (Target.IsValid()) PWUI::FocusWhenReady(AsShared(), Target);
 }
 
 FReply SPWCreationFlow::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
@@ -485,6 +522,10 @@ FReply SPWCreationFlow::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& 
         if (bConfirmingStart)
         {
             CancelStartConfirmation();
+        }
+        else if (bConfirmingLeave)
+        {
+            CancelLeaveConfirmation();
         }
         else
         {

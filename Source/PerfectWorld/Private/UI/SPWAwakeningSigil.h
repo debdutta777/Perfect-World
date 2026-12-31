@@ -72,6 +72,7 @@ private:
     FDelegateHandle VisibilitySubscription;
 };
 
+/** Draws nothing now: the cut corners of the panel frame took its place. Kept for the screens that still name it. */
 class SPWCornerBrackets final : public SLeafWidget
 {
 public:
@@ -79,8 +80,6 @@ public:
     SLATE_END_ARGS()
     void Construct(const FArguments&);
     virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D::ZeroVector; }
-    virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
-                          FSlateWindowElementList& Elements, int32 Layer, const FWidgetStyle& Style, bool) const override;
-private:
-    mutable FPWBracketGeometry Paths;
+    virtual int32 OnPaint(const FPaintArgs&, const FGeometry&, const FSlateRect&, FSlateWindowElementList&, int32 Layer,
+                          const FWidgetStyle&, bool) const override { return Layer; }
 };

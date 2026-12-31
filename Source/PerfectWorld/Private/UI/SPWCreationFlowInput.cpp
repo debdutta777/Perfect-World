@@ -119,7 +119,7 @@ FReply SPWCreationFlow::OnPreviewKeyDown(const FGeometry& Geometry, const FKeyEv
         }
         if (Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Gamepad_RightShoulder || Event.IsControlDown()) return FReply::Handled();
     }
-    else if (!bConfirmingStart && Key == EKeys::F6 && (CurrentStep == 0 || CurrentStep == 1 || CurrentStep == 3))
+    else if (!IsConfirming() && Key == EKeys::F6 && (CurrentStep == 0 || CurrentStep == 1 || CurrentStep == 3))
     {
         if (Event.IsRepeat()) return FReply::Handled();
         const bool bFromFooter = FooterControls->HasKeyboardFocus() || FooterControls->HasFocusedDescendants();
@@ -128,14 +128,27 @@ FReply SPWCreationFlow::OnPreviewKeyDown(const FGeometry& Geometry, const FKeyEv
         else StreamPage->FocusRegion(Event.IsShiftDown(), bFromFooter);
         return FReply::Handled();
     }
-    else if (!bConfirmingStart && (Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Gamepad_RightShoulder))
+    else if (!IsConfirming() && Event.IsControlDown() && Key == EKeys::Enter)
+    {
+        // The same as the gold button in the footer. Leaving a text field first lets it keep what was typed.
+        ConsumedRelease = Key;
+        if (Event.IsRepeat()) return FReply::Handled();
+        if (CurrentStep < PWUI::CreationStepCount - 1)
+        {
+            FSlateApplication::Get().SetKeyboardFocus(PageBody, EFocusCause::SetDirectly);
+            GoToStep(CurrentStep + 1);
+        }
+        else BeginStartConfirmation();
+        return FReply::Handled();
+    }
+    else if (!IsConfirming() && (Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Gamepad_RightShoulder))
     {
         const auto Focus = FSlateApplication::Get().GetKeyboardFocusedWidget();
         if (Focus.IsValid() && Focus->GetTypeAsString().Contains(TEXT("EditableText"))) return FReply::Unhandled();
         if (!Event.IsRepeat()) GoToStep(CurrentStep + (Key == EKeys::Gamepad_LeftShoulder ? -1 : 1));
         return FReply::Handled();
     }
-    else if (!bConfirmingStart && Event.IsControlDown() && (Key == EKeys::Z || Key == EKeys::Y))
+    else if (!IsConfirming() && Event.IsControlDown() && (Key == EKeys::Z || Key == EKeys::Y))
     {
         const auto Focus = FSlateApplication::Get().GetKeyboardFocusedWidget();
         if (!Focus.IsValid() || !Focus->GetTypeAsString().Contains(TEXT("EditableText")))
