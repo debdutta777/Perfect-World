@@ -261,10 +261,16 @@ void CareBuildStreet(FLaneBlocks& K, const FLaneFrame& F, const FLaneBuilding& B
         F.Add(K, ELaneColour::TrimLight, Centre - 70.0, Centre + 70.0, -45.0, 0.0, CareWindowHead + 8.0, CareWindowHead + 14.0);
     }
     // The name board over the entrance (W 250-286, flush with the wall) with two painted lines, and the lamp below it.
-    F.Add(K, ELaneColour::SignBlue, FrontDoorU - 110.0, FrontDoorU + 110.0, -8.0, 0.0, 250.0, 286.0);
-    F.Add(K, ELaneColour::TrimLight, FrontDoorU - 90.0, FrontDoorU + 90.0, -10.0, -8.0, 270.0, 278.0);
-    F.Add(K, ELaneColour::TrimLight, FrontDoorU - 60.0, FrontDoorU + 60.0, -10.0, -8.0, 257.0, 263.0);
-    F.Add(K, ELaneColour::GlassLit, FrontDoorU - 8.0, FrontDoorU + 8.0, -12.0, -2.0, 236.0, 248.0);
+    {
+        const FLanePieceScope Art(K, PWArt::PlacePieceAt(TEXT("kit.homeroom.board_children"), F.Pt(FrontDoorU, 0.0, 250.0), F.Front()));
+        F.Add(K, ELaneColour::SignBlue, FrontDoorU - 110.0, FrontDoorU + 110.0, -8.0, 0.0, 250.0, 286.0);
+        F.Add(K, ELaneColour::TrimLight, FrontDoorU - 90.0, FrontDoorU + 90.0, -10.0, -8.0, 270.0, 278.0);
+        F.Add(K, ELaneColour::TrimLight, FrontDoorU - 60.0, FrontDoorU + 60.0, -10.0, -8.0, 257.0, 263.0);
+    }
+    {
+        const FLanePieceScope Art(K, PWArt::PlacePieceAt(TEXT("kit.homeroom.lamp_porch"), F.Pt(FrontDoorU + 74.0, 0.0, 232.0), F.Front()));
+        F.Add(K, ELaneColour::GlassLit, FrontDoorU - 8.0, FrontDoorU + 8.0, -12.0, -2.0, 236.0, 248.0);
+    }
 }
 
 /** A ceiling fan: rod, hub and three blades whose underside is 244 cm above the floor (the hub's is 240, the contract's minimum). */
@@ -320,7 +326,10 @@ void CareFurnish(FLaneScene& S, const FLaneFrame& F, TArray<FHomeSolid>* Log)
         }
     }
     const FHomeStairSpec Stair = CareStairSpec();
-    F.Add(K, ELaneColour::Plinth, Stair.U0, Stair.U1, Stair.V0, Stair.V1, HomeFloorW, HomeFloorW + 0.6); // the stair's floor patch; nothing stands on it
+    {
+        const FLanePieceScope Art(K, HomeStairCloth(F, Stair));
+        F.Add(K, ELaneColour::Plinth, Stair.U0, Stair.U1, Stair.V0, Stair.V1, HomeFloorW, HomeFloorW + 0.6); // the stair's floor patch; nothing stands on it
+    }
     for (const FHomeFanSpec& Fan : CareFanSpecs())
     {
         CareAddFan(K, F, Fan);

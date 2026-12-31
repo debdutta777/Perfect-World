@@ -213,6 +213,26 @@ void HlHome(TArray<FStepDef>& Out, const bool bCare)
 
 namespace PWAcceptance
 {
+void AppendHomeLookView(TArray<FStepDef>& Out, const TCHAR* Name, const double U, const double V, const double LookU, const double LookV, const double LookH, const bool bCare)
+{
+    HlLook(Out, FHlView{Name, U, V, LookU, LookV, LookH}, bCare);
+}
+
+FStepDef MakeHomeFramesStep(const FString& Name)
+{
+    return HlFrames(Name);
+}
+
+FStepDef MakeHomeHoldStep(const FString& Name, const int32 Day, const float Minute)
+{
+    return HlHold(Name, Day, Minute);
+}
+
+FStepDef MakeHomeWaitStep(const FString& Name, const double Seconds)
+{
+    return HlWait(Name, Seconds);
+}
+
 void AppendHomeLookSteps(TArray<FStepDef>& OutSteps)
 {
     OutSteps.Add(MakeWorldReadyStep());

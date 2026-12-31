@@ -434,13 +434,14 @@ def art():
     write("art", sheet, np.clip(0.5 + 0.2 * (grain - 0.5), 0, 1), 0.78, 1.2)
 
 
-todo = dict(kantha=kantha, quilts=quilts, linen=linen, gamcha=gamcha, mat=mat, art=art)
-for name, fn in todo.items():
-    fn()
-if len(sys.argv) > 2:
-    tile = 640
-    sheet = Image.new("RGB", (tile * 3, tile * 2))
-    for k, name in enumerate(todo):
-        im = Image.open(os.path.join(OUT, f"T_prop_homeroom_{name}_BC.png")).convert("RGB").resize((tile, tile), Image.LANCZOS)
-        sheet.paste(im, (k % 3 * tile, k // 3 * tile))
-    sheet.save(sys.argv[2])
+if __name__ == "__main__":
+    todo = dict(kantha=kantha, quilts=quilts, linen=linen, gamcha=gamcha, mat=mat, art=art)
+    for name, fn in todo.items():
+        fn()
+    if len(sys.argv) > 2:
+        tile = 640
+        sheet = Image.new("RGB", (tile * 3, tile * 2))
+        for k, name in enumerate(todo):
+            im = Image.open(os.path.join(OUT, f"T_prop_homeroom_{name}_BC.png")).convert("RGB").resize((tile, tile), Image.LANCZOS)
+            sheet.paste(im, (k % 3 * tile, k // 3 * tile))
+        sheet.save(sys.argv[2])

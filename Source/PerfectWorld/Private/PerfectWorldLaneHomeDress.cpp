@@ -29,14 +29,39 @@ constexpr FHomeDressItem HdFamily[] = {
     {TEXT("kit.homeroom.plant_pot"), 262.0, 879.5, 75.0, 0.3, -1.0},
     {TEXT("kit.home.switchboard"), 122.0, 443.0, 130.0, 0.0, 1.0},
     // Living room and entry: curtains over the street windows, a picture, a plant.
-    {TEXT("kit.home.window_curtain_pair"), 170.0, 25.0, 75.0, 0.0, 1.0},
-    {TEXT("kit.home.window_curtain_pair"), 450.0, 25.0, 75.0, 0.0, 1.0},
-    {TEXT("kit.home.window_curtain_pair"), 880.0, 25.0, 75.0, 0.0, 1.0},
+    {TEXT("kit.home.window_curtain_pair"), 170.0, 25.0, 75.0, 0.0, 1.0, 0, 2},
+    {TEXT("kit.home.window_curtain_pair"), 450.0, 25.0, 75.0, 0.0, 1.0, 0, 2},
+    {TEXT("kit.home.window_curtain_pair"), 880.0, 25.0, 75.0, 0.0, 1.0, 0, 2},
     {TEXT("kit.homeroom.picture_river"), 614.0, 170.0, 136.0, -1.0, 0.0},
     {TEXT("kit.homeroom.picture_flower"), 25.0, 285.0, 185.0 - 45.0, 1.0, 0.0},
     {TEXT("kit.homeroom.hanging_planter"), 60.0, 62.0, 274.0, 0.0, 1.0},
     {TEXT("kit.home.switchboard"), 300.0, 431.0, 130.0, 0.0, -1.0},
     {TEXT("kit.homeroom.wall_lamp"), 320.0, 431.0, 196.0, 0.0, -1.0},
+    {TEXT("kit.homeroom.clock_wall"), 310.0, 25.0, 178.0, 0.0, 1.0},
+    // Entry: a mirror by the way out, a printed cloth over the stair's floor, a plant in the window. Kitchen and washroom.
+    {TEXT("kit.homeroom.mirror_shelf"), 975.0, 262.0, 104.0, -1.0, 0.0},
+    {TEXT("kit.homeroom.textile_tree"), 975.0, 135.0, 108.0, -1.0, 0.0, 0, 3},
+    {TEXT("kit.homeroom.veg_basket"), 420.0, 636.0, 90.0, 1.0, 0.0},
+    {TEXT("kit.homeroom.towel_rail"), 746.0, 655.0, 152.0, 1.0, 0.0},
+    {TEXT("kit.homeroom.soap_dish"), 966.0, 540.0, 90.0, -1.0, 0.0},
+    // What better means bring. Everything lies flat, hangs or stands on furniture: no rank changes where one can walk.
+    {TEXT("kit.homeroom.cushions_divan"), 62.0, 185.0, 0.0, 1.0, 0.0, 2, 4},
+    {TEXT("kit.homeroom.table_runner"), 360.0, 85.0, 76.0, 0.0, 1.0, 2, 4},
+    {TEXT("kit.homeroom.vase_flowers"), 360.0, 66.0, 76.4, 0.0, 1.0, 3, 4},
+    {TEXT("kit.homeroom.rug_jute"), 246.0, 246.0, 0.7, 0.0, 1.0, 3, 4},
+    {TEXT("kit.homeroom.pendant_cane"), 360.0, 85.0, 274.0, 0.0, 1.0, 3, 4},
+    {TEXT("kit.homeroom.curtain_print"), 170.0, 25.0, 75.0, 0.0, 1.0, 3, 4},
+    {TEXT("kit.homeroom.curtain_print"), 450.0, 25.0, 75.0, 0.0, 1.0, 3, 4},
+    {TEXT("kit.homeroom.curtain_print"), 880.0, 25.0, 75.0, 0.0, 1.0, 3, 4},
+    {TEXT("kit.homeroom.skin_living_3"), 319.5, 228.0, 0.0, 0.0, -1.0, 3, 3},
+    {TEXT("kit.homeroom.skin_sleeping_3"), 199.5, 659.0, 0.0, 0.0, -1.0, 3, 3},
+    {TEXT("kit.homeroom.skin_entry_3"), 800.5, 228.0, 0.0, 0.0, -1.0, 3, 3},
+    {TEXT("kit.homeroom.skin_living_4"), 319.5, 228.0, 0.0, 0.0, -1.0, 4, 4},
+    {TEXT("kit.homeroom.skin_sleeping_4"), 199.5, 659.0, 0.0, 0.0, -1.0, 4, 4},
+    {TEXT("kit.homeroom.skin_entry_4"), 800.5, 228.0, 0.0, 0.0, -1.0, 4, 4},
+    {TEXT("kit.homeroom.textile_abstract"), 975.0, 128.0, 92.0, -1.0, 0.0, 4, 4},
+    {TEXT("kit.homeroom.sconce_globe"), 25.0, 102.0, 176.0, 1.0, 0.0, 4, 4},
+    {TEXT("kit.homeroom.sconce_globe"), 25.0, 268.0, 176.0, 1.0, 0.0, 4, 4},
 };
 
 // Children's home: dormitory U 25-814, V 513-875; entry U 25-500, V 25-501; common room U 512-1075, V 25-501.
@@ -63,6 +88,11 @@ constexpr FHomeDressItem HdCare[] = {
     {TEXT("kit.home.window_curtain_pair"), 600.0, 25.0, 75.0, 0.0, 1.0},
     {TEXT("kit.home.window_curtain_pair"), 755.0, 25.0, 75.0, 0.0, 1.0},
     {TEXT("kit.homeroom.picture_river"), 700.0, 501.0, 140.0, 0.0, -1.0},
+    {TEXT("kit.homeroom.picture_pond"), 912.0, 501.0, 128.0, 0.0, -1.0},
+    {TEXT("kit.homeroom.picture_flower"), 512.0, 300.0, 132.0, 1.0, 0.0},
+    {TEXT("kit.homeroom.hanging_planter"), 548.0, 462.0, 274.0, 1.0, -0.5},
+    {TEXT("kit.homeroom.textile_tree"), 500.0, 118.0, 108.0, -1.0, 0.0},
+    {TEXT("kit.homeroom.mirror_shelf"), 500.0, 330.0, 104.0, -1.0, 0.0},
 };
 
 constexpr double HdCourtX0 = -1820.0;
@@ -134,6 +164,18 @@ TArray<PWArt::FPiece> HomeWindowPieces(const FVector& Face, const FVector& Inner
 PWArt::FPiece HomeDoorFramePiece(const FVector& MidWall, const FVector& Inner, double Wall)
 {
     return PWArt::PlacePieceAt(Wall > 20.0 ? TEXT("kit.homeroom.door_frame_deep") : TEXT("kit.homeroom.door_frame"), MidWall, Inner);
+}
+
+PWArt::FPiece HomeStairCloth(const FLaneFrame& Frame, const FHomeStairSpec& Stair)
+{
+    return PWArt::PlacePieceAt(TEXT("kit.homeroom.durrie_hall"), Frame.Pt(0.5 * (Stair.U0 + Stair.U1), 0.5 * (Stair.V0 + Stair.V1), HomeFloorW), Frame.U);
+}
+
+TArray<FHomeClockSpot> HomeClockSpots()
+{
+    const FLaneFrame Family = FamilyHomeFrame();
+    const FLaneFrame Care = CareHomeFrame();
+    return {FHomeClockSpot{Family.Pt(310.0, 25.0, HomeFloorW + 178.0), Family.V}, FHomeClockSpot{Care.Pt(500.0, 210.0, HomeFloorW + 205.0), -Care.U}};
 }
 
 PWArt::FPiece HomeFanBodyPiece(const FLaneFrame& Frame, const FHomeFanSpec& Fan)

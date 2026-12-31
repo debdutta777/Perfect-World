@@ -184,6 +184,13 @@ void AppendUiLookSteps(TArray<FStepDef>& OutSteps);
 void AppendUiNewLifeSteps(TArray<FStepDef>& OutSteps);
 /** The first rooms of a family life and of a children's home life: waking view, walks, evening, frame time (PerfectWorldAcceptanceHomeLook.cpp). */
 void AppendHomeLookSteps(TArray<FStepDef>& OutSteps);
+/** Every room of both opening homes by day and in the evening, the front doors from both sides, and the four household ranks (PerfectWorldAcceptanceHomeRooms.cpp). */
+void AppendHomeRoomsSteps(TArray<FStepDef>& OutSteps);
+/** Pieces of home_look that home_rooms uses too (PerfectWorldAcceptanceHomeLook.cpp). */
+void AppendHomeLookView(TArray<FStepDef>& Out, const TCHAR* Name, double U, double V, double LookU, double LookV, double LookH, bool bCare);
+FStepDef MakeHomeFramesStep(const FString& Name);
+FStepDef MakeHomeHoldStep(const FString& Name, int32 Day, float Minute);
+FStepDef MakeHomeWaitStep(const FString& Name, double Seconds);
 /**
  * Whether to greet a person again who answered "walking" at game minute WalkingAt (-1: not greeted yet). Every conversation drops the clock's
  * sub-minute carry, so greeting again within the same minute, frame after frame, stops the clock and the person never arrives.

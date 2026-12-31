@@ -9,14 +9,19 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "PerfectWorldArt.h"
 #include "PerfectWorldLaneCareInterior.h"
 #include "PerfectWorldLaneHomeDress.h"
 #include "PerfectWorldLaneInteriors.h"
+#include "PerfectWorldLaneLifeSubsystem.h"
 #include "PerfectWorldSky.h"
 
 namespace
 {
+TAutoConsoleVariable<int32> CVarHdHomeTier(TEXT("pw.Home.Tier"), 0,
+                                           TEXT("Shows the family home as Household Resources rank 1 to 4 has it. 0: the rank of the life being lived. A picture only."));
+
 constexpr double HdFanDegreesPerSecond = 620.0; // about a hundred turns a minute: the slow setting of a June morning
 constexpr double HdFanSeenWithin = 1800.0;
 constexpr float HdSunCandela = 480000.0f;       // about 11000 lux where it falls: sun returned by a pale house front, not the sun itself
@@ -50,10 +55,16 @@ struct FHdOpening
     double V;
     double Into;
     float Lumens;
+    double Mid = 158.0; // the middle of the panel above the floor
+    float Wide = 90.0f;
+    float Tall = 125.0f;
 };
 constexpr FHdOpening HdOpenings[] = {{false, 276.0, 850.0, -1.0, 13000.0f}, {true, 240.0, 852.0, -1.0, 14000.0f}, {true, 610.0, 852.0, -1.0, 14000.0f},
                                      {false, 170.0, 44.0, 1.0, 9000.0f},    {false, 450.0, 44.0, 1.0, 9000.0f},  {false, 880.0, 44.0, 1.0, 9000.0f},
-                                     {true, 95.0, 44.0, 1.0, 9000.0f},      {true, 600.0, 44.0, 1.0, 9000.0f},   {true, 755.0, 44.0, 1.0, 9000.0f}};
+                                     {true, 95.0, 44.0, 1.0, 9000.0f},      {true, 600.0, 44.0, 1.0, 9000.0f},   {true, 755.0, 44.0, 1.0, 9000.0f},
+                                     {false, 560.0, 852.0, -1.0, 12000.0f},
+                                     {false, 860.0, 850.0, -1.0, 5200.0f, 182.0, 50.0f, 54.0f},
+                                     {true, 950.0, 850.0, -1.0, 5200.0f, 182.0, 50.0f, 54.0f}};
 constexpr float HdLightsSeenWithin = 1900.0f;
 } // namespace
 
@@ -88,7 +99,7 @@ void APWHomeDressing::Build()
         {
             const FVector Front = (Frame.U * Item.FrontU + Frame.V * Item.FrontV).GetSafeNormal();
             const PWArt::FPiece Piece = PWArt::PlacePieceAt(Item.Piece, Frame.Pt(Item.U, Item.V, HomeFloorW + Item.H), Front);
-            if (Piece.IsSet())
+            if (Piece.IsSet() && Item.MinRank <= 0 && Item.MaxRank >= 4)
             {
                 Pieces.Add(Piece);
             }
@@ -102,6 +113,8 @@ void APWHomeDressing::Build()
         Wanted.Add(&Piece);
     }
     AddPieceMeshes(*this, Wanted);
+    BuildRanks();
+    BuildClocks();
 
     // Fan blades, one component each so that they can turn. Each starts at its own angle and turns at a slightly different speed.
     if (UStaticMesh* const Mesh = PWArt::Piece(FName(TEXT("kit.home.ceiling_fan_blades"))))
@@ -156,24 +169,15 @@ void APWHomeDressing::Build()
     }
 
     // The little square lamps on the bedroom walls: lit from dusk.
-    for (const FVector& Spot : {FamilyHomeFrame().Pt(350.0, 780.0, HomeFloorW + 190.0), CareHomeFrame().Pt(355.0, 851.0, HomeFloorW + 189.0)})
-    {
-        UPointLightComponent* const Lamp = NewObject<UPointLightComponent>(this);
-        Lamp->SetMobility(EComponentMobility::Movable);
-        Lamp->SetupAttachment(GetRootComponent());
-        Lamp->SetWorldLocation(Spot);
-        Lamp->IntensityUnits = ELightUnits::Lumens;
-        Lamp->SetIntensity(0.0f);
-        Lamp->SetLightColor(FLinearColor(1.0f, 0.72f, 0.44f));
-        Lamp->SetAttenuationRadius(330.0f);
-        Lamp->SetSourceRadius(7.0f);
-        Lamp->SetCastShadows(false); // it hangs in front of its own case, and is too weak to be seen through a wall
-        Lamp->MaxDrawDistance = 1100.0f;
-        Lamp->MaxDistanceFadeRange = 200.0f;
-        Lamp->SetVisibility(false);
-        Lamp->RegisterComponent();
-        WallLamps.Add(Lamp);
-    }
+    AddSmallLamp(FamilyHomeFrame().Pt(350.0, 780.0, HomeFloorW + 190.0), 240.0f, 330.0f, 0);
+    AddSmallLamp(CareHomeFrame().Pt(355.0, 851.0, HomeFloorW + 189.0), 240.0f, 330.0f, 0);
+    // The desk lamp of the children's home, the lamps over the street doors, and what better-off homes hang up.
+    AddSmallLamp(CareHomeFrame().Pt(66.0, 338.0, HomeFloorW + 98.0), 160.0f, 190.0f, 0);
+    AddSmallLamp(FamilyHomeFrame().Pt(700.0, -24.0, 246.0), 380.0f, 420.0f, 0);
+    AddSmallLamp(CareHomeFrame().Pt(309.0, -24.0, 229.0), 380.0f, 420.0f, 0);
+    AddSmallLamp(FamilyHomeFrame().Pt(360.0, 85.0, HomeFloorW + 184.0), 320.0f, 340.0f, 3);
+    AddSmallLamp(FamilyHomeFrame().Pt(58.0, 102.0, HomeFloorW + 188.0), 150.0f, 260.0f, 4);
+    AddSmallLamp(FamilyHomeFrame().Pt(58.0, 268.0, HomeFloorW + 188.0), 150.0f, 260.0f, 4);
 
     // The bedroom windows look north, where the sun itself never comes in; their morning light is what the pale house fronts
     // across the court send back. One narrow shadowed light for each window, so the frame, the grille and the curtain draw it.
@@ -208,13 +212,13 @@ void APWHomeDressing::Build()
         Panel->SetMobility(EComponentMobility::Movable);
         Panel->SetupAttachment(GetRootComponent());
         const FVector Way = (Frame.V * Opening.Into - FVector::UpVector * 0.12).GetSafeNormal();
-        Panel->SetWorldLocationAndRotation(Frame.Pt(Opening.U, Opening.V, HomeFloorW + 158.0), Way.Rotation());
+        Panel->SetWorldLocationAndRotation(Frame.Pt(Opening.U, Opening.V, HomeFloorW + Opening.Mid), Way.Rotation());
         Panel->IntensityUnits = ELightUnits::Lumens;
         Panel->SetIntensity(0.0f);
         Panel->SetLightColor(FLinearColor(0.93f, 0.97f, 1.0f));
         Panel->SetAttenuationRadius(720.0f);
-        Panel->SetSourceWidth(90.0f);
-        Panel->SetSourceHeight(125.0f);
+        Panel->SetSourceWidth(Opening.Wide);
+        Panel->SetSourceHeight(Opening.Tall);
         Panel->SetBarnDoorAngle(88.0f);
         Panel->SetBarnDoorLength(1.0f);
         Panel->SetSpecularScale(0.35f);
@@ -248,6 +252,127 @@ void APWHomeDressing::Build()
     Light(30.0);
 }
 
+void APWHomeDressing::AddSmallLamp(const FVector& Spot, const float Lumens, const float Radius, const int32 MinRank)
+{
+    UPointLightComponent* const Lamp = NewObject<UPointLightComponent>(this);
+    Lamp->SetMobility(EComponentMobility::Movable);
+    Lamp->SetupAttachment(GetRootComponent());
+    Lamp->SetWorldLocation(Spot);
+    Lamp->IntensityUnits = ELightUnits::Lumens;
+    Lamp->SetIntensity(0.0f);
+    Lamp->SetLightColor(FLinearColor(1.0f, 0.76f, 0.50f));
+    Lamp->SetAttenuationRadius(Radius);
+    Lamp->SetSourceRadius(7.0f);
+    Lamp->SetCastShadows(false); // it hangs in front of its own case, and is too weak to be seen through a wall
+    Lamp->MaxDrawDistance = 1100.0f;
+    Lamp->MaxDistanceFadeRange = 200.0f;
+    Lamp->SetVisibility(false);
+    Lamp->RegisterComponent();
+    WallLamps.Add(Lamp);
+    WallLampLumens.Add(Lumens);
+    WallLampMinRank.Add(MinRank);
+}
+
+void APWHomeDressing::BuildRanks()
+{
+    const PWLane::FLaneFrame Frame = PWLane::FamilyHomeFrame();
+    TMap<FIntPoint, TArray<PWArt::FPiece>> Sets;
+    for (const PWLane::FHomeDressItem& Item : PWLane::FamilyDressItems())
+    {
+        const FVector Front = (Frame.U * Item.FrontU + Frame.V * Item.FrontV).GetSafeNormal();
+        const PWArt::FPiece Piece = PWArt::PlacePieceAt(Item.Piece, Frame.Pt(Item.U, Item.V, PWLane::HomeFloorW + Item.H), Front);
+        if (Piece.IsSet() && (Item.MinRank > 0 || Item.MaxRank < 4))
+        {
+            Sets.FindOrAdd(FIntPoint(Item.MinRank, Item.MaxRank)).Add(Piece);
+        }
+    }
+    for (const TPair<FIntPoint, TArray<PWArt::FPiece>>& Set : Sets)
+    {
+        FActorSpawnParameters Params;
+        Params.Owner = this;
+        Params.ObjectFlags |= RF_Transient;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        AActor* const Holder = GetWorld()->SpawnActor<AActor>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+        if (Holder == nullptr)
+        {
+            continue;
+        }
+        USceneComponent* const Root = NewObject<USceneComponent>(Holder, TEXT("Root"));
+        Holder->SetRootComponent(Root);
+        Root->RegisterComponent();
+        TArray<const PWArt::FPiece*> Wanted;
+        for (const PWArt::FPiece& Piece : Set.Value)
+        {
+            Wanted.Add(&Piece);
+        }
+        PWLane::AddPieceMeshes(*Holder, Wanted);
+        Holder->SetActorHiddenInGame(true);
+        RankSets.Add(Holder);
+        RankSpans.Add(Set.Key);
+    }
+    ShowRank(LivedRank());
+}
+
+void APWHomeDressing::ShowRank(const int32 Rank)
+{
+    ShownRank = FMath::Clamp(Rank, 1, 4); // rank 0 grew up in the children's home; the house next door then shows its plainest dress
+    for (int32 I = 0; I < RankSets.Num(); ++I)
+    {
+        if (AActor* const Set = RankSets[I])
+        {
+            Set->SetActorHiddenInGame(ShownRank < RankSpans[I].X || ShownRank > RankSpans[I].Y);
+        }
+    }
+    if (ShownElevation > -999.0)
+    {
+        Light(ShownElevation);
+    }
+}
+
+int32 APWHomeDressing::LivedRank() const
+{
+    if (const int32 Asked = CVarHdHomeTier.GetValueOnGameThread(); Asked > 0)
+    {
+        return FMath::Clamp(Asked, 1, 4);
+    }
+    const UWorld* const World = GetWorld();
+    const UPWLaneLifeSubsystem* const Life = World != nullptr ? World->GetSubsystem<UPWLaneLifeSubsystem>() : nullptr;
+    return Life != nullptr ? FMath::Clamp(static_cast<int32>(Life->GetWorldState().Commerce.Funding.HouseholdResourcesRank), 1, 4) : 1;
+}
+
+FVector2D APWHomeDressing::ClockHands(const int32 MinuteOfDay)
+{
+    return FVector2D(0.5 * (MinuteOfDay % 720), 6.0 * (MinuteOfDay % 60));
+}
+
+void APWHomeDressing::BuildClocks()
+{
+    UStaticMesh* const Hour = PWArt::Piece(FName(TEXT("kit.homeroom.clock_hour")));
+    UStaticMesh* const Minute = PWArt::Piece(FName(TEXT("kit.homeroom.clock_minute")));
+    if (Hour == nullptr || Minute == nullptr)
+    {
+        return;
+    }
+    for (const PWLane::FHomeClockSpot& Spot : PWLane::HomeClockSpots())
+    {
+        const FQuat Rest = FRotationMatrix::MakeFromYZ(Spot.Front, FVector::UpVector).ToQuat(); // a piece's front is the mesh's +Y
+        for (UStaticMesh* const Mesh : {Hour, Minute})
+        {
+            UStaticMeshComponent* const Hand = NewObject<UStaticMeshComponent>(this);
+            Hand->SetMobility(EComponentMobility::Movable);
+            Hand->SetStaticMesh(Mesh);
+            Hand->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Hand->SetCanEverAffectNavigation(false);
+            Hand->SetCastShadow(false);
+            Hand->SetupAttachment(GetRootComponent());
+            Hand->SetWorldLocationAndRotation(Spot.At, Rest);
+            Hand->RegisterComponent();
+            (Mesh == Hour ? HourHands : MinuteHands).Add(Hand);
+        }
+        HandRest.Add(Rest);
+    }
+}
+
 float APWHomeDressing::IndoorShare(const FVector& Eye)
 {
     float Share = 0.0f;
@@ -265,7 +390,7 @@ void APWHomeDressing::Light(const double SunElevation)
     ShownElevation = SunElevation;
     const double Day = DayShare(SunElevation);
     // Nobody leaves the lamps burning at full by day; what is left looks whiter beside the window.
-    const FLinearColor Night(1.0f, 0.80f, 0.58f);
+    const FLinearColor Night(1.0f, 0.86f, 0.69f); // a warm white, so that green plaster stays green in the evening
     const FLinearColor ByDay(1.0f, 0.86f, 0.70f);
     for (int32 I = 0; I < Lamps.Num(); ++I)
     {
@@ -276,12 +401,12 @@ void APWHomeDressing::Light(const double SunElevation)
             Lamp->SetLightColor(FMath::Lerp(Night, ByDay, static_cast<float>(Day)));
         }
     }
-    for (UPointLightComponent* const Lamp : WallLamps)
+    for (int32 I = 0; I < WallLamps.Num(); ++I)
     {
-        if (Lamp != nullptr)
+        if (UPointLightComponent* const Lamp = WallLamps[I])
         {
-            Lamp->SetIntensity(240.0f * static_cast<float>(1.0 - Day));
-            Lamp->SetVisibility(Day < 0.99);
+            Lamp->SetIntensity(WallLampLumens[I] * static_cast<float>(1.0 - Day));
+            Lamp->SetVisibility(Day < 0.99 && ShownRank >= WallLampMinRank[I]);
         }
     }
     for (int32 I = 0; I < WindowSky.Num(); ++I)
@@ -323,6 +448,22 @@ void APWHomeDressing::Tick(const float DeltaSeconds)
         if (FMath::Abs(Elevation - ShownElevation) > 0.2)
         {
             Light(Elevation);
+        }
+    }
+    if (const int32 Rank = LivedRank(); Rank != ShownRank)
+    {
+        ShowRank(Rank);
+    }
+    const UPWLaneLifeSubsystem* const Life = World->GetSubsystem<UPWLaneLifeSubsystem>();
+    if (const int32 Minute = Life != nullptr ? Life->GetMinuteOfDay() : ShownMinute; Minute != ShownMinute)
+    {
+        ShownMinute = Minute;
+        const FVector2D Hands = ClockHands(Minute);
+        for (int32 I = 0; I < HourHands.Num(); ++I)
+        {
+            // The dial looks along the mesh's +Y; seen from there, twelve to three is a turn about it.
+            HourHands[I]->SetWorldRotation(HandRest[I] * FQuat(FVector(0.0, 1.0, 0.0), FMath::DegreesToRadians(Hands.X)));
+            MinuteHands[I]->SetWorldRotation(HandRest[I] * FQuat(FVector(0.0, 1.0, 0.0), FMath::DegreesToRadians(Hands.Y)));
         }
     }
     const APlayerController* const Player = World->GetFirstPlayerController();

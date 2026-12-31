@@ -376,6 +376,7 @@ void BuildStreetDressing(FLaneBlocks& K, const FLaneFrame& F, const FLaneBuildin
         F.Add(K, ELaneColour::TrimLight, Centre - 66.0, Centre + 66.0, -9.0, 0.0, WindowSill - 10.0, WindowSill - 5.0);
         F.Add(K, ELaneColour::TrimLight, Centre - 70.0, Centre + 70.0, -45.0, 0.0, WindowHead + 8.0, WindowHead + 14.0);
     }
+    const FLanePieceScope Art(K, PWArt::PlacePieceAt(TEXT("kit.homeroom.lamp_porch"), F.Pt(HomeFrontDoorU, 0.0, 249.0), F.Front()));
     F.Add(K, ELaneColour::GlassLit, HomeFrontDoorU - 8.0, HomeFrontDoorU + 8.0, -12.0, -2.0, 240.0, 258.0); // the lamp over the door
 }
 } // namespace

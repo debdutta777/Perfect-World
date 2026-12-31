@@ -111,7 +111,7 @@ void FurnishLiving(const FFit& T)
         T.Deco(ELaneColour::ClothMustard, 50.0, 88.0, 125.0, 165.0, 42.0, 50.0);
     }
     {
-        const FLanePieceScope Art(T.K, T.Art(TEXT("kit.home.photo_frame"), 25.0, 25.0, 150.0, 210.0, 125.0, 165.0, 1.0, 0.0));
+        const FLanePieceScope Art(T.K, T.Art(TEXT("kit.homeroom.picture_pond"), 25.0, 25.0, 180.0, 180.0, 118.0, 118.0, 1.0, 0.0));
         T.Deco(ELaneColour::GoodsOrange, 25.0, 28.0, 150.0, 210.0, 125.0, 165.0);
         T.Deco(ELaneColour::TrimLight, 28.0, 29.0, 156.0, 204.0, 131.0, 159.0);
     }
@@ -165,7 +165,10 @@ void FurnishLiving(const FFit& T)
 void FurnishEntry(const FFit& T)
 {
     const FHomeStairSpec Stair = HomeStairSpec();
-    T.Deco(ELaneColour::Plinth, Stair.U0, Stair.U1, Stair.V0, Stair.V1, 0.0, 0.6); // the stair's floor patch; nothing stands on it
+    {
+        const FLanePieceScope Art(T.K, HomeStairCloth(T.F, Stair));
+        T.Deco(ELaneColour::Plinth, Stair.U0, Stair.U1, Stair.V0, Stair.V1, 0.0, 0.6); // the stair's floor patch; nothing stands on it
+    }
 
     // A shoe rack on the west wall beyond the door's swing, and a doormat inside the door.
     {
@@ -261,9 +264,15 @@ void FurnishKitchen(const FFit& T)
         T.Deco(ELaneColour::Chrome, 685.0, 725.0, 745.0, 805.0, 90.0, 93.0);
         T.Deco(ELaneColour::Chrome, 725.0, 729.0, 770.0, 776.0, 93.0, 115.0);
     }
-    T.Deco(ELaneColour::GoodsYellow, 690.0, 712.0, 830.0, 852.0, 90.0, 108.0);
-    T.Deco(ELaneColour::WoodLight, 718.0, 733.0, 560.0, 860.0, 150.0, 155.0);
-    T.Deco(ELaneColour::GoodsOrange, 722.0, 732.0, 580.0, 600.0, 155.0, 175.0);
+    {
+        const FLanePieceScope Art(T.K, T.Art(TEXT("kit.homeroom.kettle_brass"), 701.0, 701.0, 841.0, 841.0, 90.0, 90.0, 0.0, -1.0));
+        T.Deco(ELaneColour::GoodsYellow, 690.0, 712.0, 830.0, 852.0, 90.0, 108.0);
+    }
+    {
+        const FLanePieceScope Art(T.K, T.Art(TEXT("kit.homeroom.kitchen_shelf"), 734.0, 734.0, 710.0, 710.0, 150.0, 150.0, -1.0, 0.0));
+        T.Deco(ELaneColour::WoodLight, 718.0, 733.0, 560.0, 860.0, 150.0, 155.0);
+        T.Deco(ELaneColour::GoodsOrange, 722.0, 732.0, 580.0, 600.0, 155.0, 175.0);
+    }
 
     // Storage cabinets and a fridge along the west wall.
     {
@@ -287,7 +296,10 @@ void FurnishWashroom(const FFit& T)
         T.Solid(ELaneColour::AcUnit, 935.0, 973.0, 530.0, 580.0, 78.0, 90.0);
         T.Deco(ELaneColour::Chrome, 973.0, 975.0, 535.0, 575.0, 120.0, 165.0);
     }
-    T.Deco(ELaneColour::GoodsGreen, 940.0, 948.0, 545.0, 553.0, 90.0, 100.0);
+    {
+        const FLanePieceScope Art(T.K, T.Art(TEXT("kit.homeroom.tumbler_brush"), 966.0, 966.0, 573.0, 573.0, 90.0, 90.0, -1.0, 0.0));
+        T.Deco(ELaneColour::GoodsGreen, 940.0, 948.0, 545.0, 553.0, 90.0, 100.0);
+    }
 
     // A toilet against the back wall below the ventilator.
     {

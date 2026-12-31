@@ -24,6 +24,8 @@ struct FHomeDressItem
     double H;
     double FrontU;
     double FrontV;
+    int32 MinRank = 0; // the Household Resources ranks that have it; a home without a known rank shows rank 1
+    int32 MaxRank = 4;
 };
 
 /** Everything that is added to the family home and to the children's home when its mesh is installed. */
@@ -46,6 +48,17 @@ FLaneFrame CareHomeFrame();
  */
 TArray<PWArt::FPiece> HomeWindowPieces(const FVector& Face, const FVector& Inner, double HalfWidth, double Height);
 PWArt::FPiece HomeDoorFramePiece(const FVector& MidWall, const FVector& Inner, double Wall);
+
+/** The striped cloth that lies on the floor kept for the upper floor's stair, in both homes. */
+PWArt::FPiece HomeStairCloth(const FLaneFrame& Frame, const FHomeStairSpec& Stair);
+
+/** The round clock with working hands in each home: the wall's face, the middle of the dial, and the way it looks. */
+struct FHomeClockSpot
+{
+    FVector At;
+    FVector Front;
+};
+TArray<FHomeClockSpot> HomeClockSpots();
 
 /** The fan's still part; its blades turn on the dressing actor. */
 PWArt::FPiece HomeFanBodyPiece(const FLaneFrame& Frame, const FHomeFanSpec& Fan);

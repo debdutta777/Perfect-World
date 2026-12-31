@@ -33,8 +33,19 @@ public:
     int32 NumFans() const { return Blades.Num(); }
     int32 NumLamps() const { return Lamps.Num(); }
 
+    /** The family home's dressing for a Household Resources rank: paint, floor, cloths and small things (PerfectWorldLaneHomeDress.h). */
+    void ShowRank(int32 Rank);
+    int32 GetShownRank() const { return ShownRank; }
+    /** Degrees past twelve of the hour and the minute hand. */
+    static FVector2D ClockHands(int32 MinuteOfDay);
+
 private:
     void Light(double SunElevation);
+    void BuildRanks();
+    void BuildClocks();
+    void AddSmallLamp(const FVector& Spot, float Lumens, float Radius, int32 MinRank);
+    /** The rank of the life being lived, or what pw.Home.Tier asks for. */
+    int32 LivedRank() const;
     /** 1 inside either home, falling to 0 within half a metre of its walls. */
     static float IndoorShare(const FVector& Eye);
 
@@ -52,6 +63,19 @@ private:
     /** The eye indoors: steadier exposure and the sky's light gathered from the walls. Fades in at the homes' walls. */
     UPROPERTY(Transient)
     TObjectPtr<UPostProcessComponent> Indoors;
+    /** The things that only some ranks have, one actor for each span of ranks. */
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<AActor>> RankSets;
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UStaticMeshComponent>> HourHands;
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UStaticMeshComponent>> MinuteHands;
+    TArray<FIntPoint> RankSpans;
+    TArray<float> WallLampLumens;
+    TArray<int32> WallLampMinRank;
+    TArray<FQuat> HandRest;
+    int32 ShownRank = -1;
+    int32 ShownMinute = -1;
     TArray<float> LampLumens;
     TArray<float> LampByDay; // the share of its light that each lamp keeps in full day
     double ShownElevation = -1000.0;

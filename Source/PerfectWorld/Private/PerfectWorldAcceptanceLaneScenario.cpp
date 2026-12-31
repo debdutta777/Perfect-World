@@ -171,8 +171,9 @@ APWDoorActor* AwBedroomDoor(UWorld* World)
 /** From the family's sleeping room to the entry hall; phases from FirstPhase on. Unset while on the way. */
 TOptional<FString> AwLeaveBedroom(UPWAcceptanceSubsystem& Sub, FStepRuntime& Rt, const int32 FirstPhase)
 {
+    // The leaf opens away from the walker, into the living room, so the way goes round its end.
     // To the bookshelf, in reach of the door and out of its swing; out through the bedroom door, past the household adult, through the living door (it starts open) to the front hall.
-    static constexpr double Way[][2] = {{108.0, 500.0}, {196.0, 500.0}, {200.0, 372.0}, {440.0, 370.0}, {560.0, 375.0}, {630.0, 365.0}, {735.0, 300.0}, {735.0, 180.0}};
+    static constexpr double Way[][2] = {{108.0, 500.0}, {196.0, 500.0}, {198.0, 292.0}, {300.0, 285.0}, {440.0, 370.0}, {560.0, 375.0}, {630.0, 365.0}, {735.0, 300.0}, {735.0, 180.0}};
     constexpr int32 Points = static_cast<int32>(UE_ARRAY_COUNT(Way));
     // 0: the first point. 1 and 2: open the door. From 3: the other points. The door stays open.
     const int32 At = Rt.Phase - FirstPhase;
@@ -545,6 +546,7 @@ bool BuildScenario(const FString& Name, TArray<FStepDef>& OutSteps)
         {TEXT("ui_look"), AppendUiLookSteps},
         {TEXT("ui_new_life"), AppendUiNewLifeSteps},
         {TEXT("home_look"), AppendHomeLookSteps},
+        {TEXT("home_rooms"), AppendHomeRoomsSteps},
         {TEXT("homes_round5"), AppendHomesRound5Steps},
         {TEXT("frontages_round6"), AppendFrontagesRound6Steps},
         {TEXT("homes_round6"), AppendHomesRound6Steps},

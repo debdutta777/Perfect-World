@@ -2,6 +2,7 @@
 
 #include "Doors.h"
 #include "PerfectWorldLaneFurniturePieces.h"
+#include "PerfectWorldLaneHomeDress.h"
 #include "PerfectWorldLaneObjects.h"
 
 #include <algorithm>
@@ -112,6 +113,19 @@ void IkDressOpening(FLaneBlocks& K, const FLaneFrame& F, const LI::InteriorLayou
             F.Add(K, C, p0, p1, a0, a1, w0, w1);
         }
     };
+    // The same joinery as in the opening homes, where the opening has its size: a doorway of 94 by 212, a window of 120 by 135.
+    TArray<PWArt::FPiece> Joinery;
+    const FVector In = (bAlongU ? F.V : F.U) * (O.RoomB == "outside" ? -1.0 : 1.0);
+    const auto At = [&](double P) { return bAlongU ? F.Pt(0.5 * (A0 + A1), P, W0) : F.Pt(P, 0.5 * (A0 + A1), W0); };
+    if (bWindow)
+    {
+        Joinery = HomeWindowPieces(At(O.RoomB == "outside" ? P0 + IkProud : P1 - IkProud), In, 0.5 * (A1 - A0), W1 - W0);
+    }
+    else if (A1 - A0 == 94 && O.W1 == 212)
+    {
+        Joinery.Add(HomeDoorFramePiece(At(Mid), In, P1 - P0 - 2.0 * IkProud));
+    }
+    const FLanePieceScope Art(K, MoveTemp(Joinery));
     Put(ELaneColour::TrimDark, A0 - IkJamb, A0, P0, P1, W0 - Sill, W1 + IkJamb);
     Put(ELaneColour::TrimDark, A1, A1 + IkJamb, P0, P1, W0 - Sill, W1 + IkJamb);
     Put(ELaneColour::TrimDark, A0 - IkJamb, A1 + IkJamb, P0, P1, W1, W1 + IkJamb);
