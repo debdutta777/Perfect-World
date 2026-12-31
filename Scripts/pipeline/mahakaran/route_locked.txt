@@ -1,0 +1,11 @@
+at 2046 -376 16 21 to_locked_east_end
+try 2130 -343 locked_east_end
+at -409 -1320 16 -158 to_locked_west_end
+try -494 -1352 locked_west_end
+at 1596 -419 16 111 to_locked_enquiry_back
+try 1563 -335 locked_enquiry_back
+at 272 -709 16 -68 to_locked_behind_the_desk
+try 304 -793 locked_behind_the_desk
+at -8921 -3478 0 -68 to_locked_pavilion
+try -8889 -3562 locked_pavilion
+leave esc leave_the_game

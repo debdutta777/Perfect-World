@@ -1,0 +1,53 @@
+at -1343 -409 0 -69 to_front_wall
+push -69 6 push_front_wall
+at -782 -140 0 -69 to_front_window
+push -69 6 push_front_window
+at -268 25 0 -34 to_door_corner
+push -34 6 push_door_corner
+at -8473 -3043 0 -69 to_porch
+push -69 6 push_porch
+at -9145 -3301 0 -58 to_porch_column
+push -58 6 push_porch_column
+at -4581 -2297 2 -69 to_wing_wall
+push -69 6 push_wing_wall
+at 10324 4075 0 -106 to_pavilion_corner
+push -106 6 push_pavilion_corner
+at -248 -471 16 111 to_hall_window
+push 111 6 push_hall_window
+at 154 -402 16 -69 to_hall_desk
+push -69 6 push_hall_desk
+at -596 -540 16 -159 to_hall_bench
+push -159 6 push_hall_bench
+at -546 -532 16 167 to_hall_palm_corner
+push 167 6 push_hall_palm_corner
+at -1342 -1009 16 21 to_reading_tables
+push 21 6 push_reading_tables
+at 1378 37 16 -69 to_enquiry_counter
+push -69 6 push_enquiry_counter
+at -360 -1296 16 -159 to_passage_end
+push -159 6 push_passage_end
+at 789 -940 16 -55 to_passage_window
+push -55 6 push_passage_window
+at 1650 -1509 2 -69 to_court_bed
+push -69 6 push_court_bed
+at 1169 -2765 2 -159 to_court_wall
+push -159 6 push_court_wall
+at 3503 -475 2 74 to_court_corner
+push 74 6 push_court_corner
+at 3624 -5249 3 21 to_carriage_wall
+push 21 6 push_carriage_wall
+at -2914 2463 3 111 to_garden_hedge
+push 111 6 push_garden_hedge
+at 5286 -7055 0 -69 to_garden_tree
+push -69 6 push_garden_tree
+at -3436 -592 0 -69 to_garden_bed
+push -69 6 push_garden_bed
+at -39 4991 4 21 to_garden_bench
+push 21 6 push_garden_bench
+at -558 10383 3 106 to_tank_railing
+push 106 6 push_tank_railing
+at -2803 10243 -64 16 to_stage_wall
+push 16 6 push_stage_wall
+at 1536 2412 -15 -69 to_kerb_and_lamp
+push -69 6 push_kerb_and_lamp
+leave esc leave_the_game

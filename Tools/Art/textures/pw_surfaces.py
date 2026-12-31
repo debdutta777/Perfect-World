@@ -285,7 +285,7 @@ def footpath_slab(k: Kit):
     groove = smooth(0.40, 0.48, np.maximum(np.abs(np.mod(fx * 6, 1) - 0.5), np.abs(np.mod(fy * 6, 1) - 0.5))) * slab
     base = mix(flat(k, rgb(150, 143, 130)), flat(k, rgb(164, 122, 100)), (rnd[..., 0] > 0.72) * 0.55)
     colour = base * (0.76 + 0.26 * rnd[..., 1] + 0.16 * (lumps - 0.5) + 0.14 * (grain - 0.5))[..., None]
-    stain = smooth(0.42, 0.95, k.warp(k.fbm(2, 70, 1.25), 0.02)) * 0.55
+    stain = smooth(0.42, 0.95, k.warp(k.fbm(2, 70, 1.25), 0.02)) * 0.14  # swept: stronger marks read as fallen shadows
     colour = mix(flat(k, rgb(78, 72, 60)), colour * (1 - stain)[..., None], slab)
     tilt = (rnd[..., 2] - 0.5) * (fx - 0.5) + (rnd[..., 3] - 0.5) * (fy - 0.5)
     height = 0.28 + 0.50 * slab + 0.20 * tilt * slab + 0.08 * (lumps - 0.5) + 0.04 * (grain - 0.5) - 0.12 * groove

@@ -12,6 +12,9 @@ class UInputMappingContext;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UPWInteractionComponent;
+class UPWPersonAnim;
+class UPWPersonMoves;
+class USkeletalMesh;
 class USpringArmComponent;
 class UStaticMeshComponent;
 struct FCollisionQueryParams;
@@ -201,6 +204,9 @@ public:
 
     virtual void Jump() override;
 
+    /** A person's body with its movement in place of the blocks. Picture only: the capsule, the eye and every rule stay as they are. The blocks come back while seated. */
+    void WearPerson(USkeletalMesh* Body, UPWPersonMoves* Moves);
+
     /** Look and zoom rates. M1-14 exposes these as settings. Mouse: a multiplier on the engine's mouse delta (1 = as delivered). */
     float MouseSensitivity = 1.0f;
     float StickLookDegreesPerSecond = 140.0f;
@@ -227,6 +233,10 @@ protected:
 
     UPROPERTY()
     TArray<TObjectPtr<UMaterialInstanceDynamic>> BodyPaints;
+
+    /** Set while a person's body is worn. */
+    UPROPERTY(Transient)
+    TObjectPtr<UPWPersonAnim> PersonAnim;
 
     /** The engine's basic shape material, painted per body part through dynamic instances ("Color" parameter). */
     UPROPERTY()
@@ -264,6 +274,10 @@ protected:
     TObjectPtr<UInputAction> MapAction;
 
 private:
+    void TickPerson(float DeltaSeconds);
+    float PersonSize = 1.0f;
+    bool bPersonShown = false;
+
     // Movement and look, shared by both input paths.
     void ApplyMove(float Right, float Forward);
     void ApplyLookDegrees(float YawDegrees, float UpDegrees);

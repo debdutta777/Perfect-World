@@ -205,18 +205,43 @@ def _post(b):
             b.tube([(x, 0, z) for x, z in spiral(.20, 3.98, .075, .02, -PI / 2, 1.2, 12)], .011, BLUE, 5)
             with b.at(.52, 0, 4.02):
                 b.lathe([(.001, -.05), (.032, -.02), (.028, .02), (.001, .05)], WHITE, 8)
-    b.lathe([(.075, HIGH + .50), (.10, HIGH + .505), (.06, HIGH + .56), (.02, HIGH + .60), (.028, HIGH + .64), (.001, HIGH + .70)], BLUE, 14)
 
 
 def _globe(b):
-    b.lathe([(.10, 0), (.17, .07), (.215, .19), (.215, .29), (.17, .42), (.085, .50)], GLOBE, 24)
+    """An opal ball with its metal cap."""
+    n, r = 20, .235
+    b.lathe([(max(.001, r * math.sin(PI * (.12 + .84 * i / n))), .235 - r * math.cos(PI * (.12 + .84 * i / n))) for i in range(n + 1)], GLOBE, 56)
+    b.lathe([(.075, .455), (.095, .463), (.06, .51), (.02, .55), (.028, .59), (.001, .65)], BLUE, 20)
 
 
-def lamp(w, x, y, z=0.0, lit=True):
-    w.put(make("lamp_post_square", _post), x, y, z)
-    w.put(make("lamp_glow_square", _globe), x, y, z + HIGH, group="lamp")
+def _lantern(b):
+    """The six-sided lantern of the tall posts: opal panes between blue bars, a hood with a spike."""
+    six = lambda r, z: [(r * math.cos(PI * k / 3), r * math.sin(PI * k / 3), z) for k in range(6)]
+    lo, hi, h = six(.145, .05), six(.245, .60), .60
+    for k in range(6):
+        j = (k + 1) % 6
+        b.poly([lo[k], lo[j], hi[j], hi[k]], GLOBE)
+        b.tube([lo[k], hi[k]], .015, BLUE, 6)
+        b.tube([lo[k], lo[j]], .014, BLUE, 6)
+        b.tube([hi[k], hi[j]], .018, BLUE, 6)
+        a, c = six(.30, h), six(.10, h + .19)
+        b.poly([a[k], a[j], c[j], c[k]], BLUE)
+        b.poly([a[j], a[k], (0, 0, h - .01)], BLUE)
+        b.poly([(*six(.30, 0)[k][:2], h), (*six(.30, 0)[k][:2], h - .035), (*six(.30, 0)[j][:2], h - .035), (*six(.30, 0)[j][:2], h)], BLUE)
+    b.lathe([(.12, 0), (.15, .02), (.15, .05), (.001, .055)], BLUE, 24)
+    b.lathe([(.105, h + .18), (.12, h + .20), (.075, h + .25), (.03, h + .29), (.05, h + .33), (.03, h + .37), (.012, h + .42), (.001, h + .56)], WHITE, 20)
+
+
+TALL = 1.22
+
+
+def lamp(w, x, y, z=0.0, lit=True, lantern=False):
+    """A ball on the common post; the tall posts along the railing before the building carry a lantern (photos y12 and y11)."""
+    k = TALL if lantern else 1.0
+    w.put(make("lamp_post_square", _post), x, y, z, 0, (1, 1, k))
+    w.put(make("lamp_glow_lantern", _lantern) if lantern else make("lamp_glow_square", _globe), x, y, z + HIGH * k, group="lamp")
     if lit:
-        w.light("point", x, y, z + HIGH + .25, 2400, 2700, (0, 0, -1), 160, 14, "lamp")
+        w.light("point", x, y, z + HIGH * k + .25, 2400, 2700, (0, 0, -1), 160, 14, "lamp")
 
 
 def _tram_pole(b):
@@ -338,8 +363,18 @@ def furnish(w, P, land, garden, tank_ring, blocked):
             F.discs.append((p.x, p.y, .24, 5))
     for i in range(12):
         q = EAST * (-99 + i * 18) + OUT * 13.1
-        lamp(w, q.x, q.y, 0)
+        lamp(w, q.x, q.y, 0, True, True)
         F.discs.append((q.x, q.y, .24, 5))
+    for q in ((113.2, -36.5), (120.0, -19.5), (127.5, .5)):          # round the east corner: by the crossing and down the side street
+        q = Vector(q)
+        near = min((ring for ring in land), key=lambda r: min((Vector(c) - q).length for c in r))
+        c = min((Vector(u).lerp(Vector(v), t / 40) for u, v in zip(near, near[1:] + near[:1]) for t in range(41)), key=lambda c: (c - q).length)
+        mid = sum((Vector(v) for v in near), Vector((0, 0))) / len(near)
+        c = c + (mid - c).normalized() * .75
+        if not blocked(c, .4):
+            lamp(w, c.x, c.y, 0, True, True)
+            F.discs.append((c.x, c.y, .24, 5))
+            print("CORNER LAMP", tuple(round(v, 1) for v in c), flush=True)
     out = (stage - top).normalized()
     for s in (-1, 1):
         for k in range(3):
@@ -426,7 +461,12 @@ def traffic():
     along("SM_transit_tram_static", TRAMS[0], .335, 0, False)
     along("SM_transit_tram_static", TRAMS[1], .13, 0, True)
     along("SM_transit_tram_static", TRAMS[1], .80, 0, True)
-    return rows
+    # what drives (mahakaran_life.json, PerfectWorldPlaceLife.cpp) needs its lane free: nothing that stands may stand there
+    import json
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "landmarks", "mahakaran_life.json")
+    lanes = [[Vector((x / 100, -y / 100)) for x, y in l["at"]] for l in json.load(open(path, encoding="utf-8"))["lanes"]] if os.path.exists(path) else []
+    return [r for r in rows if not any((Vector(r[1:3]) - q).length < (3.2 if r[0] in (taxi, van) else 3.9 if "tram" not in r[0] else 1.5) for l in lanes for q in l)]
 
 
 def track_side():

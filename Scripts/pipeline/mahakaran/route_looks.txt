@@ -1,0 +1,57 @@
+view first first_view
+exec pw.Place.Mood 0 set_day
+wait 3 settle
+at 10962 7200 5 -116 to_day_m1_corner
+shot -116 15 day_m1_corner
+at -4830 818 -15 -10 to_day_m2_centre
+shot -10 13 day_m2_centre
+at 11938 7356 -15 -141 to_day_m6_road
+shot -141 5 day_m6_road
+at 8864 5925 -15 -151 to_day_p11_road_east
+shot -151 3 day_p11_road_east
+at 7607 3621 0 -160 to_day_footpath_east
+shot -160 1 day_footpath_east
+at -3216 1121 -15 -14 to_day_portico
+shot -14 11 day_portico
+at 5744 4565 -15 19 to_day_end_se
+shot 19 0 day_end_se
+at -6390 -99 -15 -157 to_day_end_nw
+shot -157 0 day_end_nw
+at 8674 4191 0 55 to_day_crossing
+shot 55 -1 day_crossing
+at -14600 2000 -15 107 to_day_west_road_south
+shot 107 2 day_west_road_south
+at -10900 -7000 3 -72 to_day_west_road_north
+shot -72 2 day_west_road_north
+at 12400 1200 -15 -62 to_day_side_street_north
+shot -62 2 day_side_street_north
+at 11400 8300 -15 14 to_day_tram_road_east
+shot 14 2 day_tram_road_east
+at 11600 7200 -15 -40 to_day_church
+shot -40 8 day_church
+exec pw.Place.Mood 1 set_golden
+wait 3 settle
+at 10962 7200 5 -116 to_golden_m1_corner
+shot -116 15 golden_m1_corner
+at -4830 818 -15 -10 to_golden_m2_centre
+shot -10 13 golden_m2_centre
+at 8864 5925 -15 -151 to_golden_p11_road_east
+shot -151 3 golden_p11_road_east
+at 7607 3621 0 -160 to_golden_footpath_east
+shot -160 1 golden_footpath_east
+at 8674 4191 0 55 to_golden_crossing
+shot 55 -1 golden_crossing
+exec pw.Place.Mood 2 set_night
+wait 3 settle
+at 10962 7200 5 -116 to_night_m1_corner
+shot -116 15 night_m1_corner
+at -4830 818 -15 -10 to_night_m2_centre
+shot -10 13 night_m2_centre
+at 8864 5925 -15 -151 to_night_p11_road_east
+shot -151 3 night_p11_road_east
+at 7607 3621 0 -160 to_night_footpath_east
+shot -160 1 night_footpath_east
+at 8674 4191 0 55 to_night_crossing
+shot 55 -1 night_crossing
+exec pw.Place.Mood 0 set_day_again
+leave esc leave

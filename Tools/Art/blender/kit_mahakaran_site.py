@@ -101,6 +101,11 @@ def ground(out):
     for ring in paths:
         slab(m, ring, 0 if ring is not yard else ROAD + .012, "mahakaran_footpath" if ring is not yard else "renew_sett", (), ring is not yard)
     slab(m, west_ring(3.4), .008, "renew_sandstone_flag")
+    # a border of cut granite where the flags of the forecourt meet the footpath
+    p, q = spot(-.9, -.65), spot(222.9, -.65)
+    side = (q - p).normalized()
+    side = Vector((-side.y, side.x)) * .24
+    m.poly([(v.x, v.y, .017) for v in (p - side, q - side, q + side, p + side)], KERB, (0, 1))
     # the lane behind the building: tar laid level with the flags between two granite edges
     a0, b0 = spot(198, 80.0 + 3.6), spot(2, 54.88 + 3.6)
     lane = (b0 - a0).normalized()
@@ -302,7 +307,23 @@ def layout(P, listed):
         put("tree_" + kind, p, None, s * rng.uniform(.92, 1.08), -.02)
         return True
     for i, u in enumerate((-101, -92.5, -83, -73.5, -64, -55, -45.5, -36, -26, 27, 36.5, 46, 55.5, 65, 75, 84.5, 94)):
-        tree(("front_a", "front_b", "radha", "front_a", "neem", "front_b")[(i * 5 + i // 3) % 6], e * (u + rng.uniform(-1, 1)) + OUT * (10.9 + rng.uniform(-.4, .5)), rng.uniform(.80, .98))
+        if u < 60 and not -40 < u < 30:
+            tree(("front_a", "front_b", "radha", "front_a", "neem", "front_b")[(i * 5 + i // 3) % 6], e * (u + rng.uniform(-1, 1)) + OUT * (10.9 + rng.uniform(-.4, .5)), rng.uniform(1.0, 1.2))
+    # photo 12: before the east corner a wall of leaves up to the third floor, bougainvillea in it
+    for u, v, kind, s in ((62.5, 11.0, "front_a", 1.1), (68.5, 11.0, "neem", .95), (74.5, 11.0, "front_d", 1.0), (79.6, 10.9, "front_c", .95), (84.6, 10.7, "front_d", 1.12), (89.6, 10.8, "front_c", 1.0), (97.8, 10.6, "front_d", 1.05), (103.2, 10.5, "front_a", 1.12), (108.5, 9.3, "front_c", 1.0)):
+        tree(kind, e * u + OUT * v, s, 3.5)
+    # photo 13: two tall palms before the portico and full trees close beside it
+    for u, v, kind, s in ((-22.0, 11.0, "palm_a", 1.05), (-13.0, 11.0, "palm_c", .92), (12.2, 11.2, "front_a", .80), (16.8, 11.2, "front_c", .84), (22.4, 11.0, "front_d", 1.0), (30.0, 11.2, "front_a", 1.0), (-37.0, 11.2, "front_b", 1.05)):
+        tree(kind, e * u + OUT * v, s, 3.4)
+    # and what grows under them, close behind the railing
+    under = random.Random(31)
+    for i in range(int((108 + 101) / 1.45)):
+        u = -101 + i * 1.45
+        thick = u > 72
+        if abs(u + 1) < 10.6 or any(abs(u - q) < 1.0 for q in range(-99, 118, 18)) or not thick and i % 9 in (6, 7, 8):
+            continue
+        what, s = under.choice((("green_bougain", 1.25), ("green_dark", 1.35), ("green_areca", .95), ("green_bougain", 1.0), ("green_croton", 1.3)) if thick else (("green_dark", 1.0), ("green_croton", 1.05), ("green_gold", 1.2), ("green_areca_low", .9), ("green_bougain", .8)))
+        put(what, e * (u + under.uniform(-.3, .3)) + OUT * (12.45 - max(0, u - 40) * .012 + under.uniform(-.12, .10)), None, s * under.uniform(.88, 1.12))
     for x, y in MAP["trees"]:
         p = Vector((x, -y))
         r = room_at(p)
@@ -343,7 +364,7 @@ def layout(P, listed):
         if abs((q - top).dot(side)) > 13 and abs(i) < 13:
             put(("green_areca_low", "green_bougain", "green_areca")[i % 3], q, None, rng.uniform(.8, 1.05))
     for (x, y), kind in list(trees.items()):
-        if not kind.startswith("palm") and (abs(x) < 130):
+        if kind in ("radha", "krishna", "front_b", "front_d") and abs(x) < 130:   # petals lie only under what flowers
             put("green_fallen", (x, y), None, 1.0, .0 if Vector((x, y)).dot(OUT) < 16 or _inside((x, y), P["garden"]) else 0)
     # pots of winter flowers between the walk and its hedge, in groups of one colour
     for s in (-1, 1):

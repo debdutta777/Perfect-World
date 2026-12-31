@@ -15,7 +15,7 @@ namespace
 const FEmitterRow CpRows[] = {
     {TEXT("Rain"), 4000, 1.0e9, true, false, FVector(900.0, 900.0, 600.0)},
     {TEXT("Splash"), 700, 1.0e9, true, false, FVector(700.0, 700.0, 60.0)},
-    {TEXT("Leaf"), 40, 1.0e9, true, true, FVector(1100.0, 1100.0, 500.0)},
+    {TEXT("Leaf"), 260, 1.0e9, true, true, FVector(1100.0, 1100.0, 500.0)},
     {TEXT("Dust"), 500, 1.0e9, true, true, FVector(400.0, 400.0, 250.0)},
     {TEXT("Mist"), 48, 26000.0, false, false, FVector(9000.0, 9000.0, 500.0)},
     {TEXT("Steam"), 22, 4000.0, false, false, FVector(80.0, 80.0, 220.0)},
