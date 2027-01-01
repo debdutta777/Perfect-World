@@ -24,7 +24,7 @@ namespace
 {
 constexpr int32 SpColumns = 3;      // of the wide list
 constexpr float SpGap = 12.0f;
-constexpr float SpWideCard = 142.0f; // four rows stand on a full page without scrolling
+constexpr float SpWideCard = 145.0f; // four rows stand on a full page without scrolling
 
 bool SpHasFocus(const TSharedPtr<SWidget>& Widget) { return Widget.IsValid() && (Widget->HasKeyboardFocus() || Widget->HasFocusedDescendants()); }
 
@@ -91,7 +91,7 @@ void SPWSchoolPage::Rebuild()
         const bool bWide = Layout == ELayout::Wide;
         Root->AddSlot().AutoHeight()[BuildFigures()];
         Root->AddSlot().AutoHeight()[BuildNotice()];
-        Root->AddSlot().AutoHeight().Padding(0.0f, bWide ? 16.0f : 12.0f, 0.0f, bWide ? 14.0f : 10.0f)[BuildFilters()];
+        Root->AddSlot().AutoHeight().Padding(0.0f, 12.0f, 0.0f, 10.0f)[BuildFilters()];
         SAssignNew(ListBox, SBox);
         SAssignNew(DetailBox, SBox);
         if (!bWide)
@@ -429,8 +429,11 @@ TSharedRef<SWidget> SPWSchoolPage::BuildCard(const int32 Index)
                 .Tint_Lambda([State]() { return FSlateColor(State() == EPWSchoolState::Closed ? FLinearColor(0.42f, 0.46f, 0.47f, 0.80f) : FLinearColor::White); })]
             + SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom)
             [PWUI::MakeShown(SNew(SOverlay)
-                + SOverlay::Slot()[PWUI::MakeDiamond(PWUI::EDiamond::Proposed, FText::GetEmpty(), 32.0f)]
-                + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[PWUI::MakeIcon(TEXT("tick"), 15.0f, FSlateColor(Style.Background))],
+                + SOverlay::Slot()[PWUI::MakeDiamond(TAttribute<PWUI::EDiamond>::CreateLambda([State]() { return State() == EPWSchoolState::Closed ? PWUI::EDiamond::OffHere : PWUI::EDiamond::Proposed; }), FText::GetEmpty(), 32.0f)]
+                + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+                [SNew(SPWPicture).Size(FVector2D(15.0, 15.0)) // a chosen school that closed wears a lock, never a tick
+                    .Path_Lambda([State]() { return State() == EPWSchoolState::Closed ? FName(TEXT("Look/icon_closed")) : FName(TEXT("Look/icon_tick")); })
+                    .Tint_Lambda([State]() { const PWUI::FStyle& S = PWUI::FStyle::Get(); return FSlateColor(State() == EPWSchoolState::Closed ? S.Danger : S.Background); })],
                 TAttribute<bool>::CreateLambda(Chosen))]];
     const TSharedRef<STextBlock> Name = PWUI::MakePx(School.Name, 17.0f, EFontWeight::SemiBold, Style.TextPrimary, true);
     Name->SetColorAndOpacity(TAttribute<FSlateColor>::CreateLambda([State]() { const PWUI::FStyle& S = PWUI::FStyle::Get(); return FSlateColor(State() == EPWSchoolState::Closed ? S.TextSecondary : S.TextPrimary); }));
@@ -449,6 +452,10 @@ TSharedRef<SWidget> SPWSchoolPage::BuildCard(const int32 Index)
                 if (It == nullptr) return FText::GetEmpty();
                 return It->MonthlyRupees == 0 ? PWSchoolWords::Cost(0) : FText::Format(LOCTEXT("CardFee", "\u20B9{0}"), FText::AsNumber(It->MonthlyRupees));
             }), 16.0f, EFontWeight::Medium, Style.TextSecondary)];
+    const TSharedRef<STextBlock> KnownFor = PWUI::MakePx(School.Strengths.IsEmpty() ? FText::GetEmpty() : School.Strengths[0], 16.0f, EFontWeight::Medium, Style.Accent);
+    KnownFor->SetColorAndOpacity(TAttribute<FSlateColor>::CreateLambda([State]() { const PWUI::FStyle& S = PWUI::FStyle::Get(); return FSlateColor(State() == EPWSchoolState::Closed ? S.TextMuted : S.Accent); }));
+    KnownFor->SetOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+    KnownFor->SetLineHeightPercentage(0.88f);
     TSharedPtr<SWidget> Words;
     if (bWide)
         Words = SNew(SVerticalBox)
@@ -458,9 +465,10 @@ TSharedRef<SWidget> SPWSchoolPage::BuildCard(const int32 Index)
                 + SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Top)
                 [SNew(SVerticalBox)
                     + SVerticalBox::Slot().AutoHeight()[Name]
-                    + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f)
+                    + SVerticalBox::Slot().AutoHeight()
                     [PWUI::MakePx(FText::Format(School.bGovernment ? LOCTEXT("KindGovernment", "Government \u00B7 {0} away") : LOCTEXT("KindPrivate", "Private \u00B7 {0} away"), PWSchoolWords::Minutes(School.TravelMinutes)), 16.0f, EFontWeight::Regular, Style.TextSecondary)]]]
-            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)[StateRow];
+            + SVerticalBox::Slot().AutoHeight()[KnownFor]
+            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 1.0f, 0.0f, 0.0f)[StateRow];
     else
         Words = SNew(SHorizontalBox)
             + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 10.0f, 0.0f)[Emblem]
@@ -475,7 +483,7 @@ TSharedRef<SWidget> SPWSchoolPage::BuildCard(const int32 Index)
         [SNew(SBox).MinDesiredHeight(bWide ? SpWideCard : 76.0f)
         [SNew(SOverlay)
             + SOverlay::Slot()
-            [SNew(SPWPlate).Padding(bWide ? FMargin(14.0f, 12.0f, 14.0f, 10.0f) : FMargin(14.0f, 10.0f, 14.0f, 9.0f)).VAlign(bWide ? VAlign_Fill : VAlign_Center)
+            [SNew(SPWPlate).Padding(bWide ? FMargin(14.0f, 9.0f, 14.0f, 7.0f) : FMargin(14.0f, 10.0f, 14.0f, 9.0f)).VAlign(bWide ? VAlign_Fill : VAlign_Center)
                 .BorderImage_Lambda([Handle, Chosen, Here, Hot]() -> const FSlateBrush*
                 {
                     const PWUI::FStyle& S = PWUI::FStyle::Get();

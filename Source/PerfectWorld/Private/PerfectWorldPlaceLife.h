@@ -23,18 +23,29 @@ struct FLine
     TArray<FVector2D> At;
     TArray<bool> bRoad;    // feet: this point lies on a road
     TArray<double> Run;    // centimetres from the start
+    double Z = 100.0;      // the ground is looked for from here
+    FString Kind;          // of who walks here: pupil, runner; empty is anybody
     double Length() const { return Run.Num() > 0 ? Run.Last() : 0.0; }
     FVector2D Point(double S, FVector2D* OutWay = nullptr) const;
     bool OnRoad(double S) const;
+};
+/** Somebody who stays at a place. */
+struct FStay
+{
+    FString Kind; // pupil, teacher, guard, cook, librarian; empty is anybody
+    FString Pose; // stand, talk, sit
+    FVector At = FVector::ZeroVector;
+    double Yaw = 0.0;
 };
 struct FPlan
 {
     TArray<FLine> Walks;
     TArray<FLine> Lanes;
     FLine Tram;
-    TArray<FVector> Stand; // X, Y, yaw
+    TArray<FStay> Stays;
 };
-/** Lines of "walk NAME x y road ...", "lane NAME x y ...", "tram NAME x y ..." and "stand x y yaw", centimetres and degrees. */
+/** Lines of "walk NAME x y road ...", "lane NAME x y ...", "tram NAME x y ..." and "stand x y yaw", centimetres and degrees.
+    "way NAME z kind" after a walk says from what height its ground is looked for and who walks there; "stay KIND POSE x y z yaw" is a person of one kind. */
 bool Read(const FString& Text, FPlan& Out);
 /** The speed a driver may have now so as to stop Gap centimetres ahead with comfortable brakes. */
 double SpeedToStop(double Gap, double Brake);
@@ -72,6 +83,18 @@ public:
     TObjectPtr<UStaticMesh> Tram;
     UPROPERTY(EditAnywhere, Category = "Place")
     double RoadZ = -15.0;
+    /** A school: its pupils and the player wear these colours (linear), and not the colours of the street. */
+    UPROPERTY(EditAnywhere, Category = "Place")
+    bool bUniform = false;
+    UPROPERTY(EditAnywhere, Category = "Place")
+    FLinearColor UniformTop = FLinearColor(0.74f, 0.75f, 0.76f);
+    UPROPERTY(EditAnywhere, Category = "Place")
+    FLinearColor UniformLow = FLinearColor(0.030f, 0.045f, 0.11f);
+    UPROPERTY(EditAnywhere, Category = "Place")
+    FLinearColor UniformAccent = FLinearColor(0.03f, 0.08f, 0.20f);
+    /** People besides those who stay; below 0 pw.Place.People counts all. */
+    UPROPERTY(EditAnywhere, Category = "Place")
+    int32 Walkers = -1;
 
 private:
     struct FPerson
@@ -94,6 +117,8 @@ private:
         int32 Sense = 1;
         float Size = 1.0f;
         bool bUmbrella = false;
+        bool bSits = false;
+        bool bTalks = false;
     };
     struct FCar
     {
@@ -115,7 +140,9 @@ private:
 
     void MakePeople();
     void MakeTraffic();
-    void Dress(FPerson& Person, int32 Body, int32 Number);
+    void Dress(FPerson& Person, int32 Body, int32 Number, const FString& Kind = FString());
+    /** The body for a kind of person: an index in Bodies. */
+    int32 BodyFor(const FString& Kind, int32 Number) const;
     void MovePeople(float DeltaSeconds, const FVector& Player, bool bPlayer);
     void MoveTraffic(float DeltaSeconds, const FVector& Player, bool bPlayer);
     /** Is a vehicle coming to this place on the road within the time a crossing takes? */

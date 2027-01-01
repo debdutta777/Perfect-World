@@ -90,7 +90,7 @@ void APWPlaceHUD::DrawHUD()
         const float Alpha = FMath::Min(1.0f, HelpSeconds);
         const FText Light = LOCTEXT("Light", "T  day, golden evening, rainy night      hold right mouse  look closely      G  effects off and on");
         const FText Lines[] = {Light, LOCTEXT("Move", "W A S D  walk      Shift  run      Space  jump"),
-                               LOCTEXT("Use", "E  open or close a door      V  first or third person      mouse wheel  distance"),
+                               LOCTEXT("Use", "E  doors and lifts      V  first or third person      mouse wheel  distance"),
                                LOCTEXT("Leave", "Esc twice  leave      F1  these keys")};
         float Y = Canvas->ClipY - 134.0f * Scale;
         for (const FText& Text : Lines)

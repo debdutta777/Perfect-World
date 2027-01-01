@@ -126,6 +126,24 @@ FStepDef UlSendKey(const FString& Name, const FKey Key, const bool bControl = fa
     });
 }
 
+/** One press of the direction pad that leads to the next school: right in the wide list, down in the narrow one. */
+FStepDef UlPadToNextCard(const FString& Name)
+{
+    return UlStep(Name, [](UPWAcceptanceSubsystem&, FStepRuntime& Rt) -> FStepOutcome
+    {
+        if (Rt.Elapsed < 0.6) return FStepOutcome::Wait();
+        for (const TSharedRef<SWindow>& Window : FSlateApplication::Get().GetTopLevelWindows())
+            if (const TSharedPtr<SWidget> Flow = UlFindType(Window, TEXT("SPWCreationFlow")))
+            {
+                const FKey Key = Flow->GetTickSpaceGeometry().GetLocalSize().X >= 1440.0 ? EKeys::Gamepad_DPad_Right : EKeys::Gamepad_DPad_Down;
+                UlKey(Key, false);
+                const TSharedPtr<SWidget> Focus = FSlateApplication::Get().GetKeyboardFocusedWidget();
+                return FStepOutcome::Pass(FString::Printf(TEXT("%s to '%s'"), *Key.ToString(), Focus.IsValid() ? *UlFirstText(Focus.ToSharedRef()) : TEXT("nothing")));
+            }
+        return FStepOutcome::Wait();
+    });
+}
+
 /** Waits until keyboard focus is inside the page (or widget) of this type. */
 FStepDef UlFocusIn(const FString& Name, const TCHAR* Type)
 {
@@ -398,6 +416,12 @@ void AppendUiNewLifeSteps(TArray<FStepDef>& OutSteps)
     };
     School(TEXT("care_home"), PWSchoolSamples::CareHome());
     OutSteps.Add(UlShot(TEXT("20_school_care_home")));
+    // A controller alone: two cards on from the first is Sonajhuri, along the row of the wide list or down the single column.
+    OutSteps.Add(UlPadToNextCard(TEXT("pad_to_the_second_card")));
+    OutSteps.Add(UlPadToNextCard(TEXT("pad_to_the_third_card")));
+    OutSteps.Add(UlSendKey(TEXT("pad_chooses"), EKeys::Gamepad_FaceButton_Bottom));
+    OutSteps.Add(UlSchool(TEXT("care_home_at_sonajhuri_by_controller"), TEXT("institution.sonajhuri_government"), EPWSchoolState::Scholarship));
+    OutSteps.Add(UlPress(TEXT("back_to_the_first_school"), TEXT("Nabapara Vidyalaya")));
     OutSteps.Add(UlPress(TEXT("look_at_a_closed_school"), TEXT("Lalkuthi Government School")));
     OutSteps.Add(UlSchool(TEXT("looking_chooses_nothing"), TEXT("institution.nabapara_vidyalaya"), EPWSchoolState::Scholarship));
     OutSteps.Add(UlShot(TEXT("21_school_closed_and_why")));

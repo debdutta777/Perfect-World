@@ -673,10 +673,11 @@ def main():
     return Photographer(builder, facts)
 
 
-try:
-    KEEP = main()
-except Exception:
-    plan.write_failure(os.environ.get("PW_REPORT"), traceback.format_exc(), pictures=[])
-    unreal.log_error("PWART SHOTS_FAIL " + traceback.format_exc().replace("\n", " | ")[-1800:])
-    unreal.EditorPythonScripting.set_keep_python_script_alive(False)
-    raise
+if os.environ.get("PW_PLACE", "mahakaran") == "mahakaran":     # another place only borrows the builder (lalkuthi_level.py)
+    try:
+        KEEP = main()
+    except Exception:
+        plan.write_failure(os.environ.get("PW_REPORT"), traceback.format_exc(), pictures=[])
+        unreal.log_error("PWART SHOTS_FAIL " + traceback.format_exc().replace("\n", " | ")[-1800:])
+        unreal.EditorPythonScripting.set_keep_python_script_alive(False)
+        raise

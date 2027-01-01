@@ -140,6 +140,10 @@ bool FPWPersonAnimProxy::Evaluate(FPoseContext& Output)
         return false;
     }
     Output.Pose.NormalizeRotations();
+    if (Motion.Sit > 0.5f || Motion.Talk > 0.5f)
+    {
+        SitAndTalk(Output);
+    }
     if (Umbrella > 0.01f)
     {
         Hold(Output);
@@ -185,6 +189,76 @@ void FPWPersonAnimProxy::Hold(FPoseContext& Output) const
     if (Knuckle != INDEX_NONE)
     {
         Aim(Hand, Knuckle, FVector(0.35, 0.80, 0.48));
+    }
+}
+
+/** The standing pose folded onto a seat, and the forearms of one who speaks. Bones are turned, never stretched. */
+void FPWPersonAnimProxy::SitAndTalk(FPoseContext& Output) const
+{
+    const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+    const auto Find = [&](const FString& Name)
+    {
+        const int32 Index = Bones.GetPoseBoneIndexForBoneName(FName(*Name));
+        return Index == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Index));
+    };
+    const auto Whole = [&](const FCompactPoseBoneIndex Bone)
+    {
+        FTransform Sum = Output.Pose[Bone];
+        for (FCompactPoseBoneIndex Up = Output.Pose.GetParentBoneIndex(Bone); Up != INDEX_NONE; Up = Output.Pose.GetParentBoneIndex(Up))
+        {
+            Sum = Sum * Output.Pose[Up];
+        }
+        return Sum;
+    };
+    const auto Aim = [&](const FString& From, const FString& To, const FVector& Way, const float Share)
+    {
+        const FCompactPoseBoneIndex Bone = Find(From), Child = Find(To);
+        if (Bone == INDEX_NONE || Child == INDEX_NONE)
+        {
+            return;
+        }
+        const FTransform Now = Whole(Bone);
+        const FVector Is = (Whole(Child).GetLocation() - Now.GetLocation()).GetSafeNormal();
+        const FQuat Turned = FQuat::FindBetweenNormals(Is, Way.GetSafeNormal()) * Now.GetRotation();
+        const FCompactPoseBoneIndex Parent = Output.Pose.GetParentBoneIndex(Bone);
+        const FQuat Local = Parent == INDEX_NONE ? Turned : Whole(Parent).GetRotation().Inverse() * Turned;
+        Output.Pose[Bone].SetRotation(FQuat::Slerp(Output.Pose[Bone].GetRotation(), Local, Share).GetNormalized());
+    };
+    // The mesh looks along +Y; its right hand is at -X.
+    if (Motion.Sit > 0.5f)
+    {
+        if (const FCompactPoseBoneIndex Pelvis = Find(TEXT("pelvis")); Pelvis != INDEX_NONE)
+        {
+            const FCompactPoseBoneIndex Parent = Output.Pose.GetParentBoneIndex(Pelvis);
+            const FTransform Above = Parent == INDEX_NONE ? FTransform::Identity : Whole(Parent);
+            FVector At = Above.TransformPosition(Output.Pose[Pelvis].GetTranslation());
+            At.Z = 56.0;
+            At.Y = -4.0;
+            Output.Pose[Pelvis].SetTranslation(Above.InverseTransformPosition(At));
+        }
+        const float Lean = 0.06f * FMath::Sin(Clock * 0.23f);
+        for (const float Side : {-1.0f, 1.0f})
+        {
+            const FString End = Side < 0.0f ? TEXT("_r") : TEXT("_l");
+            Aim(TEXT("thigh") + End, TEXT("calf") + End, FVector(Side * 0.14, 1.0, -0.05), 1.0f);
+            Aim(TEXT("calf") + End, TEXT("foot") + End, FVector(Side * 0.02, Side * 0.10 + 0.05, -1.0), 1.0f);
+            Aim(TEXT("foot") + End, TEXT("ball") + End, FVector(Side * 0.15, 1.0, -0.42), 1.0f);
+            Aim(TEXT("upperarm") + End, TEXT("lowerarm") + End, FVector(Side * 0.16, 0.34 + Lean, -0.92), 1.0f);
+            Aim(TEXT("lowerarm") + End, TEXT("hand") + End, FVector(Side * -0.34, 0.92, -0.10), 1.0f);
+        }
+    }
+    if (Motion.Talk > 0.5f)
+    {
+        // Speaks for some seconds, then listens; the hands follow the words.
+        const float Turn = FMath::SmoothStep(0.15f, 0.55f, FMath::Sin(Clock * 0.52f));
+        const float Beat = 0.5f + 0.5f * FMath::Sin(Clock * 2.7f) * FMath::Sin(Clock * 1.13f + 0.8f);
+        for (const float Side : {-1.0f, 1.0f})
+        {
+            const FString End = Side < 0.0f ? TEXT("_r") : TEXT("_l");
+            const float Share = Turn * (Side < 0.0f ? 1.0f : 0.25f + 0.5f * FMath::Max(0.0f, FMath::Sin(Clock * 0.31f)));
+            Aim(TEXT("upperarm") + End, TEXT("lowerarm") + End, FVector(Side * 0.22, 0.24 + 0.12 * Beat, -0.95), Share);
+            Aim(TEXT("lowerarm") + End, TEXT("hand") + End, FVector(Side * -0.18, 0.86, 0.02 + 0.55 * Beat), Share);
+        }
     }
 }
 

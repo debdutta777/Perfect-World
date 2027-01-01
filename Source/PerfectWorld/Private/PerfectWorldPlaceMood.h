@@ -55,6 +55,8 @@ int32 Mood();
 FText MoodName(int32 Which);
 /** The nearest rooms: true when the point has a roof over it. Rooms are centre and half size, turned by the same angle. */
 bool IsUnderRoof(const TArray<FVector4>& Rooms, double TurnDegrees, double TopZ, const FVector& Point);
+/** The Count rooms whose walls are nearest to a point, nearest first. */
+TArray<FVector4> NearestRooms(const TArray<FVector4>& Rooms, double TurnDegrees, const FVector& Point, int32 Count);
 } // namespace PWPlaceMood
 
 UCLASS()
@@ -77,9 +79,12 @@ public:
     /** What was changed last, for the player's screen; empty after a few seconds. */
     FText GetNotice() const { return NoticeSeconds > 0.0f ? Notice : FText::GetEmpty(); }
 
-    /** Rooms the rain does not reach: centre X, Y and half size X, Y in centimetres, all turned by RoomTurn; at most four. */
+    /** Rooms the rain does not reach: centre X, Y and half size X, Y in centimetres, all turned by RoomTurn. The ground knows the four nearest to the eye. */
     UPROPERTY(EditAnywhere, Category = "Place")
     TArray<FVector4> Rooms;
+    /** Open places under a rain veil: the ground may be wet, but no drop falls there. As Rooms. */
+    UPROPERTY(EditAnywhere, Category = "Place")
+    TArray<FVector4> Veils;
     UPROPERTY(EditAnywhere, Category = "Place")
     double RoomTurn = 0.0;
     UPROPERTY(EditAnywhere, Category = "Place")
@@ -99,6 +104,7 @@ public:
 
 private:
     void Apply();
+    void WriteRooms(const FVector& Eye);
     void ApplyLight();
     void ApplyLens(float DeltaSeconds, const struct FMinimalViewInfo& View);
     void UpdateParticles(const FVector& Eye, const FRotator& Look);
@@ -157,6 +163,7 @@ private:
     double Focus = 600.0;
     double NextLamps = 0.0;
     double NextLook = 0.0;
+    double NextRooms = 0.0;
     double LastSeen = -10.0;
     bool bMirrored = false;
     bool bLensHeld = false;

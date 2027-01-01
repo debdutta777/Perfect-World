@@ -1,3 +1,15 @@
+# 2027-01-01: the school page in New Life (`core/schools`)
+
+| Work | Rung reached |
+|---|---|
+| School is step 3 of six in New Life: five figures, filters, twelve cards, one school in full with its campus plan, a kept choice that says when it closes (`UI/RENEWED_SCREENS.md`) | Portable CTest **256 of 256**. Unreal editor build passed. Uncooked UI, creation and save automation tests passed without graphics |
+| `ui_new_life` walks a care-home child, a rich child with low marks, a poor child with high marks and an athlete, and picks one school with the controller's direction pad | Editor build in `-game` mode, off screen. **Not a packaged game** |
+| The review, the identity card, the stream page, the quest window and the block body's uniform colours follow the school | Same runs and `PerfectWorld.SchoolPage` tests |
+
+**Known fault, not from this page:** two picture runs on 2027-01-01 ended on the first frame of the title scene with `DXGI_ERROR_DEVICE_HUNG`. The graphics card was in the Nanite part of the virtual shadow maps. Repeated runs passed. The cause is not known.
+
+**Not done:** no packaged run, no screen reader listened to, and every school's days still take place at the Nabapara campus.
+
 # 2027-01-01: the schools of 2042, new shapes and first pictures (`core/schools`)
 
 | Work | Rung reached |

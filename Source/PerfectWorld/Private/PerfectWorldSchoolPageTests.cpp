@@ -189,6 +189,13 @@ bool FStPageTest::RunTest(const FString& Parameters)
         for (const FPWSchoolView& School : View.Schools) TestTrue(*(Name + TEXT(": a card for ") + School.Name.ToString()), StButton(Flow, School.Name.ToString()).IsValid());
         TestTrue(*(Name + TEXT(": the marks and the money are on the page")), StSays(Flow, FString::FromInt(View.Marks.Value)) && StSays(Flow, TEXT("Class X marks")) && StSays(Flow, TEXT("None")));
 
+        // The wide cards also say what each school is best known for, and how far it is.
+        if (Size.X >= 1440.0)
+            for (const FPWSchoolView& School : View.Schools)
+                if (const TSharedPtr<SButton> Card = StButton(Flow, School.Name.ToString()))
+                    TestTrue(*(Name + TEXT(": the card of ") + School.Name.ToString() + TEXT(" says more than its name")),
+                             StSays(Card.ToSharedRef(), School.Strengths[0].ToString()) && StSays(Card.ToSharedRef(), PWSchoolWords::Minutes(School.TravelMinutes).ToString()));
+
         // A closed school is described with its reasons and offers nothing to press.
         const FPWSchoolView* Closed = View.Find(StLalkuthi);
         TestTrue(*(Name + TEXT(": Lalkuthi can be looked at")), Closed != nullptr && StPress(Flow, Closed->Name.ToString()));

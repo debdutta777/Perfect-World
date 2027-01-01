@@ -28,11 +28,14 @@ SCALARS = {
     "M_PW_Emissive": {"Strength", "Roughness", "NightOnly"}, "M_PW_Glass": {"Lit", "NightLit", "DayFill", "Wave", "Roughness", "Specular"},
     "M_PW_Prop": {"WetResponse", "RoughnessBias"}, "M_PW_PropMasked": {"WetResponse", "RoughnessBias"},
     "M_PW_Foliage": {"WetResponse", "RoughnessBias", "Translucency"}, "M_PW_Leaf": {"Roughness", "Translucency", "Sway"}}
+# pw_campus.MASTERS has the defaults; the names stand here too because this file also runs without the engine.
+SCALARS.update({"M_PW_CampusGlass": {"Gap", "Line", "Glow", "Roughness", "Specular"}, "M_PW_CampusGlow": {"Day", "Night", "Roughness"}, "M_PW_CampusField": {"Glow", "Base", "Edge", "Cell", "Scan"},
+                "M_PW_CampusVeil": {"Glow", "Rest", "Cell"}, "M_PW_CampusWater": {"Waves", "Roughness", "Deep"}, "M_PW_CampusFar": {"Lit"}})
 MOVING = ("surfaces_transit.json", "surfaces_vehicle.json")  # a world-mapped texture would swim over anything that drives
 BENT = ("corrugated_iron", "sheet_rusted")  # the wall frame turns in steps, so its texture jumps at every rib; these sheets carry a continuous UV
 COAT = (1.0, 0.12)  # strength and roughness for rows that only say "clearcoat"
 KNOWN_KEYS = {"id", "set", "tile_m", "kind", "tint", "scalars", "roughness", "metallic", "strength", "masked", "foliage", "two_sided",
-              "treat", "clear_coat", "clear_coat_roughness", "see_through", "displace", "tint_whole", "relief", "young", "sway", "glow"}
+              "treat", "clear_coat", "clear_coat_roughness", "see_through", "displace", "master", "tint_whole", "relief", "young", "sway", "glow"}
 EMPTY_MASK = 0.35       # a tint mask with less than this share of the picture is no paint at all: the maker of the set left it black
 
 
@@ -193,6 +196,8 @@ def surface_plan(row, tex):
         master = "M_PW_Foliage" if row.get("foliage") else "M_PW_PropMasked" if row.get("masked") else "M_PW_Prop"
         if row.get("two_sided") and master == "M_PW_Prop":
             notes.append("two_sided is asked for but the solid prop master is one-sided")
+    elif kind == "campus":  # a master of pw_campus.py, named in the row
+        master = row["master"]
     else:
         raise RuntimeError(f"{row['id']}: unknown kind {kind}")
     if tint:
@@ -254,7 +259,7 @@ def mesh_plan(row):
             plan.update(distance_field=2.0, cards=32)
     elif max(size) > LONG_CM:
         plan.update(cards=32, open_shell=True)
-    if any("_leaf_" in i or "_petal_" in i or "_grass" in i for i in row["surfaces"]) and row["asset"].startswith("SM_mahakaran_"):
+    if any("_leaf_" in i or "_petal_" in i or "_grass" in i for i in row["surfaces"]) and row["asset"].startswith(("SM_mahakaran_", "SM_campus_green_")):
         plan.update(leaves=True, distance_field=0.0 if "_green_" in row["asset"] else 1.0)   # the far versions: Nanite keeps the area of the leaves
         plan.pop("open_shell", None)
     if "_solid_" in row["asset"]:                                  # never drawn: triangles for bodies, no Nanite, no light

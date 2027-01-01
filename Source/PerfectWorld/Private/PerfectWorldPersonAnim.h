@@ -47,6 +47,8 @@ struct FMotion
     bool bAir = false;
     float AirSeconds = 0.0f;
     float Umbrella = 0.0f; // 1 holds the right hand up before the chest
+    float Sit = 0.0f;      // 1 sits on a seat 45 cm high
+    float Talk = 0.0f;     // 1 uses the hands now and then, as one who speaks does
     float Size = 1.0f;     // of the person against the mannequin (180 cm): shorter legs, shorter steps
 };
 /** Length of one double step in centimetres for a speed in centimetres a second. */
@@ -69,6 +71,7 @@ struct FPWPersonAnimProxy : public FAnimInstanceProxy
 
 private:
     void Hold(FPoseContext& Output) const;
+    void SitAndTalk(FPoseContext& Output) const;
 
     PWPerson::FMotion Motion;
     const UPWPersonMoves* Moves = nullptr; // kept alive by the instance

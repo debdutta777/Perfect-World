@@ -99,7 +99,26 @@ def fin(h=3.4, mat="ms_terracotta", d=0.62, twist=0.5):
 
 
 # ------------------------------------------------------------------ energy machines
-def spire(h=27.0, r=2.0):
+def RING_TILT(i):
+    return Matrix.Rotation(math.radians((-7, 5, -4, 6, -5, 4)[i]), 4, (1, i % 2, 0)) if i else Matrix()
+
+
+def gauge_ring(i):
+    """One of the six slow rings of the spire, lying flat round its own middle."""
+    rr, g = 3.35 - .23 * i, Kit()
+    a = np.linspace(0, TAU, 97)[:-1]
+    c = np.c_[np.cos(a) * rr, np.sin(a) * rr, np.zeros(96)]
+    g.bar(c, .16, .40, "ms_bronze", closed=True)
+    for dz in (-.13, .13):
+        g.bar(np.c_[c[:, :2] * (1 + .085 / rr), np.full(96, dz)], .012, .035, "ms_teal", closed=True)
+    for j in range(48):
+        if (j * 7 + i * 5) % 11 < 6:
+            b = TAU * j / 48
+            g.box((math.cos(b) * (rr + .085), math.sin(b) * (rr + .085), 0), (.02, .06 if j % 4 else .14, .12), "ms_core", b, .004)
+    return g
+
+
+def spire(h=27.0, r=2.0, rings=True):
     """The heart spire: glass shaft, woven core, slow gauge rings carried by three ribs, lotus foot. Radius with kerb 4 m."""
     k = Kit(5)
     k.lathe([(3.9, 0), (3.95, .12), (3.7, .42), (3.3, .5), (3.2, .62), (2.6, .72), (2.5, 1.3), (r + .12, 1.5), (r + .1, 1.75), (r, 1.8)], "ms_marble", sides=72)
@@ -137,25 +156,13 @@ def spire(h=27.0, r=2.0):
         q = bezier([(3.0, 0, .5), (3.9, 0, top * .35), (2.6, 0, top * .8), (.25, 0, top + 3.0)], 40)
         q[:, :2] = rot(q[:, :2], a)
         k.sweep(q, np.array([(-.10, -.20), (.10, -.20), (.14, 0), (.06, .22), (-.06, .22), (-.14, 0)]), "ms_bronze", scale=np.linspace(1.25, .5, 40))
-    for i, q in enumerate(np.linspace(5.2, top - 2.2, 6)):  # gauge rings
-        rr = 3.35 - .23 * i
-        tilt = Matrix.Rotation(math.radians((-7, 5, -4, 6, -5, 4)[i]), 4, (1, i % 2, 0)) if i else Matrix()
-        g = Kit()
-        a = np.linspace(0, TAU, 97)[:-1]
-        c = np.c_[np.cos(a) * rr, np.sin(a) * rr, np.zeros(96)]
-        g.bar(c, .16, .40, "ms_bronze", closed=True)
-        for dz in (-.13, .13):
-            g.bar(np.c_[c[:, :2] * (1 + .085 / rr), np.full(96, dz)], .012, .035, "ms_teal", closed=True)
-        for j in range(48):
-            if (j * 7 + i * 5) % 11 < 6:
-                b = TAU * j / 48
-                g.box((math.cos(b) * (rr + .085), math.sin(b) * (rr + .085), 0), (.02, .06 if j % 4 else .14, .12), "ms_core", b, .004)
-        k.add(np.vstack(g.v), g.f, "ms_bronze", Matrix.Translation((0, 0, q)) @ tilt)
-        base = len(k.m) - len(g.f)
+    for i, q in enumerate(np.linspace(5.2, top - 2.2, 6) if rings else ()):
+        g = gauge_ring(i)
+        k.add(np.vstack(g.v), g.f, "ms_bronze", Matrix.Translation((0, 0, q)) @ RING_TILT(i))
         for n in g.names:
             if n not in k.names:
                 k.names.append(n)
-        k.m[base:] = [k.names.index(g.names[m]) for m in g.m]
+        k.m[-len(g.f):] = [k.names.index(g.names[m]) for m in g.m]
     k.lathe([(.55, top - .6), (.75, top), (.62, top + .9), (.30, top + 1.9), (.10, top + 2.8), (.03, top + 4.6)], "ms_gold", sides=24)
     k.ball((0, 0, top + 3.0), .26, "ms_core")
     return k

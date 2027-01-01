@@ -36,7 +36,7 @@ S = [
           r('free_place', 'Access place', 0, True, 1, 'Everyone from a household with little money who reaches the mark.', minMarks=74)]),
  dict(key='sonajhuri_government', name='Sonajhuri Government High School', type='government', district='rail_yard', area='Beside the old rail yard', new=True,
   character='Bright, new and friendly. Many students are the first in their family to reach Class XI.',
-  strengths=['A solar roof that powers half the neighbourhood', 'Commerce and accounts', 'Volunteering'],
+  strengths=['Commerce and accounts', 'A solar roof that powers half the neighbourhood', 'Volunteering'],
   drawbacks=['The largest classes in the city', 'A crowded canteen'],
   clubs=['Student cooperative', 'Kabaddi', 'Gardening', 'First aid'],
   opp='Student cooperative shop: run a real stall with real books every week.', else_='Shops in every market take students for the same work.',

@@ -31,7 +31,7 @@ Fees are the whole monthly cost to the family in rupees: teaching, books, unifor
 |---|---|---|---|
 | Nabapara | The neighbourhood's own school; everyone knows your family | Close to home, patient teachers, drama and football | Big classes; one set of laboratories and one rune workshop, so there is a queue |
 | Lalkuthi | The best public school, rebuilt as a tower of gardens. Demanding, crowded, proud; no fee can open it | Academic teaching, debate, library, former pupils who help | Heavy homework; lift discs are full between lessons; evening clubs run late |
-| Sonajhuri | Bright, new and friendly to first-generation students | A solar roof that powers half the neighbourhood, commerce, volunteering | The largest classes; the canteen is crowded |
+| Sonajhuri | Bright, new and friendly to first-generation students | Commerce and accounts, a solar roof that powers half the neighbourhood, volunteering | The largest classes; the canteen is crowded |
 | Ghatkinara | Hands dirty, minds sharp. Real machines, real repairs, test rigs over the water | Rune workshops, energy looms, electronics, boat building, paid-work links | Smaller library; a long ferry ride |
 | Purbasha | The state's sports school. Lessons fit around training | Coaching, physiotherapy, nutrition, all sports | Early mornings; tired evenings; fewer subject clubs |
 | Jonaki | Small, kind, open until eight in the evening | Evening study, counselling, students who work or care for family | Small shared laboratories; little space for big matches |

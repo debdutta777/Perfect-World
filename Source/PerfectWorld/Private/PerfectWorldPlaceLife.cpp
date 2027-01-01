@@ -63,7 +63,23 @@ bool Read(const FString& Text, FPlan& Out)
         }
         if (Words[0] == TEXT("stand") && Words.Num() == 4)
         {
-            Out.Stand.Add(FVector(FCString::Atod(*Words[1]), FCString::Atod(*Words[2]), FCString::Atod(*Words[3])));
+            Out.Stays.Add({FString(), TEXT("stand"), FVector(FCString::Atod(*Words[1]), FCString::Atod(*Words[2]), 100.0), FCString::Atod(*Words[3])});
+            continue;
+        }
+        if (Words[0] == TEXT("stay") && Words.Num() == 7)
+        {
+            Out.Stays.Add({Words[1], Words[2], FVector(FCString::Atod(*Words[3]), FCString::Atod(*Words[4]), FCString::Atod(*Words[5])), FCString::Atod(*Words[6])});
+            continue;
+        }
+        if (Words[0] == TEXT("way") && Words.Num() == 4)
+        {
+            FLine* const Line = Out.Walks.FindByPredicate([&](const FLine& One) { return One.Name == Words[1]; });
+            if (Line == nullptr)
+            {
+                return false;
+            }
+            Line->Z = FCString::Atod(*Words[2]);
+            Line->Kind = Words[3];
             continue;
         }
         const bool bWalk = Words[0] == TEXT("walk");
@@ -126,7 +142,22 @@ void APWPlaceLife::BeginPlay()
     UE_LOG(LogPWPlaceLife, Display, TEXT("PLACELIFE ready: %d people on %d ways, %d vehicles on %d lanes"), People.Num(), Ways.Walks.Num(), Fleet.Num(), Ways.Lanes.Num() + (Tram != nullptr ? 1 : 0));
 }
 
-void APWPlaceLife::Dress(FPerson& Person, const int32 Body, const int32 Number)
+int32 APWPlaceLife::BodyFor(const FString& Kind, const int32 Number) const
+{
+    const TCHAR* const Teachers[] = {TEXT("saree"), TEXT("kurta"), TEXT("salwar"), TEXT("office")};
+    const FString Wanted = Kind == TEXT("pupil") ? (Number % 2 == 0 ? TEXT("schoolgirl") : TEXT("student")) : Kind == TEXT("runner") ? TEXT("student") : Kind == TEXT("teacher") ? Teachers[(Number / 2) % 4]
+                           : Kind == TEXT("librarian") ? TEXT("saree") : Kind == TEXT("guard") ? TEXT("office") : Kind == TEXT("cook") ? TEXT("casual") : FString();
+    for (int32 I = 0; !Wanted.IsEmpty() && I < Bodies.Num(); ++I)
+    {
+        if (GetNameSafe(Bodies[I]).EndsWith(Wanted))
+        {
+            return I;
+        }
+    }
+    return 1 + Number % FMath::Max(1, Bodies.Num() - 1);
+}
+
+void APWPlaceLife::Dress(FPerson& Person, const int32 Body, const int32 Number, const FString& Kind)
 {
     USkeletalMesh* const Shape = Bodies[Body % Bodies.Num()];
     UCapsuleComponent* const Capsule = NewObject<UCapsuleComponent>(this);
@@ -157,16 +188,17 @@ void APWPlaceLife::Dress(FPerson& Person, const int32 Body, const int32 Number)
     const FString Name = GetNameSafe(Shape);
     const bool bSchool = Name.Contains(TEXT("school")) || Name.Contains(TEXT("student"));
     const bool bSaree = Name.Contains(TEXT("saree")) || Name.Contains(TEXT("salwar"));
-    const FLinearColor Top = bSchool ? FLinearColor(0.74f, 0.75f, 0.76f) : bSaree ? Sarees[(Number * 5 + 1) % UE_ARRAY_COUNT(Sarees)] : Tops[(Number * 3) % UE_ARRAY_COUNT(Tops)];
-    const FLinearColor Low = bSchool ? FLinearColor(0.030f, 0.045f, 0.11f) : Name.Contains(TEXT("kurta")) ? FLinearColor(0.62f, 0.60f, 0.55f) : Lows[(Number * 7 + 2) % UE_ARRAY_COUNT(Lows)];
-    const FLinearColor Accent = Accents[Number % UE_ARRAY_COUNT(Accents)];
-    const float Pattern = bSchool || Name.Contains(TEXT("kurta")) ? 0.0f : static_cast<float>((Number * 11) % 4);
+    const bool bGuard = Kind == TEXT("guard");
+    const FLinearColor Top = bGuard ? FLinearColor(0.10f, 0.19f, 0.20f) : bSchool ? (bUniform ? UniformTop : FLinearColor(0.74f, 0.75f, 0.76f)) : bSaree ? Sarees[(Number * 5 + 1) % UE_ARRAY_COUNT(Sarees)] : Tops[(Number * 3) % UE_ARRAY_COUNT(Tops)];
+    const FLinearColor Low = bGuard ? FLinearColor(0.030f, 0.045f, 0.050f) : bSchool ? (bUniform ? UniformLow : FLinearColor(0.030f, 0.045f, 0.11f)) : Name.Contains(TEXT("kurta")) ? FLinearColor(0.62f, 0.60f, 0.55f) : Lows[(Number * 7 + 2) % UE_ARRAY_COUNT(Lows)];
+    const FLinearColor Accent = bSchool && bUniform ? UniformAccent : Accents[Number % UE_ARRAY_COUNT(Accents)];
+    const float Pattern = bSchool || bGuard || Name.Contains(TEXT("kurta")) ? 0.0f : static_cast<float>((Number * 11) % 4);
     Mesh->SetCustomPrimitiveDataVector4(0, FVector4(Top.R, Top.G, Top.B, Pattern));
     Mesh->SetCustomPrimitiveDataVector4(4, FVector4(Low.R, Low.G, Low.B, 1.0));
     Mesh->SetCustomPrimitiveDataVector4(8, FVector4(Accent.R, Accent.G, Accent.B, 1.0));
     Kept.Add(Capsule);
     Kept.Add(Mesh);
-    Person.bUmbrella = Umbrella != nullptr && Number % 3 != 1;
+    Person.bUmbrella = Umbrella != nullptr && Number % 3 != 1 && !Person.bSits;
     if (Person.bUmbrella)
     {
         UStaticMeshComponent* const Shade = NewObject<UStaticMeshComponent>(this);
@@ -185,7 +217,8 @@ void APWPlaceLife::Dress(FPerson& Person, const int32 Body, const int32 Number)
 
 void APWPlaceLife::MakePeople()
 {
-    const int32 Wanted = FMath::Clamp(CVarPeople.GetValueOnGameThread(), 0, 60);
+    const int32 Asked = CVarPeople.GetValueOnGameThread();
+    const int32 Wanted = Asked <= 0 ? 0 : Walkers >= 0 ? FMath::Min(Ways.Stays.Num() + Walkers, 160) : FMath::Min(Asked, 60);
     FRandomStream Dice(27);
     double Whole = 0.0;
     for (const PWPlaceLife::FLine& Line : Ways.Walks)
@@ -193,17 +226,24 @@ void APWPlaceLife::MakePeople()
         Whole += Line.Length();
     }
     int32 Number = 0;
-    for (const FVector& Place : Ways.Stand)
+    for (const PWPlaceLife::FStay& Place : Ways.Stays)
     {
         if (Number >= Wanted)
         {
             return;
         }
         FPerson Person;
-        Dress(Person, Number * 2 + 1, Number);
-        const FVector2D At(Place.X, Place.Y);
-        Person.Z = Person.WantZ = Ground(At, 100.0);
-        Person.Yaw = Place.Z;
+        Person.bSits = Place.Pose == TEXT("sit");
+        Person.bTalks = Place.Pose == TEXT("talk") || (Person.bSits && Number % 3 == 0);
+        Dress(Person, Place.Kind.IsEmpty() ? Number * 2 + 1 : BodyFor(Place.Kind, Number), Number, Place.Kind);
+        const FVector2D At(Place.At);
+        Person.Z = Person.WantZ = Person.bSits ? Place.At.Z : Ground(At, Place.At.Z);
+        Person.Yaw = Place.Yaw;
+        if (Person.bSits) // one sits lower than one stands: the eye sees over him and the camera does not meet an invisible head
+        {
+            Person.Body->SetCapsuleSize(BodyRadius, 62.0f);
+            Person.Mesh->SetRelativeLocation(FVector(0.0, 0.0, -BodyHalf));
+        }
         Person.Body->SetWorldLocationAndRotation(FVector(At, Person.Z + BodyHalf), FRotator(0.0, Person.Yaw, 0.0));
         People.Add(MoveTemp(Person));
         ++Number;
@@ -222,7 +262,8 @@ void APWPlaceLife::MakePeople()
             ++Line;
         }
         FPerson Person;
-        Dress(Person, 1 + (Number * 5) % FMath::Max(1, Bodies.Num() - 1), Number);
+        const FString& Kind = Ways.Walks[Line].Kind;
+        Dress(Person, Kind.IsEmpty() ? 1 + (Number * 5) % FMath::Max(1, Bodies.Num() - 1) : Kind == TEXT("pupil") && I % 6 == 5 ? BodyFor(TEXT("teacher"), Number) : BodyFor(Kind, Number), Number, Kind);
         Person.Line = Line;
         Person.S = FMath::Clamp(Next - Before, 50.0, Ways.Walks[Line].Length() - 50.0);
         while (Ways.Walks[Line].OnRoad(Person.S)) // nobody begins in the middle of the road
@@ -230,13 +271,13 @@ void APWPlaceLife::MakePeople()
             Person.S = FMath::Fmod(Person.S + 700.0, Ways.Walks[Line].Length());
         }
         Person.Sense = I % 2 == 0 ? 1 : -1;
-        Person.Pace = Dice.FRandRange(98.0f, 138.0f) * Person.Size;
+        Person.Pace = Dice.FRandRange(98.0f, 138.0f) * Person.Size * (Kind == TEXT("runner") ? 2.7f : 1.0f);
         Person.Speed = Person.Pace;
         Person.Lane = Dice.FRandRange(8.0f, 42.0f);
         Person.Aside = -Person.Lane * Person.Sense;
         FVector2D Way;
         const FVector2D At = Ways.Walks[Line].Point(Person.S, &Way);
-        Person.Z = Person.WantZ = Ground(At, 100.0);
+        Person.Z = Person.WantZ = Ground(At, Ways.Walks[Line].Z);
         Person.Yaw = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)) + (Person.Sense < 0 ? 180.0 : 0.0);
         Person.NextGround = Dice.FRandRange(0.0f, 0.2f);
         People.Add(MoveTemp(Person));
@@ -346,6 +387,8 @@ void APWPlaceLife::MovePeople(const float DeltaSeconds, const FVector& Player, c
         PWPerson::FMotion Motion;
         Motion.Size = Person.Size;
         Motion.Umbrella = bRain && Person.bUmbrella ? 1.0f : 0.0f;
+        Motion.Sit = Person.bSits ? 1.0f : 0.0f;
+        Motion.Talk = Person.bTalks && Motion.Umbrella < 0.5f ? 1.0f : 0.0f;
         FVector2D At(Person.Body->GetComponentLocation());
         if (Ways.Walks.IsValidIndex(Person.Line))
         {
@@ -533,9 +576,10 @@ void APWPlaceLife::DressPlayer()
         Body->WearPerson(Bodies[0], Moves);
         if (USkeletalMeshComponent* const Mesh = Body->GetMesh())
         {
-            Mesh->SetCustomPrimitiveDataVector4(0, FVector4(0.76, 0.77, 0.78, 0.0));
-            Mesh->SetCustomPrimitiveDataVector4(4, FVector4(0.030, 0.042, 0.095, 1.0));
-            Mesh->SetCustomPrimitiveDataVector4(8, FVector4(0.03, 0.08, 0.20, 1.0));
+            const FLinearColor Top = bUniform ? UniformTop : FLinearColor(0.76f, 0.77f, 0.78f), Low = bUniform ? UniformLow : FLinearColor(0.030f, 0.042f, 0.095f), Accent = bUniform ? UniformAccent : FLinearColor(0.03f, 0.08f, 0.20f);
+            Mesh->SetCustomPrimitiveDataVector4(0, FVector4(Top.R, Top.G, Top.B, 0.0));
+            Mesh->SetCustomPrimitiveDataVector4(4, FVector4(Low.R, Low.G, Low.B, 1.0));
+            Mesh->SetCustomPrimitiveDataVector4(8, FVector4(Accent.R, Accent.G, Accent.B, 1.0));
         }
         bPlayerDressed = true;
     }

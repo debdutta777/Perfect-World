@@ -116,6 +116,20 @@ bool IsUnderRoof(const TArray<FVector4>& Rooms, const double TurnDegrees, const 
     }
     return false;
 }
+
+TArray<FVector4> NearestRooms(const TArray<FVector4>& Rooms, const double TurnDegrees, const FVector& Point, const int32 Count)
+{
+    const double C = FMath::Cos(FMath::DegreesToRadians(TurnDegrees)), S = FMath::Sin(FMath::DegreesToRadians(TurnDegrees));
+    const auto Far = [&](const FVector4& Room)
+    {
+        const double X = Point.X - Room.X, Y = Point.Y - Room.Y;
+        return FVector2D(FMath::Max(0.0, FMath::Abs(X * C + Y * S) - Room.Z), FMath::Max(0.0, FMath::Abs(Y * C - X * S) - Room.W)).SizeSquared();
+    };
+    TArray<FVector4> Sorted = Rooms;
+    Sorted.StableSort([&](const FVector4& A, const FVector4& B) { return Far(A) < Far(B); });
+    Sorted.SetNum(FMath::Min(Sorted.Num(), Count));
+    return Sorted;
+}
 } // namespace PWPlaceMood
 
 using namespace PWPlaceMood;
@@ -336,12 +350,6 @@ void APWPlaceMood::Apply()
     Write(TEXT("Rain"), IsOn(EFx::Particles) ? Row.Rain : 0.0f);
     if (UMaterialParameterCollectionInstance* const Values = Effects != nullptr ? GetWorld()->GetParameterCollectionInstance(Effects) : nullptr)
     {
-        static const TCHAR* const Names[] = {TEXT("DryA"), TEXT("DryB"), TEXT("DryC"), TEXT("DryD")};
-        for (int32 I = 0; I < 4; ++I)
-        {
-            const FVector4 Room = Rooms.IsValidIndex(I) ? Rooms[I] : FVector4(0.0, 0.0, -1.0, -1.0);
-            Values->SetVectorParameterValue(Names[I], FLinearColor(Room.X, Room.Y, Room.Z, Room.W));
-        }
         const double Turn = FMath::DegreesToRadians(RoomTurn);
         Values->SetVectorParameterValue(TEXT("DryTurn"), FLinearColor(FMath::Cos(Turn), FMath::Sin(Turn), RoomTop, 0.0));
     }
@@ -358,6 +366,22 @@ void APWPlaceMood::Apply()
     }
     SetConsole(TEXT("r.Lumen.ScreenProbeGather.ShortRangeAO"), IsOn(EFx::AmbientOcclusion) ? TEXT("1") : TEXT("0"));
     ApplyLight();
+}
+
+void APWPlaceMood::WriteRooms(const FVector& Eye)
+{
+    UMaterialParameterCollectionInstance* const Values = Effects != nullptr ? GetWorld()->GetParameterCollectionInstance(Effects) : nullptr;
+    if (Values == nullptr)
+    {
+        return;
+    }
+    static const TCHAR* const Names[] = {TEXT("DryA"), TEXT("DryB"), TEXT("DryC"), TEXT("DryD")};
+    const TArray<FVector4> Near = Rooms.Num() > 4 ? NearestRooms(Rooms, RoomTurn, Eye, 4) : Rooms;
+    for (int32 I = 0; I < 4; ++I)
+    {
+        const FVector4 Room = Near.IsValidIndex(I) ? Near[I] : FVector4(0.0, 0.0, -1.0, -1.0);
+        Values->SetVectorParameterValue(Names[I], FLinearColor(Room.X, Room.Y, Room.Z, Room.W));
+    }
 }
 
 void APWPlaceMood::ApplyLight()
@@ -561,7 +585,7 @@ void APWPlaceMood::UpdateParticles(const FVector& Eye, const FRotator& Look)
     if (IsOn(EFx::Particles))
     {
         const FMoodRow& Row = PmMoods[Mood()];
-        const bool bInside = IsUnderRoof(Rooms, RoomTurn, RoomTop, Eye);
+        const bool bInside = IsUnderRoof(Rooms, RoomTurn, RoomTop, Eye) || (Row.Rain > 0.01f && IsUnderRoof(Veils, RoomTurn, RoomTop, Eye));
         const bool bStill = UPerfectWorldPresentationSettings::Get().IsReducedMotion();
         const FVector Ahead = Eye + FRotationMatrix(FRotator(0.0, Look.Yaw, 0.0)).GetScaledAxis(EAxis::X) * 350.0;
         const double Ground = 0.0;
@@ -645,6 +669,11 @@ void APWPlaceMood::Tick(const float DeltaSeconds)
     const FMinimalViewInfo View = Player->PlayerCameraManager->GetCameraCacheView();
     ApplyLens(DeltaSeconds, View);
     UpdateLamps(View.Location);
+    if (GetWorld()->GetRealTimeSeconds() >= NextRooms)
+    {
+        NextRooms = GetWorld()->GetRealTimeSeconds() + 0.5;
+        WriteRooms(View.Location);
+    }
     UpdateParticles(View.Location, View.Rotation);
 
     // The mirror draws the place once more, so only while its water is on the screen.

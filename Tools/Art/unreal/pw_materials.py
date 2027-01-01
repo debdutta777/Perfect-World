@@ -9,9 +9,11 @@ A master maps its texture in one of two ways, chosen per instance by UseMeshUV:
 Finished assets are changed in place, never deleted, because meshes point at them.
 """
 import os
+import sys
 
 import unreal
 
+import pw_campus
 import pw_plan as plan
 import pw_shaders as sh
 
@@ -376,6 +378,17 @@ def leaf_graph(g):
 
 def build_master(name, maps, noise):
     """Builds one master in place and compiles it. maps are default textures, which every instance replaces. Raises on a shader error."""
+    if name.startswith("M_PW_Campus"):
+        m = ensure(name, f"{ROOT}/Materials", unreal.Material, unreal.MaterialFactoryNew())
+        MEL.delete_all_material_expressions(m)
+        m.set_editor_property("used_with_instanced_static_meshes", True)
+        pw_campus.build(name, m, Graph(m), sys.modules[__name__])
+        errors = list(MEL.recompile_material(m) or [])
+        if errors:
+            raise RuntimeError(f"{name} does not compile: {errors[:4]}")
+        save(m)
+        log("master", name)
+        return m
     models = unreal.MaterialShadingModel
     clear = name == "M_PW_GlassClear"
     coat, masked, foliage = name.endswith("Coat"), name in ("M_PW_PropMasked", "M_PW_Foliage"), name in ("M_PW_Foliage", "M_PW_Leaf")
