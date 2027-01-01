@@ -119,6 +119,8 @@ private:
         bool bUmbrella = false;
         bool bSits = false;
         bool bTalks = false;
+        bool bDry = false;       // stands where no rain falls
+        double NextRoof = 0.0;
     };
     struct FCar
     {
@@ -155,6 +157,7 @@ private:
     TArray<FCar> Fleet;
     UPROPERTY(Transient)
     TArray<TObjectPtr<UObject>> Kept;
+    TWeakObjectPtr<class APWPlaceMood> Mood;
     double Clock = 0.0;
     bool bPlayerDressed = false;
     bool bRain = false;

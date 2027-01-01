@@ -55,9 +55,12 @@ def through(name, here, label, picture=None):
     if math.dist(q, here) < math.dist(p, here):
         p, q = q, p
     i = DOORS[name]["id"]
+    if picture:                                            # from a few steps back, where a visitor first sees the door
+        far = side(name, 1, 3.0 if name in ("class_xi", "laboratory") else 6.0), side(name, -1, 3.0 if name in ("class_xi", "laboratory") else 6.0)
+        e = min(far, key=lambda v: math.dist(v, here))
+        go(*e, label + "_approach")
+        shot(e, q, picture, 4)
     go(*p, label + "_before")
-    if picture:
-        shot(p, q, picture)
     R.append(f"door {i} open {label}_open")
     go(*q, label + "_through")
     R.append(f"door {i} close {label}_close")
@@ -120,7 +123,7 @@ def front():
     R.append("view third third_view")
     shot((128, 74), (150, 156), "05_court_third", 4)
     R.append("view first first_again")
-    path([(126, 92), (131, 112), (145, 120), (150, 125), (146, 131), (146, 137)], "round_spire", "run")
+    path([(126, 92), (131, 112), (143, 121), (144, 126), (146, 131), (146, 137)], "round_spire", "run")
     shot((146, 137), (150, 156), "06_tower_foot", 20)
     path([(144.1, 141.5), (144.1, 146.0), (148.6, 146.0), (150, 146.2)], "lobby")
     shot((150, 146.2), (150, 156), "07_stairwell", 24)
@@ -137,9 +140,9 @@ def stairs():
     m, o = landing(TOWER, 7)
     path([o, (150, 149.3), (150, 145.6)], "roof_out")
     shot((150, 145.6), (150, 92), "20_roof_to_spire", -8)
-    path([(144, 144.2), (136, 143.8), (130, 147.5), (124.6, 155)], "roof_walk")
-    shot((124.6, 155), (160, 158), "21_roof_garden", 4)
-    path([(130, 147.5), (136, 143.8), (144, 144.2), (150, 145.6), (150, 149.3), o], "roof_back")
+    path([(145, 146.4), (141.5, 146.0), (137, 148.3), (132.3, 156)], "roof_walk")
+    shot((132.3, 156), (118, 166), "21_roof_garden", 2)
+    path([(137, 148.3), (141.5, 146.0), (145, 146.4), (150, 146.6), (150, 149.3), o], "roof_back")
     climb(TOWER, 8, "down", False)
     path([(141.9, 156.4), (143, 151.9), (150, 148.8), (150, 146.2)], "stair_out")
 
@@ -266,17 +269,17 @@ def grounds_():
     path([(194, 357.9), (194, 365), (212, 366), (212, 350), (194, 350)], "round_nets")
     shot((194, 350), (212, 360), "62_cricket", 2)
     at(50, 223, .06, (50, 241), "courts")
-    path([(46, 228), (41, 241), (46, 252), (60, 254), (70, 241)], "courts_walk", "run")
-    shot((70, 241), (30, 241), "63_courts", 2)
+    path([(50, 228), (32, 241), (32, 252), (50, 250), (50, 236), (68, 229)], "courts_walk", "run")
+    shot((68, 229), (30, 248), "63_courts", 2)
     at(219, 238, .02, (240, 238), "pool_steps")
     path([(222.4, 238), (226.8, 238)], "pool_up")
     shot((226.8, 238), (262, 236), "64_pool", -4)
-    path([(226.6, 245), (232, 250), (262, 249.4), (275.5, 246), (275.5, 232), (262, 226.6), (227.6, 226.6)], "pool_round", "run")
+    path([(226.6, 245), (232, 250), (262, 249.4), (275.5, 246), (275.5, 232), (275.5, 226.3), (262, 226.3), (227.6, 226.6)], "pool_round", "run")
     path([(226.8, 238.9), (231, 238.9), (236, 238.9), (250, 238.9), (268, 238.9), (272.5, 238.9), (275.6, 238.9)], "through_the_water")
     path([(280.5, 238), (284, 238)], "pool_down")
-    at(150, 214.5, .02, (150, 240), "pond_side")
-    shot((150, 214.5), (154, 250), "65_pond", -2)
-    path([(128, 213.4), (100, 213.6), (76, 214), (70, 206), (70, 180), (70, 150), (70, 120), (70, 90), (70, 50)], "garden_walk", "run")
+    at(138, 224, .02, (150, 240), "pond_side")
+    shot((138, 224), (158, 246), "65_pond", -2)
+    path([(123, 224), (122, 213.4), (100, 213.6), (76, 214), (70, 206), (70, 180), (70, 150), (70, 120), (70, 90), (70, 50)], "garden_walk", "run")
     shot((70, 50), (72, 120), "66_west_walk", 2)
     path([(74, 47), (110, 47), (150, 47), (190, 47), (226, 47), (230, 52), (230, 90), (230, 130), (230, 180), (230, 206)], "east_walk", "run")
     shot((230, 206), (228, 150), "67_east_walk", 4)
@@ -297,7 +300,7 @@ def locked():
             elif "gatehouse" in l["message"]:
                 score = q[0]
             elif "wing" in l["message"]:
-                score = -abs(math.dist(q, (150, 92))) * (1 if z < 600 else 1)
+                score = math.dist(q, (150, 92))          # the wings' doors are on the outer side
             elif "pod gate" in l["message"]:
                 score = q[1]
             else:
@@ -313,9 +316,18 @@ def locked():
         R.append(f"try {round(x)} {round(y)} shut_{i:02d}")
 
 
+def inside_rail(f, b, back=2.3):
+    """A place on the deck of floor f, a step inside its rail (deck_line in kit_campus_lalkuthi.py), and one outside in the same direction."""
+    r = max(1.03 + .075 * math.sin(2 * b + f * .62 + .5) + .035 * math.sin(3 * b - f * .8) - .010 * f, .945)
+    e = P(r, b)
+    d = math.hypot((e[0] - CX) / A ** 2, (e[1] - CY) / B ** 2)
+    n = (e[0] - CX) / A ** 2 / d, (e[1] - CY) / B ** 2 / d
+    return (e[0] - n[0] * back, e[1] - n[1] * back), (e[0] + n[0] * 4, e[1] + n[1] * 4)
+
+
 def pushes():
     """Ten seconds of running and jumping against what could hold or drop a body."""
-    places = [(*P(.9, t), Z0 + f * FH, P(1.2, t), f"rail_{f}_{i}") for f in (1, 4, 7) for i, t in enumerate((-.6, .4, 1.3, 2.4, 3.6))]
+    places = [(*inside_rail(f, t)[0], Z0 + f * FH, inside_rail(f, t)[1], f"rail_{f}_{i}") for f in (1, 4, 7) for i, t in enumerate((-.6, .4, 1.3, 2.4, 3.6))]
     places += [(150, 145.95, Z0 + 3 * FH, (147.2, 143), "lift_field"), (150, 145.95, Z0 + 3 * FH, (152.8, 143), "lift_field_b"), (150, 149.2, Z0 + 5 * FH, (150, 156), "void"), (150, 180, Z0 + 2 * FH, (153, 180), "bridge_side"),
                (114, 140.0, Z0 + 3 * FH, (116, 137), "bridge_side_b"), (150, 128, 0, (150, 133.6), "bell"), (150, 72, .07, (150, 92), "spire_pool"), (130, 92, .07, (150, 92), "spire_pool_b"), (120, 100, .07, (108, 102), "court_bed"),
                (128, 18, .06, (132, 18), "cycles"), (124, 40, .05, (124, 32), "gatehouse"), (190, -6, .05, (200, -20), "street"), (36, 70, .14, (28, 66), "seats"), (36, 117, .14, (30, 121), "tables"), (36.5, 155, .31, (26, 161), "arena_rocks"), (36.5, 155, .31, (48, 153), "arena_rocks_b"),
@@ -326,7 +338,7 @@ def pushes():
 
 
 def moods():
-    views = (((150, -7.5), 0, (150, 90), "gate", 6), ((121, 62), .06, (150, 120), "court", 8), ((150, 62), .06, (150, 156), "tower", 10), ((172, 140.6), Z0 + FH, (150, 120), "deck", 0), ((168.2, 143.4), Z0 + FH, (160, 147), "class", 0), ((150, 189), Z0, (150, 205), "library", 14))
+    views = (((150, -7.5), .06, (150, 90), "gate", 6), ((128, 74), .06, (150, 118), "court", 10), ((150, 62), .06, (150, 156), "tower", 10), (P(.87, -.55), Z0 + FH, P(.90, .1), "deck", 0), (P(.68, math.radians(-90 + 28)), Z0 + FH, P(.58, math.radians(-90 + 52)), "class", 0), ((150, 189), Z0, (150, 205), "library", 14))
     for key, mood in ((None, "day"), ("T", "golden"), ("T", "night")):
         if key:
             R.append(f"key {key} mood_{mood}")

@@ -26,13 +26,13 @@ M = lambda x, y, z: (x * 100, -y * 100, z * 100)
 # Where people see the school from: metres in the plan, X east, Y north. The first six stand where the pictures of results/schools/look2042 were taken.
 CAMERAS = {
     "01_gate": (M(149.0, -9.5, 1.65), M(150.5, 60, 11.5), 84),
-    "02_court": (M(121, 62, 1.7), M(150, 112, 12.5), 86),
+    "02_court": (M(128, 74, 1.7), M(150, 118, 14), 90),
     "03_tower": (M(150, 62, 1.7), M(150, 156, 17), 78),
-    "04_deck": (M(176.0, 143.4, 5.9), M(160, 128, 5.0), 84),
+    "04_deck": (M(170.5, 139.6, 5.9), M(180.5, 158, 5.5), 88),
     "05_lobby": (M(150, 139.2, 9.9), M(150, 160, 9.4), 88),
     "06_stairwell": (M(150, 148.0, 1.9), M(150, 158, 9.5), 94),
-    "07_class_xi": (M(167.5, 139.6, 5.9), M(160.5, 146.5, 5.7), 92),
-    "08_laboratory": (M(132.0, 139.8, 5.9), M(139.5, 146.5, 5.5), 92),
+    "07_class_xi": (M(160.9, 141.9, 5.95), M(165.0, 148.3, 5.6), 96),
+    "08_laboratory": (M(138.9, 142.3, 5.95), M(134.0, 148.5, 5.5), 96),
     "09_library": (M(141, 189.5, 1.95), M(152, 205, 6.4), 94),
     "10_library_upper": (M(158.5, 196.5, 9.9), M(146, 206, 6.5), 92),
     "11_arena": (M(13.5, 146.5, 6.4), M(42, 160, 1.2), 88),
@@ -68,6 +68,13 @@ class Campus(base.Builder):
             problem(f"{name} is not in the project")
         return asset
 
+    @staticmethod
+    def far(shape, far):
+        if isinstance(shape, unreal.InstancedStaticMeshComponent):
+            shape.set_cull_distances(int(far * .9), far)
+        else:
+            shape.set_cull_distance(far)
+
     def quiet(self, name, shape):
         """Distances at which small and hidden things stop being drawn, and what need not throw a shadow."""
         small = name[10:] if name.startswith("SM_campus_") else ""
@@ -82,12 +89,13 @@ class Campus(base.Builder):
         elif small.startswith(("light_board", "shelf", "sofa", "planter", "counter", "loans", "lab_", "lesson", "notice", "tap", "bin", "pool_lounger")):
             far = 9000
         if far:
-            shape.set_cull_distances(int(far * .9), far)
+            self.far(shape, far)
             shape.set_editor_property("affect_distance_field_lighting", small.startswith("shelf"))
         if name.startswith("SM_campus_green_vine"):
             shape.set_editor_property("world_position_offset_disable_distance", 1800)
             shape.set_editor_property("shadow_cache_invalidation_behavior", unreal.ShadowCacheInvalidationBehavior.STATIC)
-        self.sway(name, shape)
+        if isinstance(shape, unreal.InstancedStaticMeshComponent):
+            self.sway(name, shape)
 
     def piece(self, item):
         name, rows = item["asset"], [r for r in item["at"] if r[2] > -20000]
@@ -181,7 +189,7 @@ class Campus(base.Builder):
         people = f"{plan.ROOT}/People"
         actor = self.spawn(unreal.PWPlaceLife, "Life")
         colour = lambda c: unreal.LinearColor(*c, 1)
-        actor.set_editor_properties(dict(plan="\n".join(text), moves=self.need(f"{people}/DA_people_moves"), road_z=0.0, uniform=True, uniform_top=colour(IVORY), uniform_low=colour(RUST), uniform_accent=colour(TEAL), walkers=34,
+        actor.set_editor_properties(dict(plan="\n".join(text), moves=self.need(f"{people}/DA_people_moves"), road_z=0.0, uniform=True, uniform_top=colour(IVORY), uniform_low=colour(RUST), uniform_accent=colour(TEAL), walkers=64,
                                          bodies=[self.need(f"{people}/SK_people_{n}") for n in ("student", "office", "kurta", "casual", "saree", "salwar", "schoolgirl")], umbrella=self.need(f"{people}/SM_people_umbrella")))
         return dict(walks=len(self.data["walks"]), stand=len(self.data["stand"]), seated=seated)
 
@@ -208,7 +216,7 @@ class Campus(base.Builder):
             c.set_mobility(unreal.ComponentMobility.MOVABLE)
             inside = l["group"] == "always"
             actor.set_editor_property("tags", ["PWDay"] if inside else [])
-            c.set_editor_properties(dict(intensity_units=unreal.LightUnits.LUMENS, intensity=float(l["lumens"]), use_temperature=True, temperature=float(l["kelvin"]), attenuation_radius=l["reach"] * 100.0, source_radius=14.0,
+            c.set_editor_properties(dict(intensity_units=unreal.LightUnits.LUMENS, intensity=float(l["lumens"]) * (3.0 if inside else 1.7), use_temperature=True, temperature=float(l["kelvin"]), attenuation_radius=l["reach"] * 100.0, source_radius=14.0,
                                          cast_shadows=bool(l["shadow"]), volumetric_scattering_intensity=.3 if inside else .9, max_draw_distance=7000.0 if inside else 12000.0, max_distance_fade_range=1200.0))
             if spot:
                 c.set_editor_properties(dict(outer_cone_angle=float(l["cone"]), inner_cone_angle=l["cone"] * .3))

@@ -218,7 +218,7 @@ void APWPlaceLife::Dress(FPerson& Person, const int32 Body, const int32 Number, 
 void APWPlaceLife::MakePeople()
 {
     const int32 Asked = CVarPeople.GetValueOnGameThread();
-    const int32 Wanted = Asked <= 0 ? 0 : Walkers >= 0 ? FMath::Min(Ways.Stays.Num() + Walkers, 160) : FMath::Min(Asked, 60);
+    const int32 Wanted = Asked <= 0 ? 0 : Walkers >= 0 ? FMath::Min(Ways.Stays.Num() + Walkers, 190) : FMath::Min(Asked, 60);
     FRandomStream Dice(27);
     double Whole = 0.0;
     for (const PWPlaceLife::FLine& Line : Ways.Walks)
@@ -386,7 +386,13 @@ void APWPlaceLife::MovePeople(const float DeltaSeconds, const FVector& Player, c
         FPerson& Person = People[Number];
         PWPerson::FMotion Motion;
         Motion.Size = Person.Size;
-        Motion.Umbrella = bRain && Person.bUmbrella ? 1.0f : 0.0f;
+        if (bRain && Person.bUmbrella && Clock >= Person.NextRoof)
+        {
+            Person.NextRoof = Clock + 0.4;
+            Person.bDry = Mood.IsValid() && Mood->IsDry(Person.Body->GetComponentLocation());
+        }
+        const bool bShade = bRain && Person.bUmbrella && !Person.bDry; // nobody holds an umbrella in a room or under the veil
+        Motion.Umbrella = bShade ? 1.0f : 0.0f;
         Motion.Sit = Person.bSits ? 1.0f : 0.0f;
         Motion.Talk = Person.bTalks && Motion.Umbrella < 0.5f ? 1.0f : 0.0f;
         FVector2D At(Person.Body->GetComponentLocation());
@@ -472,11 +478,11 @@ void APWPlaceLife::MovePeople(const float DeltaSeconds, const FVector& Player, c
         }
         if (Person.Shade != nullptr)
         {
-            if (Person.Shade->IsVisible() != bRain)
+            if (Person.Shade->IsVisible() != bShade)
             {
-                Person.Shade->SetVisibility(bRain);
+                Person.Shade->SetVisibility(bShade);
             }
-            if (bRain)
+            if (bShade)
             {
                 Person.Shade->SetWorldLocationAndRotation(Person.Mesh->GetSocketLocation(TEXT("middle_01_r")), FRotator(3.0, Person.Yaw + 180.0, 4.0));
             }
@@ -595,6 +601,10 @@ void APWPlaceLife::Tick(const float DeltaSeconds)
         DressPlayer();
     }
     bNight = bRain = PWPlaceMood::Mood() == 2;
+    if (!Mood.IsValid())
+    {
+        Mood = APWPlaceMood::Get(GetWorld());
+    }
     const APlayerController* const Player = GetWorld()->GetFirstPlayerController();
     const APawn* const Pawn = Player != nullptr ? Player->GetPawn() : nullptr;
     const FVector Where = Pawn != nullptr ? Pawn->GetActorLocation() : FVector::ZeroVector;

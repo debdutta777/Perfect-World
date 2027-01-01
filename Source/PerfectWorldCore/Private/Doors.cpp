@@ -497,12 +497,27 @@ namespace
 // The old secretariat at Lal Dighi: front entrance, two rooms off its hall, the way to the court, the gates to the rear street.
 // Nobody lives there and no visiting hours are written for it yet, so its working doors are open to all.
 constexpr std::string_view Secretariat = "location.lal_dighi.secretariat";
-constexpr std::array<DoorDef, 5> PlaceDoorTable{{
+// Lalkuthi Government School: the rooms and halls that are furnished. They stand open to every pupil at any hour, as no school hours are played there yet.
+constexpr std::string_view Lalkuthi = "location.lalkuthi.campus";
+constexpr std::array<DoorDef, 18> PlaceDoorTable{{
     {"door.lal_dighi.secretariat_front", Secretariat},
     {"door.lal_dighi.secretariat_enquiry", Secretariat},
     {"door.lal_dighi.secretariat_reading", Secretariat},
     {"door.lal_dighi.secretariat_court", Secretariat},
     {"door.lal_dighi.secretariat_rear", Secretariat},
+    {"door.lalkuthi.class_xi", Lalkuthi},
+    {"door.lalkuthi.laboratory", Lalkuthi},
+    {"door.lalkuthi.library_south", Lalkuthi},
+    {"door.lalkuthi.library_north", Lalkuthi},
+    {"door.lalkuthi.library_bridge", Lalkuthi},
+    {"door.lalkuthi.assembly_south", Lalkuthi},
+    {"door.lalkuthi.assembly_north", Lalkuthi},
+    {"door.lalkuthi.canteen_south", Lalkuthi},
+    {"door.lalkuthi.canteen_north", Lalkuthi},
+    {"door.lalkuthi.sports_south_west", Lalkuthi},
+    {"door.lalkuthi.sports_north_west", Lalkuthi},
+    {"door.lalkuthi.arena_south_west", Lalkuthi},
+    {"door.lalkuthi.arena_south_east", Lalkuthi},
 }};
 } // namespace
 

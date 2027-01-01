@@ -418,8 +418,12 @@ def hall(site, name, cx, cy, L, D, H, doors, walls="lotus", top="ms_ceramic", lo
         k.band([(s * wx, -wy), (s * wx, wy)], 3.7, wall + 1.6, "ms_glass")
         site.wall(zone, [(cx + s * wx, cy - wy), (cx + s * wx, cy + wy)], 0, 5, thick=.34)
         n = max(3, int(L / 5))
-        for i in range(n + 1):
+        posts = []
+        for i in range(n + 1):                             # no column stands before a door: it moves to the side of it
             px = -x + .6 + i * (L - 1.2) / n
+            g = min(gaps, key=lambda v: abs(v - px), default=99)
+            posts += [px] if abs(px - g) >= 2.1 else [g - 2.2, g + 2.2] if abs(px - g) < .6 else [g + math.copysign(2.2, px - g)]
+        for px in posts:
             for d in (-1, 1):
                 k.tube(bezier([(px, s * (y - .25), .1), (px, s * (y - .2), wall * .5), (px + d * L / n * .30, s * (y - .1), wall + .55)], 9), .13, "ms_bronze", 10, scale=np.linspace(1.1, .6, 9))
             site.post(zone, cx + px, cy + s * (y - .25), .14)

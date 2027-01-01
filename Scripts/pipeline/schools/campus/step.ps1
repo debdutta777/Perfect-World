@@ -14,6 +14,8 @@ switch ($What) {
   'meshes' { $env:PW_STAGE = 'meshes,verify'; $c += "-ExecutePythonScript=$s/bake_kit.py", '-nullrhi' }
   'level' { $c += "-ExecutePythonScript=$s/lalkuthi_level.py", '-RenderOffscreen' }
 }
+$map = "$w\Content\_Staging\Schools\L_Lalkuthi.umap"   # the editor cannot replace a level it knows of; the last good one is kept beside the logs
+if ($What -eq 'level' -and $env:PW_LEVEL -ne 'keep' -and (Test-Path $map)) { Move-Item $map "$m\L_Lalkuthi.last.umap" -Force }
 $t = Get-Date
 $p = Start-Process $ue -ArgumentList $c -NoNewWindow -PassThru -Wait
 Get-Date | Set-Content 'D:\PWWork\home\last_run.txt'

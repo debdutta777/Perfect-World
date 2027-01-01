@@ -94,7 +94,7 @@ def tower():
         else:
             line = deck_line(f)
             hole = VOID()
-            k.plate(line, z - .55, z, "ms_timber", "ms_ceramic_edge", "ms_bamboo", [(-.14, 0), (0, .10), (.05, .45), (-.12, .78), (-.9, 1)], hole)
+            k.plate(line, z - .55, z, "ms_floor", "ms_ceramic_edge", "ms_bamboo", [(-.14, 0), (0, .10), (.05, .45), (-.12, .78), (-.9, 1)], hole)
             k.bar(np.c_[hole, np.full(N, z - .27)], .14, .60, "ms_ceramic_edge", closed=True, bev=.05)
             k.bar(np.c_[offset(hole, -.10), np.full(N, z - .36)], .03, .04, "ms_teal", closed=True)
             k.bar(np.c_[offset(line, .055), np.full(N, z - .36)], .03, .05, "ms_teal" if f in (2, 5, 8) else "ms_bronze", closed=True)
@@ -151,6 +151,9 @@ def tower():
         if f < FLOORS:
             if f:
                 storey(k, g, f, z, top, zone)
+                for b in (-1.05, -.35, .35, 1.0):    # the decks glow after dark: that is what one sees of a school in the evening
+                    for side in (0, 1):
+                        site.lamp(*P(.93, math.pi - b if side else b), top - .35, 2600, 2900, 10)
                 g.put(f"SM_campus_tower_panes_{f}")
             core(k, f, z, top, zone)
         else:
@@ -251,13 +254,25 @@ def storey(k, g, f, z, top, zone):
             k.tube([(*p, z), (*p, z + FH - .5)], .15, "ms_ceramic_edge", 14, scale=[1.1, .9])
             site.post(zone, *p, .17, z, z + 3.2)
         k.bar(np.c_[arc(.86, b0, b1, 24), np.full(24, top + .0)], .14, .05, "ms_warm_soft")
+        for e, what in ((-.155, "bench"), (.155, "planter" if (i + f) % 2 else "bench")):   # somewhere to sit in the shade before the glass, leaves between
+            q, h = P(.800, mid + e), P(.800, mid + e + .01) - P(.800, mid + e - .01)
+            a = math.atan2(h[1], h[0])
+            if what == "bench":
+                place(S.once("bench", S.bench), T(*q, z, a, (.62, .8, 1)))
+                site.block(zone, (*q, z + .24), (2.7, .5, .48), a)
+                if f < 3 and (i + f) % 2 == 0:
+                    site.seat(*q, z, a - math.pi / 2)
+            else:
+                place(S.once("planter", C.planter), T(*q, z, a, (.8, .8, 1)))
+                site.block(zone, (*q, z + .25), (2.4, .74, .5), a)
+                for j in range(3):
+                    place(C.plant(("fern", "gold", "shrub2", "flower")[(i + f + j) % 4]), T(q[0] + (j - 1) * .7 * math.cos(a), q[1] + (j - 1) * .7 * math.sin(a), z + .45, j + f, .7))
     site.lamp(CX, 145.9, top - .2, 1800, 3000, 9, "always")
     site.lamp(CX, CY + B * .62, top - .2, 1500, 3000, 9, "always")
-    for s in (-1, 1):       # the lobby: somewhere to wait, leaves, the floor's number in light
-        place(S.once("planter", C.planter), T(CX + s * 5.6, 146.0, z, .12 * s))
-        for q in (-1, 0, 1):
-            place(C.plant(("fern", "shrub2", "gold")[q + 1]), T(CX + s * 5.6 + q * .85, 146.0 + .10 * s * q, z + .45, q + f, .7))
-        site.block(zone, (CX + s * 5.6, 146.0, z + .25), (3.0, .9, .5), .12 * s)
+    for s in (-1, 1):       # the lobby: a pot of leaves close to the core's wall, so that the way round the lifts to the decks is free; the floor's number in light
+        place(S.once("planter", C.planter), T(CX + s * 4.05, 146.95, z, .10 * s, (.36, .74, 1)))
+        place(C.plant(("fern", "shrub2", "gold")[f % 3]), T(CX + s * 4.05, 146.95, z + .45, f, .62))
+        site.block(zone, (CX + s * 4.05, 146.98, z + .25), (1.1, .62, .5), .10 * s)
         tally(k, CX + s * 2.6, 147.0 - .05, z + 1.95, f)
 
 
@@ -346,6 +361,77 @@ def room(k, f, side, i, poly, b0, b1, z, top, main, lab):
     site.look(*at(0, 5.2)[:2], z + 1.7, (half + 1.0, 5.6, 1.9), face, (8.6, 11.0, .3)) if main else None
 
 
+PAPERS = ("leaf", "sun", "bridge", "waves", "moon", "fish")
+
+
+def pupils_work(kind):
+    """A sheet a pupil made, in a thin frame: cut paper on card, front -Y, middle at the origin."""
+    k = Kit(60 + kind)
+    w, h = (.62, .84) if kind % 2 else (.92, .66)
+    k.box((0, 0, 0), (w, .03, h), "ms_bamboo_pale", bev=.008)
+    k.box((0, -.016, 0), (w - .06, .008, h - .06), "ms_line", bev=.001)
+    up = lambda q, d, m: k.add(np.c_[np.array(q)[:, 0], np.full(len(q), -.021 - d * .002), np.array(q)[:, 1]], [list(range(len(q)))], m)
+    a = np.linspace(0, TAU, 33)[:-1]
+    disc = lambda x, z, r, d, m: up(np.c_[x + np.cos(a) * r, z + np.sin(a) * r], d, m)
+    if kind == 0:
+        for i in range(7):
+            b = -1.2 + i * .4
+            q = S.rot(S.petal(0, .26, .09, 8), b + math.pi / 2) + (0, -.16)
+            up(q, i, ("ms_hedge", "ms_cloth_teal")[i % 2])
+    elif kind == 1:
+        disc(0, .02, .17, 0, "ms_ochre")
+        for i in range(12):
+            up(S.rot(S.petal(.18, .26, .05, 6), TAU * i / 12) + (0, .02), 1, "ms_cloth_rust")
+        disc(0, .02, .09, 2, "ms_terracotta")
+    elif kind == 2:
+        u = np.linspace(0, math.pi, 21)
+        up(np.r_[np.c_[-np.cos(u) * .36, np.sin(u) * .20 - .10], np.c_[np.cos(u) * .32, np.sin(u) * .15 - .10]][::-1], 0, "ms_cloth_rust")
+        up([(-.40, -.14), (.40, -.14), (.40, -.10), (-.40, -.10)], 1, "ms_timber")
+        disc(.24, .18, .06, 1, "ms_ochre")
+    elif kind == 3:
+        u = np.linspace(-.25, .25, 25)
+        for i in range(5):
+            y = .28 - i * .13
+            up(np.r_[np.c_[u, y + .03 * np.sin(u * 22 + i)], np.c_[u[::-1], y - .06 + .03 * np.sin(u[::-1] * 22 + i)]][::-1], 0, ("ms_cloth_teal", "ms_court")[i % 2])
+    elif kind == 4:
+        up([(-.42, -.29), (.42, -.29), (.42, .29), (-.42, .29)], 0, "ms_solar")
+        disc(-.12, .05, .15, 1, "ms_line")
+        disc(-.06, .08, .13, 2, "ms_solar")
+        for x, z in ((.2, .15), (.3, -.05), (.1, -.15), (.24, .0)):
+            disc(x, z, .012, 1, "ms_ochre")
+    else:
+        for x, z, m in ((-.04, .18, "ms_cloth_rust"), (.05, -.05, "ms_ochre"), (-.05, -.24, "ms_cloth_teal")):
+            up(S.petal(-.16, .12, .07, 12) + (x, z), 0, m)
+            up([(x + .09, z), (x + .18, z + .07), (x + .18, z - .07)][::-1], 1, m)
+    return k
+
+
+def hang_work(at, face, half, spare, first=0):
+    """The wall tells whose room it is: two rows of sheets on a slim rail on both sides of the board."""
+    n = first
+    for u in np.arange(-half + .75, half - .5, 1.06):
+        if abs(u + .2) < spare:
+            continue
+        for h in (1.28, 2.16):
+            place(S.once(f"pupil_{n % 6}", lambda: pupils_work(n % 6)), T(*at(u, .13, h), face))
+            n += 1
+
+
+def globe():
+    """A globe of light lines in a bronze ring, on a foot of bamboo."""
+    k = Kit(70)
+    k.lathe([(.001, 0), (.26, 0), (.25, .03), (.05, .07), (.035, .55), (.001, .55)], "ms_bamboo", sides=32)
+    a = np.linspace(0, TAU, 49)[:-1]
+    k.tube(np.c_[np.cos(a) * .36, np.zeros(48), .92 + np.sin(a) * .36], .014, "ms_bronze", 8, True)
+    k.ball((0, 0, .92), .30, "ms_solar", 24)
+    for t in np.linspace(0, math.pi, 7)[:-1]:
+        k.tube(np.c_[np.cos(a) * .303 * math.cos(t), np.cos(a) * .303 * math.sin(t), .92 + np.sin(a) * .303], .003, "ms_teal", 5, True)
+    for h in (-.15, 0, .15):
+        r = math.sqrt(.303 ** 2 - h * h)
+        k.tube(np.c_[np.cos(a) * r, np.sin(a) * r, np.full(48, .92 + h)], .003, "ms_teal", 5, True)
+    return k
+
+
 def lesson(k, poly, at, face, z, top, half):
     """The main classroom of Class XI: the lesson turns over a dish in the floor, shelves of real books stand along the core."""
     dish = Kit(4)
@@ -356,6 +442,9 @@ def lesson(k, poly, at, face, z, top, half):
     b = Kit(5)
     R.truss(b, 2.7, .85, .55, (0, 0, 0), thin=.011)
     site.mover(b.mesh("SM_campus_lesson_bridge"), *at(.2, 2.9, 1.75), "spin", face, 1.0, speed=7, lift=.05)
+    hang_work(at, face, half, 2.75)
+    place(S.once("globe", globe), T(*at(half - 1.0, .75), face))
+    site.block("tower_1", (*at(half - 1.0, .75)[:2], z + .6), (.6, .6, 1.2), face)
     for i in range(5):                                    # the long low shelf along the inner wall
         v = 2.6 + i * 2.1
         p = np.array(at(-half + .25, v)[:2])
@@ -405,6 +494,7 @@ def laboratory(k, poly, at, face, z, top, half):
                 for s in (-1,):
                     q = p + np.array([math.cos(face), math.sin(face)]) * d + np.array([math.sin(face), -math.cos(face)]) * .85
                     place(S.once("stool", C.stool), T(*q, z))
+    hang_work(at, face, half, 1.3 if half < 4 else 2.0, 3)
     me = Kit(8)                                            # the demonstration: a caged flame inside three rings of light
     me.lathe([(1.0, 0), (1.0, .12), (.9, .20), (.3, .24), (.26, .8), (.34, .86), (.001, .86)], "ms_bronze", sides=56)
     me.lathe([(.94, .17), (.90, .205)], "ms_teal", sides=56)
@@ -1032,7 +1122,14 @@ def grounds(plan):
             ob.data.name = "SM_campus_ground_" + name
     S.Kit.flat = lambda self, line, z, mat: self if mat == "ms_turf" and z < 0 else flat(self, line, z, mat)
     before = set(bpy.data.objects)
-    S.grounds(dict(plan, ground=[]), skip=("court_ring",))
+    ways = []
+    for p in plan["path"]:                                 # a small way begins under the floor it leaves, not in the grass beside it
+        q = np.array(p["line"], float)
+        if p["id"].startswith("link") and len(q) > 1:
+            a, b = q[0] - q[1], q[-1] - q[-2]
+            q = np.vstack([q[:1] + a / np.linalg.norm(a) * 1.5, q, q[-1:] + b / np.linalg.norm(b) * .6])
+        ways.append(dict(p, line=q))
+    S.grounds(dict(plan, ground=[], path=ways), skip=("court_ring",))
     for ob in set(bpy.data.objects) - before:
         ob.data.name = "SM_campus_ground_paths"
     S.Kit.flat = flat
@@ -1099,6 +1196,36 @@ def sport_gear(plan):
         y = 358 - (i - 1.5) * 3.6
         site.wall("sport", [(196.5, y), (196.5 + 13.6, y)], 0, 3.6)
     site.wall("sport", [(196.5, 352.6), (196.5, 363.4)], 0, 3.6)
+    k = Kit(12)                 # the courts' own colours and lines: two for basketball, two for volleyball and badminton
+    flat = lambda a, b, c, d, h, m: k.flat([(a, c), (b, c), (b, d), (a, d)], h, m)
+    rule = lambda q, closed=False: k.bar(np.c_[np.array(q, float), np.full(len(q), .0735)], .055, .008, "ms_line", closed=closed, bev=.001)
+    for i in range(4):
+        x, y = 14 + 72 * (i + .5) / 4, 241
+        if i % 2 == 0:
+            flat(x - 7.5, x + 7.5, y - 14, y + 14, .067, "ms_track")
+            rule([(x - 7.5, y - 14), (x + 7.5, y - 14), (x + 7.5, y + 14), (x - 7.5, y + 14)], True)
+            rule([(x - 7.5, y), (x + 7.5, y)])
+            a = np.linspace(0, TAU, 49)[:-1]
+            rule(np.c_[x + np.cos(a) * 1.8, y + np.sin(a) * 1.8], True)
+            for s in (-1, 1):
+                flat(x - 2.45, x + 2.45, *sorted((y + s * 14, y + s * 8.2)), .070, "ms_court")
+                rule([(x - 2.45, y + s * 14), (x - 2.45, y + s * 8.2), (x + 2.45, y + s * 8.2), (x + 2.45, y + s * 14)])
+                b = np.linspace(0, math.pi, 25)
+                rule(np.c_[x + np.cos(b) * 1.8, y + s * (8.2 - np.sin(b) * 1.8)])
+                c = np.linspace(-1.35, 1.35, 31)
+                rule(np.c_[x + np.sin(c) * 6.75, y + s * (12.4 - np.cos(c) * 6.75)])
+        else:
+            flat(x - 5.6, x + 5.6, y - 9, y + 9, .067, "ms_ochre")
+            for h in (-9, -3, 3, 9):
+                rule([(x - 4.5, y + h), (x + 4.5, y + h)])
+            for h in (-4.5, 4.5):
+                rule([(x + h, y - 9), (x + h, y + 9)])
+    k.put("SM_campus_ground_courts")
+    for x, y in ((14, 222.6), (32, 222.6), (68, 222.6), (23, 259.4), (41, 259.4), (59, 259.4), (77, 259.4)):   # seats at the edge, in the shade of small trees
+        t = 0 if y > 241 else math.pi
+        place(S.once("bench", S.bench), T(x, y, .02, t))
+        site.block("sport", (x, y, .25), (4.3, .7, .48), t)
+        C.tree("neem", 6.0, (x + 4.0, y, 0), int(x))
     for i in range(4):          # courts: two for basketball, two with nets
         x = 14 + 72 * (i + .5) / 4
         if i % 2 == 0:
@@ -1141,7 +1268,7 @@ def outdoors(plan, plants):
     site.block("gate", (132.5, 32.5, 3.6), (7.3, 9.3, 7.2))
     site.block("gate", (121.35, 32.5, 1.3), (1, 9.6, 2.6))
     site.block("gate", (128.65, 32.5, 1.3), (1, 9.6, 2.6))
-    site.locked.append(dict(at=site.at(121.2, 36.0, 1.2, NORTH), message="The old gatehouse, now the memory room. It opens when the archive is ready."))
+    site.locked.append(dict(at=site.at(121.95, 36.0, 1.2, NORTH), message="The old gatehouse, now the memory room. It opens when the archive is ready."))
     for s in (-1, 1):
         site.post("gate", 150 + s * 25, 2, 1.7, 0, 3)
         site.wall("gate", [(150 + s * 26.5, 1.2), (150 + s * 48.3, 1.2)], 0, 3.2, thick=.7)
@@ -1216,8 +1343,9 @@ def outdoors(plan, plants):
                 place(C.plant(r.choice(("shrub", "fern", "flower", "shrub2", "gold"))), T(x, y, .46, r.random() * 6, r.uniform(.7, 1.05)))
         for x, y in ((18, 11), (26, 10)):
             C.tree("krishnachura" if s > 0 or x == 26 else "radhachura", 8.2, (150 + s * x, y, .4), x)
+    gate_floor()
     k = Kit()
-    S.alpona(k, (150, 18), ((2.2, 8, .9, 2.6, "ms_terracotta"), (5.4, 16, 1.0, 3.0, "ms_paving_dark"), (9.0, 24, 1.1, 3.2, "ms_terracotta")))
+    S.alpona(k, (150, 15.6), ((2.2, 8, .9, 2.6, "ms_terracotta"), (5.4, 16, 1.0, 3.0, "ms_paving_dark"), (9.0, 24, 1.1, 3.2, "ms_terracotta")))
     k.put("SM_campus_gate_alpona")
     for i in range(3):
         place(S.once("pod", S.pod), T(240 + i * 12, 27, .06, .1 * i))
@@ -1240,6 +1368,49 @@ def outdoors(plan, plants):
     small_things()
 
 
+def gate_floor():
+    """The broad walk before the gate: bands of darker stone, a border of petals, and a warm stone apron from the forecourt to the court."""
+    k = Kit(8)
+    k.plate([(118, 1.9), (182, 1.9), (182, 4.3), (118, 4.3)], -.02, .0562, "ms_paving", "ms_ceramic_edge", "ms_lime")
+    k.plate([(137, 27.6), (163, 27.6), (160.5, 50), (139.5, 50)], -.02, .019, "ms_paving_warm", "ms_ceramic_edge", "ms_lime", [(-.02, 0), (0, .3), (0, 1)])
+    for s in (-1, 1):
+        for i in range(4):                                # beds of leaves beside the avenue
+            x, y = 150 + s * 6.4, 31 + i * 4.6
+            k.plate(np.array([(x - .9, y - 1.7), (x + .9, y - 1.7), (x + .9, y + 1.7), (x - .9, y + 1.7)]), 0, .42, "ms_soil", "ms_ceramic_edge", "ms_lime", [(.06, 0), (0, .9), (-.10, 1)])
+            site.block("gate", (x, y, .21), (1.9, 3.5, .42))
+            for j in range(5):
+                place(C.plant(("shrub", "gold", "flower", "fern", "shrub2")[(i + j) % 5]), T(x + .25 * (-1) ** j, y - 1.3 + j * .65, .38, i + j, .62))
+    z = .0592
+    for i in range(-8, 9):
+        k.box((150 + i * 5.2, -5.3, z), (.34, 15.0, .006), "ms_paving_dark", bev=.001)
+    for y, w in ((-11.6, .5), (-10.5, .14), (1.0, .34)):
+        k.box((150, y, z + .001), (90, w, .006), "ms_paving_dark" if w > .2 else "ms_bronze", bev=.001)
+    for i in range(-20, 21):
+        q = S.petal(.0, 1.5, .48, 14)
+        for turn in (math.pi / 2, -math.pi / 2):
+            p = S.rot(q, turn) + (150 + i * 2.1 + (1.05 if turn < 0 else 0), -8.8 if turn > 0 else -7.0)
+            k.flat(p, z + .004, "ms_terracotta" if turn > 0 else "ms_paving_warm")
+    k.put("SM_campus_gate_floor")
+    for s in (-1, 1):                                      # somewhere to wait for a friend
+        for x in (15, 24, 33):
+            place(S.once("bench", S.bench), T(150 + s * x, -2.6, .06, 0))
+            site.block("gate", (150 + s * x, -2.6, .3), (4.3, .7, .48))
+            site.seat(150 + s * (x + .7), -2.6, .06, SOUTH)
+            place(S.once("planter", C.planter), T(150 + s * (x + 4.4), -2.6, .06, 0, (1.0, 1.5, 1)))
+            site.block("gate", (150 + s * (x + 4.4), -2.6, .31), (3.0, 1.3, .5))
+            for j in range(4):
+                place(C.plant(("shrub2", "gold", "fern", "flower")[j]), T(150 + s * (x + 4.4) + (j - 1.5) * .65, -2.6, .50, j, .7))
+
+
+def clear_gate():
+    """No shrub grows out of the paving before the gate."""
+    for ob in list(bpy.data.objects):
+        if ob.type == "MESH" and ob.data.name.startswith(C.EXT) and "green" in ob.data.name:
+            x, y, z = ob.matrix_world.translation
+            if z < .2 and (116 < x < 184 and -14 < y < 5 or 136 < x < 164 and 27 < y < 51):
+                bpy.data.objects.remove(ob)
+
+
 def wings_open():
     """The two curved classroom wings: seen through, reached over the bridges, rooms still shut."""
     plants, before = [], set(bpy.data.objects)
@@ -1256,6 +1427,10 @@ def wings_open():
         zone = "wing_" + "we"[s > 0]
         foot = np.vstack([offset(line, front * 5.6, False), offset(line, -front * 6.7, False)[::-1]])
         site.wall(zone, foot, 0, 4, True)
+        for f, share in ((0, 1.0), (1, .86), (2, .72)):
+            for u in np.linspace(.06, share - .05, 6 - f):
+                j = int(u * 69)
+                site.lamp(*(offset(line, front * (6.2 - 1.2 * f), False)[j]), .35 + f * 4 + 3.0, 3000, 2900, 11)
         q = np.stack([np.interp(np.linspace(0, .56, 40), np.linspace(0, 1, 70), line[:, i]) for i in (0, 1)], 1)
         z = .35 + 12
         edge = np.vstack([offset(q, front * (8 - 1.35 * 3 - .3), False), offset(q, -front * 7.8, False)[::-1]])
@@ -1403,6 +1578,9 @@ def routes(plan):
     oval = lambda r1, r2, n=40, a0=0.0, a1=TAU: [(150 + r1 * math.cos(t), 91 + r2 * math.sin(t), 0) for t in np.linspace(a0, a1, n)]
     w("avenue_west", [(146.6, -6, 0), (146.6, 20, 0), (146.5, 44, 0), (137, 62, 0), (131, 76, 0)])
     w("avenue_east", [(153.4, -6, 0), (153.4, 20, 0), (153.5, 44, 0), (163, 62, 0), (169, 76, 0)])
+    w("gate_in_a", [(128, -5, 0), (141, -4, 0), (148, 1, 0), (148.2, 24, 0), (148.2, 46, 0)])
+    w("gate_in_b", [(172, -5, 0), (159, -4, 0), (152, 1, 0), (151.8, 24, 0), (151.8, 46, 0)])
+    w("footpath", [(112, -9.5, 0), (150, -9.9, 0), (188, -9.5, 0)])
     w("court_a", oval(22, 19))
     w("court_b", oval(33, 28))
     w("court_c", oval(27, 23.5, a0=math.pi, a1=3 * math.pi))
@@ -1422,7 +1600,7 @@ def routes(plan):
     G = lambda x, y, yaw, who="pupil", z=0.0: st.append(site.at(x, y, z, math.radians(yaw)) + [who])
     G(141.6, 2.6, -60, "guard")
     G(158.4, 2.6, -120, "guard")
-    for x, y, n in ((139, 74, 3), (168, 78, 3), (126, 98, 2), (176, 101, 3), (150, 124.5, 3), (134, 26, 2), (70.8, 101, 2), (205, 180, 2), (150, 215.6, 3), (104, 273, 3)):
+    for x, y, n in ((139, 74, 3), (168, 78, 3), (126, 98, 2), (176, 101, 3), (158, 126.0, 3), (134, 24, 2), (143.5, 9, 3), (158.5, 13, 3), (131, 6, 2), (168, 8, 2), (70.8, 101, 2), (205, 180, 2), (150, 215.6, 3), (104, 273, 3)):
         for i in range(n):
             b = TAU * i / n + x
             G(x + .62 * math.cos(b), y + .62 * math.sin(b), math.degrees(b) + 180)
@@ -1454,6 +1632,7 @@ def main():
     pool()
     fence(plan)
     sport_gear(plan)
+    clear_gate()
     trees_solid()
     city()
     routes(plan)

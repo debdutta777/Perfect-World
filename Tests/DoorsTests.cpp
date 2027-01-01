@@ -476,11 +476,18 @@ void TestVisiting()
 void TestPlaceDoors()
 {
     const auto places = PlaceDoors();
-    Expect(places.size() == 5, "the secretariat has five working doors");
+    std::size_t secretariat = 0, lalkuthi = 0;
+    for (const DoorDef& door : places)
+    {
+        secretariat += door.LocationId == "location.lal_dighi.secretariat" && door.Id.starts_with("door.lal_dighi.");
+        lalkuthi += door.LocationId == "location.lalkuthi.campus" && door.Id.starts_with("door.lalkuthi.");
+    }
+    Expect(secretariat == 5, "the secretariat has five working doors");
+    Expect(lalkuthi == 13 && places.size() == secretariat + lalkuthi, "Lalkuthi school has thirteen, and there is no other place");
     for (std::size_t i = 0; i < places.size(); ++i)
     {
         const DoorDef& door = places[i];
-        Expect(IsDoorDefinitionValid(door) && door.LocationId == "location.lal_dighi.secretariat", "well formed, one place");
+        Expect(IsDoorDefinitionValid(door), "well formed");
         Expect(FindPlaceDoor(door.Id) == &door && FindDoor(door.Id) == nullptr, "found among the places only, so no save can hold it");
         for (std::size_t j = 0; j < i; ++j)
             Expect(places[j].Id != door.Id, "ids are unique");

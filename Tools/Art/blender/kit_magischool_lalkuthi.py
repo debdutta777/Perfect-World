@@ -246,6 +246,29 @@ def gatehouse():
                 k.box((x + dx, y0 - .02, z + .85), (1.0, .16, 1.7), "ms_glass_dense", bev=.02)
                 k.box((x + dx, y0 - .06, z - .06), (1.3, .26, .12), "ms_lime", bev=.02)
                 k.box((x + dx, y0 - .06, z + 1.78), (1.3, .22, .16), "ms_lime", bev=.02)
+    def window(x, y, z, ang):                              # the three sides one meets on the way in: the same window, a bricked arch over it
+        u, o = (math.cos(ang), math.sin(ang)), (math.sin(ang), -math.cos(ang))
+        k.box((x + o[0] * .02, y + o[1] * .02, z + .85), (1.0, .16, 1.7), "ms_glass_dense", ang, .02)
+        for dx in (-.25, .25):
+            k.box((x + u[0] * dx + o[0] * .11, y + u[1] * dx + o[1] * .11, z + .85), (.05, .05, 1.7), "ms_lime", ang, .01)
+        k.box((x + o[0] * .11, y + o[1] * .11, z + 1.05), (1.0, .05, .05), "ms_lime", ang, .01)
+        for h, w, t in ((-.06, 1.3, .12), (1.78, 1.3, .16)):
+            k.box((x + o[0] * .06, y + o[1] * .06, z + h), (w, .26, t), "ms_lime", ang, .02)
+        b = np.linspace(.35, math.pi - .35, 9)
+        k.bar([(x - u[0] * .72 * math.cos(q) + o[0] * .06, y - u[1] * .72 * math.cos(q) + o[1] * .06, z + 1.62 + .62 * math.sin(q)) for q in b], .16, .16, "ms_terracotta", up=(o[0], o[1], 0))
+    for side, ang in ((x0, -math.pi / 2), (x0 + 22, math.pi / 2)):
+        for y in (1.7, 4.5, 7.3):
+            for z in (1.0, 4.4):
+                window(side, y0 + y, z, ang)
+    for x in (x0 + 1.9, x0 + 5.1, x0 + 16.9, x0 + 20.1):
+        for z in (1.0, 4.4):
+            window(x, y0 + 9, z, math.pi)
+    for x in (x0, x0 + 22):                                # corner stones and a foot of stone, as such houses had them
+        for y in (y0, y0 + 9):
+            for i in range(9):
+                k.box((x, y, .35 + i * .8), (.62 if i % 2 else .44, .44 if i % 2 else .62, .42), "ms_lime", bev=.03)
+    for x in (x0, x0 + 15):
+        k.box((x + 3.5, y0 + 4.5, .22), (7.3, 9.3, .44), "ms_lime", bev=.05)
     cx = x0 + 11
     a = np.linspace(0, math.pi, 21)
     for y, d in ((y0 + .0, 1), (y0 + 9, -1)):
