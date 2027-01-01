@@ -1,0 +1,578 @@
+# The living city: the first part of Kolkata, 2042
+
+2027-01-01, second version. **Status: plan only. Nothing in this file is built.** The first version was challenged by an independent reviewer; every point was checked against code, logs, pictures and map tiles before it was accepted. What changed is listed in section 9.
+Owner's order (`GAME_PLAN.md` section 10, 2027-01-01): before the people-and-graphics pass, make modern neighbourhoods, malls, markets, metro, buses and full NPC logic, mixing ultra-modern with well-kept traditional Kolkata, in the part being made first.
+Build orders for the first three steps: `LIVING_CITY_ORDERS.md`. Picture of the area: `D:/PWWork/living/AREA_MAP.png` (made by `draw_area_map.py` beside it).
+
+**Marks.** [M] measured in `KolkataGeo/river_core` (OpenStreetMap, ODbL) or read in code and logs. [C] calculated. [E] estimate, to be corrected by measuring. [P] proposal. Map positions are metres east and north of the map centre (22.555 N, 88.37 E), as in `Tools/Geo/citygeo.py`.
+
+## 0. The plan in short
+
+- **The area:** 87 hectares, 1.7 km from north to south, from Mahakaran to New Market. Five places in it: **Lal Dighi** (finished), **Jhilmil Para** (modern homes), **Esplanade** (metro, tram, buses), **Patal Bagan** (a mall set down into the ground round an open garden) and **New Market** (the old covered market).
+- **First thing to play:** walk down from the finished Lal Dighi square among 20 commuters, take a free cup of tea at a kiosk (there is no money in this step yet), board a metro train, ride about 1 km under the real street, and get out at Esplanade. It is half past five in the afternoon.
+- **Second:** the player's own life comes along: clock, money, bag, save, and three people who remember. Today the finished Mahakaran has none of these.
+- **Third:** the garden mall. **Fourth:** the first court of the modern neighbourhood.
+- **People** come in three levels: 48 named, up to 420 regulars, and a crowd that is only calculated. How many can be drawn at once is **not decided until it is measured** (5.4).
+- **One rule must be settled before people and buses can work at all:** the clock. Today one real second is one game minute, so a 1 km walk costs about 12 game hours. Question 1.
+
+## 1. What really exists
+
+Checked in code, logs and files. "Tested" says how far.
+
+| Thing | True state | What it means here |
+|---|---|---|
+| **Mahakaran and Lal Dighi** | Playable level, student body, 34 walkers, taxis, buses, a moving tram, opening doors, three moods. Walk tests with real key presses. The full speed run held 16.7 ms mean [M], **but with a limit of 60 frames a second and with two thirds of the pixels each way, enlarged by the engine** (`PerfectWorldPlaceMood.cpp`, 67%). **Not every view holds it:** in the tank walk 7 of 11 measured orders take 18.6 to 19.6 ms (51 to 54 frames a second); 17 orders of other walks (third person, moods, pairs, pushes) also pass 18 ms, the worst 22.2 ms [M]. Started from the Unreal editor program; **never packaged** | The base. It walks about 315 x 200 m [M] |
+| Its last round walk | 45 orders done, **1 failed**: stuck at `church_kerb`, 8 m short (`step8_fixes/round/walk.json`) [M]. The job notes say all walks passed | Repair first thing in LC-1, together with the slow tank view |
+| Its place in the game | `APWPlaceGameMode`: no life, no clock, no money, no save. Doors reset on each load | Nothing there can be bought or remembered yet |
+| Its people and traffic | `PerfectWorldPlaceLife`: walk lines, give way, look before crossing, umbrellas, braking. In its own words: "no rule of the game knows them" | Good movement, no lives behind it. Keep the movement |
+| **Baked level in this worktree** | None. It is in `w-renew`: `Content/PW` 2.0 GB, `Content/Characters` 95 MB, `Content/_Staging` 15 MB [M]. The code of `w-renew` is already part of this branch. The scripts name `w-renew` in fixed text | Copy the folders, give the scripts a worktree setting, build once |
+| **Schedules** | `Schedules`: where a person is at any minute, with travel time and exceptions. Strong and tested | Keep as it is |
+| `NpcBehaviour` | Work, travel, idle, chat, sleep, yield, from 16 role words [M] | Add roles |
+| `NpcScheduleContent` | 18 people, all of Nabapara. **The loader accepts only a fixed list written in C++** [M] | Needs a general loader |
+| `IdentityRegistry`, `Relationships`, `Threads` | Written and tested, but **not in `WorldState`, not saved** [M]. `Relationships` also needs an event log that `WorldState` does not hold | Joining them is real work, not a switch |
+| `Conversation` | Works and is saved. Content is C++ catalogues for Nabapara people | New people need content from data |
+| `AmbientCrowd`, `NeighbourhoodTraffic` | Good ideas, tied to the Nabapara plan. Traffic knows four lanes and 12 vehicles, no turns, no signals, no riding [M] | Keep the ideas; `StreetGraph` and `CityTraffic` are new |
+| `Commerce` | Money, bag of 12 slots, 11 goods, 5 shops, opening hours, keeper must be present. Tested, saved | **Money can only come from the weekly allowance.** The save check refuses any other income, and there is no fare, service or wage [M] |
+| `GateSites` | Gates can turn active on the clock. Saved | People do not react yet |
+| Weather and festivals | Festival dates are in the school calendar. **No weather rule exists** in the core; the three moods are only pictures [M] | New |
+| `Doors` | `PlaceDoors()` serves places, unsaved | Enough for public doors. Home doors need saving |
+| **Metro models** | Train with cab and saloon, platform, tunnel, stairs, escalator, gates, hall: 37 exported FBX files and a placement list [M]. Well made, **but not the station the owner's picture shows**: beige tiled columns, a flat slatted ceiling, a boxy old train with rust and grime. The owner's picture has a green stone vault, terracotta arches, brass ring lamps, full glass doors at the edge and a smooth modern train. Track, wheels and platform edge are for Line A (1.676 m). **No glass doors, no street entrance.** Not in the game's art list, not in Unreal. `SCHOOL_AND_TRANSPORT_3D.md` 2.2 still says "none"; that is out of date | **Reuse:** car interior layout, stairs, escalators, gates, hall structure, tunnel rings, walking-floor data. **Make new:** lining, glass doors, entrance, Line B track and wheels, clean train with a new front |
+| Tram, bus, minibus, stop shelter | Exported with interiors; not in the game's art list [M] | Ready to bring in |
+| Riding | **No vehicle can be ridden.** `TransitPlan` and `TransitRide` are only names in a plan | New |
+| Renewed fronts, shops, street floor | Scripts exist (`kit_renewhouse`, `kit_renewshop`, `kit_renewstreet`). I found no export folders with these names | Export again |
+| Dharmatala models | Scripts for the domed corner store, tram yard office, column, curved mansions' parts. New Market: **no model** | Model it |
+| Real map streets | `w-city`: 208 map tiles of 512 m; one walk of 1,049 m in plain colours, worst frame 442 ms. Later work there is unreviewed | Use the map data and the tile builder now. Do not wait for its streamer |
+| Schools | Lalkuthi is being built as a level in `w-school` now. Until then every school is played at Nabapara | Reached by tram, step LC-11 |
+| Video memory | While the Mahakaran speed test ran, the whole card used 4.1 GB on average and **7.7 GB at the peak**, of 8 [M], other programs included | The main technical risk of a larger area |
+
+## 2. The area
+
+### 2.1 Boundary
+
+The exact outline used for every number below, clockwise from the north-west. The first version cut through Mahakaran itself and left the tank's west side out; this one does not.
+
+| East, north (m) | Latitude, longitude | | East, north (m) | Latitude, longitude |
+|---|---|---|---|---|
+| -2275, 2110 | 22.57405, 88.34788 | | -2012, 500 | 22.55951, 88.35044 |
+| -2225, 2165 behind Mahakaran | 22.57455, 88.34836 | | -2012, 700 | 22.56132, 88.35044 |
+| -1972, 2088 | 22.57385, 88.35082 | | -2085, 750 | 22.56177, 88.34973 |
+| -1972, 1984 | 22.57292, 88.35082 | | -2155, 860 the column | 22.56276, 88.34905 |
+| -1744, 1905 Lalbazar Street | 22.57220, 88.35304 | | -2160, 985 | 22.56389, 88.34900 |
+| -1733, 1890 | 22.57207, 88.35315 | | -2300, 1020 | 22.56421, 88.34764 |
+| -1735, 1644 Bentinck Street | 22.56984, 88.35313 | | -2285, 1120 | 22.56511, 88.34778 |
+| -1567, 1378 Chittaranjan Avenue | 22.56744, 88.35476 | | -2228, 1262 | 22.56639, 88.34834 |
+| -1567, 889 S. N. Banerjee Road | 22.56303, 88.35476 | | -2165, 1456 Old Court House Street | 22.56815, 88.34895 |
+| -1622, 470 behind New Market | 22.55924, 88.35423 | | -2120, 1690 | 22.57026, 88.34939 |
+| | | | -2330, 1758 and -2335, 1830 west of Lal Dighi | 22.57087, 88.34734 and 22.57152, 88.34730 |
+
+**86.6 hectares, 4.53 km round, 1,307 mapped building pieces, 21.6 km of mapped street and path lines** [M], double roads counted twice. "Pieces", because the map work cut long rows and large outlines into plots. Street names follow common use and each passes `NAMING.md`.
+
+**Not all of it is finished to the same level.** The player walks freely on a spine of about **1.8 km** [C]: Mahakaran, Old Court House Street, Jhilmil Para, Esplanade Row, Esplanade, Chowringhee, Lindsay Street, New Market. Side streets open one block deep. They end at something true: a shut gate, a lane too narrow for the player's business, road works, a parked tram. There is no invisible wall in the open.
+
+The government house grounds west of the spine, the police building on Lalbazar Street and courts are seen from outside only: no name, no emblem, no entry, no joke.
+
+### 2.2 What is real, what is changed, what is invented
+
+| Real map, kept | Changed by 2042 | Invented |
+|---|---|---|
+| Street lines, widths, outlines of buildings, the tank, the green, the column | Tram runs again on mapped old rails; wires gone; clean paving; trees; solar bus canopies | Patal Bagan; Jhilmil Para's new houses; all shop, line and building names |
+| Metro tunnels: the east-west line passes under the west side of Old Court House Street, with stations at Lal Dighi and Esplanade [M] | The mapped building ground east of the tank (1717 to 1933 north) is finished as the station garden and entrance | The entrance itself: the map has none at Lal Dighi [M] |
+| Six mapped metro entrances round Esplanade [M] | All joined below ground | Passage from the metro hall to Patal Bagan |
+| New Market's outline, about 178 x 203 m with its corners, 25,900 m² [M] | Roof repaired, clear glass, cold rooms below | The stalls and their owners |
+
+### 2.3 Where the new stands
+
+**Homes: Jhilmil Para** (ঝিলমিল পাড়া, after slatted sunshades; name to be checked). South-east corner of Old Court House Street and Ganesh Chandra Avenue, on three mapped outlines that are low in the height data:
+
+| Map building | Ground | Mapped height |
+|---|---:|---:|
+| t26_24 `5d7777c4c06c` | 1,700 m² | 5.5 m |
+| t26_24 `5de196f129dd` | 1,510 m² | 6.0 m |
+| t26_24 `1ecf76cc2c84` | 838 m² | 9.5 m |
+
+Together 4,050 m² in a site of about 113 x 80 m. Neighbours are 19 to 33 m high.
+**It is not one empty plot.** The box touches 18 other mapped outlines, some of them 13 to 22 m high [M]. They all stay. One matters most: t26_24 `b1e77b8b3928`, 410 m², 6.0 m high, a long low building **between** the chosen plots, where the shared court was drawn. What happens to it, decided now:
+
+| The photo shows | Then |
+|---|---|
+| A shed or a yard | It goes, and its ground becomes the court |
+| A decent old or mended building | It stays as the heart of the court: reading room below, club room above. The court becomes two smaller ones, one each side of it |
+| People's homes or a place of worship | Nothing of it is touched, and the homes move to the second site |
+
+**Second site, chosen now:** the low ground behind Lal Dighi, 120 m east of the square, next to the plot of the tower Jafri: t26_23 `7e9ba877a9dc` (1,510 m², 7.0 m) and `f2616edf24ba` (562 m², 3.5 m), together 2,070 m² [M]. It fits two houses in place of four.
+
+**Warning:** heights come from satellite data, and the same data was wrong by 10 m for a mansion in the north. **Nothing is placed until photos show what stands there.** Until then only the **house type** is designed: 22 x 14 m, 7 floors, one stair and lift, two or four homes a floor, entrance on either long side. It fits both sites, so no work is lost. If an old front is found, it stays on the street and the new house stands behind it.
+
+Two slim towers already approved in `RENEWED_CITY.md` 2.3 stand close by and carry the ultra-modern skyline: **Baithak**, 104 m, across the street, and **Jafri**, 88 m, about 220 m to the north-east, beside the second site. They replace mapped buildings of 74 and 68 m.
+
+**Mall: Patal Bagan** (পাতাল বাগান, "the garden below"). Under the north part of today's paved bus ground at Esplanade. The first rectangle crossed a mapped road, Rani Rashmoni Avenue, for 22 m. The corrected outline is **(-2112, 967), (-2066, 954), (-2066, 908), (-2100, 908)**: 2,060 m² [C]. It keeps 14 m from the middle of the avenue's near side, 5 m from the old tram rails on the east and 9 m from the bus lane on the west. None of the mapped park land is inside it [M].
+
+**"Nothing old is removed" is not proven yet.** One mapped building stands there: about 500 m², 4.5 m high, with a round end. (The map shows it as three pieces of 135, 191 and 178 m²; they are plot cuts of one outline [M].) It looks like a low bus-ground shed or a small round market. **Photo check before LC-3.** If it is old and good, it becomes the mall's entrance house above the garden and the open court moves south of it.
+
+**Buses keep the south part**, 818 to 902 north, and share the edge with the trams like this (real one-way streets, all joined in the map [M]):
+
+| Movement | Way |
+|---|---|
+| **In** | From the avenue, westbound side, at (-2134, 983), down the west lane past the mall |
+| **Bays** | 4 slanting bays between 825 and 895 north |
+| **Out** | East by the link at 896 north, **across the tram rails at a signal where the tram always goes first**, up the east lane to the avenue at (-2038, 965), over the gap to the eastbound side, to the main crossing, south on Chowringhee |
+| **Trams** | Their loop stays where the rails are, east of the bays |
+
+No bus drives over the mall, so its roof garden carries people and trees only.
+
+### 2.4 Rules for the mix
+
+These add to `RENEWED_CITY.md`. **One thing is changed, and it is listed:** that file (2.3) asks a new house in a gap to match the lower neighbour's cornice within 0.4 m. Here this stays true for the street front, but a part set back behind it may be taller.
+
+| Subject | Rule |
+|---|---|
+| **Tall** | Over 30 m only where the map already has a building of 60 m or more. In this area: Baithak and Jafri. At least 120 m from Mahakaran, the post office and the column |
+| **Middle** | **Street front: cornice within 0.4 m of the lower neighbour,** as in `RENEWED_CITY.md` 2.3. Behind it, set back at least 6 m, up to 8 floors or 26 m, and only as high as cannot be seen from the opposite footpath. Each design carries that sight line as a drawing |
+| **Low** | Round the tank, along the Mahakaran front, round the column, on the Maidan side of Chowringhee: nothing new above 4.6 m |
+| **Old meets new** | The old front always stays on the street. New work is behind it, below it, or one light room on top. Between an old wall and a new one: a 1.2 m glass or garden joint. Same cornice line for the first 6 m of depth |
+| **Every street view** | Something from before 1930, something from 1950 to 1990, something after 2025, and somebody living there |
+| **Materials** | Old: lime, brick, teak, iron, red oxide. New: pale lime concrete, terracotta screens, timber, clear glass. No mirror glass |
+| **Green** | Shade tree every 8 m where the footpath is over 3 m. Each new home has a planted balcony. New roofs: half garden, half solar |
+| **Signs** | Bengali first, English below. Hindi or Urdu where the street has it. All names invented. No screen over 2 m² on a street; none on an old front |
+| **Light** | Warm lamps, 2700 K. Shops brightest at eye level. Towers 18 to 30% lit |
+| **Gate teal** | Small working devices only, as in `RENEWED_CITY.md` 2.2. School campuses may be bolder |
+| **Upkeep** | Swept, dry, mended. 1 wall in 15 due for paint, 8% of fronts under repair. One sweeper, one gardener and one repair crew are at work in every place every day |
+
+**Two conflicts settled here, open to correction.** (1) Names: this plan uses **Dheu Metro**, **Ghanti Tram** and **Pothik Bus** from the transport plan; "Patal Path" and "Pathrail" in `RENEWED_CITY.md` are dropped. (2) Colours: no teal paint on vehicles, as `RENEWED_CITY.md` says. Tram bottle green and cream, bus cream and red, metro pearl and brick red.
+
+## 3. Places
+
+### 3.1 What each place is
+
+| | Jhilmil Para | Patal Bagan | New Market | Metro | Bus and tram |
+|---|---|---|---|---|---|
+| **Look** | Four houses of 7 floors round a garden court; slatted shades, terracotta screens, ferns; one old front kept on the street if there is one; a club ledge with a carrom board | Round a sunken court open to the sky, 24 x 16 m, with a tree, pond and wide seats as steps. Three galleries, timber ceilings, daylight by lenses in the paving | Red brick, green louvres, iron and glass roof, stone floor, striped awnings (owner's picture `23_new_market_inside`) | Terracotta reliefs, green stone, brass ring lamps, glass doors at the platform edge (owner's picture `17_metro_station`). Reliefs of river, loom, kites, trams: **no goddess face** | Timber and glass canopies 42 x 9 m; grass tram track; cream shelters |
+| **Size** | Site 113 x 80 m; 4 houses, 56 to 112 homes [C] | 3 levels, about 5,400 m² of floor [C] | First hall 60 x 14 m with 24 stalls; whole outline later | Platform 180 x 9 m; hall 40 x 16 m | 4 bus bays, 2 tram tracks |
+| **Rooms that open first** | Court, one stair and lift, one family flat (3 rooms), roof garden, reading room, club room | Level -1 in full: 8 shops and a food hall of 6 counters | One hall, 24 stalls, 6 worked by people one can talk to | Entrance, hall, both platforms, train | Waiting canopy, ticket window, vehicle inside |
+| **Hours** | Court always; reading room 08:00 to 21:00; roof 06:00 to 21:30 | 10:00 to 22:00; passage to the metro 06:30 to 22:45 | Mon to Sat 09:00 to 20:00, Sun 09:00 to 14:00; flowers from 06:00 | 06:30 to 22:45 | Bus 05:00 to 23:00, tram 05:30 to 22:00 |
+| **Buy** | Tea, milk, vegetables from a cart | Clothes, books, phone parts, sport, art supplies | Flowers, sweets, bakery, cloth, spices, fish, second-hand books | Ticket, pass | Ticket from the conductor, snacks |
+| **Work, from 16** | Clinic desk (later) | Print shop | Helping for thanks, not wages | Tea stall at Lal Dighi | None |
+| **Eat** | At a friend's home | Food hall | Bakery tables, tea | Nothing on the train | Tea stall |
+| **Meet** | Carrom, roof evenings, lending club | Steps of the court, board-game table, open stage on Fridays | Regular stallholders | The same commuters on the same train | The stop's regulars |
+| **Repair** | Cycle corner | Phone and headset bench | Watch, umbrella and shoe menders | - | - |
+| **Watch** | Cricket in the court, rain from a balcony | Film, music, dance practice | Morning unloading, baker at work | Trains | Trams turning |
+
+**Useful without money.** Each place has a free seat, drinking water, a toilet, shade, something to watch and somebody to talk to. No guard asks a poorly dressed person to leave.
+
+**Worship.** The mosque at the Dharmatala crossing and the church at Lal Dighi: outside only, kept clear of stalls, no activity marker.
+
+### 3.2 Names, all proposals, all to pass the name filter and a Bengali reader
+
+Roddur Cabin (tea and cutlets), Khata Ghar (books and paper), Bunon (cloth), Kathbiral (toys and games), Shalik Clock House (watches), Jhinuk Talkies (cinema), Moydar Gondho (bakery), Ful Tola (flower row), Tarjontro (phone repair), Chhatar Daktar (umbrella mender, "umbrella doctor").
+
+### 3.3 Prices
+
+All go through `Commerce` as whole paise, with a quote first. Existing prices stay. New ones are [E]:
+
+| Thing | Rupees | | Thing | Rupees |
+|---|---:|---|---|---:|
+| Tea, existing | 25 | | Cinema, student | 120 |
+| Rasgulla, existing | 30 | | Cotton shirt | 650 |
+| Bakery patty | 45 | | Used book / new book | 80 / 220 |
+| Plate lunch | 90 | | Umbrella mended | 60 |
+| Food hall meal | 160 | | Phone screen mended | 450 |
+| Flowers, bunch | 40 | | Watch battery | 90 |
+
+Weekly pocket money today is 120, 150, 300, 600 or 1,200 rupees by household. **On 120 a week the city must still be enjoyable,** so a test checks that one full, interesting Saturday costs 40 rupees or less.
+
+**Work at 16 follows `STORY_AND_AWAKENING.md`, which already decided it:** three small jobs in Class XI (**tea stall, print shop, clinic desk**), at most **two shifts a week**, never needed for the story. This file adds only place and pay: **35 rupees an hour** [E]; 2 hours on a school day, 3 on a free day; finished by 20:00; nothing dangerous. The most in a week is 5 hours, **175 rupees**. (The first version paid 80 rupees and allowed three shifts: 800 a week against pocket money of 120 to 1,200, so work would have wiped out the choice of household.) In the story the first paid work belongs to early 2043; the rule is built in LC-3 and opened by the story.
+
+**Stock.** Every shop item has a daily number that is brought in the morning: for example 24 patties, 40 plate lunches, 6 umbrellas mended. Named people and regulars buy from the same number as the player. At two left the keeper says so; at none, people take their second choice or come back tomorrow. Goods that are needed (water, bread, notebook, medicine) never run out for the player.
+
+**What commerce needs.** Three new kinds of receipt: **wage**, **service** (meal, repair, film) and **fare**. The present validity check proves that all income is allowance, so it must be rewritten with its tests. New text form `pw.commerce/2`, written only once a life has such a receipt; older saves keep their exact bytes. Clothes and large things do not go in the 12-slot bag; they go to the wardrobe or home, which is later work. Until then shirts are sold for delivery and shown as "waiting at home".
+
+## 4. Transport
+
+### 4.1 First lines
+
+| ID | Line | Stops | Length | Ride |
+|---|---|---|---:|---:|
+| `line.kolkata.metro_b` | Dheu Metro B (the transport plan calls the first stop "Mahakaran") | **Lal Dighi, Esplanade**; then Sealdah, Howrah | 0.97 km of mapped tunnel between the two [M] | 90 s in motion, charged 3 min |
+| `line.kolkata.tram_t2` | Ghanti Tram T2 | **Lal Dighi, Jhilmil Para, Esplanade**; later north by Lalbazar Street and the mapped working track to the Lalkuthi school stop | 1.14 km on mapped old and working rails, one joined path [M] | 6 min |
+| `line.kolkata.bus_c1` | Pothik Bus C1, **one loop in one direction** | **Lal Dighi, Jhilmil Para, Esplanade, New Market** (45 m from the market's west side), then back by Chowringhee, the avenue, the west circle and the north side of Old Court House Street, round the tank | **5.1 km** [M], because most of these streets are one-way | about 10 min out, 13 min back [C] |
+| `line.kolkata.metro_a` | Dheu Metro A | **Esplanade**, north to Shyambazar for Nabapara; 5.1 km | as in the transport plan | 9 min |
+
+Speeds and stop times are those of `SCHOOL_AND_TRANSPORT_3D.md` 4.2. That plan puts tram T7 first. **Here the metro comes first** because much of its structure can be reused, a tunnel needs no street around it, and it starts at the one finished place. T7 follows later.
+
+**Honest gap:** the train model belongs to Line A, on wide 1.676 m rails. Line B has 1.435 m. New for Line B: wheels, track, glass platform doors, lining, entrance, and a clean train with a new front (section 1). **The owner approves one picture of the station before the level is built.**
+
+**Who decides what in traffic.** `StreetGraph` holds the lanes, `TransitPlan` the timetable, and a new core part, **`CityTraffic`**, everything that moves on the road: lane order, who goes first at a junction, signals with a walking phase, zebra crossings, turning, no overtaking except past a stopped bus, parking and pulling out, the stop bay, and the tram. The tram has priority everywhere except over people already on a crossing. Left-hand traffic, real one-way streets. Its test is one full fast day without two vehicles in one place and without anybody waiting more than 4 game minutes at a clear junction. It passes before the bus is made (LC-7).
+
+### 4.2 Timetable, fares, passes
+
+| | First, last | Rush | Day | Evening | Cash | Student |
+|---|---|---:|---:|---:|---:|---:|
+| Metro | 06:30, 22:45 | 4 min | 7 | 10 | 10 | 5 |
+| Tram T2 | 05:30, 22:00 | 10 | 15 | 20 | 7 | 4 |
+| Bus C1 | 05:00, 23:00 | 10 | 15 | 20 | 8 | 4 |
+
+Rush is 08:00 to 10:30 and 17:00 to 19:30 on weekdays. The monthly student pass is 110 rupees for bus and tram. With no money, the "pay later" slip works once a day, without interest or shame. Bus C1 runs less often than the transport plan's city bus because its street is short and would fill with buses.
+
+### 4.3 From stop to stop
+
+1. **Find.** A board shows line, next two departures, fare, crowding and arrival time. Always before paying.
+2. **Pay.** Metro: card at the gate. Tram and bus: the conductor comes to you. Once per trip; receipt on the phone.
+3. **Wait.** Sit, talk, watch, or press Wait.
+4. **Board.** Doors open for 20 real seconds and never shut on anyone.
+5. **Ride.** Walk, sit, stand, look out. Or press Arrive: same minutes, same fare.
+6. **Leave** at any stop.
+
+The world clock stands still in the vehicle and is charged at each stop reached. The game saves at the stop before paying; a ride is never saved halfway.
+
+**Inside a moving vehicle** there is one method for metro, tram and bus, the one of `SCHOOL_AND_TRANSPORT_3D.md` 7.2: **the vehicle really moves**, and the player walks on a floor plan kept in the vehicle's own coordinates, not on a moving mesh. The idea of a standing train with a moving tunnel is dropped: it would prove nothing for the tram, and platform and waiting people could not leave and arrive honestly in the window. The method is proven with plain boxes before any model is made (LC-1, sub-step 2). What LC-1 does **not** prove: a vehicle among other traffic, and loading the city while riding. LC-6 and LC-7 prove those.
+
+**Crowding** comes from line, hour and stop: quiet, seats taken, standing, packed. At packed, the next one is always offered.
+
+**Delays** are a pure result of world seed, day and line: on 1 day in 12, one line runs 5 to 12 minutes late [E]. Heavy rain adds 3 to tram and bus. A Gate alert can turn a bus the long way round. The board says so first, and the school accepts a delay slip.
+
+### 4.4 Time in the street
+
+With question 1 answered yes, one game minute lasts 10 real seconds while walking freely outdoors, **in every outdoor place, Nabapara included**. It is the same question as number 7 of `KOLKATA_CITY_PLAN.md` and is asked once. The rate belongs to the place, in the core and with a test; no screen may change it. Then:
+
+- Everybody, player and NPC, walks **14 m in a game minute**. 500 m costs 36 minutes.
+- A 4-minute wait is 40 real seconds.
+- Rides charge their true minutes.
+- A whole day of 24 hours with nothing skipped lasts 4 real hours; 16 waking hours last **2 hours 40 minutes**.
+- The story plans a lived day of about 14 real minutes. That stays possible: 14 minutes of free walking are 84 game minutes, and lessons, work, rides, waiting, meals and sleep are scenes with a stated price in time. Nobody has to live through 2 hours 40.
+
+So riding is quicker than walking by the clock, which is right. **The flaw:** a bus seen in the street also moves at real speed, so somebody following it on foot for the whole line would see it arrive later than its timetable. The board at the stop where the player stands is always right. That is the promise, and nothing else is promised.
+
+### 4.5 Home, school, and places not built yet
+
+- **Home.** Nabapara stays the home of every present life. Its stop leads to Esplanade by Metro A, entered through a short scene until that line is built.
+- **School morning begins at home, in Nabapara,** not at Lal Dighi: the short Metro A scene to Esplanade, then the real lines from there. School gates open at 09:30 and assembly is at 10:00 [M]. Players choose among twelve schools:
+
+| School | What the player gets in LC-11 |
+|---|---|
+| Lalkuthi | The whole way: home, Metro A scene, tram T2 north, the campus level |
+| The other eleven | The right board and line for that school, the same walk and wait, an honest short travel scene with the true minutes and fare, and arrival at the place where that school is played now (Nabapara, or its own campus once built). Nothing pretends to be a campus that is not there |
+
+  The exact plot of Lalkuthi is not chosen; 11 hectares will not fit among real houses without an invented site.
+- **Everywhere else.** A line board may list only stops that can be visited. Other stations are drawn on the map in grey with "not open yet". No fake doors.
+
+## 5. People
+
+### 5.1 Three levels
+
+| | Named people | Regulars | Crowd |
+|---|---|---|---|
+| **Who** | Written by hand: name, home, family, work, habits, wants | Made by rule: same face, home door, job and habits every day | Nobody in particular |
+| **How many** | 48 in the whole game at first: 18 in Nabapara now, **30 new here**. Hard limit 64, as `SYSTEMS.md` | **420** in this area [E] | Up to 240 worked out near the player |
+| **Where they are** | `Schedules`, always, anywhere | A day plan from seed, person, day and weather | A place on a street at a minute |
+| **Memory** | Relationship, up to 32 memories, story | None until something matters. Then they become **known** and keep a relationship and a name. Up to 120 known | None |
+| **Talk** | Full conversations | Short talk that fits job, hour, weather and how well you know them | One line, never recorded |
+| **Shop, ride, queue** | Yes, for real | Yes, for real | Only looks like it |
+| **Saved** | What changed | Only the known ones | Nothing |
+
+**First twelve new named people** [P], names to be checked: Nasreen Laskar, flower seller; Gopal Adhya, sweet maker; Ronnie D'Cruz, baker; Imtiaz Gazi, watch mender; Tapati Hazra, tea stall at Lal Dighi; Jhumur Naskar, tram conductor; Shefali Mondal, station officer; Biman Kundu, caretaker of Jhilmil Para; Lakhi Soren, gardener; Mitali Dutta, reading-room keeper; Arko Rakshit, 16, neighbour and cricketer; Tiyasha Nandy, 17, weekends at the print shop. Two surnames were changed because Bagchi and Pal already belong to people of the story. They live in real homes of the area or come by metro. At least half know one another.
+
+### 5.2 A day, by rule
+
+Each person has fixed parts of the day (work, school, family meal, sleep) and **free windows** between them. In a free window the person picks one thing at a time by the rule below. **The numbers are a first proposal [P]**; they were tried on paper with a small script (`D:/PWWork/living/day_choice_paper_test.py`), and the days it gave are in section 8.
+
+**Needs,** 0 to 100, for named people and regulars alike:
+
+| Need | Grows an hour | Falls by |
+|---|---:|---|
+| Food | 8 | Snack 30%, tea 35%, full meal 80 to 90% |
+| Rest | 3; 7 while working | Bench 40%, reading 50%, nap 70%, sleep to 0 |
+| Company | 4 | Talk 60%, carrom 70%, cricket 80%, family supper 60% |
+| Errands | a list with a day on it: 60 on its day, 10 more each day late | Doing it |
+
+**Likes.** Each person has up to six, from -20 (avoids) to +22 (loves): sport, game, book, tea, garden, quiet, walk, music, shop, cinema. **Money.** Each has a purse for the day, from their own household; what costs more than is left is not possible. **Friends.** Ties, below.
+
+**Score of each thing that is open, in reach and fits before the next fixed part:**
+
+| Part | Points |
+|---|---|
+| Each need it helps | need x need / 100 x the share it takes away |
+| Liking | the person's number |
+| A friend is there | 8 to 15, by the tie; 25 if they agreed to meet |
+| Walk | minus half a point a minute; nothing further than 25 minutes |
+| Price | minus 30 x price / purse of the day |
+| Open air in rain | minus 25; in heavy rain minus 40 |
+| Done already today | minus 15 each time |
+| Chance | -4 to +4, fixed by seed, person, day and hour, so a reload gives the same answer |
+
+The highest wins. Below 10 points the person stays and does something small there: looks at the water, folds a paper, waters a pot, calls somebody.
+
+**Ties between regulars.** Two people who share a counter, bench, court or train for 10 minutes gain 2 points, once a day. At 20 they nod, at 40 they chat, at 60 they are friends: they sit together and count as a friend in the score. Each regular has at most 6 ties. On a day when both are tired (rest over 70), 1 meeting in 40 becomes a quarrel: minus 25, they keep apart for 3 days, and then it mends by 5 a day, or sooner if a common friend brings them together. Ties are saved; 420 people with 6 ties each are about 10 KB.
+
+**Test against walking dolls.** In a fast core test of 30 days it is a **failure** if any regular has a day with fewer than 4 different actions, or spends more than 35% of free time walking or standing without purpose, or has the same free windows 3 days in a row, or if nobody in the whole area made a friend, quarrelled, bought the last of something or changed a plan because of rain.
+
+| What | Rule |
+|---|---|
+| **Opening hours** | Nobody walks to a shut shop. A keeper who is late opens late, and the board says so |
+| **Weather** | New rule `CityWeather`: one of clear, hot, cloudy, rain, heavy rain, fog for each 3 hours, from seed, date and season. Rain: umbrellas, arcades, mall and metro fuller, carts covered, cricket off |
+| **Festival** | From the school calendar. Puja week: lights, shopping before, late trains, empty offices. The player sees lights and people, no worship scene |
+| **Rush hour** | 3 in 5 workers travel in the two rush periods |
+| **Shopping** | Named people and regulars have a list on set days, and go to the shop that sells it. They take turns at the counter with the player and buy from the same daily stock (3.3) |
+| **Commuting** | A trip is walk, wait, ride, walk, from the real timetable. If the line is late, they are late |
+| **Goals** | Each named person has one thing they want this term, such as a second stall, an exam or a lost letter, told through `Threads`. It moves on without the player and never fails because the player was away |
+| **Families** | A family shares a home, one evening meal and news. What one person tells another takes a day to spread |
+
+**Limits on people.** Children are never alone at night. No theft, harassment or begging scenes as street colour. Community, faith or language is never a cause of behaviour. Old and disabled people have lives, not roles.
+
+### 5.3 How they react
+
+| To | Reaction |
+|---|---|
+| Player near, 2 m | Look, step aside, perhaps greet. A known person uses the name |
+| Player runs into them | Small step back, "careful", no fight |
+| Player waits in a queue | The queue moves and keeps the player's turn |
+| Rude words, broken promise | That person remembers. Friends may hear after a day |
+| Help | First help of a kind counts; repeats do not, as `Relationships` already rules |
+| Rain begins | Nearest cover within 40 m, umbrella, or quicker walk |
+| Late metro | Look at the board, phone, sigh, talk to a neighbour |
+| **Gate alert** | Spoken warning first. People finish at counters, help children and the old, follow the arrow discs into the metro and mall. Buses stop at the next stop. Nobody tramples, nobody fights. 30 minutes after the all-clear, life returns [E] |
+
+### 5.4 Numbers that run at once
+
+**These numbers are wishes until the stress test at the start of LC-1 has run.** Today 34 people walk, and some views are already over the limit. The test puts 12, then 40 full and simple figures, then 150 far ones, and 20 vehicles at Lal Dighi, and measures frame time and the memory of the game process alone. The table is then corrected once, downwards if need be. Limits are for the RTX 4060 with 8 GB at 1080p, with the same picture setting as Mahakaran (67%, stated every time a speed is reported). People counts come from `RENEWED_CITY.md` 10.
+
+| Drawn as | Distance | Most at once | How often it thinks |
+|---|---|---:|---|
+| Full: face, hands, looks at you, collision | to 20 m | **12** | every frame |
+| Simple: same body, fewer bones moving, collision to 30 m | 20 to 60 m | **40** | 15 times a second, then 8 |
+| Far: shared instanced figure | 60 to 180 m | **150** | moves each frame, thinks twice a second |
+| Rules only | everywhere else | all 48 and 420 | at events, not each frame |
+| Vehicles moving / parked | to 250 m | 20 / 60 | every frame to 80 m |
+
+Underground or in the mall nobody in the street is drawn, and the reverse.
+
+| Cost | Limit |
+|---|---|
+| Rules, average / at a busy moment | 0.5 ms / 2 ms |
+| Movement, animation, choosing who is drawn | 3.0 ms |
+| Whole game thread | 9 ms; today 3.0 to 3.9 at Lal Dighi with 34 people |
+| Whole frame | 16.6 ms mean; at most 1 frame in 100 over 20 ms; none over 50 ms |
+| Graphics card memory used by the game | 6.5 GB |
+| Making the day's plans for all regulars | 10 ms in all, spread over 20 frames, at 03:00 or after a jump |
+| Living data in a save | 300 KB after one year; 1.5 MB at most |
+
+**If it is too slow**, in this order: far figures 150 to 90, simple 40 to 28, shadows of simple people off, parked vehicles. Never the named people, never the 12.
+
+### 5.5 No popping
+
+1. People come and go **only** through doors, stairs, vehicles, or a street corner the player cannot see.
+2. A change between far, simple and full keeps the same place, step, clothes, height and direction. It happens out of view if possible. In view: a 0.4-second dissolve, at most 3 at a time.
+3. The rule says where somebody **should** be. If that is in plain view and the body is elsewhere, the body walks there. It jumps only when unseen.
+4. After sleep, a ride or a skip, the scene is built behind the fade.
+5. Nobody in talk, in a queue or on a stair is removed.
+
+The present `CrowdPresenter` already waits until a figure is hidden. That part is kept.
+
+### 5.6 People can be replaced later without touching logic
+
+The rules give only: person ID, **look ID**, place, direction, speed, **action word** (walk, stand, sit, serve, read, queue, hold rail, umbrella, talk, sweep, carry) and who is being looked at. One table turns a look ID into a body, clothes and animation. Today it points to the seven Blender bodies; after the graphics pass it points to MetaHumans. Height, step length and seat height are numbers in data, not read from a mesh. A test runs the same day with two different tables and demands identical rules, positions and saves.
+
+### 5.7 What is extended and what is new
+
+| Existing | Change |
+|---|---|
+| `Schedules` | None. Weather, delay and festival enter as the exceptions it already has |
+| `NpcBehaviour` | About 20 new role words: selling, baking, mending, queueing, commuting, conducting, gardening, shopping, playing |
+| `NpcScheduleContent` | General loader for any record that passes the checks. The 18 frozen people keep their exact rules and results |
+| `IdentityRegistry` | None. Regular N of this area is a cohort slot: `kolkata.central.regular.y2042`, slot N, so the ID is fixed forever |
+| `Relationships` | Joined to the world and saved. Needs a small saved event log: last 4,096 entries plus every one a memory points to |
+| `Commerce`, `WorldCommerce` | Wage, service, fare; shops and keepers of any place |
+| `Conversation` | Catalogues from data files; short-talk table for regulars |
+| `AmbientCrowd`, `NeighbourhoodTraffic` | Stay for Nabapara. Their rules are used again, not their fixed map |
+| `GateSites` | None. `CityReactions` listens to it |
+| `TimeContract` | Free-roam rate becomes a tested value of the place instead of one constant |
+| `PerfectWorldPlaceLife` | Keeps moving bodies and vehicles, but takes people, goals and lanes from the core |
+
+| New in the core | Holds |
+|---|---|
+| `StreetGraph` | Footpaths, crossings, doors, stairs, lanes and stops of a place, from the map. A small one in LC-1 (two stations and stairs), grown in each later step |
+| `CityTraffic` | Section 4.1: junctions, signals, turns, stop bays, tram priority |
+| `TransitPlan`, `TransitRide` | Lines, timetable, fares, delays; one ride step by step |
+| `CityWeather` | Weather by date |
+| `DailyLife` | Needs, likes, purse, score, free windows, ties, regulars' day plans, trips |
+| `CityReactions` | The table of 5.3 |
+| `LivingCity` | The saved part, and the one question Unreal asks: who is near this point now? |
+| `PlaceWork` | Shifts, limits and pay |
+
+**IDs.** `person.<name>`, `place.kolkata.<name>`, `shop.kolkata.<name>`, `line.kolkata.<name>`. Stop IDs use the map's node number, as the transport plan says. Our packed tiles have dropped those numbers, so they are read once from the private map clip and frozen before step LC-1 ends. Regulars use the `p_` scheme that exists.
+
+**Saves.** One new section, `pw.living/1`: event log, identities, relationships, known regulars, pass, pay-later slip, shifts, and where the player stands. It is written and hashed **only when it is not empty**. As with schema 14 before it, an old save then keeps its bytes **apart from the version number**, and its hash, because an empty section adds nothing to the hash text and the hash version does not change. The first save with something in the section is certified with it. An old save loads with no one known, at its old place.
+
+**Who gives the number.** 14 is in use and 15 belongs to the timeline and Phase 6. Practice, classes, climb, transport, Gates and this work all wait for "the next free number". **The head of the project gives it on the day of merging, in the order of merging, and writes it in `STATUS.md`.** In this branch the version has a working name, never a number above 15. Transport's fields (pass, slip) travel in this section, so the two do not need two numbers.
+
+Positions, crowds, weather, vehicles and day plans are never saved, because they can be worked out again.
+
+## 6. Build order
+
+**How every step works**
+- One step at a time, one visible result. It ends with a `PLAY_*.cmd` the owner can double-click, and pictures by day, golden evening and rainy night.
+- Each step is cut into small jobs. Each writes its state to a file when it ends, so a power cut costs one job. **Long tests are made of short ones:** every single ride, walk or window of watching writes its own result, and the next start continues after the last one. Nothing needs the PC on for more than 20 minutes.
+- **Long lives are tested fast, in the core:** days and years run at high speed without a picture. In Unreal we watch short windows.
+- A step is finished only when: fresh-build CTest passes; the walk test has 0 falls, 0 stuck and 0 failed orders; the speed limits of 5.4 hold; the earlier places still pass; an independent check has looked at it; the owner has played it.
+- Nobody starts Unreal or Blender while the schools job uses the PC. Core rules and tests can be done meanwhile.
+- No time estimates: nobody has measured a comparable step on this PC.
+
+**Changed order.** The first version had ten steps. The modern neighbourhood now comes earlier, weather comes before the open mall, traffic has its own step before the bus, and big steps are divided.
+
+| Step | The owner sees and plays | Files it owns | Finish line, besides the common one |
+|---|---|---|---|
+| **LC-1 Go down and ride** | 17:30 at Lal Dighi. A new glass and teak entrance, stairs, hall with two kiosks and their keepers, gates, platform. About 20 commuters come down, queue, board, sit, get off and leave, by the timetable. Ride to Esplanade, see its hall, ride back. Free. The clock of this visit starts at 17:30 each time; no life yet | `TransitPlan.*`, `TransitRide.*`, small `StreetGraph.*`; `kit_metro_b_*.py`; `metro_b.json`; `metro_level.py`; `PerfectWorldPlaceRide.*`; `Scripts/pipeline/metro/` | 20 rides each way, **each saved on its own**; walking inside while moving; a picture at every stair opening shows no light leak; nobody caught by a door; 10,000 random rides in the core. `church_kerb` and the tank view repaired |
+| **LC-2 Your life comes along** | Start or load a life, go to Lal Dighi, see the clock, buy tea from Tapati Hazra, pay a fare, save, quit, load, still there. Three people who remember you | **Five parts:** 2a clock and place bridge; 2b general schedule loader; 2c event log, identities, relationships in the save; 2d fare and service receipts; 2e three people, play and save | Each part has its own test and result. All old saves load with the same hash; a talk is remembered after reload; quote equals charge; ride and skip give the same save. First packaged build |
+| **LC-3 Patal Bagan** | From the metro hall into the sunken garden and level -1: buy a book, eat, get a phone mended, sit by the pond in real rain and look up at the domed store | `CityWeather.*` **first**; `DailyLife.*`, `PlaceWork.*`; `kit_patalbagan*.py`, `kit_esplanade_rim.py`; `patalbagan_level.py`; shop and item data | 8 shops with keepers who come and go; up to 60 regulars; daily stock; the finished rim and far view stand all round the court; five windows of 5 minutes watched, nobody appears in view |
+| **LC-4 First court of Jhilmil Para** | Walk 250 m south from Lal Dighi: one new house behind a mended street front, its court, stair, lift, **one flat with the Rakshit family at supper**, a carrom board, cricket until dusk | `kit_jhilmil_house.py`, `kit_oldcourt_north.py`, `jhilmil_level.py`, family and talk data | Photo check done first. The family's whole day passes in the core; in the game five windows of 5 minutes. Visiting hours and knocking work |
+| **LC-5 Esplanade above ground** | Up the stairs into the open: domed corner store, column, tram yard, bus ground with canopies, the green | `kit_esplanade_site.py`, `esplanade_level.py`, more `StreetGraph`, far city from map tiles | Same picture points as the owner's Esplanade picture, side by side; the measured number of people at 18:30 inside the limits |
+| **LC-6 The street between, and the tram** | 6a the street as one walk. 6b places load while you walk. 6c ride tram T2 and look out of the window | `kit_oldcourt*.py`, `oldcourt_level.py`, `PerfectWorldPlaceStream.*`, tram deck data | 10 walks each way and 20 tram rides, each saved on its own; no empty ground in view; no frame over 50 ms when a place loads |
+| **LC-7 City traffic and the bus** | Signals, crossings, taxis that turn and park; **ride bus C1 round its loop** | `CityTraffic.*` and its full-day test **first**; bus deck data, stop bays | One fast day with no deadlock; 20 bus rides, each saved on its own; 20 crossings on foot with no near miss |
+| **LC-8 New Market** | The old market hall at full life: flowers at dawn, bakery, menders, cloth | `kit_newmarket*.py`, `newmarket_level.py`, stall data, 8 named people with the Gazi family | 24 stalls, no two alike; Saturday for 40 rupees passes; owner's market picture side by side |
+| **LC-9 The rest of Jhilmil Para** | Four houses, roof garden, reading room, lending club, clinic desk | `kit_jhilmil*.py`, more families | All homes have people who really live there by the rules |
+| **LC-10 The city breathes** | Same street at 07:00, 09:00, 14:00, 18:30 and 22:30, in rain, in Puja week, with a late metro, and during a Gate alert | `CityReactions.*`, rest of `DailyLife.*`, goals in `thread_template` data | 420 regulars for 365 days in a fast core test: nobody lost, stuck or in two places. In the game: five windows of 5 minutes, not seven days |
+| **LC-11 School morning** | Wake at home in Nabapara, Metro A scene, tram north, arrive before the bell, come home with a friend | T2 northern part, `ResolveSchoolSite`, join to Lalkuthi | Table in 4.5 holds for all twelve schools; a late line gives a slip; both levels keep the same life |
+| **LC-12 One whole week** | A packaged game: seven free days with no fight, no gap and no bug list | Fixes only | Eight sessions of 15 to 20 minutes, added up, without a crash; then MetaHuman people and graphics begin |
+
+**Why LC-1 first.** It is new, it moves, and it can be played soon. It proves the moving floor, the timetable and people who follow it, in the easiest place. Its weakness is that the other end is only a station. LC-3 and LC-5 open it.
+
+### After LC-12: the rest of the first part
+
+Order and purpose only; each gets its own plan when its turn comes.
+
+| Order | Place | Link | Why one goes there |
+|--:|---|---|---|
+| 1 | **Maidan** and the memorial garden | Tram from Esplanade; on foot from the column | Grass, kites, practice, football, morning walkers, winter picnics. No soldiers, no fights |
+| 2 | **College Street** | Metro A to Mahatma Gandhi Road, then a short walk | Used books for school, coffee and talk, print and paper |
+| 3 | **Riverfront** | Bus from Lal Dighi; ferry between landings | Cool air, ferries, ghat steps, a slow evening with a friend |
+| 4 | **Chosen North Kolkata streets** | Tram T7 and Metro A | Ledges, courtyards, sweets, theatre, the way home to Nabapara |
+
+### Main risks
+
+| Risk | What we do |
+|---|---|
+| **Video memory.** The card already peaks at 7.7 GB at one place | Measure the memory of the game process alone at the start of LC-1. One place at full detail, the next as a far shell. Underground places unload the street. Packaged build tested at LC-2, not at the end |
+| The clock is not answered | LC-1 uses a clock of its own that starts at 17:30 and touches no life. LC-2 cannot finish without the answer |
+| Joining places to saves breaks old lives | LC-2 does nothing else. Every old save in the test set must load |
+| Two jobs on one PC | Order of work in `GAME_PLAN.md`: schools first, then this |
+| Homes stand where an old house is | House type fits both sites; photo check before anything is placed; second site chosen |
+| The new station does not please the owner | One picture for approval before the level |
+| 420 regulars look like robots | Written days (section 8), ties, likes and the test against walking dolls. Watch one person in every step from LC-3. Fewer regulars with better habits beats more |
+| Talk runs out | 12 short lines for each role, hour band and weather before a role is used. A Bengali reader checks tone |
+| Seven bodies repeat | Clothes, height, hair and walk vary now; real variety waits for MetaHuman |
+| Too much in total | Cut list below |
+
+### Cut first, in this order
+
+1. Cinema.
+2. Bargaining, Friday stage, board-game table.
+3. Lower two levels of Patal Bagan (keep level -1 and the view down).
+4. 24 stalls to 14.
+5. 420 regulars to 250.
+6. Two of the four houses of Jhilmil Para.
+
+**Never cut:** clock and save, named people with memory, one full metro ride, **one bus line to ride**, one neighbourhood court with a family, one mall level, one market hall, rain.
+
+## 7. Questions for the owner
+
+| # | Question | Recommendation |
+|--:|---|---|
+| 1 | **The clock.** Now one real second is one game minute, so walking the 1.8 km from Mahakaran to New Market costs about 21 game hours. May one game minute last **10 real seconds** while walking freely outdoors, in every place, Nabapara too? A waking day of 16 hours would then be 2 hours 40 minutes if you skip nothing; lessons, rides, waiting and sleep can be skipped | **Yes, everywhere.** Without it shops, buses and people's days cannot work |
+| 2 | **The mall.** A garden mall set into the ground at Esplanade, so that no old building or Maidan grass is lost? Or a tall glass mall on a street? | **Into the ground,** with the open garden court. The modern skyline comes from the two slim towers |
+| 3 | **Home.** May new lives from comfortable families also begin in Jhilmil Para? | **Yes, as a choice later,** after LC-9. Nabapara stays the normal start, and present lives do not move |
+| 4 | **Work at 16.** The story already has three small jobs (tea stall, print shop, clinic desk), at most two shifts a week. Is pay of about 35 rupees an hour right, so that work helps but does not make pocket money meaningless? | **Yes** |
+
+## 8. People, written out
+
+### 8.1 Three people, three days each
+
+These days came out of the paper test of the rule in 5.2, all on a Thursday in July 2042. Fixed parts are in plain type, **chosen parts in bold**. Times are game time. Small human details were added by hand.
+
+| | Dry day | Heavy rain | Metro 12 minutes late |
+|---|---|---|---|
+| **Tapati Hazra**, 41, tea stall at Lal Dighi; comes from Sealdah | 06:30 first metro. 07:05 opens. 13:00 eats her tiffin behind the counter. **13:25 buys milk and matches from the cart.** 14:00 to 18:30 open again | The same hours, but the queue moves under the arcade edge, she sells more tea and fewer biscuits, and the boy from the post office helps hold the cover | Opens **07:17**. The board at the stall says so. Three regulars wait, one goes away and says so tomorrow |
+| **Arko Rakshit**, 16, Jhilmil Para; school by metro | 06:40 breakfast with the family. 08:40 leaves; lessons until 15:50; 16:35 back at Lal Dighi. **16:35 cricket in the court. 17:44 carrom. 18:30 roof garden.** 19:00 homework. 20:30 supper | **No cricket. 16:35 carrom, and carrom again until 18:30.** Homework, supper, **21:15 reads at home** | Reaches school 12 minutes late with a delay slip. Home 16:47. **Cricket until the light goes, then carrom.** No roof garden: no time left |
+| **Nirupam Sanyal**, 71, retired tram driver; lives with his sister in Jhilmil Para | 05:45 tea and radio. **06:30 talks with the flower seller. 07:09 tea at Tapati's. 07:36 his errand. 07:46 round the tank. 09:58 tea again.** 13:00 lunch, nap. **15:30 roof. 16:06 carrom with the young ones. 19:23 a snack** | **06:40 straight to Tapati's under cover. 10:35 sits in the arcade and watches the rain.** Lunch, nap. **16:00 carrom** | **06:30 roof. 06:56 walks to Tapati's and finds her shut until 07:17, so he waits and tells the others why.** Then as on a dry day |
+
+**What the paper test taught us,** and what the rule must still get:
+1. A keeper who works eleven hours ends the day at 81 of 100 for rest. Each keeper needs two short sitting breaks, with a sign "back in 10 minutes", and one helper.
+2. A worker who does not have a fixed meal starves, because no free window is long enough. **Every routine has a fixed meal.**
+3. The test did not know that the stall was still shut on the late day; the waiting above was added by hand. The real rule reads the keeper's true place, so this must come out by itself.
+4. One free window gave the same two games in all three days. The "done yesterday" part (minus 5) must be added.
+
+### 8.2 Two families
+
+| **Rakshit**, Jhilmil Para, third floor | |
+|---|---|
+| Sharmila, 44 | Nurse at the clinic, one week of early shifts, one of late. Wants to sit one more examination |
+| Dipten, 47 | Repairs sound equipment at Patal Bagan from LC-3. Talks too long, forgets the shopping |
+| Kabita, 74, his mother | Knows every house that stood here before. Decides what is cooked. Carrom champion, denies it |
+| **Arko**, 16 | Cricket, loud, loyal, often late. Wants to be taken seriously |
+| Mithi, 9 | Collects bus tickets. Asks questions nobody can answer |
+| **Together** | Supper 20:30 when Sharmila is early, 21:15 when she is late. One long worry this term: whether the building's old front is kept or sold. One good surprise |
+
+| **Gazi**, behind New Market, second floor above a cloth shop | |
+|---|---|
+| Imtiaz, 58 | Watch and clock mender. Mends the market clock every Friday evening and never asks for money for it |
+| Rumana, 54 | Tailor at home. Her regulars come for the talk |
+| Sahil, 24 | Station helper at Esplanade metro. He is the one who tells people about delays |
+| **Zoya**, 16 | The player's age, first in mathematics, sells no excuses. Wants a place at a good university and has not told her father which city |
+| **Together** | Supper 21:00 after Sahil's shift. One long worry: Imtiaz's eyes. Both families know each other through the market clock |
+
+News goes through a family at supper and to a friend's family the next day.
+
+### 8.3 Four friends of the player's age
+
+They go to different schools, so the player always has somebody in the city whatever school was chosen.
+
+| | Arko Rakshit, 16 | Zoya Gazi, 16 | Tiyasha Nandy, 17 | Neil D'Cruz, 16 |
+|---|---|---|---|---|
+| **Where** | Jhilmil Para | New Market | Patal Bagan, weekends at the print shop | His uncle's bakery, New Market |
+| **Invites to** | Cricket, carrom | Library, the clock room | Gallery steps, drawing the city | First bread at 06:30, music |
+| **Invites, chance a free day** | 1 in 3 | 1 in 6 | 1 in 5 | 1 in 5 |
+| **Says no when** | Homework late, or asked twice the same day | Week before a test; after 19:00 | On shift; heavy rain | Before 10:00 on Sundays |
+| **Comes late** | 2 in 5, 5 to 20 minutes, and says sorry | Almost never | When the metro is late | 1 in 5 |
+| **Waits for you** | 30 minutes | 10 minutes, then a message | 20 minutes | 25 minutes |
+| **Remembers most** | That you came to his match | That you told the truth | That you asked about her drawings | That you ate the burnt one and laughed |
+
+Rules for all four: an invitation has a place, a time and an easy "no". **A "no" costs nothing;** not coming after a "yes" costs, and a word of apology within two days mends most of it. They invite each other too and sometimes go without the player. After three months without meeting they write once. They know one another: Arko and Neil are old friends; Zoya and Arko quarrelled over a borrowed book and make up in the first winter, with or without the player.
+
+Things to do with other people: cricket, carrom, music, drawing, cooking, study, repair, kites on the Maidan later, and walking home together.
+
+## 9. What the challenge changed
+
+| # | Point | Result |
+|--:|---|---|
+| 1 | LC-1 showed too little | Accepted: 17:30 clock, 20 commuters, two kiosks; first court of Jhilmil Para straight after the mall |
+| 2 | Metro models differ from the owner's picture | True, seen in both pictures. Section 1, one picture for approval |
+| 3 | Tests too long for this PC | Accepted: every ride saved, fast core days, short windows |
+| 4, 5 | Order and size of steps | Accepted: twelve steps, LC-2 in five parts |
+| 6 | People too thin | Accepted: 5.2 and section 8 |
+| 7, 8 | No owner for traffic; bus could be cut | Accepted: `CityTraffic`; the bus is on "never cut" |
+| 9 | Speed told too kindly | True. One small correction: the tank walk has 7 slow orders of 11 that were measured, not of 14 |
+| 10 | Mall crosses a road | True. New outline. Correction: the "three buildings" are one round-ended building that the map work cut in three |
+| 11 | Homes site not empty | True: 18 other outlines. Three cases and a second site |
+| 12 | Jobs against the story | True. Story rule kept |
+| 13 | Against `RENEWED_CITY.md` | True. 0.4 m kept on the street front, the change is listed |
+| 14 | Standing train proves nothing | Accepted: really moving, one method for all |
+| 15 | Two clocks | Accepted: one question for all outdoor places |
+| 16 | One school only | Accepted: starts at home, table for all twelve |
+| 17 | Rest of the first part missing | Accepted: table after LC-12 |
+| 18 | Small corrections | Numbers of the old outline were indeed wrong (82.5 ha, 4.05 km, about 1,290 by my count). The outline itself also cut through Mahakaran, which the challenge did not say; it is redrawn |
+| New | Found while checking | **Bus C1 cannot go "and back" in 1.7 km:** most streets are one-way in the map, so it is a 5.1 km loop |
+
+## 10. Pictures that would help
+
+REAL = photo from a public street or a free-licence site, avoiding faces. MAKE = made with your picture tool; add the style line of `PICTURES_NEEDED.md`. Look only; no pixel is copied.
+
+| | Type | Picture |
+|--:|---|---|
+| 1 | REAL | Old Court House Street at Ganesh Chandra Avenue, south-east corner, the whole row about 120 m long and the lane behind it: **what stands there today?** And the low buildings behind Lal Dighi off R. N. Mukherjee Road (second site). This decides where the homes go |
+| 2 | REAL | New Market: whole front with the clock tower, and two inside lanes |
+| 3 | REAL | Esplanade bus ground, looking north, south and towards the column, **and the low building with a round end at its north side** |
+| 4 | MAKE | Sunken garden mall: open court with a big tree and pond, three planted galleries, terracotta and timber, warm shops, seen from the lowest step |
+| 5 | MAKE | The same mall from street level: only a low garden wall, glass lifts and the treetops; old domed store behind |
+| 6 | MAKE | Modern Kolkata housing court: four seven-floor houses, slatted shades, terracotta screens, children playing cricket, one restored old house on the street side |
+| 7 | MAKE | Small glass and teak metro entrance beside a pond garden, red-brick palace behind |
+| 8 | MAKE | One family flat in that neighbourhood at supper time, rain on the balcony plants |
+
+You already gave the market inside, the metro platform, the bus, the tram and the high-rises. They are used above.
