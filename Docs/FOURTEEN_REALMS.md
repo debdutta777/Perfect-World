@@ -395,7 +395,7 @@ A national crew is four climbers and up to eight reserves, with a coach, a maker
 
 **From June 2044 everything moves.** The first whole year goes through the door in fifty countries. If the player does nothing **[P, chosen; the class script uses this same table]**:
 
-| Date | 21 June 2044 | **Sat 29 April 2045** | June 2046 | 22 Sept 2046 | **Sat 10 Aug 2047** | June 2049 | **1 Aug 2052** |
+| Date | June 2044 | **Sat 29 April 2045** | June 2046 | 22 Sept 2046 | **Sat 10 Aug 2047** | June 2049 | **1 Aug 2052** |
 |---|--:|--:|--:|--:|--:|--:|--:|
 | **Human record** | 21 | **22** | 56 | 68 | **100** | 112 | **134** |
 | **Fifth-best nation** (it sets the world's height, `ENDLESS_TOWER.md` 3.8) | 20 | 20 | 38 | 48 | 81 | 107 | 124 |
@@ -419,7 +419,7 @@ So a record is a real race, open to anybody who gives everything and promised to
 
 | Step | When | How | Who may come |
 |---|---|---|---|
-| 1. **Any crew** | From 21 June 2044 | Friends, colleagues, or alone | Everybody |
+| 1. **Any crew** | From the awakening, 10 June 2044 | Friends, colleagues, or alone | Everybody |
 | 2. **The Kolkata crew** | Trial on Sunday 18 September 2044, then every quarter | The Open Floor, where everyone's power is equal, plus a rescue task | Any awakened adult; no floor needed |
 | 3. **The eastern trial** | Sunday 11 December 2044 | Three crews, one floor, mixed by lot | From step 2, or on merit |
 | 4. **India's reserves** | Sunday 12 March 2045 | A week with Devika and Iravati | Twelve people |
@@ -517,7 +517,7 @@ This is an offline game. Rival crews are played by the game, with named people, 
 - **A blow between people never has to be struck.** Every race can be run without touching, every siege can be talked, mended or built through, every duel can be declined or fought by a companion. The Tower's monsters remain; nobody has to go in at all.
 - **Fight size stays inside the limit of 13:** four of us, four of them, four monsters, one boss. **Where three realms meet a tier boss, only two crews are on the floor at a time.** The third holds a rope, a gate or a pump elsewhere on it, and the crews change places at each of the boss's three phases.
 - **Being dropped by a person costs the same as being dropped by a monster.** On the white circle, only the stake is lost, by the realms' own law.
-- **Prices between realms are in counts:** one count is one plain chip of energy stone, which every stair grows. Limits and the Hall Desk are in `MONEY_AND_ESSENCE.md` 3.4. Tirrivane still sells nothing. At home people pay in rupees.
+- **Trade between realms is in energy stones,** which every stair grows. At home people go on paying in rupees (owner, 2027-01-01). Prices and limits are planned when floor 100 is near; until then only the rule in `MONEY_AND_ESSENCE.md` 3.4 holds: each place names its currency in data. Tirrivane still sells nothing.
 - **A held landing** gives rest, a workshop and fair prices. It never blocks the way up. Nobody can shut a stair.
 - **Standing.** Each realm has one number for the player and one for humanity, from -3 to +3, shown in words from "at the circle" to "at our table". It changes by promises kept, rescues, fair duels and trade. It decays toward calm, not toward war.
 - **Treaties** are short papers with a date, one thing given, one thing received: a shared landing, a truce until the Tying, a teacher for a winter. Breaking one is possible, and is remembered by all fourteen.
@@ -636,7 +636,7 @@ All three endings can be reached, and one of them led, by a person who has never
 
 The hours count every week of the rest of life at 14 minutes for two years and 7 later. Skipped weeks bring all of it closer.
 
-**The night of 15 June 2044** keeps its shape (`STORY_AND_AWAKENING.md` 5.4): the licensed crew holds the road, the new ones help behind the barrier, one creature comes over. New: it is made of things that are not from Kolkata, and among the rubble lies a reed cape, dry, though it is raining. **Jishnu Maity,** who was on no register, awakened there alone. His strand was jerked so hard that he heard a voice on the other end say *sorry*.
+**The night of 15 June 2044** keeps its shape (`STORY_AND_AWAKENING.md` 5.4): a booked crew holds the road, the new ones help behind the barrier, one creature comes over. New: it is made of things that are not from Kolkata, and among the rubble lies a reed cape, dry, though it is raining. **Jishnu Maity,** who was on no register, awakened there alone. His strand was jerked so hard that he heard a voice on the other end say *sorry*.
 
 **What is personal in it**
 

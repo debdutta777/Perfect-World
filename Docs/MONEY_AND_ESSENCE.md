@@ -1,16 +1,16 @@
 # Money and energy stones: pay, prices and craft
 
-2027-01-01, third version. **It follows the owner's own design** (`GAME_PLAN.md` section 10, the entries "Energy stones and the rupee" and "Dungeon work pays much more; students may not enter", both 2027-01-01). Where an older document differs, those entries win, then this file. Nothing here is built.
+2027-01-01, fourth version. **It follows the owner's own design** (`GAME_PLAN.md` section 10, 2027-01-01: "Energy stones and the rupee", "Dungeon work pays much more", and the two newest, **"The awakening gives everyone the licence"** and **"Rupees stay the money at home after floor 100"**). Where two entries differ, the newer one wins. Where an older document differs, those entries win, then this file. Nothing here is built.
 
 **Marks.** [O] the owner's words. [H] **head's reading**: the owner left it open and this is the nearest sensible meaning; he can change it. [M] read in code or data. [C] calculated with `Tools/Economy/money_check.py`. [E] estimate. Everything else is a proposal. **All rupee figures are tuning numbers for an invented 2042**, not claims about real prices.
 
 ## 0. In short
 
 - **[O] Energy stones come only from the Tower and the Gate dungeons, and they make the city's electricity.** Nobody can make them in any other way.
-- **[O] The rupee and the stones are connected, and the rupee stays the money of the city.** A public office buys every stone at a posted price: **one plain chip, 300 rupees**. From the realm competitions after floor 100, stones are what the realms trade in [H]. At home you still pay in rupees.
+- **[O] The rupee and the stones are connected, and the rupee stays the money of the city.** A public office buys every stone at a posted price: **one plain chip, 300 rupees**. **It stays so after floor 100;** there, stones are for trade with the other realms. That is far off and nothing is built for it now; only the kind of money stays easy to change (3.4).
 - **[O] Climbers and dungeon crews earn the most, because of the danger.** An average full-time climber keeps about 61,000 rupees a month in the first year and about 560,000 in the fifth, after tax and gear [C]. A good doctor or engineer still lives very well.
-- **[O] Students may not enter a dungeon or climb.** One kind sentence at the door, and a card with three lines opens it later: 18 and awakened, school finished, examination over.
-- **[O] Students can do safe part-time work around dungeons.** Ten jobs, 65 to 90 rupees an hour and up to 100 with experience, two shifts a week.
+- **[O] The awakening gives everybody the licence.** Before it nobody may enter a dungeon or climb. From that minute, 10 June 2044 at 10:00, every awakened person may enter the Tower and the Gates, also in the ten days before the examination and also if they still go to school or university. The same awakening gives the right to sit the college entrance examination.
+- **[O] Before the awakening, students can do safe part-time work around dungeons.** Ten jobs, 65 to 90 rupees an hour and up to 100 with experience, two shifts a week.
 - **[O] Weapons with stats and potions can be made or repaired only by somebody whose awakening gave a making talent.** The ultimate potion is **AMRITO**.
 - **A player who never fights still has a full life** and every way of earning, owning and being known except the stones themselves.
 - No real money buys anything. No gambling, no loot boxes, no paid points.
@@ -65,7 +65,7 @@ Higher grades also give steadier power. Clinics, lifts and fine workshops want D
 | Rule | Detail |
 |---|---|
 | **Carrying** | In a closed slate-lined case. A climber's belt case holds what one visit gives |
-| **Who may handle a fresh stone** | Only an adult with a field card (section 4.4) or a worker of the Stone House. Never a student |
+| **Who may handle a fresh stone** | Only somebody awakened, with the licence (section 4), or a worker of the Stone House. Nobody before the awakening |
 | **A whole stone** | Cool and quiet. It harms nobody |
 | **A cracked stone** | Grows warm and loses one line a day until it is grey. Put it in the sand bucket, step back, call the yard. It never explodes near the player |
 | **At home** | No fresh stones at home. They stay in a numbered locker at the Landing, a Gate yard or a Stone House |
@@ -128,7 +128,7 @@ New rupees go out when stones come in, and come back when people pay their bills
 5. Electricity follows it: 9.40 to 10.60 rupees a unit. Metro, tram and bus fares stay the same all year.
 6. It is a pure result of the life's seed, the date, world events and last week's price. Loading again gives the same board.
 
-**Waiting does not pay.** A locker is free for the first week, then costs 1.5% of the worth a week. Even if the price rose every week from its lowest to its highest point, nobody could win more than 1.25% by holding stones back [C]. After 13 weeks the locker sells what is in it, unless the stones are booked for a maker or for the realms.
+**Waiting does not pay.** A locker is free for the first week, then costs 1.5% of the worth a week. Even if the price rose every week from its lowest to its highest point, nobody could win more than 1.25% by holding stones back [C]. After 13 weeks the locker sells what is in it, unless the stones are booked for a maker.
 
 **What moves prices in shops:** the year and the nation's fortunes, between 90% and 115% of today's table, at most 2% a quarter; ordinary wages move with it. **Never the player's wealth.**
 
@@ -138,30 +138,44 @@ New rupees go out when stones come in, and come back when people pay their bills
 |---|---|
 | **The Landing scales**, at the Tower's foot | Climbers, on the way out |
 | **The yard scales** of a Gate | The crew of a booked operation |
-| **A Stone House.** The city's first: Esplanade [H]. Its small branch: the stone desk in Jhulbagan (`Kolkata/LIVING_CITY.md` 3.4) | Anybody with a field card and numbered stones in their own name, carried straight there in the closed case |
+| **A Stone House.** The city's first: Esplanade [H]. Its small branch: the stone desk in Jhulbagan (`Kolkata/LIVING_CITY.md` 3.4) | Anybody with the licence and numbered stones in their own name, carried straight there in the closed case |
 
 - **Counter fee:** 1%, at most 500 rupees a slip. The ward share is paid by the Stone House, not by you.
 - **Tax,** taken on the slip, sums done by the game: nothing on the first 25,000 rupees of a month; 10% to 75,000; 20% to 250,000; 30% to 600,000; 40% above. What you paid for gear and repair is taken off first, up to two fifths of the haul. No tax under 18.
 - **The slip** shows stones, price of the week, fee, tax, what you get. Before you agree.
-- **Students** are always paid in rupees and never in stones. They may neither own nor sell one. A student who finds a lost stone hands it in; that is a kind scene, with thanks and no money.
+- **Before the awakening** people are always paid in rupees and never in stones. They may neither own nor sell one. A pupil who finds a lost stone hands it in; that is a kind scene, with thanks and no money.
 - **Nobody can buy stones to sell them again.** Only licensed workshops, clinics and power works buy, at the board price plus 5%, for use. A stone that was sold once has a line through its number.
 
 **Theft.** Each stone carries its number, so a stolen one cannot be sold. No random thieves and no pickpocket scenes. Stolen convoys, false numbers and smuggled stones are written stories, for officers, testers and journalists. The player never loses rent money to one.
 
 **A defeat in the Tower [O: gear drops].** **All stones and materials found on that visit are lost.** Ban, levels and gear follow the one table in `ENDLESS_TOWER.md` 2.4. Rupees, sold stones and stones in the locker are safe. Neither rupees nor stones can shorten a ban or buy back a level.
 
-### 3.4 Trade with the other realms, after floor 100
+### 3.4 After floor 100, and the kind of money
 
-**[O]** The rupee is active up to the realm competitions. **[H]** From then on:
+**[O]** Rupees stay the money at home after floor 100. Stones are for trade with the other realms. The owner: *"that is so far future no need to do anything for now just make sure we can switch easily"*. So there is no plan of prices, limits or a trading desk here, and none is needed before floor 100 exists.
 
-- The other realms do not know the rupee. On floor 100 and above, prices are in **counts. One count is one plain chip.** Every stair grows the same stones, so nobody has to explain them.
-- **At home nothing changes.** Rent, tea, wages, school and gear made in Kolkata stay in rupees.
-- **The Hall Desk** on floor 100 is where a person trades. Visitors by lift may trade too, through the desk and in small amounts, so a cook or tailor who never climbs can take part.
-- **Each realm stays itself** (`FOURTEEN_REALMS.md`). Kelduma wants warmth most and gives warm clay. Skarnoe makes lamps. Saldrenne weighs everything twice. **Tirrivane sells nothing:** it lends, and wants the thing back mended.
-- **Limits:** 500 counts a week for a person, 50 for a visitor. An expedition above floor 100 brings home about 2,100 counts [C], so most of it still lights Kolkata.
-- Goods brought home to sell again pay 10% duty and each has a yearly number. Every good may be traded in one direction only in a season, so nobody can go round in a circle and grow rich.
-- Trust decides **what is offered**. Nothing there raises levels, and no realm becomes a shop menu.
-- A duel's stake is a thing both sides agreed on. Nobody bets on other people's fights.
+**The one technical rule, for everything that is built from now on:**
+
+1. **Every amount carries a currency id, and the id comes from data.** An amount is a whole number of the smallest unit, plus the id. Name, sign and smallest unit of a currency are data too.
+2. **Each place names its currency:** a shop, a fare desk, a job, a fee, a hall on floor 100.
+3. **Saves store the id** with the wallet and with every receipt.
+4. **No code assumes rupees.** Amounts with different ids are never added or compared. They change into each other only at a counter with a posted price, as at the stone scales.
+
+**So a later switch is a change of data plus one migration of saves.** That migration is the only place in the code that may write the rupee's id by itself, for old saves that have none.
+
+**What this touches today [M, read on 2027-01-01].** All of it is rupees only, by name or by a number in code. It is changed when a step touches it anyway, first at ME-1, and not in a round of its own:
+
+| Where | Types and places |
+|---|---|
+| `Commerce.h`, `.cpp` | `CommerceCatalogueEntry`, `CommerceFundingPolicy`, `CommerceReceipt`, `CommerceState` (wallet and folded totals), `CommerceQuote`. Also the table `R81Funding`, which repeats the five allowances as fixed numbers beside the data |
+| `CommerceContent.cpp`, `ContentSchemas.cpp` | The keys `unitPricePaise`, `startingWalletPaise`, `weeklyAllowancePaise`. The resource files already say `"currency": "INR"`, but the schema allows no other word and no amount refers to it |
+| `WorldSaveCommerce.cpp`, `WorldHash.cpp` | The text `pw.commerce/1` and the hash have no currency. It enters with `pw.commerce/2`; old text keeps its bytes |
+| `SchoolDirectory.h`, `SchoolAdmissions.h`, `.cpp` | `SchoolEntryRoute`, `SchoolProfile`, `SchoolCatalogue`, `SchoolRouteAnswer`, `SchoolAdmission`: whole rupees, not paise, and the word "rupees" inside sentences |
+| `Tower.h`, `ExamResult.cpp` | `TowerOfferDefinition::SupportPaise`, `TowerResult::SupportEnvelopePaise` |
+| `CreationPresentation.h` | `EffectUnit::Rupees` |
+| Screens (Unreal) | `CmFormatPaise` and `PWSchoolWords` write the rupee sign themselves |
+
+`TowerDefeat.h` needs nothing: the net crew's fee is a share, not an amount.
 
 ### 3.5 Money loops that are closed
 
@@ -183,53 +197,91 @@ New rupees go out when stones come in, and come back when people pay their bills
 
 ### 4.1 The rule
 
-**[O] Students do not have permission.** They may not enter a Gate dungeon and may not climb the Tower. There is no exception by invitation, courage, money, marks or a famous friend, and no fight or failure follows from trying.
+**[O]** The owner: *"after awakening everyone got licence to enter also the colleage entrence exams"*.
 
-**What is said at the door:** *"Not yet. This door will still be here when school is done. Would you like to see the yard? They are always short of careful hands."* The guard smiles, the turnstile stays shut, and the phone offers the list of section 6. Nobody is shouted at, and the record shows nothing.
+| | Tower and Gate dungeons | College entrance examination |
+|---|---|---|
+| **Before the awakening** | **Nobody.** No exception by invitation, courage, money, marks or a famous friend | Not yet |
+| **From the awakening on** | **Everybody awakened has the licence** | **Everybody awakened may sit**, once in a life, as before |
 
-### 4.2 What lifts it: the field card
+For the usual life that minute is **Friday 10 June 2044, 10:00**. The licence is free. There is no test, no application and no waiting. It does not ask about school, marks or the examination. **No rule in this file takes it away again.**
 
-One card, free, given at the Landing counter. **Three lines, all three needed:**
+**What is said at the door to somebody not awakened:** *"Not yet. This door opens for you on the day you awaken. Would you like to see the yard? They are always short of careful hands."* The guard smiles, the turnstile stays shut, and the phone offers the list of section 6. Nobody is shouted at, and the record shows nothing.
 
-| Line | When it is filled in for the usual life |
-|---|---|
-| **1. 18 and awakened** | Friday 10 June 2044 |
-| **2. School finished** | Ordinary school ends on 5 February 2044, board results on 20 May |
-| **3. Examination over:** sat, missed, or declined | Monday 20 June 2044 |
+**Nobody has to use it.** A licence is a right, not a task. Who never goes in has a complete life.
 
-So the card is ready on **Tuesday 21 June 2044**, the day the Tower's door opens to the new year, exactly as the story already says. Results are not needed. Somebody who puts the examination off for a year waits until that one sitting is over, as now.
-
-**No way round it.** What the three lines say in the awkward cases:
+### 4.2 Who has it: the awkward cases
 
 | Person | Answer |
 |---|---|
-| **A pupil who turns 18 during Class XII** (possible from June 2043) | Still a student. Not awakened, still on the school's roll: no dungeon, and the limits and danger rules of section 6 stay. No adult shift, loan or workshop before school is finished |
-| **After the last lesson, before the card** (5 February to 20 June 2044) | Still the student rules, all of them, until the card is ready |
-| **Left school early** | Line 2 is filled only on the day their own year group finishes. Leaving school is never a short cut |
-| **Board papers failed** | School is finished if they stop there. Whoever goes back for another year is a pupil again, and the card rests until that year ends |
-| **Declined or missed the examination** | Line 3 is filled for them on the same evening as for everybody, 20 June. Nobody is first because they did not sit |
-| **Put the examination off** | Awakened, may work, study and learn a making craft, but no Tower and no Gate until that one sitting is over |
-| **Turns 18 on 3 June 2044 or later** | Awakens in 2045. Until then a school leaver without a card: ordinary adult work, and the yard work of 6.2 under its danger rules |
-| **Under 18 and not at school** | The same as a pupil |
-| **Borrowed or false card, a crew's invitation, a Gate that opens in the street** | The card is read from the person, not from paper. In an alert everybody without card and licence is led away from the Gate; nobody is ever pulled in |
+| **A pupil who turns 18 during Class XII** | No licence until the awakening. The rules of section 6 stay |
+| **Between the last lesson and the awakening** (5 February to 10 June 2044) | The same |
+| **Turns 18 on 3 June 2044 or later** | Awakens in 2045. Until then no dungeon; ordinary adult work, and the yard work of 6.2 under its danger rules |
+| **Ill or absent on 10 June** | Has it from the hour of the make-up session, 11 to 19 June |
+| **The ten days before the examination** | **Has it.** May climb on the very first evening |
+| **Awakened and still at school,** for example repeating a year after failed board papers | **Has it.** Lessons are still lessons: a missed one counts as missed, as for any other reason |
+| **Left school early** | Has it from the awakening, like everybody |
+| **University or academy student** | Has it, and climbs in free time |
+| **Sat, missed or declined the examination** | Has it. Nothing changes that day |
+| **Put the examination off for a year** | **Has it all through that year** (4.5) |
+| **Old lives that awakened in 2043 at 16 or 17** | [H] The licence begins on the 18th birthday, because the owner has fixed the awakening at 18 and nobody under 18 fights in this game. The making talent of section 7 begins on the same day. Nothing they have is taken away |
+| **Borrowed or false card** | The card is read from the person, not from paper |
+| **A Gate that opens in the street** | Everybody except the booked crew is led away. Nobody is ever pulled in |
 
-**"Student" means a school pupil [H].** A university or academy student of 18 with a card may climb in free time, as the Tower plan already assumes for people who climb beside their studies. If the owner means university students too, line 2 becomes "not in a full-time course" and nothing else changes.
+### 4.3 What the licence covers [H]
 
-**The card opens the Tower's door, and lets you carry your own stones to the scales. It is not a Gate licence.** A Gate also asks for the crew course (leaving in time, rescue, working together) and the rank rules of `GATE_DUNGEONS.md` 8.1. That is why nobody enters a Gate in the first weeks.
+| It covers | It does not turn you into |
+|---|---|
+| Entering the Tower, alone or with others, on any day | Somebody who can stand on a high floor. Floors are climbed in order, and the lift goes only to floors you have beaten |
+| Entering Gate dungeons as a member of a **booked crew** | A crew leader. A Gate is a rescue in a real street, so the Gate Authority books who goes in |
+| Carrying your own stones to the scales, buying graded gear and potions | A maker. That needs a talent (section 7) |
 
-### 4.3 How this fits the three things students do
+**The letter is something else.** Everybody awakens with grade F, and the letter on the card grows by work or by climbing (`CLASSES_AND_STATUS.md` 4.4). A crew is led by somebody with the Gate's own letter or higher (E for a Gate of rank F), and the others may be one letter below. So Gates of rank F and E take a beginner with the letter F. That is safety for the others in the crew; it is not a second licence. Where older text says "E licence" or "field licence", read **grade certificate**.
 
-| Place | Is it a dungeon? | Why a student may |
+**The crew lesson.** Two hours, free, in the yard, on the same day as your first Gate if you like: how to leave, how to carry somebody, how to work the rope. It is part of the first operation. It cannot be failed, only repeated.
+
+### 4.4 What a beginner can really manage
+
+| Place | Honest answer |
+|---|---|
+| **Floors 1 to 5** | Made for levels 1 to 5, and everybody starts at level 1. Playable for anybody who can dodge. A fall costs the rest of the day, the unfinished level and one plain piece of gear, and never a whole level |
+| **In the ten days** | About one visit of two hours a day beside everything else. **An average climber stands on floor 2 or 3 on the evening of 19 June, at about the same level** [E, from the table in `ENDLESS_TOWER.md` 3.7: floor 5 after about three weeks]. Somebody who does nothing else and rushes may see floor 5 |
+| **Floors 6 to 10** | Full price of a fall: three days shut out and a whole level. Floor 10 after about nine weeks all in, twelve beside a job |
+| **Floors 11 and up** | A whole day for each visit. Most newcomers are not there before August |
+| **Gates of rank F** | Made for about level 3. A newcomer is useful from the first day as bearer, rope hand or second fighter, never in front |
+| **Gates of rank E** | The letter F is enough to help; whoever fights needs level 3 or more, so after about two or three weeks of climbing. Leading needs the letter E |
+| **Gates of rank D** | Need the letter E, after about seven weeks for most climbers and ten by work alone, and level 10 to fight, after about two to three months |
+
+A first month pays well only for those who keep at it: about 1,500 rupees for each visit on floors 1 to 5.
+
+### 4.5 Is climbing before the examination unfair?
+
+**Without a rule, yes.** Floor 1 already gives a technique. A few floors give levels, skill points and money for better gear. Somebody who puts the examination off could come back after a year at level 30.
+
+**The answer [H]: the examination does not see any of it.** It counts your class as the hall trained it, and nothing the Tower gives. This only carries on what the game already has: the owner's *full class powers count*, and the existing plan that everybody sits as level 1 with a lent plain tool. The whole rule is in `STORY_AND_AWAKENING.md` 2.6a. In short:
+
+- Level 1 for everybody, the hall's plain tool, no potions.
+- Signature skills at the rank trained **in the hall**, 3 at most. Ranks bought with Tower points, techniques and roads sleep for that morning. They wake again when it is over.
+- Marks stop when a task is done, so strength beyond that earns nothing.
+
+**What is left, honestly.** A climber has fought real monsters, and that helps hands and nerves. Two things balance it. The hall gives the same practice free every day, with the tasks that are really asked. And each visit takes a block and a ride that could have been a training slot, sleep or a friend. So in the ten days climbing is a choice with a price, not a trick.
+
+**People who put it off** keep the licence and may climb all year. They sit under the same rule, whether level 1 or 30. They do have a year more of practice, of every kind: study as well as fighting. That was already true when the owner allowed one postponement. It is accepted, and their result is shown with its year.
+
+**The day itself.** A ban from the Tower does not touch the examination, and a strain from a Gate is already kept away from it. On 19 June the clerk at the Landing reminds every candidate: *"Six tomorrow morning. Sleep well."* Nobody is refused.
+
+### 4.6 How this fits the other halls
+
+| Place | Is it a dungeon? | Why it is open before the awakening |
 |---|---|---|
 | **Practice hall at school** | **No. An imitation.** The body stays in the hall. No stones, no materials, no levels, no danger | It is a lesson. It stays exactly as written |
-| **Tutorial and Unified Awakening**, 10 June 2044 | **No.** It has the word dungeon in its name, but it is a supervised hall: no fight, no stones, nothing to carry out | It is the one national hour when everybody awakens. It cannot be refused. It gives no permission for anything else |
-| **Examination tower** | **No. An imitation** | It is an examination |
-| The ten days between | No Gate and no Tower for anybody, as now | They train in halls. On 15 June they help **behind** the cordon |
+| **Tutorial and Unified Awakening**, 10 June 2044 | **No.** It has the word dungeon in its name, but it is a supervised hall: no fight, no stones, nothing to carry out | It is the one national hour when everybody awakens. It cannot be refused. **At its end everybody has the licence** |
+| **Examination tower** | **No. An imitation** | It is an examination, and comes after the awakening |
 | The Landing hall, Gate visitor rooms, yards outside | Not a dungeon | Open to everybody, and the place of the jobs below |
 
-**The earlier plan of a supervised rank F visit at 16 is withdrawn.** At 16 and 17 the player can work in the yard of Canal Works, hear the crew on the radio and see them come out. The visit inside is the first Gate operation after the card and the course.
+**The night of 15 June** stays as written, behind the cordon: a Gate has broken open in a street, a booked crew is there, and a licence of five days does not make anybody part of it.
 
-**Old lives** that awakened in 2043 at 16 or 17: the same three lines. Their line 1 waits for the 18th birthday and line 2 for the end of Class XII. Nothing they have is taken away. If such a life already has a making class, that talent begins to work on the 18th birthday, as the owner's words say.
+**The earlier plan of a supervised rank F visit at 16 stays withdrawn.** At 16 and 17 the player can work in the yard of Canal Works, hear the crew on the radio and see them come out. The visit inside is the first Gate operation after the awakening.
 
 ## 5. Pay
 
@@ -276,18 +328,18 @@ The last column is a month in which everything goes well. **What really happens*
 
 ### 5.3 Dungeon teams
 
-Adults with a card and a Gate licence. **Fighter and non-fighter on one crew get the same operation pay.** Each booked operation pays, per person: F 10,000, E 22,000, D 45,000, C 90,000. It comes from the sale of the Gate's stones and a public safety fund. A crew that leaves safely without easing the Gate gets half. Only operations booked by the Gate Authority are paid, once each. The city's Gates give far fewer stones than the Tower; their pay is mainly for keeping people safe.
+Everybody here has the licence, as every awakened person has. The column "Needs" names the grade certificate and the training on top of it. **Fighter and non-fighter on one crew get the same operation pay.** Each booked operation pays, per person: F 10,000, E 22,000, D 45,000, C 90,000. It comes from the sale of the Gate's stones and a public safety fund. A crew that leaves safely without easing the Gate gets half. Only operations booked by the Gate Authority are paid, once each. The city's Gates give far fewer stones than the Tower; their pay is mainly for keeping people safe.
 
 Full-time month before tax, operation pay included:
 
 | Job | Needs | Start | Top | Danger |
 |---|---|---:|---:|---|
-| Salvage and clean-up | Licence, strength 60 | 60,000 | 170,000 | Medium |
-| Gate guide, leads rescue | Field licence, rescue test | 90,000 | 320,000 | High |
+| Salvage and clean-up | Grade F, strength 60 | 60,000 | 170,000 | Medium |
+| Gate guide, leads rescue | Field certificate E, rescue test | 90,000 | 320,000 | High |
 | Mapper | Survey skill, Nakshabid helps | 80,000 | 300,000 | Medium |
-| Crew medic | Nurse or doctor course, licence | 110,000 | 450,000 | High |
-| Field mage-engineer | Karigar class, licence | 110,000 | 480,000 | High |
-| Fighter or crew leader | Field licence and level | 100,000 | 520,000 | High |
+| Crew medic | Nurse or doctor course, certificate for the rank | 110,000 | 450,000 | High |
+| Field mage-engineer | Karigar class, certificate for the rank | 110,000 | 480,000 | High |
+| Fighter or crew leader | Field certificate and level | 100,000 | 520,000 | High |
 | *Outside:* net crew, Landing counter | Strong, or good with papers | 32,000 | 65,000 | Low |
 | *Outside:* gear signer. Need not be awakened | Technical 75 | 50,000 | 170,000 | Low, heavy duty of care |
 | *Outside:* stone weigher, power house keeper | Technical 60, course | 36,000 | 140,000 | Low |
@@ -334,18 +386,20 @@ So climbing pays far more, and earlier. After year five an average climber keeps
 
 **Study costs nobody their future.** Public college places ask no fee. An adult in an accepted course whose family cannot keep them (household rank 0 to 2, or living alone) gets a **study grant of 15,000 a month**, never paid back.
 
-## 6. Student part-time work
+## 6. Student part-time work, before the awakening
+
+**[O]** This section is for pupils and everybody else who has not awakened. On the day of the awakening its limits and danger rules end: adult pay, adult hours, and the blue line is no barrier any more. Somebody who is awakened and still at school works outside lesson time.
 
 ### 6.1 Limits, the same for every job
 
 - From 16. **At most two shifts a week, only one of them on a free day.** 2 hours on a school day, 3 on a free day, never more than 5 hours a week, holidays included. Finished by 20:00.
-- No shifts in an examination week, in the week before a board paper, or in the ten days before the entrance examination.
+- No shifts in an examination week or in the week before a board paper.
 - Paid work opens in early 2043, as the story says. Never needed for the story. Consent of parent, guardian or children's home.
 - After 12 good shifts: 10 rupees an hour more, never above 100, and a letter that counts when applying at 18.
 
 **Danger rules for all work around dungeons:**
 
-1. **The blue line.** Painted 50 m from a Gate's collar and across the floor of the Landing. Students never cross it, for any reason.
+1. **The blue line.** Painted 50 m from a Gate's collar and across the floor of the Landing. Nobody crosses it before the awakening, for any reason.
 2. **Green tag only.** An adult has checked, cleaned and tagged everything a student touches. No tag, hands off.
 3. **No fresh or loose stones, no unsafe remains, no chemicals, no powered machines, no sharp edges, no heights, no closed spaces.** Nothing over 8 kg alone.
 4. A named adult is in sight the whole shift. Gloves and a bright waistcoat are lent.
@@ -373,9 +427,9 @@ So climbing pays far more, and earlier. After year five an average climber keeps
 
 **Most in a week: 500 rupees** [C], still less than the 600 a rank 3 pupil has as pocket money, so work helps a lot without wiping out the choice of household. A rank 0 pupil with job 1 has 120 + 350 = 470. **A pupil's wage belongs to the pupil.** It never changes the household rank, a free place, a bursary or the school's fee answer, and no family or children's home takes it.
 
-**University students and other adults who have finished school** may do the same jobs, up to 20 hours a week, from 100 rupees an hour. Someone who is 18 but still at school is paid and limited as a pupil.
+**University students and other adults** may do the same jobs, up to 20 hours a week, from 100 rupees an hour. Someone who is 18 but not yet awakened and still at school is paid and limited as a pupil.
 
-**Why it matters in play:** these jobs make the Tower real more than a year before its door opens. The player can know the weighers, the net crew and two makers by name on 21 June 2044. A player who never climbs can stay and grow there.
+**Why it matters in play:** these jobs make the Tower real more than a year before the player may go in. On 10 June 2044 they can know the weighers, the net crew and two makers by name. A player who never climbs can stay and grow there.
 
 ## 7. Making needs a talent
 
@@ -435,7 +489,7 @@ The talent is the awakened class that is **in use**. All 24 classes can be chose
 
 A maker adds 15 to 40% to this price. Shops still sell only up to one grade below the best floor you have cleared, and gear counts for at most two levels, so money does not buy the climb. The plain first tool stays free for ever.
 
-**Owning without the talent.** From 18, with school finished, a licence and at least one certified maker on the wages list, anyone can run a workshop. The owner chooses orders, people, drawings, prices and the street door; the maker's name stands on the piece. Twelve pieces of grade D a month leave about 36,000 rupees above cost and the maker's pay [C from E]. A designer or a fair employer can become as well known as a smith.
+**Owning without the talent.** From 18, with school finished, a shop permit from the city and at least one certified maker on the wages list, anyone can run a workshop. The owner chooses orders, people, drawings, prices and the street door; the maker's name stands on the piece. Twelve pieces of grade D a month leave about 36,000 rupees above cost and the maker's pay [C from E]. A designer or a fair employer can become as well known as a smith.
 
 ### 7.3 Potions
 
@@ -454,7 +508,7 @@ A potion is a small plain vial. It works in the Tower, in Gates and in the Deep 
 | S | **Clear Morning** | Three fifths of Resolve and stamina back, all harmful states end | 90,000 |
 | above S | **AMRITO** | below | not for sale |
 
-Shops sell them by the same grade rule as gear. **Graded gear and potions are sold only to people with a field card, to licensed workshops and to hospitals,** never to a pupil [H]. Outside, potions treat only harm from Gates and the Tower. **They are no medicine for ordinary illness**, and the game gives no medical advice. Skills like *Bitter Draught* belong to the class and use charge; they are not potions from a shop.
+Shops sell them by the same grade rule as gear. **Graded gear and potions are sold only to people with the licence, to licensed workshops and to hospitals,** never to anybody before the awakening [H]. Outside, potions treat only harm from Gates and the Tower. **They are no medicine for ordinary illness**, and the game gives no medical advice. Skills like *Bitter Draught* belong to the class and use charge; they are not potions from a shop.
 
 ### 7.4 AMRITO, the ultimate potion [O: the name and the rank]
 
@@ -551,7 +605,7 @@ From 18, with school finished. **One loan from the Para Somobay,** the neighbour
 
 **Existing lives.** Every paise stays. Nobody is given or charged anything for old weeks. Creation points never become money. No stones, card or talent exists in an old save, and absent means none.
 
-**Saves.** `pw.commerce/2` only when a life has a new kind of receipt; older text keeps its bytes. Stones live in their own small section, **working name `pw.stones/1`**: locker (size, grade, count, week put in, booked for), last price, days in store. Written and hashed only when it is not empty. **The card is never saved:** the core works it out from age, awakening, school and examination, so it can never be wrong. Making needs no saved flag either: it is read from the class in use, its mastery and the grade. The head gives schema numbers at merging.
+**Saves.** `pw.commerce/2` only when a life has a new kind of receipt; older text keeps its bytes. Stones live in their own small section, **working name `pw.stones/1`**: locker (size, grade, count, week put in, booked for), last price, days in store. Written and hashed only when it is not empty. **The licence is never saved:** the core works it out from the awakening and the age, so it can never be wrong. **Every amount in the new text carries its currency id** (3.4). Making needs no saved flag either: it is read from the class in use, its mastery and the grade. The head gives schema numbers at merging.
 
 **The money check** becomes: start money + every named source - every named use = wallet, one folded total for each kind. A wage needs a closed shift. A stone sale needs the same stones leaving the locker. A haul needs a finished visit. Anything else is refused.
 
@@ -559,30 +613,30 @@ From 18, with school finished. **One loan from the Para Somobay,** the neighbour
 
 | Step | What | Finish line | Goes with |
 |---|---|---|---|
-| **ME-1** | Receipt kinds fare and service, one total for each kind | 10,000 random weeks balance; old saves same bytes and hash | **LC-2**, 2d |
+| **ME-1** | Receipt kinds fare and service, one total for each kind; **currency id from data in every new amount, place and receipt** (3.4) | 10,000 random weeks balance; old saves same bytes and hash; a test currency with another sign and another smallest unit works in one shop by data alone; amounts of two currencies are refused, never added | **LC-2**, 2d |
 | **ME-2** | `job` records and `PlaceWork`: pay by job and step, limits, reasons, wage receipt. **Print shop and label maker first** | No third shift, no second free-day shift, no late shift; at most 500 a week; a wage without a shift is refused | **LC-3b**, 3b.1 |
-| **ME-3** | `FieldCard`: one pure function with three lines and the sentence at the door | True only when all three are; 17, 18 and still at school, left school early, deferred, and old 2043 lives are each refused with the right line (the table in 4.2 is the test list); practice hall, tutorial and examination never ask for it | Core any time, before **ET-4** |
+| **ME-3** | `EntryLicence`: one pure function of awakening and age, and the sentence at the door | True from the minute of the awakening, for everybody of 18: on the first evening, in the ten days, still at school, examination sat, missed, declined or put off. False before it, for an 18-year-old not yet awakened, and for an old 2043 life until its 18th birthday (the table in 4.2 is the test list). Practice hall, tutorial and examination never ask for it | Core any time, before **ET-4** |
 | **ME-4** | Daily stock and purses of other people | Player and others share one number | **LC-3a**, 3a.3 |
 | **ME-5** | `EnergyStones`: size, grade, worth, price board, days in store. No selling yet | Equals `money_check.py`; 50 years never leave 240 to 360; waiting never wins more than 1.25%; same board after loading | Core any time; the dial and board are seen at **LC-5** |
-| **ME-6** | Stone House front at Esplanade with board, dial and the counting job behind glass | A student can look and work, and cannot own or sell a stone | **LC-5** |
+| **ME-6** | Stone House front at Esplanade with board, dial and the counting job behind glass | A pupil can look and work, and nobody can own or sell a stone before the awakening | **LC-5** |
 | **ME-7** | Fares in rupees for tram and bus | Quote equals charge | **LC-6**, **LC-7** |
 | **ME-8** | Household budget: income, rent, fee, home share | Twelve schools x five ranks; a fall in money never ends a term | **LC-9** |
 | **ME-9** | City by days in store: full, good, thin, short | Homes, clinics, pumps and signals are never cut; trams follow the word on the dial; same after a skip | **LC-10** |
-| **ME-10** | Yard of Canal Works: jobs 1 and 2, blue line, alert | Nobody under 18 ever stands beyond the line, in 1,000 alerts | With the Canal Works outside, before its inside |
+| **ME-10** | Yard of Canal Works: jobs 1 and 2, blue line, alert | Nobody without the licence ever stands beyond the line, in 1,000 alerts | With the Canal Works outside, before its inside |
 | **ME-11** | One year of money in a fast test: pupil of each rank, with and without a job | The budgets of 8.3 hold within a tenth | **LC-12** |
 | **ME-12** | Haul, scales, locker, sale, tax; repeats a third, 28 days; gear prices | Old floors never beat the lowest wage; repeating never beats going on; a fall loses this visit's stones and nothing in the locker | **ET-3**, **ET-4** |
 | **ME-13** | Making: who can, what, up to which grade; repair of finish; maker's mark | Every one of the 24 classes and "no class" gives exactly table 7.2; nobody under 18 can, also not in an old life that awakened at 16 or 17; old rules for finish stay | After **SP-7b**, with gear |
 | **ME-14** | Potions F to S, field kit | Boss tests pass without potions; no two alike; none in the examination | After **ET-5** |
 | **ME-15** | Adult pay, rent, loans, owning a workshop or shop | 30 years for 20 lives end in a valid state; no price follows the player | After LC-12, with M5 |
-| **ME-16** | Crew pay and Gate stones | Fighter and non-fighter paid alike; nobody without card and licence inside | First Gate operation |
-| **ME-17** | Hall Desk, counts, limits | No circle of trades wins; lent things come back or are remembered | With RL-5 |
+| **ME-16** | Crew pay and Gate stones | Fighter and non-fighter paid alike; nobody without the licence inside; nobody leads without the grade | First Gate operation |
+| **ME-17** | Trade with the other realms | To be planned when floor 100 is near. Until then only the rule of 3.4 | With RL-5 |
 | **ME-18** | AMRITO | None of the six things can be skipped or bought; all the "never" lines are tests; readers have said yes | Last, after ME-17 |
 
 **Only ME-1 to ME-4 are needed soon.**
 
 ## 10. Other documents
 
-**Corrected together with this file:**
+**Corrected together with this file,** and again on the same day after the owner's answer about the licence:
 
 | Document | Correction |
 |---|---|
@@ -591,17 +645,17 @@ From 18, with school finished. **One loan from the Para Somobay,** the neighbour
 | `Kolkata/RENEWED_CITY.md` 1 | Still-glass stores, stones make the electricity |
 | `SCHOOLS_2042_LOOK.md` | Campus energy comes from stones, not from a tamed Gate |
 | `SCHOOLS.md` 7 | Rune workshop makes things without stats |
-| `ENDLESS_TOWER.md` 2.3, 2.4, 3.6, 3.7, 9.4 to 9.6 | Card with three lines; stones of the visit are lost; repeats pay a third once in 28 days; pay; nobody under 18 in a Gate |
-| `GATE_DUNGEONS.md` top, 3, 7.1, 8.1, 8.2, 8.4, 12 | Visit at 16 withdrawn; stones in the seam; adults are paid |
-| `KOLKATA_CITY_PLAN.md` 6.5, Stage 6, decision 10 | The visit inside is for adults with card and licence; at 16 the yard outside |
-| `CLASSES_AND_STATUS.md` 4.7 | Who can make and repair; potions; AMRITO |
+| `ENDLESS_TOWER.md` 2.3, 2.4, 3.6, 3.7, 9.4 to 9.6 | The licence from the awakening; stones of the visit are lost; repeats pay a third once in 28 days; pay; nobody under 18 in a Gate |
+| `GATE_DUNGEONS.md` top, 3, 7.1, 8.1, 8.2, 8.4, 12 | Visit at 16 withdrawn; from the awakening on everybody has the licence; stones in the seam; the crew is paid |
+| `KOLKATA_CITY_PLAN.md` 6.5, Stage 6, decision 10 | The visit inside is for the awakened; at 16 the yard outside |
+| `CLASSES_AND_STATUS.md` 3.5, 4.2, 4.2a, 4.7 | Trial of classes, levels in the ten days, what sleeps in the examination; who can make and repair; potions; AMRITO |
 | `PATHS_AND_PROGRESSION.md`, Hunter 16 to 18 | Practice hall and yard, no trainee entry |
-| `STORY_AND_AWAKENING.md` 2.7 and 7 | Jobs around dungeons are part of the choice; the door also asks for school finished |
-| `Kolkata/canon.md` Q3, `STORY_POWERS_ORDERS.md` ET-4, `Realism/combat_rules.md` | No student in a Gate; the card is tested in ET-4 |
+| `STORY_AND_AWAKENING.md` 2.2 to 2.7, 4.1, 5.4, 7 | Jobs around dungeons are part of the choice; the licence comes at 10:00; the examination does not count what the Tower gives |
+| `Kolkata/canon.md` Q3, `STORY_POWERS_ORDERS.md` ET-4, `Realism/combat_rules.md` | Nobody in a Gate before the awakening; the licence is tested in ET-4 |
 | `INDIA_STAGE_ONE.md` 4, 5 | Energy stones; the tutorial is a hall, not a real dungeon |
 | `AWAKENING_AND_EXAM.md`, tutorial | The same |
-| `SYSTEMS_CATALOGUE.md` Money, Gates | Stone price; the card |
-| `FOURTEEN_REALMS.md` 4.6 | Counts |
+| `SYSTEMS_CATALOGUE.md` Money, Gates | Stone price; the licence; currency id |
+| `FOURTEEN_REALMS.md` 4.2, 4.3, 4.6, 6 | First day at the door; trade between realms kept to one line |
 | `NAMING.md` | New working names and their checks |
 
 **Too long to correct here, still to do:** `GATE_DUNGEONS.md` 4 to 6 and 9: Canal Works was written for a 16-year-old visitor with an adult always in front. Rooms, water rule and crew can stay, but speech, role and consent have to be rewritten for an adult of 18. Until then the note at its top wins. Its "Saturdays only, one in 14 days" for school pupils falls away with that.
@@ -612,16 +666,17 @@ Nothing stops the next steps. Where he says nothing, the head's reading stands.
 
 | # | Head's reading | The other way |
 |--:|---|---|
-| 1 | "Students" are school pupils. University students of 18 may climb in free time | They may not either: one line of the card changes |
-| 2 | After floor 100 stones are the money **between** realms, and the rupee stays at home | Stones replace the rupee for climbers everywhere above floor 100 |
+| 1 | **The examination does not count anything the Tower gives** (4.5). The licence stays whole | Levels and gear count too; then climbing before it becomes a duty for everybody who wants a good place |
+| 2 | A Gate takes licence holders in booked crews, by grade letter (4.3). The licence itself has no letter | Any beginner may walk into any Gate, also rank D |
 | 3 | AMRITO heals the living and never cancels the price of a fall or brings back the dead | - |
 
 ## 12. Checked, and not checked
 
 - **Calculated** with `Tools/Economy/money_check.py`: worth of all stones, the city's daily need, price board over 1,000 lives of 50 years, waiting, 200 paper climbers of each kind, repeaters, budgets, 30-year totals. It uses the climbers of `Tools/Classes/class_growth_check.py` unchanged and only notes their visits.
 - **Found and changed while calculating:** (1) With the first gear prices (up to 450,000 for a piece of grade S) the middle climber earned nothing in the third year; they were halved. (2) Repeats at half pay gave 297,000 a month near floor 75 almost without falls; now a third, about 198,000. (3) One climber in ten is still poor in years 2 to 4, with 64,000 to 88,000 left. That is the risk the owner asked for.
-- **Found in the independent check:** (1) With the first split of the bill the public part paid for the free fifth only if its cables were left out; the split was changed (cables 1.50, public 2.50). (2) The rules had no answer for a pupil who is 18, for somebody who left school early, or for the months between the last lesson and the card; the table in 4.2 was added.
+- **Found in the independent check:** (1) With the first split of the bill the public part paid for the free fifth only if its cables were left out; the split was changed (cables 1.50, public 2.50). (2) The rules had no answer for a pupil who is 18, for somebody who left school early, or for the months between the last lesson and the card; the table in 4.2 was added. *(The owner's licence at the awakening has since made most of that simple.)*
+- **Changed on the same evening, after the owner's two newest answers:** sections 3.4 and 4. The figures in 4.4 for the ten days are read from the climbers' table, not calculated anew. Nobody has reviewed them.
 - **Not proven: are there enough climbers to light the city?** 600,000 plain chips a day are about 16,000 full-time climbers at the average of the third year, but nearly 150,000 who only repeat floors near 20, which is how high most nations stand before 2044 [C]. Gates, the store and trade by train help, but nobody has counted them. Before ME-9 the head sets the number of climbers, or a plain chip has to hold more electricity. What the player sees and earns does not change either way.
 - **Guessed, not measured:** units used by the city, lengths of shifts on screen, wear of gear, 30-year careers outside the Tower.
-- **Names:** energy stone, Stone House, Pathor Ghar, field card, Para Somobay, and the potion names have had no search and no clearance. AMRITO is the owner's name; it is an ordinary old word and may be used by real products, so it needs a legal look as well as the readers of 7.4.
+- **Names:** energy stone, Stone House, Pathor Ghar, Para Somobay, and the potion names have had no search and no clearance. AMRITO is the owner's name; it is an ordinary old word and may be used by real products, so it needs a legal look as well as the readers of 7.4.
 - **The student rules are game rules**, not advice on real labour law.

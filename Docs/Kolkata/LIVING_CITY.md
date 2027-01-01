@@ -234,7 +234,7 @@ Roddur Cabin (tea and cutlets), Khata Ghar (books and paper), Bunon (cloth), Kat
 
 ### 3.3 Prices
 
-All go through `Commerce` as whole paise, with a quote first. Existing prices stay. New ones are [E] and are starting values: **wages, big prices and energy stones are decided in `Docs/MONEY_AND_ESSENCE.md`**, and where the two differ that file wins. The rupee is the only money in the city:
+All go through `Commerce` as whole paise, with a quote first; new amounts carry a currency id from data, and no code assumes rupees (`MONEY_AND_ESSENCE.md` 3.4). Existing prices stay. New ones are [E] and are starting values: **wages, big prices and energy stones are decided in `Docs/MONEY_AND_ESSENCE.md`**, and where the two differ that file wins. The rupee is the only money in the city:
 
 | Thing | Rupees | | Thing | Rupees |
 |---|---:|---|---|---:|
@@ -247,7 +247,7 @@ All go through `Commerce` as whole paise, with a quote first. Existing prices st
 
 Weekly pocket money today is 120, 150, 300, 600 or 1,200 rupees by household. **On 120 a week the city must still be enjoyable,** so a test checks that one full, interesting Saturday costs 40 rupees or less.
 
-**Work at 16 follows `STORY_AND_AWAKENING.md`:** three small jobs in Class XI (**tea stall, print shop, clinic desk**), at most **two shifts a week, only one of them on a free day**, 2 hours on a school day and 3 on a free day, finished by 20:00, nothing dangerous, never needed for the story. In the story the first paid work belongs to early 2043; the rule is built in LC-3b and opened by the story. **Pay depends on the job.** The flat 35 rupees was declined by the owner. Ten safe jobs around dungeons stand beside these, under the same two shifts a week (owner, 2027-01-01). Rates, limits and danger rules are in `MONEY_AND_ESSENCE.md` section 6; this file adds only the places: the **label maker** works in the print shop of Jhulbagan (LC-3b), the **packer** and later the **stock keeper** in its equipment yard (LC-3c), the **stone counter** in the Stone House at Esplanade (LC-5).
+**Work at 16 follows `STORY_AND_AWAKENING.md`:** three small jobs in Class XI (**tea stall, print shop, clinic desk**), at most **two shifts a week, only one of them on a free day**, 2 hours on a school day and 3 on a free day, finished by 20:00, nothing dangerous, never needed for the story. In the story the first paid work belongs to early 2043; the rule is built in LC-3b and opened by the story. **Pay depends on the job.** The flat 35 rupees was declined by the owner. Ten safe jobs around dungeons stand beside these, under the same two shifts a week (owner, 2027-01-01). These limits are for the time before the awakening. Rates, limits and danger rules are in `MONEY_AND_ESSENCE.md` section 6; this file adds only the places: the **label maker** works in the print shop of Jhulbagan (LC-3b), the **packer** and later the **stock keeper** in its equipment yard (LC-3c), the **stone counter** in the Stone House at Esplanade (LC-5).
 
 **Stock.** Every shop item has a daily number that is brought in the morning: for example 24 patties, 40 plate lunches, 6 umbrellas mended. Named people and regulars buy from the same number as the player. At two left the keeper says so; at none, people take their second choice or come back tomorrow. Goods that are needed (water, bread, notebook, medicine) never run out for the player.
 
@@ -315,11 +315,11 @@ Every floor has free seats, water and a toilet. Two stairs reach all of them; a 
 
 **Three places for the dungeon economy.** All names, prices, grades, wages and limits are in `MONEY_AND_ESSENCE.md`; only the rooms are described here.
 
-| Place | What it is | For a student | For an adult climber |
+| Place | What it is | For a pupil, before the awakening | For everybody awakened |
 |---|---|---|---|
 | **Gear shop**, ground floor, working name *Shaan Ghar*, "the whetstone house" | Oak racks, leather, a mirror made by camera. Plain goods for everyone: boots, gloves, rope, lamps, bags. Graded pieces in a closed case, each with its maker's card | Buy plain goods; hold blunt pieces; hear who made what. Later the "maker's shop help" job in the front room | Graded gear, sold by the shop rule of that file, once gear exists in the game |
 | **Equipment yard**, back of the ground floor, glass wall to the hall, its own door to the lane | Store of a crew supplier: shelves of field kits, rope, lamps, water. Blue line and green tags | **Packer**, and **stock keeper** from Class XII: two of the ten student jobs. Nothing fresh, sharp or loose is ever brought here | Collects a packed kit before a climb |
-| **Stone desk**, beside the yard's street door | A small branch of the Stone House at Esplanade: a counter behind glass, scales, this week's price, a dial with the city's days of light. **It is an exchange from stones into rupees and nothing else:** nobody can buy or bet on stones here | Look, ask, learn to count lines. Students neither own nor sell a stone | Sells numbered stones at the posted price |
+| **Stone desk**, beside the yard's street door | A small branch of the Stone House at Esplanade: a counter behind glass, scales, this week's price, a dial with the city's days of light. **It is an exchange from stones into rupees and nothing else:** nobody can buy or bet on stones here | Look, ask, learn to count lines. Nobody owns or sells a stone before the awakening | Sells numbered stones at the posted price |
 
 The **label maker** works in the print shop on the first floor, as already written there. A player who never climbs has the same use of every floor, and can one day own the shop, the yard's contract or a workshop upstairs.
 
@@ -646,7 +646,7 @@ Order and purpose only; each gets its own plan when its turn comes.
 | Clock | One game minute is 10 real seconds while walking outdoors, everywhere | 4.4; built in LC-2a |
 | Mall | A tall glass mall, not the sunken garden, **on Chittaranjan Avenue, and it may be taller** | 2.3 and 3.4; built in LC-3.0, 3a, 3b, 3c, 5c, 9 |
 | Home | Comfortable families may start in Jhilmil Para once it is built, as a later addition; Nabapara stays the normal start | 4.5; after LC-9 |
-| Pay and money | Pay depends on the job. Energy stones come only from the Tower and Gates and are bought for rupees at a posted price; climbers earn most; students may not enter but may work around dungeons | `MONEY_AND_ESSENCE.md` |
+| Pay and money | Pay depends on the job. Energy stones come only from the Tower and Gates and are bought for rupees at a posted price; climbers earn most. Nobody enters before the awakening, and pupils may work around dungeons; from the awakening on everybody has the licence. Rupees stay the money at home, and each place names its currency in data | `MONEY_AND_ESSENCE.md` |
 
 **Nothing is open now.** Three things are the **head's reading** of his words and stand unless he says otherwise: the height (100 m), the name Jhulbagan, and that the present white block on Chowringhee simply stays. The look is asked once more with pictures, before fine models are made (LC-3a).
 

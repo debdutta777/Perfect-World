@@ -17,7 +17,7 @@ Completion targets are under eight minutes with a preset and under twenty minute
 - The player lives with a parent, relative, adult sibling aged 21+, or appointed guardian — or, if Household Resources is left at Rank 0, grew up in institutional care (a children's home) with no family guardian at all. See "Household selection" below for the 2026-09-20 decision that introduced this. “Lives alone” is unavailable while the character is a minor.
 - School stream, household, and guardian affect scenes and schedules. They do not grant a purchased class or power.
 - Teenage relationships are age-appropriate. Adult/minor romance, explicit sexual content, gambling, alcohol use, and hazardous employment are unavailable.
-- Formal Gate licenses and unrestricted contracts are adult systems. The opening Gate is an accident; later slice access is supervised.
+- Nobody enters a Gate or the Tower before the awakening at 18; from then on everybody has the licence (owner, 2027-01-01). Contracts are an adult system. *(The older opening by a Gate accident was replaced by the Unified Awakening.)*
 
 ## Creation flow
 

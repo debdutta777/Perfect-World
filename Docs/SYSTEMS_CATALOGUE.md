@@ -139,7 +139,7 @@
 - **Save:** `careers` v1. **Tests:** hiring supplies labour, not credentials; no crown counts twice; management is never the compulsory final promotion.
 
 **Money** — Core · M2 fares and pocket money; M5 full. Accounts, transactions and prices, in integer paise.
-- **Owns:** `MoneyState{Accounts map<Id, Paise>, Recurring[{Payee, Amount, PeriodDays, NextDue}], Ledger ring<{Seq, At, Amount, From, To, Reason}>[400], MonthlySummaries}`. A price is the base price × the national price index × the district's Gate-risk modifier. The rupee is the only money at home; energy stones are goods with a posted weekly price of 240 to 360 rupees for a plain chip (`MONEY_AND_ESSENCE.md` section 3).
+- **Owns:** `MoneyState{Accounts map<Id, Paise>, Recurring[{Payee, Amount, PeriodDays, NextDue}], Ledger ring<{Seq, At, Amount, From, To, Reason}>[400], MonthlySummaries}`. A price is the base price × the national price index × the district's Gate-risk modifier. **Every amount, account and place carries a currency id from data; saves store it and no code assumes rupees** (`MONEY_AND_ESSENCE.md` 3.4). Today's data has one, the rupee; energy stones are goods with a posted weekly price of 240 to 360 rupees for a plain chip (`MONEY_AND_ESSENCE.md` section 3).
 - **Commands:** `money.pay|transfer`. **Events:** `TransactionPosted`, `BalanceLow`, `PaymentMissed`.
 - **Save:** `money` v1; the ledger folds into monthly summaries after 120 days. **Tests:** conservation — the sum of accounts plus external flows is zero; the fold round trip.
 
@@ -298,7 +298,7 @@
 
 **Gates** — Core · M3 incidents and district risk; M6 live; M8 hunter breadth. Rifts ranked F–S; their risk shapes property, insurance and routes.
 - **Owns:** `GateState{Gates map<Id, {Rank, Where, OpenedAt, State: open|contained|cleared|breached, Responders, OutcomeRef}>, DistrictRisk map<District, Milli>, Frontier[]}`. Onsets come from per-nation, per-season rank rates, keyed.
-- **Commands:** `gate.join{gate, role}` (licensed roles only, with a field card: 18 and awakened, school finished, examination over; no students). **Events:** `GateOpened`, `GateBreached`, `GateCleared`, `DistrictRiskChanged`.
+- **Commands:** `gate.join{gate, role}` (everybody awakened and 18 has the licence, from the awakening on; the grade letter decides the rank and the role). **Events:** `GateOpened`, `GateBreached`, `GateCleared`, `DistrictRiskChanged`.
 - **Save:** `gates` v1. **Tests:** onsets are identical under any compression; risk reaches prices only through Money.
 
 **Tutorial dungeon** — rules in Core, instance map in UE · M4. Supervised F-rank; cannot be failed; reads conduct, not claims.

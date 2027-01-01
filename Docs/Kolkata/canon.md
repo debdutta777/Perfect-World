@@ -44,7 +44,7 @@ So the canonical look is **ordinary city fabric going wrong**, not a glowing por
 | `INDIA_STAGE_ONE.md:21` | "Each city has registered Gate sites ..., each with a rank from F to S. Most are F–D and contained by the National Gate Authority; a few higher-rank sites are sealed zones. Onsets are scheduled world events" |
 | `INDIA_STAGE_ONE.md:22` | "Each city's major Gate is an **anchor**: a fixed, surveyed entry point in the realm." |
 | `AWAKENED_GRADES.md:56` | "a Gate of rank X is entered by teams led by grade X or higher, with members no more than one grade below. Entering beyond that is legal only in declared emergencies." |
-| `CHARACTER_CREATION.md:20` | "Formal Gate licenses and unrestricted contracts are adult systems. The opening Gate is an accident; later slice access is supervised." The "accident" clause is stale: `AWAKENING_AND_EXAM.md:126` replaced it |
+| `CHARACTER_CREATION.md:20` (as it stood then) | "Formal Gate licenses and unrestricted contracts are adult systems. The opening Gate is an accident; later slice access is supervised." The "accident" clause is stale: `AWAKENING_AND_EXAM.md:126` replaced it |
 | `ALTERNATE_WORLD.md:89` | "**Property value follows Gate-risk maps.** Districts are rated." |
 | `ALTERNATE_WORLD.md:92` | "**Construction code is written around containment**" and "Every building has a muster point." |
 | `C/Public/GateSites.h:19-25` | A Gate's onset "cannot be prevented, only scheduled"; "contained -> sealed is one way, and a seal holds against onset" |
@@ -179,7 +179,7 @@ No water, bridge, rail, metro, tram-network or skyline system exists beyond cell
 |---|---|---|---|
 | C1 | "dungeon gate towers integrated in various places" | Gates are rifts; the only tower is virtual | Add a physical **Gate spire**: city fabric (brick, slab, pipe, signs) pulled upward by the rift, sheared and repeating, held inside an NGA containment frame with cordon, public counter and rank board. The dungeon is entered at its foot. Player-facing words: "Gate spire" or "containment tower", never "the Tower", which stays the examination |
 | C2 | Towers in "various places" | 3 sites; most F-D; sealed ones rare | Grow to about **8-10** sites [proposal]: keep the 3 and add 5-7 with new IDs, mostly F-E, one C at most, never at real institutions or places of worship. Keep one anchor. Height by rank [proposal]: F 10-15 m, E 20, D 35-45, C 60, B 90-120 (sealed, dark skyline landmark) |
-| C3 | Dungeons at the towers | Player is 16; licences are adult; no Gate creatures defined; no injury system; realm streamer (M1-28) not started | **Phase 1:** exteriors, cordon life, alerts and a public gallery. **Phase 2:** supervised F-rank visit at the Canal Works. **Later:** adult entry into the Deep Realm. Entry stays optional |
+| C3 | Dungeons at the towers | Player is 16, and nobody enters before the awakening at 18, which gives everybody the licence (owner, 2027-01-01); no Gate creatures defined; no injury system; realm streamer (M1-28) not started | **Phase 1:** exteriors, cordon life, alerts and a public gallery. **Phase 2:** first visit at the Canal Works, after the awakening. **Later:** adult entry into the Deep Realm. Entry stays optional |
 | C4 | "full kolkata city", real | "forcing a one-to-one city replica" is rejected (bible :11; `WORLD_SCALE.md:27`); no OpenStreetMap yet (:98) | The new request supersedes both for street layout, water, landmarks and skyline. Businesses, institutions, residents and incidents stay invented. Log it in `GAME_PLAN.md` §10 |
 | C5 | "bigger than any other game" | The realm is already planned at 5.1 billion km² | Not provable: some published games claim whole planets or very large generated maps. Treat it as "as large as possible": aim for the municipal city, about 206 km² [from memory, verify], built in rings. Make no public "biggest" claim |
 | C6 | Size versus time | One real second = one game minute | Travel scenes with declared costs; optional owner ruling on a slower outdoor clock |
@@ -202,7 +202,7 @@ Only the owner can settle these. Work can start on the default.
 |---|---|---|
 | Q1 | Is a "dungeon gate tower" a real structure standing over each Gate? | Yes: Gate spire inside NGA containment (C1) |
 | Q2 | How many, and may there be higher ranks (A or S) in Kolkata? | Ten, none above B |
-| Q3 | May the 16-year-old enter one? | **Answered by the owner, 2027-01-01: no.** No student enters a Gate or the Tower. They may work outside (`../MONEY_AND_ESSENCE.md` 4 and 6) |
+| Q3 | May the 16-year-old enter one? | **Answered by the owner, 2027-01-01: no.** Nobody enters a Gate or the Tower before the awakening at 18; they may work outside. From the awakening on everybody has the licence, also while still studying (`../MONEY_AND_ESSENCE.md` 4 and 6) |
 | Q4 | Where is Nabapara, seen on a real map? | Invented parcel near the Chitpur canal mouth |
 | Q5 | OpenStreetMap with on-screen credit and its share-alike terms? | Yes, credited; keep derived map data separate and publishable. Licence survey to confirm |
 | Q6 | Size: whole municipal area, or a dense core first? | Core plus Nabapara corridor first, then rings outward |

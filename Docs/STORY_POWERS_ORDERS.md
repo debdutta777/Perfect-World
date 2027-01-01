@@ -36,7 +36,7 @@ Work that does not depend on an answer goes on. The numbers are kept, so that ol
 | # | Question | Recommendation | Waits for the answer |
 |--:|---|---|---|
 | **D1, D2, D3** | **Answered**, see section 1 | Five dated decisions for Class XII and the register rule (18 by 2 June) follow as proposals unless the owner objects | - |
-| **D4** | **The door opens only the morning after the examination?** The rest is answered: the body is inside and is pulled out alive | Yes. Otherwise climbers would sit the examination with a head start | ET-4 |
+| **D4** | **Answered, 2027-01-01:** the awakening gives everybody the licence, also in the ten days before the examination. The body is inside and is pulled out alive | So that climbers have no head start, everything the Tower gives sleeps in the examination (head's reading, `STORY_AND_AWAKENING` 2.6a) | - |
 | **D4b** | **Defeat on floors 1 to 5:** only the unfinished level is lost there, a whole level from floor 6 on. Or a whole level from the very first floor? | Keep the first five floors as they are. **And one exception higher up:** the third costly fall in a row takes days and gear but no level, so that nobody falls without end (`ENDLESS_TOWER` 2.4, brake 5) | Two lines of the loss table in ET-3 |
 | **D5** | **Answered:** the fourteen realms | - | - |
 | **D5a** | **Our world is one of the fourteen**, not a fifteenth? | Yes | **Please answer first.** The number of strips on the board (RL-1), in the first slice |
@@ -138,7 +138,7 @@ It runs as a test life started from the menu or a command. **It writes no new sa
 | **ET-3** | Climb state, side ways, scouting of new ground, record board, world's height, plumb, ropes, **bans, lost levels, dropped gear, winning back, fight journal, fall book**, gifts, prices, next free save number | The loss table equals `ENDLESS_TOWER` 2.4 and the class script; the cord in a fight is a defeat; a killed process resumes the fight; an earlier point shows the fall as paid; nobody sinks below the ground | ET-1, SP-5, SP-11 | 20-28 |
 | **RL-2** | **The race as rules, without a picture:** fourteen lines and their yearly pace, the human record without the player and who is first, slip, the night of the Tying, standing, treaties; next free save number | A life from 2042 to 2094 runs in seconds, same seed, same result; the sums equal `FOURTEEN_REALMS` 5; a life that never climbs can change the place on the night; seven Tyings to 2094 with no world always last; old saves load | ET-3, D5b, D12 | 16-24 |
 | **SP-7b** | Saving level and class, late reading for old lives, next free save number | Every command: do, save, load, same hash, refused the second time; old saves of every version load | SP-7a, SP-11, D6 | 10-14 |
-| **ET-4** | The door and the Landing hall, with net hall, gear counter and one Echo Room | 17-year-olds, pupils of any age, candidates before the examination and deferred candidates are refused politely (owner, 2027-01-01: no students; the field card and its table, `MONEY_AND_ESSENCE.md` 4.2); a non-climber's month is complete; a ten-day ban lived or skipped gives the same result | ET-3, D4 | 14-20 |
+| **ET-4** | The door and the Landing hall, with net hall, gear counter and one Echo Room | Nobody gets in before the awakening, at 17 or at 18, and everybody of 18 does after it: in the ten days, still at school, examination put off (owner, 2027-01-01; the table in `MONEY_AND_ESSENCE.md` 4.2 is the test list); a non-climber's month is complete; a ten-day ban lived or skipped gives the same result | ET-3 | 14-20 |
 | **SP-6b** | Roads and the rest of the 30 techniques for the three classes | Ten floors give three techniques and one road; no offer repeats or runs dry in 100 floors | SP-6a, SP-9 | 14-20 |
 | **ET-5** | Companions in the Tower, down and raised, the splice, each paying for their own fall | `ENDLESS_TOWER.md` section 8.4 | SP-6a, ET-3 | 16-22 |
 | **SP-14b** | Tower floors 4 and 5, the second part of ET-6 | As ET-1 for each | SP-14a | 23-33 |
@@ -149,7 +149,7 @@ It runs as a test life started from the menu or a command. **It writes no new sa
 | **ST-5** | **First ride: tram T7** | same | ST-0, ST-4, city Stage 2a | 16-22 |
 | **ST-6** | Blender: metro car, then the platform set. **May start any time as a side lane** | same | - | 18-24 |
 | **SP-15** | Practice floors 2 and 3, teams of four, Paper Swarm | Bots win as a team; the player's friends keep their habits | ET-5, SP-3 | 24-34 |
-| **SP-19** | **The examination with full class powers:** power tasks, frozen class record, 2044 set of nine routes, practice paper, new peer table, bots | Every limit of `STORY_AND_AWAKENING` 2.6a for each class that exists: best and worst within 1.5% at equal play on the two routes named to each class, at most 5% below on the third, the distance in places reported, 1,000 whole examinations a class and level; top score without a blow; old examination tests pass unedited | SP-6a, SP-11 | 34-48 |
+| **SP-19** | **The examination with full class powers:** power tasks, frozen class record, 2044 set of nine routes, practice paper, new peer table, bots | Every limit of `STORY_AND_AWAKENING` 2.6a for each class that exists: best and worst within 1.5% at equal play on the two routes named to each class, at most 5% below on the third, the distance in places reported, 1,000 whole examinations a class and level; top score without a blow; **the same inputs give the same marks at level 1 and at level 30 with techniques and roads**; old examination tests pass unedited | SP-6a, SP-11 | 34-48 |
 | **SP-20** | **The lived day:** diary, four equal ways to go on, half-page after a skip, and one complete week of June 2042 as the pattern | A week lived and the same week skipped with the same orders agree in every rule; no way to go on is highlighted; five people play the week and want the next | SP-11, ST-3, SP-4 | 16-22 |
 | **SP-21** | **Lived days of Class XI:** 34 more days, hall editions two and three, first outing, three small jobs, festival days, home by origin | One tester lives each season and names no stretch over twenty minutes without a fight, decision, change or surprise; readers from the communities have passed their festival scenes | SP-20, SP-0, SP-15 | 60-90 |
 | **SP-12** | Lived days of Class XII, 31 days, ten-day training slots, and the second follow-up set | As SP-21; content check passes; a person has read all of it | SP-21, SP-0; D5 only for scenes about the realms | 70-100 |
@@ -200,7 +200,7 @@ This is a large game, and **the owner's answers add about 160 to 230 hours:** th
 
 | Rule | Where |
 |---|---|
-| Dates: awakening Fri 10 June 2044 10:00; examination Mon 20 June 06:00; Tower door Tue 21 June; results Mon 27 June; university Mon 1 August | `STORY_AND_AWAKENING` 2 |
+| Dates: awakening Fri 10 June 2044 10:00; examination Mon 20 June 06:00; licence for Tower and Gates from the awakening on **[O]**; results Mon 27 June; university Mon 1 August | `STORY_AND_AWAKENING` 2 |
 | Strength by level, limit for each place, where gear counts, level of each Gate rank | `ENDLESS_TOWER` 3.5 |
 | What each floor and side way gives | `ENDLESS_TOWER` 3.6 |
 | **Humanity's record, the Wall, the world's height, how fast people climb** | `ENDLESS_TOWER` 3.7 and 3.8 |
@@ -223,7 +223,7 @@ The older files are **not edited yet.** SP-16 does it after the owner's answers.
 |---|---|---|
 | Awakening in Class XI on 23 January 2043 at 16 to 17 (`GAME_PLAN` 4, `AWAKENING_AND_EXAM`, `INDIA_STAGE_ONE`, `GLOBAL_WORLD`, city plan, contents) | 18, on 10 June 2044, for new lives. Old saves keep 2043 for ever | [O] |
 | Deferred sitting on 2 February (`GAME_PLAN` 10, 22 November 2026) | Rule kept; the date follows the new calendar: 19 June 2045 | [P] |
-| `GAME_PLAN` 4: lengths of year, Awakening Day, ten days, examination | The normal road now fits them: about 16 hours to the awakening, 22 to the first Tower floor. Quick road about 4 and 6 | [O] for longer school life, [P] for the hours |
+| `GAME_PLAN` 4: lengths of year, Awakening Day, ten days, examination | The normal road now fits them: about 16 hours to the awakening, 18 to the first Tower floor for who goes the same evening, 22 for who waits until after the examination. Quick road about 4, 4.5 and 6 | [O] for longer school life, [P] for the hours |
 | `COMPRESSED_YEAR`, Phase 6: the year is mostly resolved from orders | Only for days the player skips, and for test sessions | [O] |
 | First drafts of these documents: no class power in the examination; three falls a day; "never lost: levels, equipped gear" | All replaced | [O] |
 | `SYSTEMS` 6: earlier points can be reopened | Kept, but a Tower defeat follows the life to its earlier points | [P] |
@@ -233,7 +233,7 @@ The older files are **not edited yet.** SP-16 does it after the owner's answers.
 | "The Tower" means the virtual examination (city plan 6.1) | "The Tower" is the endless one; the other is "the examination" | [P] |
 | Teal nowhere else in the city (city plan 6.2, `ASSET_PIPELINE`) | It is a rule about light and about new things, because the finished tram and ferry kits are painted teal | [P] |
 | One encounter in fourteen Gate sites (`GATE_DUNGEONS`) | More fights from rank E; Wetland Edge, Pond Para, Maidan and Dockyard stay without | [P], D8 |
-| No Gate work in the ten days; no person under 18 fighting (`GATE_DUNGEONS`) | Kept. The night of 15 June happens behind the cordon | kept |
+| No Gate work in the ten days; no person under 18 fighting (`GATE_DUNGEONS`) | The first half **falls away** (2027-01-01): everybody awakened has the licence. Under 18 stays. The night of 15 June still happens behind the cordon, because a booked crew holds that Gate | [O] |
 | Two opponents, one attacking at a time (combat plan) | Kept for the club and the examination; wider in the Tower | [P] |
 | Rides are travel scenes (city plan 7) | Real rides that can also be skipped | [O] asked for real transport, [P] for the way |
 | "The nations built the Tower" and every secret of the first drafts, `STORY_SECRET_OPTIONS` included | Dropped. The doors were found; fourteen realms share the Tower | [O], [P] for the details |
@@ -266,13 +266,13 @@ Two reviewers read the first drafts. One of them also ran GPT-6 (`gpt-6-astra`).
 | Two strength rules and two gear rules for Gates | One table with a limit for each place |
 | Absent students were judged on zeros; the year's conduct was missing | Only observed signals count; year and dungeon in equal shares |
 | The secret broke its own dates | *Overtaken:* dropped for the fourteen realms |
-| Unlicensed fight at a Gate five days before the examination | Behind the cordon, one creature, an officer beside you, no effect on the examination |
+| Fight of beginners at a broken Gate five days before the examination | Behind the cordon, one creature, an officer beside you, no effect on the examination |
 | Enemy families named as "born" to crafts | Renamed: Kilnwork, Threadwork, Castwork, Siltwork, Soundwork, Stonework |
 | Everybody saw everybody's window | A printed slip that you may show |
 | First hour too big for the rules, and impossible by the clock | Solo first day, a scene with a fixed cost |
 | Old calendar and follow-ups were to be edited | Never. New records with new IDs |
 | Hall too small for a class, one door, shelves without the story's tools | Two lanes, 32 places, two doors, one list of twelve |
-| Trial of classes ended before the Tower opened | It runs until seven days after the door opens |
+| Trial of classes ended before the Tower opened | It runs until seven days after the examination day |
 | No total hours, no joint order | This document |
 
 ### 6.1 The last round, 30 December, evening

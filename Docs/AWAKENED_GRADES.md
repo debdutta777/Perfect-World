@@ -52,7 +52,7 @@ A failed assessment costs time and a fee, never the grade already held. The earl
 
 ## 5. Grade, licence and Gate rank
 
-- **Grade** is capability. **Licence** is permission to operate commercially (hunter, clinician, engineer with Tattva certification). A licence can never exceed the holder's grade; many graded people hold no licence and never will.
+- **Grade** is capability. **The licence to enter** the Tower and the Gates is the same for everybody and comes with the awakening (owner, 2027-01-01). **A trade licence** is permission to work for the public in a field (crew leader, clinician, engineer with Tattva certification). It can never exceed the holder's grade; many graded people hold none and never will.
 - **Gate rank** (F to S) is a hazard classification. The NGA's recommended minimum is: a Gate of rank X is entered by teams led by grade X or higher, with members no more than one grade below. Entering beyond that is legal only in declared emergencies.
 - **The Deep Realm** follows the same scale: danger rises with distance from a nation's Gate anchors and with depth (`WORLD_SCALE.md` §4, floors).
 

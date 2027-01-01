@@ -467,7 +467,7 @@ The one ability the awakening grants today (Steady Hold, Fine Heat and the other
 
 | | Rule |
 |---|---|
-| **Trial** | Change freely until level 5, or until seven days after the Tower first opened to you, whichever comes later. The ten days before the examination therefore never use up the trial |
+| **Trial** | Change freely until level 5, or until seven days after your year's examination day (27 June 2044), whichever comes later. Climbing in the ten days therefore never uses up the trial |
 | **Turning** | Later, at a Tower landing or a National Gate Authority office: two hours, no fee, at most once in 30 days |
 | **New class** | Same level, same strength, new skills. Its sheet has all the points of your level at once |
 | **Mastery** | One step for every two two-hour blocks, spent on Tower floors at your height (repeats count for mastery, never for experience) or in assessed work of that class. Skill ranks cannot pass the step reached, and the roads you have already opened come back at steps 2, 4, 6, 8 and 10 |
@@ -512,18 +512,18 @@ So a wrong choice costs some evenings, never a life. *(The first draft started a
 | **Coordination** | cooldowns x (1000 - s / 3); bonuses given to allies x (1000 + s / 2) |
 
 - So placing twelve points a level is a real choice of style with no wrong answer: what one dimension gains, the others give up. With free points placed evenly, the classes' own shares run from 0.72 to 1.28 [C].
-- **The full ratings are not wasted.** They decide the grade, the licence and what the public sees.
+- **The full ratings are not wasted.** They decide the grade, the letter on the licence and what the public sees.
 - **Life counts.** Each skill names one attribute, which adds up to 10%: `(attribute - 10) * 100 / 90` thousandths.
 - **Tattva affinity changes cost, never strength:** charge cost x (1000 - 4 x affinity%), at most 20% off. Canon says affinity changes the method and never the ceiling.
 - Whole numbers only, 64-bit in between, rounded down once at the end.
 - **In the entrance examination full class powers count [O],** with everybody at level 1. See 4.2a.
-- **The ten days between awakening and examination give no experience to anybody.** People learn to use what they have. This keeps the owner's fair chance, and the Tower's door is shut until the morning after, as the other two documents propose.
+- **Training in the ten days between awakening and examination gives no experience to anybody.** People learn to use what they have. **The Tower is open from the awakening on [O, 2027-01-01]** and pays experience as always. The owner's fair chance is kept in another way: everything the Tower gives sleeps in the examination (4.2a).
 
 ### 4.2a The class in the entrance examination
 
 **[O]** Full class powers count. The whole rule stands in `STORY_AND_AWAKENING.md` section 2.6a. What a class designer has to know:
 
-- **What sits:** basic attack, passive, three signature skills at rank 1 to 3, First Gift, the plain first tool. No level, no own gear, no fit, no roads or techniques.
+- **What sits:** basic attack, passive, three signature skills at the rank trained in the hall, 1 to 3, First Gift, the plain first tool. No level, no points, no ranks bought with points, no own gear, no fit, no roads or techniques. *(Head's reading since 2027-01-01, because some candidates will have climbed.)* **For the code:** the sheet already keeps hall ranks marked as free, so the examination reads only those, and the rest of the sheet is never changed.
 - **Force, shelter and hold count the same.** They are the three number columns of section 2.4: damage, protection, control. *Returned force* (2.4a) is only for fights against a boss; in the examination a healer's shelter counts as shelter.
 - **Enough is enough.** A task needs 240,000 of useful work in 45 seconds. With four openings in ten used, the 24 classes do 451,000 (Tirandaz) to 490,000 (Gatikar) [C]. More gives no more marks. **This shows only that there is room for everybody.** It says nothing about whether two classes earn the same, because it counts every kind of work alike. Only the bots can show that.
 - **The limit:** at equal play the best and the worst class lie within **1.5% of the score**, each class reaches the top score on at least two of three routes a floor, and without a blow. **Those two are named to the candidate before the floor starts;** on the third a class may lose up to 5%. Bots of five levels of play prove it, 1,000 whole examinations for each class and level, before anybody may sit with that class.
@@ -590,11 +590,11 @@ The thresholds, the average of the four best dimensions, the minimum for every d
 | A | 750 | 330 | 40 | 1,760 | three hazard or work families |
 | S | 900 | 420 | 50 | 2,800 | a great work, judged internationally |
 
-Both routes also ask for the withdrawal and rescue test of the National Gate Authority, because a licence is about other people's safety. Both also need 20 hours of practice or Tower time before E. The boss floors are those of `ENDLESS_TOWER.md` section 3.6.
+**The licence to enter the Tower and the Gates comes with the awakening, for everybody [O].** This table is about the letter on it. Both routes also ask for the withdrawal and rescue test of the National Gate Authority, because a letter above F is about other people's safety. Both also need 20 hours of practice or Tower time before E. The boss floors are those of `ENDLESS_TOWER.md` section 3.6.
 
 **The work route now asks for about twice as many blocks at the top.** Climbing became slower, and with the old numbers a workshop would have given the letter S before the Tower did. **Assessed Gate service counts as work.** That is how the members of the national crews hold A and S today although no human being has beaten floor 25.
 
-**Either route gives the same letter, and the licence says in which field:** "S, structures" or "S, field operations". This matters, because the same letter can stand for very different strength: in the model a climber reaches S at about level 103, and a person outside the Tower at about level 86, most of it only after the world's height has risen [C]. **Leading or fighting in a Gate asks for the field licence and for a level** (`ENDLESS_TOWER.md` section 9.6). Nobody is sent to die for a letter, and nobody's letter is worth less.
+**Either route gives the same letter, and the certificate says in which field:** "S, structures" or "S, field operations". This matters, because the same letter can stand for very different strength: in the model a climber reaches S at about level 103, and a person outside the Tower at about level 86, most of it only after the world's height has risen [C]. **Leading or fighting in a Gate asks for the field letter and for a level** (`ENDLESS_TOWER.md` section 9.6). Nobody is sent to die for a letter, and nobody's letter is worth less.
 
 **A lost level never takes a letter away.** The certificate says what was once shown. But fighting or leading in a Gate also asks for a level, and that is read on the day. A climber who has just fallen may have to wait.
 
@@ -1141,11 +1141,11 @@ Settled on 29 December 2026 while the four documents were made to agree.
 
 | Topic | Rule | Where it is written |
 |---|---|---|
-| Dates | Awakening Friday 10 June 2044 at 10:00, examination Monday 20 June, Tower door Tuesday 21 June | `STORY_AND_AWAKENING` 2 |
+| Dates | Awakening Friday 10 June 2044 at 10:00, examination Monday 20 June. Tower and Gates are open to everybody from the awakening on **[O]** | `STORY_AND_AWAKENING` 2 |
 | Before awakening | No class, level or window. The practice hall lends simulated power in Borrowed Hours; it gives nothing that lasts | `STORY_AND_AWAKENING` 3.10 |
 | The wish | Written on the evening of 9 June | `STORY_AND_AWAKENING` 4.1 |
-| The ten days | No experience for anybody | here, 4.2 |
-| Examination | **Full class powers [O]**; no level, no own gear; classes within 1.5% | `STORY_AND_AWAKENING` 2.6a, short form here, 4.2a |
+| The ten days | Training gives no experience; the Tower does, and it sleeps in the examination | here, 4.2 and 4.2a |
+| Examination | **Full class powers [O]**; no level, no own gear, nothing from the Tower; classes within 1.5% | `STORY_AND_AWAKENING` 2.6a, short form here, 4.2a |
 | Defeat in the Tower | **Ban, levels, gear [O]** | `ENDLESS_TOWER` 2.4, sheet side here, 4.7a |
 | Strength, with the limit for each place | One table | `ENDLESS_TOWER` 3.5 |
 | What each floor gives | One table | `ENDLESS_TOWER` 3.6 |

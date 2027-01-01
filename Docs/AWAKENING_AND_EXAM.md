@@ -2,11 +2,13 @@
 
 **Document status:** core design, established by the owner on 2026-09-20. This document is the authority on how awakening, the examination and profession freedom work. It replaced the old game-design document, which was deleted on 2026-09-28. Nothing here is implemented yet.
 
+> **Changed by the owner on 2027-01-01** (`GAME_PLAN.md` §10), for lives that awaken at 18 on 10 June 2044: **the awakening gives everybody the licence** to enter the real Tower and the Gates, and the right to sit this examination. Before it nobody may enter. Climbing in the ten days is allowed and earns no marks: the examination does not count levels, gear or anything else the Tower gives (head's reading, `STORY_AND_AWAKENING.md` 2.6a). "The tower" below means the virtual examination.
+
 ## The premise
 
 Every student in India is awakened by the state on the same day: ten days before the All-India Unified Examination.
 
-The stated reason is fairness. If awakening happened at random ages, the early-awakened would have years of advantage and the examination would measure nothing but luck. So the state performs it simultaneously, for everyone, through a supervised tutorial dungeon in every school. Ten days later they all sit the same examination: a climb of a virtual tower, with the results deciding scholarships, licences, capital and careers.
+The stated reason is fairness. If awakening happened at random ages, the early-awakened would have years of advantage and the examination would measure nothing but luck. So the state performs it simultaneously, for everyone, through a supervised tutorial dungeon in every school. Ten days later they all sit the same examination: a climb of a virtual tower, with the results deciding scholarships, academy places, capital and careers.
 
 **The premise of the game is that this fairness is real and insufficient.** The ten days are identical for everyone. The sixteen years before them are not. A student who read every night, who ran, who repaired things, who argued and negotiated and helped, arrives at the tutorial dungeon carrying sixteen years of accumulated latent capacity. A student who did not, arrives with ten days.
 
@@ -17,7 +19,7 @@ The game never states this. It simply lets the player live those sixteen years' 
 | Phase | What the player does | Length |
 |---|---|---|
 | **Latent life** | Ordinary school life in Nabapara. No powers. Every meaningful action feeds latent stats. The projection terminal shows what they are becoming. | The bulk of the game *(note, 2026-09-23: under `GAME_PLAN.md` §4 the game is a full life, roughly 60–120 hours; the Class XI latent-life year is one phase of it, roughly 12–20 hours. "The bulk of the game" described this document's own three/four-phase scope, not the whole life that now follows the examination — see `GAME_PLAN.md` §4 Phases 6–10.)* |
-| **The tutorial dungeon** | A supervised, sanctioned F-rank instance in the school. It is a hall and not a real dungeon, so the rule that students may not enter dungeons (owner, 2027-01-01) does not touch it. Completing it triggers awakening. Latent stats plus conduct inside decide the awakened profile. | One day |
+| **The tutorial dungeon** | A supervised, sanctioned F-rank instance in the school. It is a hall and not a real dungeon, so the rule that nobody enters a dungeon before the awakening (owner, 2027-01-01) does not touch it. Completing it triggers awakening, and with it comes the licence. Latent stats plus conduct inside decide the awakened profile. | One day |
 | **The ten days** | A hard countdown. Awakened but untrained, with a fixed deadline and everything still to lose. | Exactly ten in-game days |
 | **The examination** | The tower climb. Then the results, and the doors they open or close. | One event, then consequences |
 
@@ -95,7 +97,7 @@ The tower is therefore the mechanism that delivers the owner's requirement: *bus
 
 ### Rewards
 
-Rank in the examination converts into the things that actually open doors in this society: scholarship and university placement, hunter licensing, starting capital and credit, sponsorship and patronage, equipment allowance, and public attention. These are the currencies of the post-examination game, and they are why the ten days matter.
+Rank in the examination converts into the things that actually open doors in this society: scholarship and university placement, places at Gate academies and with good crews (the licence itself everybody has since the awakening), starting capital and credit, sponsorship and patronage, equipment allowance, and public attention. These are the currencies of the post-examination game, and they are why the ten days matter.
 
 ## The world runs on its own
 
@@ -136,6 +138,6 @@ Recorded so they are not silently decided by whoever implements first. **`GAME_P
 
 - ~~Is the examination annual and repeatable, or once per student?~~ **Answered, 2026-09-23:** annual and repeatable, up to age twenty; the examination can also be deferred or declined, with apprenticeships and adult bridges as alternative qualification routes. See `GAME_PLAN.md` §1 (the freedom acceptance rule) and the ladder rules in `PATHS_AND_PROGRESSION.md`. **Superseded, 2026-11-22 (`GAME_PLAN.md` §10):** one sitting per life. Entering, declining or missing the entry window uses it; it may be deferred once to the next 2 February, within age twenty; a later sitting is otherwise open only to a student not yet awakened by the first.
 - How many in-game days of latent life precede the tutorial dungeon? *(Answered by `GAME_PLAN.md` §4 Phase 2: the Class XI year, roughly thirty-four weeks, Monday 2 June 2042 to Friday 23 January 2043.)*
-- ~~Does the awakened profession harden at the examination, or stay fluid for life?~~ **Answered, 2026-09-23:** it does not harden into one profession. Results produce a portfolio of discipline credentials, scholarship and licence eligibility, and a public national rank — plural and revisable, not a single hardened outcome. See `GAME_PLAN.md` §4 Phase 5 and `PATHS_AND_PROGRESSION.md`.
+- ~~Does the awakened profession harden at the examination, or stay fluid for life?~~ **Answered, 2026-09-23:** it does not harden into one profession. Results produce a portfolio of discipline credentials, scholarship and academy eligibility, and a public national rank — plural and revisable, not a single hardened outcome. See `GAME_PLAN.md` §4 Phase 5 and `PATHS_AND_PROGRESSION.md`.
 - What happens socially and mechanically to students who rank at the very bottom? *(Partly answered, 2026-09-23: `GAME_PLAN.md` §4 Phase 5 requires that results always show actionable offers and "a usable future after a poor result". The specific social and institutional consequences are still open.)*
 - Are there students who were awakened early, illegally or by accident, and is that a story? *(Partly answered: `GLOBAL_WORLD.md` §6 tension 3, "the awakening-age dispute", makes covert early awakening by some nations a live geopolitical scandal. Whether an individual early-awakened student appears as a character is still open.)*

@@ -9,7 +9,7 @@ Every figure is a proposal unless it is marked:
 - **[E]** an estimate nobody has measured;
 - **canon** means an existing document says it. Everything this document invents is listed in section 13.
 
-> **Changed by the owner on 2027-01-01; this note wins over everything below.** (1) **Students may not enter a dungeon.** The supervised visit at 16 or 17 is withdrawn. The player first goes inside at 18 or later, with a field card and the crew course (`MONEY_AND_ESSENCE.md` section 4); before that they may work in the yard outside. Sections 4 to 6 and 9 still speak to a sixteen-year-old and have to be rewritten for an adult. (2) **Energy stones grow in seams behind the last room** and are gathered by the licensed crew after the Gate is eased. Still no drop, no chest and no pay for a fight. (3) The crew is paid (same file, 5.3).
+> **Changed by the owner on 2027-01-01; this note wins over everything below.** (1) **Before the awakening nobody may enter a dungeon; from the awakening on everybody has the licence,** also in the ten days before the examination and also while still at school. The supervised visit at 16 or 17 is withdrawn. Until the awakening the player may work in the yard outside. After it they may join a booked crew at a rank F Gate at once; higher ranks ask for a grade letter (8.1 and `MONEY_AND_ESSENCE.md` section 4). Where the text says "E licence" or "new licence", read the grade certificate with that letter; "trainee" means a beginner of grade F. Sections 4 to 6 and 9 still speak to a sixteen-year-old and have to be rewritten for an adult. (2) **Energy stones grow in seams behind the last room** and are gathered by the crew after the Gate is eased. Still no drop, no chest and no pay for a fight. (3) The crew is paid (same file, 5.3).
 
 Order of authority: owner decisions in [GAME_PLAN.md](GAME_PLAN.md) section 10, then the other canon documents, then this one.
 
@@ -379,7 +379,7 @@ The aim is that failing matters and nobody is mocked or trapped by it.
 
 - **Supervised practice:** the real 90 minutes inside count towards the 20 hours that grade E asks for (canon).
 - **A line in the record**: what they did, signed by Amit. It supports later applications: Hunter, clinic volunteer, engineering, civic work, journalism.
-- **A permission**: trainee, level 1, supervised F operations. Refusing the visit never closes this door.
+- **No new permission is needed:** the licence came with the awakening. Refusing the visit never closes any door.
 - **People:** Jaya, Soma, Haradhan and the stall holders remember specific acts.
 - **A study case:** the water rule becomes a stock-and-flow problem the player can write up at school, in the format eight such cases already use.
 - **Operation pay** like everybody on the crew, 10,000 rupees at rank F (`MONEY_AND_ESSENCE.md` 5.3). Nobody under 18 is here.
@@ -426,19 +426,19 @@ With an agreement from 5.4 the first two costs shrink: stalls moved up onto tres
 
 | Gate | Smallest team (proposal) | Leader | Members (canon rule) | Youngest |
 |---|---|---|---|---|
-| F | 4 | E licence (canon needs F or higher) | F trainee or better | 18, with a field card. No students (owner, 2027-01-01) |
-| E | 4 | E licence | F or better | 18 |
-| D | 6 in two groups | D licence | E or better | 18 |
-| C | 8 in three groups | C licence | D or better | adult; closed until canon defines it |
+| F | 4 | Grade E (canon needs F or higher) | Grade F: every licence holder | 18 and awakened (owner, 2027-01-01) |
+| E | 4 | Grade E | F or better | 18 and awakened |
+| D | 6 in two groups | Grade D | E or better | 18 and awakened |
+| C | 8 in three groups | Grade C | D or better | adult; closed until canon defines it |
 | B | - | - | - | sealed, nobody |
 
-A licence is never above the holder's grade. Grade E needs a rating of 150, every dimension at 60 and 20 supervised hours. Grade D needs 300, 120 and an independent field assessment. All of that is canon and is reused unchanged.
+**The licence to enter comes with the awakening and is the same for all [owner].** The letter is the grade. It says which rank of Gate somebody may help in or lead *(head's reading)*. Grade E needs a rating of 150, every dimension at 60 and 20 supervised hours. Grade D needs 300, 120 and an independent field assessment. All of that is canon and is reused unchanged.
 
-**A new licence is never a combat test only.** Canon asks a 16-18 F trainee to demonstrate "withdrawal, rescue, team communication" (`PATHS_AND_PROGRESSION.md`) and asks for a withdrawal and a rescue again at grade C (`AWAKENED_GRADES.md`). Asking every new licence applicant for all three, and accepting them from an engineer, medic or negotiator, is **an addition** (13.1).
+**A new letter is never a combat test only.** Canon asks a 16-18 F trainee to demonstrate "withdrawal, rescue, team communication" (`PATHS_AND_PROGRESSION.md`) and asks for a withdrawal and a rescue again at grade C (`AWAKENED_GRADES.md`). Asking everybody who applies for a letter above F for all three, and accepting them from an engineer, medic or negotiator, is **an addition** (13.1).
 
 ### 8.2 How an invitation comes
 
-*(Since 2027-01-01 only from 18, with card and course; yard shifts count as one of the three. No parent's consent is needed then.)* The player is asked, once, by Amit, after any three of these: the Stage 6 visit; good attendance at school; practice at Udaan Fitness Hall; a first-aid afternoon at the clinic; helping Debashis Pal; talking with Haradhan. None requires fighting.
+*(Since 2027-01-01 only after the awakening; yard shifts count as one of the three. No parent's consent is needed then. Everybody has the licence, so after the awakening the player may also ask Amit for a place themselves. The crew lesson of two hours is part of that first day.)* The player is asked, once, by Amit, after any three of these: the Stage 6 visit; good attendance at school; practice at Udaan Fitness Hall; a first-aid afternoon at the clinic; helping Debashis Pal; talking with Haradhan. None requires fighting.
 
 Consent comes from the parent or guardian, or **the care home's staff on equal terms**. They may ask questions, and one honest answer is enough. A refusal by the player is accepted the first time and does not come back unless the player raises it.
 
@@ -450,11 +450,13 @@ Consent comes from the parent or guardian, or **the care home's staff on equal t
 
 ### 8.4 School and home come first
 
-- **Saturdays only**, 10:00 to 13:00. Never on a school day, a festival, in an examination week, in the ten days before the tower examination, or in the seven days before a school test.
+*(This list was written for a pupil of 16. Since 2027-01-01 it is only Canal Works' ordinary booking habit, not a limit on anybody's licence. Somebody awakened who still goes to school may go in on any booked day; a missed lesson counts as missed. In the ten days before the examination Amit reminds a candidate of the date and refuses nobody, and a strain never touches the examination.)*
+
+- **Saturdays only**, 10:00 to 13:00. Never on a school day, a festival, in an examination week, or in the seven days before a school test.
 - At most **one operation in 14 days** while at school.
 - It costs a real Saturday morning: the repair workshop, study or a friend are given up for it.
 - That evening the household reacts. Tiredness follows the normal rules. A player who also skipped homework hears about it at school.
-- **First possible date:** the first booked operation after 21 June 2044 for which the player holds card and crew course. The rule is written as conditions, not as a date. The limits above for school pupils fall away: no pupil goes in.
+- **First possible date:** the first booked operation after the player's awakening, 10 June 2044 for the usual life. The rule is written as conditions, not as a date.
 - The fixed 180 minutes never overlap a compulsory lesson.
 
 ---
@@ -504,14 +506,14 @@ Consent comes from the parent or guardian, or **the care home's staff on equal t
 | `GateOperation` (core) | the state in 9.2 and its commands |
 | `PocketWater` (core) | the five-point rule of 4.4, about 100 lines, tested like the script tests it |
 | `Injuries` (core) | named in the catalogue, not built. Kind, severity, healing minute, what it blocks |
-| `Permissions` (core) | named in the catalogue for M5. Only trainee level 1 is needed first |
+| `Permissions` (core) | named in the catalogue for M5. First only the licence (awakened, 18) and the grade letter |
 | `gate_pocket` content type | rooms, openings, stands, stations, hazards, people. Needs a schema, a manifest entry and staging |
 | Pocket presenter (Unreal) | builds the room from data; shows water, minder, boards |
 | An opponent that follows sounds | An addition to `CombatRules`: sound sources, hearing, a home place, pins behind instead of at the side. **Not** new: one pin per opening, walk speed, lunge and turn rate. Fight plan 4.3 already requires those of the final rules; snapshot `351a2eb` lacks the one-pin rule |
 
 **Not built already, and needed first:** Stages 1 to 7 of the city, the Stage 6 visit, finished combat rules (only for the encounter), and Phase 6 merged.
 
-`gate.join` in [SYSTEMS_CATALOGUE.md](SYSTEMS_CATALOGUE.md) is reserved for licensed roles. A trainee therefore uses a separate command, `gate.accompany`, which always needs a licensed adult in the team.
+`gate.join` in [SYSTEMS_CATALOGUE.md](SYSTEMS_CATALOGUE.md) is for everybody awakened, by grade letter. The separate command for trainees, `gate.accompany`, is no longer needed.
 
 ### 10.2 Blender models
 
@@ -617,7 +619,7 @@ Only the idea of each. All need their own full design before anybody builds them
 |---|---|---|
 | 1 | **Age rating.** What audience do these dungeons aim at? | Aim for **a 12-13 style rating**: threat and mild physical contact, no blood, no death shown. This is a target, not a promise. Only the rating boards decide |
 | 2 | **Injury and death.** How bad can it get? | Yes to a small injury system. F: strain only, 3 to 7 days. E and D: up to a hospital stay and a lasting but workable effect, always announced beforehand. **Nobody dies inside an F dungeon. The player never dies.** This makes rank F gentler than the canon line that the real world is "ordinary-feeling and lethal"; accept that for F only, and let E and D carry the danger |
-| 3 | **What may a sixteen-year-old do?** **Answered 2027-01-01: not enter at all; safe work outside.** | *(Old recommendation, declined:)* May enter supervised **F** Gates by invitation, with consent. May help in every role. **May turn aside a non-living minder with a padded pole, with an adult beside them.** E and higher only from 18, licensed. If this is refused, the adult does it and nothing else changes |
+| 3 | **What may a sixteen-year-old do?** **Answered 2027-01-01: not enter at all before the awakening at 18; safe work outside. From the awakening on everybody may.** | *(Old recommendation, declined:)* May enter supervised **F** Gates by invitation, with consent. May help in every role. **May turn aside a non-living minder with a padded pole, with an adult beside them.** E and higher only from 18, with the letter. If this is refused, the adult does it and nothing else changes |
 | 4 | **Creatures.** What lives in Gates? | **Nothing living: minders**, equipment that keeps a job going and settles rather than dies. This fits a story without killing, and keeps every site different. **The alternative is already written and also waits for your approval:** `Docs/Realism/art_inventory.md` 5.2 proposes five moving-debris creatures (Silt-walker, Stack, Lintel, Draught, Kiln-heart). Choose one or the other for city Gates. With minders, those five are dropped or kept for the Deep Realm |
 
 If decision 3 or 4 is no, order D5 is dropped or redrawn and nothing else changes.
@@ -638,7 +640,7 @@ These also answer the open half of city plan decision 10 and part of GAME_PLAN s
 6. **Minders**, and the rule that nothing in a pocket is alive.
 7. New people: Jaya Bhowmick, Bikash Naskar, Soma Haldar, Haradhan Sardar. A search of `Docs`, `Data` and `Source` found none of the four surnames in use. They were not checked against real people.
 8. The three weeks of drain trouble on Main Road, Soma's accident on the morning of the visit, the regular May slot, and the June test.
-9. Trainee permission level 1 and the command `gate.accompany`.
+9. ~~Trainee permission level 1 and the command `gate.accompany`.~~ Not needed since 2027-01-01.
 10. Strain as an injury with a healing date.
 11. The faults, moods and stories of the other thirteen sites.
 12. Minimum team sizes, one operation in 14 days, Saturdays only.
@@ -646,10 +648,10 @@ These also answer the open half of city plan decision 10 and part of GAME_PLAN s
 14. The three conditions for an invitation (8.2), and that it is asked once.
 15. A register at the NGA for samples, with cards the public can read.
 16. The ward's risk rating easing one step for 90 days, with rents and insurance following.
-17. Youngest age 18 for grade E and D Gates. Canon says only that licences and contracts are adult systems.
+17. Youngest age 18 for all Gates, since the awakening is at 18. Canon says only that licences and contracts are adult systems.
 18. "The player never dies" stated as a rule **inside Gates**, and "nobody dies inside an F dungeon". Canon already rules out permadeath in general.
 19. That pockets never copy family homes, places of worship, graves or school rooms. Canon says it only of places of worship as dungeon entrances.
-20. Withdrawal, rescue and team communication asked of **every** new licence applicant, not only of F trainees and at grade C.
+20. Withdrawal, rescue and team communication asked of **everybody who applies for a letter above F**, not only of F trainees and at grade C.
 21. Eligibility checks (Energy 40%, no injury, consent) and the care home's staff as equal to a parent for consent to a Gate visit.
 22. Crew practice: booked Saturdays, muster, two-person rule at a rail.
 
@@ -660,7 +662,7 @@ These also answer the open half of city plan decision 10 and part of GAME_PLAN s
 | Fight plan 4.1: real Gates are for **adult characters only**, after creature canon and an injury system | Decision 3. The fight is off for a minor until the owner answers |
 | City plan 6.5: first visit has **no fight** | Unchanged. The operation here is a later, separate visit |
 | SYSTEMS section 6 against city plan Stage 6 on saving | Section 9.1 proposes checkpoints |
-| `gate.join`: licensed roles only | Separate command for trainees |
+| `gate.join`: licensed roles only | Settled 2027-01-01: everybody awakened is licensed; the letter decides the role |
 | Gate materials: licensed collection only | No material reward |
 | Canon calls a Gate a rift to a "hostile space", and `AWAKENING_AND_EXAM.md` line 102 lists "monster incursions" | Here the hostility is the strain and the fault, not a creature. If decision 4 is accepted, "monster" there needs rewording |
 | `AWAKENING_AND_EXAM.md` lines 109-111: a real Gate has "no respawn, no rank, and no examiner", the real world is "ordinary-feeling and lethal" and "must never be balanced like the tower" | The first version of the minder worked like the examination's ridge sentinel: a timed sweep, a latch bared by it, a safe interval after every second sweep. **Changed:** no cycle, no timed safe moment, no score, one attempt a visit, a real strain afterwards; the opponent follows sound. **What remains alike:** a warned sweep that bares a weak place, three openings to win, and leaving by a gap. That is the shared fight system. And rank F stays far from lethal. Both parts are put to the owner in decision 2 |

@@ -28,7 +28,7 @@ A warm city of lime, brick, iron and trees, twenty years after people decided to
 
 **And the creatures.** Some Gate creatures leave a hard shell behind when a licensed crew clears a Gate. Cleaned and graded, **horn-plate** (শিং-পাত, *shing pat*) is light and does not burn. The city uses it where heat and wear are worst: tram brake shoes, lamp cowls, the ferry's fender, tool handles. It looks like dark buffalo horn, not bone or meat. At three places a whole cleaned shell stands in a glass case with a plain label: what it was, which Gate, which crew, what it became. Children press their noses to it. Every case is inert, still and lit like a museum piece. This is the monster side of these four places; there is no live creature, blood or fight in any of them.
 
-**The honest limits.** A Gate is still a wound. The rift does not power the city; energy stones carried out by hand do. Nobody touches raw residue, and only adults with a field card touch a fresh stone. Fresh stones have milk-white lines, settled ones teal, never violet. Still-glass goes dull after some years and is collected like old batteries. No house of worship uses any of it for show, ever.
+**The honest limits.** A Gate is still a wound. The rift does not power the city; energy stones carried out by hand do. Nobody touches raw residue, and only awakened people, who all have the licence, touch a fresh stone. Fresh stones have milk-white lines, settled ones teal, never violet. Still-glass goes dull after some years and is collected like old batteries. No house of worship uses any of it for show, ever.
 
 ### 1.1 Still Kolkata, not a heritage park
 

@@ -37,9 +37,9 @@ A representative ladder — the others follow the same four-stage shape (school 
 
 | Stage | Hunter | Scholar | Enterprise |
 |---|---|---|---|
-| **16–18** | Practice hall and work in the yard outside; no entry to a Gate or the Tower (owner, 2027-01-01). From 18: F trainee; demonstrate withdrawal, rescue, team communication | Research club investigator; first defensible project *including negative findings* | Supervised school venture; keep accounts, deliver a real order, resolve a complaint |
-| **18–23** | E → D licence by independent field assessment across three operation types | Undergraduate researcher or paid lab apprenticeship; doctoral by original defensible contribution | Founder or branch operator. First gate: **twelve months solvent, reliable delivery** |
-| **National** | B → A licence; lead audited operations in three hazard families | Independent fellow / principal investigator; external replication required | Regional → national firm; unit economics, governance, delivery across three regions |
+| **16–18** | Practice hall and work in the yard outside; no entry to a Gate or the Tower before the awakening (owner, 2027-01-01). From the awakening at 18 everybody has the licence and grade F; for the next letter: demonstrate withdrawal, rescue, team communication | Research club investigator; first defensible project *including negative findings* | Supervised school venture; keep accounts, deliver a real order, resolve a complaint |
+| **18–23** | Grade E → D by independent field assessment across three operation types | Undergraduate researcher or paid lab apprenticeship; doctoral by original defensible contribution | Founder or branch operator. First gate: **twelve months solvent, reliable delivery** |
+| **National** | Grade B → A; lead audited operations in three hazard families | Independent fellow / principal investigator; external replication required | Regional → national firm; unit economics, governance, delivery across three regions |
 | **World** | **S accreditation** — international assessment of frontier capability *including failure management*. S is competence, not celebrity | International chair or institute founder; World Laureate needs transformative contribution **and** replication | Multinational founder; operate in five nations, survive stress audit. **Inherited assets do not award personal mastery** |
 
 Three rules prevent an early mistake becoming permanent exclusion:

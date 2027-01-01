@@ -12,7 +12,7 @@ Order of authority: owner decisions in [GAME_PLAN.md](GAME_PLAN.md) section 10, 
 
 ## 1. The answer in one page
 
-> **There is one Tower and it has no top. School and the examination use safe imitations. At 18 you go through the real door and climb.**
+> **There is one Tower and it has no top. School and the examination use safe imitations. From the day you awaken, at 18, you may go through the real door and climb.**
 
 > **The best climbers on Earth reached floor 21 in nine years, and stood before it for three more. Below floor 100 the stair is ours. At floor 100 fourteen stairs meet, and thirteen other peoples are already there.**
 
@@ -43,7 +43,7 @@ And for the city's fourteen Gates:
 | **School awakening instance** (`TutorialDungeon`) | Neither. A supervised hall | Yes | The whole nation at 18, one day [O] | Awakening. No fight in it | Nothing |
 | **Examination tower** (exists as `Tower.*`) | Imitation with unseen floors | No | Everybody who sits, once in a life [O] | Rank and offers | Rank, as today |
 | **The Tower** | **The real one** | **Yes** | Awakened adults, 18 and over | **Massive gain** [O], fame, materials | **Pulled out, shut out for days, levels lost, gear dropped [O]** (2.4) |
-| **Pocket behind a Gate** | Real | Yes | Licensed crews | Protecting the city | Injury. There is no weight to pull you out |
+| **Pocket behind a Gate** | Real | Yes | Awakened adults in a booked crew | Protecting the city | Injury. There is no weight to pull you out |
 | **Deep Realm** | Real | Yes | Expeditions through an anchor Gate | Land, travel, settling, discovery | As a pocket |
 
 **Tower up, Deep Realm out.** The Realm is a wide world that is crossed. The Tower is a tall one that is climbed. The two do not join by any stair or door. The Deep Realm is the shallows between the worlds, where the edges of all fourteen wash together; the Tower is the post they are tied to. The Realm's generated landmark kind `RealmFeatureKind::Tower` is called a "spire" in the game, so that there is only one Tower.
@@ -65,11 +65,11 @@ And for the city's fourteen Gates:
 
 | Rule | Detail |
 |---|---|
-| **Age and card** | 18 and awakened. No exception, no licence, no fee. **Students may not climb (owner, 2027-01-01):** a free field card with three lines, 18 and awakened, school finished, examination over (`MONEY_AND_ESSENCE.md` section 4). School practice is open earlier, because it is an imitation |
-| **Opening day** | **The door opens to a new cohort on the morning after the examination** (Tuesday 21 June 2044 with the story document's proposed dates). Nobody can climb during the days between awakening and the examination, so money, distance and a brave friend buy no advantage. This protects the owner's "everyone fair chance" |
+| **Licence** | **[O, 2027-01-01] Everybody has it from the awakening on**, Friday 10 June 2044 at 10:00 for the player's year. Before it nobody, without exception. No fee, no test, no question about school or the examination. All cases are in `MONEY_AND_ESSENCE.md` section 4. School practice is open earlier, because it is an imitation |
+| **The first ten days** | The door is open to the new year from the first evening, so climbing and the ten days before the examination overlap. **It earns no marks:** in the examination everything the Tower gives sleeps (section 7). That protects the owner's "everyone fair chance" without shutting anybody out *(head's reading)* |
 | **Same start** | Floor 1 is made for class level 1, and everybody awakens at level 1. A modest awakening never locks a door |
-| **Declined, missed, finished** | The door opens on the same morning for them |
-| **Deferred** | The door stays shut until their one sitting has been used, declined or missed. A year of real fights before the one sitting would be an unfair advantage, and the owner allowed only one sitting for that reason. They are told this **before** they choose to defer |
+| **Sat, declined, missed** | No difference |
+| **Put off for a year** | May climb all year. Their one sitting follows the same rule as everybody's: level 1, lent tool, nothing from the Tower. They are told this when they choose |
 | **Solo** | Always allowed |
 | **Crew of four** | The normal way to climb. Companions are named people from the player's life, played by the game: classmates, family of age, colleagues |
 | **Larger crews** | The Tower lets in up to twelve. A floor pays four people in full. **Five or more share what four would get,** so twelve people get a third each. The old national crews climbed like that (3.8). The player never has to, and it is not a mode of play |
@@ -392,7 +392,7 @@ In the rules this is an integer table, not floating-point arithmetic. **Every fi
 
 **So on the first day no human being has passed the trial for C or higher in the Tower.** The A and S people of the national crews hold their letters by the other route, years of assessed Gate service (`CLASSES_AND_STATUS.md` 4.4). A letter says how well somebody works. The floor says how strong they are.
 
-The licence itself still comes from the National Gate Authority, with its withdrawal and rescue test, because a licence is about other people's safety. Above S the climb simply goes on.
+The licence to enter comes with the awakening. **The letter on it** still comes from the National Gate Authority, with its withdrawal and rescue test, because leading others is about their safety. Above S the climb simply goes on.
 
 ### 3.7 Climbing against the rest of life
 
@@ -407,7 +407,7 @@ A visit has a **fixed price in game time**, shown before entry, whatever the pla
 
 [PATHS_AND_PROGRESSION.md](PATHS_AND_PROGRESSION.md) counts twelve useful two-hour blocks in a working week. **All of the following is [C, class script], 200 paper lives for each row, crew of four, every ban, lost level and dropped piece counted.**
 
-**Median weeks of game time after the door opened, and median real hours.** Real hours are given twice: inside the Tower / from New Game. They rest on guesses **[E]**: a side way 10 minutes, a boss 12 to 18, 22 hours before the door (normal road), and 14 real minutes for each other week of life in the first two years, 7 later.
+**Median weeks of game time after the first visit, and median real hours.** *(Calculated for somebody who starts on 21 June 2044. Since 2027-01-01 the first visit can be up to eleven days earlier, in real time up to about four and a half hours; the table has not been run again.)* Real hours are given twice: inside the Tower / from New Game. They rest on guesses **[E]**: a side way 10 minutes, a boss 12 to 18, 22 hours before the door (normal road), and 14 real minutes for each other week of life in the first two years, 7 later.
 
 | Life | Floor 5 | Floor 10 | **Floor 21** | Floor 50 | **Floor 100** |
 |---|---|---|---|---|---|
@@ -449,7 +449,7 @@ Grade S comes after about 98 weeks all in and 144 mixed. The numbers sit in thre
 
 **[O]** When the player begins, the highest human floor is 21, by the USA. India, China, France and Russia follow at 20. The rest of this section is my proposal to make that true in the rules. *Floor* here means a floor whose boss has been beaten.
 
-**How the climb ended at floor 21.** National crews have climbed in earnest since January 2032. The USA beat floor 21 after nine years, in March 2041. When the game begins it is ten and a half years, when the player's door opens twelve and a half. They were, and are, the best climbers on Earth. In a contest at equal power they would beat the player for years, and on the Open Floor they do. Four things held them, and none of them is a failing:
+**How the climb ended at floor 21.** National crews have climbed in earnest since January 2032. The USA beat floor 21 after nine years, in March 2041. When the game begins it is ten and a half years, when the player gets the licence twelve and a half. They were, and are, the best climbers on Earth. In a contest at equal power they would beat the player for years, and on the Open Floor they do. Four things held them, and none of them is a failing:
 
 | What held them | The rule behind it |
 |---|---|
@@ -500,7 +500,7 @@ The ceiling is high from 2047 on, but work is slow: by work alone a person stand
 | Date | Best floor, 10% / **50%** / 90% of worlds | Crews at 20 | Middle nation | Somebody at 21 |
 |---|---|---|---|---|
 | June 2042, the game begins | 19 / **20** / 20 | 0 / **1** / 3 | floor 12 | 0 of 40 worlds |
-| **June 2044, the player's door opens** | 20 / **20** / 21 | 1 / **4** / 7 | floor 14 | 9 of 40 worlds |
+| **June 2044, the player gets the licence** | 20 / **20** / 21 | 1 / **4** / 7 | floor 14 | 9 of 40 worlds |
 
 Four nations at 20 is what the model expects in June 2044. The one crew at 21 is a rare feat in it, about one world in four, and in 2041 it is rarer still. That is right for what the story calls it: a floor borrowed once. The board itself is the owner's and is written into the data, not drawn.
 
@@ -716,7 +716,7 @@ All ten are authored and the same in every life. Rooms are length by width in me
 - **It shares the machinery:** the same combat rules, room builder, boss phases, attack permits and ropes. What is built for floor 1 of the Tower also runs the hall, and the other way round.
 - It builds **the player's own skill**. It gives no growth, because there is no class yet. In a Borrowed Hour the hall lends simulated class power, equal for everybody, which ends with the bell.
 - **What a student meets again in the Tower:** charges that end in a wall (floor 1), rings to jump (floor 5), a boss that floods the room (floor 3). The lesson carries over; the fight does not.
-- **The examination counts full class powers [O].** Its three floors, nine routes, six methods, one sitting and scoring shape stay. It is an imitation, so nobody is banned and nobody loses a level or a tool there: a defeat costs rank, as today. Everybody counts as level 1 and uses the plain first tool of their class, because the Tower is still shut and gear can be bought. How healers, makers, leaders and scholars score as well as fighters, the limit between the best and worst class, and the proof by bots stand in **`STORY_AND_AWAKENING.md` section 2.6a and nowhere else.**
+- **The examination counts full class powers [O].** Its three floors, nine routes, six methods, one sitting and scoring shape stay. It is an imitation, so nobody is banned and nobody loses a level or a tool there: a defeat costs rank, as today. Everybody counts as level 1, uses the plain first tool of their class and the skill ranks trained in the hall. Levels, points, techniques, roads and gear from the Tower sleep for that morning, because some candidates will have climbed in the ten days, or for a year, and others not. How healers, makers, leaders and scholars score as well as fighters, the limit between the best and worst class, and the proof by bots stand in **`STORY_AND_AWAKENING.md` section 2.6a and nowhere else.**
 
 ---
 
@@ -811,7 +811,7 @@ One order at a time, on its own branch. Hours are agent hours **[E]**.
 | **ET-1** | **One playable floor: The Brickfield.** Cinderling, Kilnback, Shardfan, Firemouth, three rooms and the arena. Combat rules for one climber, five monsters attacking two at a time, and a boss with three phases. Boxes and simple shapes are allowed, sound is not optional. Opened by a test command. The school hall's first floor can then be built on the same code | **Core:** a careful bot clears it in 200 of 200 seeds; an idle one never; an unhurt clear is possible; no tell under 24 ticks; never more than two attackers; same input, same digest; old encounters keep their digests. **Game:** a scripted run walks in, falls once at the boss, lands in a plain net hall that shows what the fall would cost, goes in again by command and wins. Nothing is saved yet. The owner plays it in under 15 minutes and says whether he wants floor 2 | 26-36 |
 | **ET-2** | The Kilnwork kit and Firemouth in Blender, light, dust, embers, sound | Each piece passes the two-metre photo test; tells are readable with sound off, and with colour off; 95% of frames inside 14 ms on the RTX 5060 | 18-26 |
 | **ET-3** | `ClimbState`, plumb, ropes, **bans, lost levels, dropped gear, winning back, the five brakes, fight journal and fall book**, level table, the gift table of 3.6, prices and materials, saves | Commands cover every way to leave; each way saves and loads to the same hash; **the loss table equals 2.4 and the class script for floors 1 to 1,000; the third counted fall in a row takes no level, and falls on floors 1 to 5 are not counted; a floor more than eight levels above a climber teaches half; each side way and boss pays once and repeats pay nothing; the cord in a fight is a defeat; a killed process resumes the fight within one second; an earlier point of the life shows the fall as paid; the plumb, first tool and personal things never drop in 100,000 falls; nobody sinks below the ground; four work blocks or one floor give a level back, never above the highest; old saves have no ban**; a week of easy floors earns less than the lowest job; old saves load; the level of floors 1 to 1,000 equals `par` in the class script, with the step at 21; work stops at level 30 on the first day and then ten floors behind the world's height, as 3.8 says; whoever works first and climbs later is never at floor 100 sooner; the first try on a floor no human has beaten costs a scouting visit; a visit above floor 100 costs sixteen blocks | 20-28 |
-| **ET-4** | The door and the Landing hall with net hall, gear counter and one Echo Room; opening day after the examination | A character of 17 and one before the examination are refused politely; one on the morning after goes in; one who never goes in finishes a scripted month normally; the Echo Room gives nothing and costs nothing; a ban of ten days can be lived and can be skipped, with the same result | 14-20 |
+| **ET-4** | The door and the Landing hall with net hall, gear counter and one Echo Room; the first evening after the awakening | Somebody not awakened is refused politely, at 17 and at 18; everybody awakened of 18 goes in, also in the ten days, still at school, or with the examination put off; one who never goes in finishes a scripted month normally; the Echo Room gives nothing and costs nothing; a ban of ten days can be lived and can be skipped, with the same result | 14-20 |
 | **ET-5** | Companions, and the classes that exist by then on floor 1. The skills themselves are SP-6 in the joint order, not here | Every class that exists clears it with bots, alone and in a team, in 150 to 300 seconds for the boss; the slowest needs at most 1.6 times the time of the quickest; four control climbers hold the boss still under 20%; **with the striking time each reach really gets, not the 35% of the paper, the same limits hold, and a class of long reach takes no less than two thirds of the hits a close one takes;** down, raised and dropped work for the player and for each companion; a companion pays by their own level | 16-22 |
 | **ET-6** | Floors 2 to 5 | As ET-1 for each floor; median first clear under 15 minutes in five played runs | 45-65 |
 | **ET-7** | Floors 6 to 10 | As ET-6; Span holds the frame budget | 55-80 |
@@ -876,7 +876,7 @@ They fall apart into ordinary rubble, which someone then has to sweep up.
 
 | Site | Rank | Now | Proposed |
 |---|---|---|---|
-| Canal Works | F | One optional minder | **No visit at 16 or 17 any more:** students may not enter (owner, 2027-01-01). They can work in the yard outside. From 18, the sluice minder fight is on, and two packs of three Silt-walkers come out of the culvert |
+| Canal Works | F | One optional minder | **No visit at 16 or 17 any more:** nobody enters before the awakening (owner, 2027-01-01). Until then there is work in the yard outside. After it, the sluice minder fight is on, and two packs of three Silt-walkers come out of the culvert |
 | Old Tram Yard | F | None | Three Silt-walkers and a runaway points lever |
 | Cold Store | F | None | Two frost-stiff Silt-walker packs: slow, hard, brittle |
 | Wetland Edge, Pond Para | F | None | **No change.** Two quiet places are worth keeping |
@@ -892,8 +892,8 @@ They fall apart into ordinary rubble, which someone then has to sweep up.
 
 ### 9.5 Age, and what this needs
 
-- Awakening is now at 18 [O], so **nobody under 18 fights in a real Gate.** This removes the hard question in that document's decision 3. **The supervised rank F visit at 16 or 17 is withdrawn:** students may not enter a dungeon at all (owner, 2027-01-01). They can work outside it (`MONEY_AND_ESSENCE.md` section 6).
-- E and D need: 18, a licence, a crew, the injury system, and the wider combat rules of ET-1.
+- Awakening is now at 18 [O], so **nobody under 18 fights in a real Gate.** This removes the hard question in that document's decision 3. **The supervised rank F visit at 16 or 17 is withdrawn:** nobody enters a dungeon before the awakening (owner, 2027-01-01). Until then they can work outside it (`MONEY_AND_ESSENCE.md` section 6).
+- E and D need: the licence everybody has, the grade letter of 9.6, a booked crew, the injury system, and the wider combat rules of ET-1.
 - Work order D5 there becomes "minder and Silt-walkers". The order to build would be Canal Works, then **Foundry** second instead of Old Tram Yard, because it is the best fight.
 
 ### 9.6 Who may go in
@@ -902,10 +902,10 @@ Grade letters can be earned by work or by climbing, so a letter alone does not s
 
 | Role in the crew | Needs |
 |---|---|
-| **Fighting or leading** | A **field** licence for the rank, and a level no more than five below the Gate's level (E 8, D 15, C 22, B 28) |
-| **Engineer, medic, coordinator, scout** | A licence in their own field for the rank. No level. The crew must include enough field licences to protect them |
-| **Everybody** | A field card (`MONEY_AND_ESSENCE.md` 4.2) and the crew course |
-| **Students and under 18** | **Nobody, at any rank.** Yard work outside the blue line only |
+| **Fighting or leading** | The grade letter for the rank, in the **field** (leading: the Gate's own letter; fighting: at most one below), and a level no more than five below the Gate's level (E 8, D 15, C 22, B 28) |
+| **Engineer, medic, coordinator, scout** | The same letter in their own field. No level. The crew must include enough people with field letters to protect them |
+| **Everybody** | The licence, which comes with the awakening, and the two-hour crew lesson on the day of the first operation (`MONEY_AND_ESSENCE.md` 4.3). **A Gate of rank F takes a beginner with the letter F** |
+| **Not yet awakened, or under 18** | **Nobody, at any rank.** Yard work outside the blue line only |
 
 ---
 
@@ -918,12 +918,12 @@ All earlier conflicts are settled. The table says where each shared rule is writ
 | Is the body inside? | Yes | here, 2.1 |
 | **Humanity's record, the Wall, the world's height** | USA 21; India, China, France, Russia 20 **[O]**; rules proposed | here, 3.8 |
 | **The other realms, the race above floor 100, the board of fourteen, acts and endings** | The owner's idea **[O]**, worked out there on the numbers of this document | `FOURTEEN_REALMS` |
-| When does the door open? | Tuesday 21 June 2044, the morning after the examination. Shut for a deferred candidate until their sitting is over | here, 2.3 |
-| Growth in the ten days | None, for anybody | `CLASSES_AND_STATUS` 4.2 |
+| Who may enter, and when? | Everybody, from their awakening on: 10 June 2044, 10:00 **[O]** | here, 2.3; `MONEY_AND_ESSENCE` 4 |
+| Growth in the ten days | From the Tower only, and it sleeps in the examination | `CLASSES_AND_STATUS` 4.2 |
 | Experience, levels, mastery, grades | The curve now runs ahead of the Tower; the old warning about level 50 is out of date | `CLASSES_AND_STATUS` 3.5 and 4 |
 | Strength, limits for each place, where gear counts | One table | here, 3.5 |
 | **What a defeat costs, winning back, what never drops** | One set of rules | here, 2.4 |
-| **Classes in the examination** | Full powers, level 1, limit of 1.5% between classes | `STORY_AND_AWAKENING` 2.6a |
+| **Classes in the examination** | Full powers, level 1, nothing from the Tower, limit of 1.5% between classes | `STORY_AND_AWAKENING` 2.6a |
 | What a floor gives | One table | here, 3.6 |
 | Practice floors, mock-ups, Borrowed Hour | Separate from the Tower's monsters | `STORY_AND_AWAKENING` 3 |
 | A boss in the rail yard on 22 September 2046 | A floor can carry a story mark. Span suits the rail yard best. A climber of another realm falls out of the same tear | `STORY_AND_AWAKENING` 5 |
@@ -934,7 +934,7 @@ All earlier conflicts are settled. The table says where each shared rule is writ
 
 ## 11. Questions for the owner
 
-The ones that block work are in `STORY_POWERS_ORDERS.md`: **the body inside the Tower, the door after the examination, more fighting in Gates, the age rating.** The rest go ahead as recommended unless the owner says otherwise:
+The ones that block work are in `STORY_POWERS_ORDERS.md`: **more fighting in Gates, the age rating.** (The body inside the Tower and the door are answered.) The rest go ahead as recommended unless the owner says otherwise:
 
 | # | Question | Recommendation |
 |---:|---|---|

@@ -20,7 +20,7 @@ Travel between them is by rail and air, as scenes with declared time costs (`WOR
 
 - **City Gates.** Each city has registered Gate sites (`Data/Content/city/`), each with a rank from F to S. Most are F–D and contained by the National Gate Authority; a few higher-rank sites are sealed zones. Onsets are scheduled world events; consequences depend on preparation (`GAME_PLAN.md` §2).
 - **India's home region of the Deep Realm.** Under the shared-realm decision (`WORLD_SCALE.md` §7, W3), India's Gates open into one home region of floor 1. Each city's major Gate is an **anchor**: a fixed, surveyed entry point in the realm. Anchors are close to each other in the realm even though the cities are far apart on Earth, which makes the realm India's fastest shared frontier and a reason for inter-city rivalry.
-- **Every school's tutorial dungeon** is a supervised F-rank instance, the same for every student (`AWAKENING_AND_EXAM.md`). It is a hall, not a real dungeon: no stones, no danger, and no permission for anything else (`MONEY_AND_ESSENCE.md` 4.3). It is not part of the Deep Realm.
+- **Every school's tutorial dungeon** is a supervised F-rank instance, the same for every student (`AWAKENING_AND_EXAM.md`). It is a hall, not a real dungeon: no stones and no danger. At its end everybody awakens and has the licence for the real Tower and the Gates (`MONEY_AND_ESSENCE.md` 4). It is not part of the Deep Realm.
 - **The Tower Examination** is virtual and run centrally from Delhi, with a certified hall in every stage-one city.
 
 ## 3. The education ladder
@@ -38,7 +38,7 @@ India's structure is followed in outline, as an alternate-world version. Real bo
 | Open schooling | any | Flexible study for those who work, care or left school |
 | Undergraduate | 18–22 | Colleges and universities |
 | Postgraduate and doctoral | 21+ | Research and professional degrees |
-| **Gate academies** | 17+ (after awakening) | Accredited training in Gate operations and Tattva practice; they certify grades up to C (`AWAKENED_GRADES.md`) and prepare licence candidates |
+| **Gate academies** | 17+ (after awakening) | Accredited training in Gate operations and Tattva practice; they certify grades up to C (`AWAKENED_GRADES.md`) and prepare people for the higher letters |
 
 ### School types
 
@@ -95,7 +95,7 @@ Rules: a stratum is a starting position, not a verdict. It never sets intelligen
 
 ## 5. Awakening in India
 
-Every Class XI student in the country awakens on the same day through their school's tutorial dungeon (`AWAKENING_AND_EXAM.md`). Grades, levels and promotion follow `AWAKENED_GRADES.md`. The NGA holds the national grade register; Gate academies and the NGA assess promotions; licences are issued separately.
+Every Class XI student in the country awakens on the same day through their school's tutorial dungeon (`AWAKENING_AND_EXAM.md`). Grades, levels and promotion follow `AWAKENED_GRADES.md`. The NGA holds the national grade register; Gate academies and the NGA assess promotions. The licence to enter comes with the awakening, for everybody (owner, 2027-01-01); only trade licences, for a workshop or a clinic, are issued separately.
 
 ## 6. What stage one builds, in order
 

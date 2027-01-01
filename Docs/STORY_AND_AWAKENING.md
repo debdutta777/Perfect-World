@@ -24,7 +24,7 @@ Companion documents, written at the same time by others: `CLASSES_AND_STATUS.md`
 - **In the third week they hold power for the first time:** the hall lends every student a class for one floor, the Borrowed Hour. It ends with the bell and leaves nothing behind but the wish for more.
 - **[OWNER] The two school years are lived, not skipped over.** About seventy days are played on the normal road, about sixteen hours, with lessons, friends, hall fights against mock-ups that grow, festivals, the city by tram and metro, family, jobs and rivals. A skip is always offered and never pushed.
 - They **see** an Awakening Day in the second week (13 June 2042), **help** at one a year later (12 June 2043), and **live** their own on **Friday 10 June 2044**, when the whole country's eighteen-year-olds awaken in the same minute, **10:00**.
-- The entrance examination follows ten days later, **Monday 20 June 2044, 06:00**. The real Tower opens its door to them the next morning, **Tuesday 21 June**. University opens **Monday 1 August 2044**.
+- The entrance examination follows ten days later, **Monday 20 June 2044, 06:00**. **[OWNER, 2027-01-01] From the minute they awaken, everybody has the licence** for the real Tower and the Gates, and the right to sit this examination. University opens **Monday 1 August 2044**.
 - The new dates are the old dates plus **exactly 72 weeks**. Every weekday stays the same, so the ten days already built can move without being redesigned.
 - **Time:** normal road, own awakening after about 16 hours and the first real Tower floor after about 22. Quick road, about 4 and 6. All are targets, none is measured. What keeps the wait alive is that fights start in the first quarter of an hour and borrowed class power comes in the third week.
 - **The entrance examination counts full class powers [OWNER].** The 24 classes must therefore be equal in it: at equal play the best and the worst class may differ by at most 1.5% of the score, each class is shown its two suitable routes before the start, and bots prove the limit before anybody sits (2.6a). Until then it is a promise, not a result.
@@ -63,7 +63,7 @@ June also fits school life: board examinations are over, results are out, and un
 | 2042 | Fri 13 June | Mon 23 June | Day 11 of the game. They watch |
 | 2043 | Fri 12 June | Mon 22 June | They help |
 | **2044** | **Fri 10 June** | **Mon 20 June** | **Theirs** |
-| 2045 | Fri 9 June | Mon 19 June | The one deferral, aged 19 or 20. The Tower's door stays shut for them until this sitting is over |
+| 2045 | Fri 9 June | Mon 19 June | The one deferral, aged 19 or 20. They keep their licence and may climb all year; the examination does not count it (2.6a) |
 | 2046 | Fri 8 June | Mon 18 June | Only for someone not awakened in time. 349 of 365 birth dates are still 20 or under |
 
 By 2047 every allowed birth date is over 20, so 2046 is the last possible sitting [CALC].
@@ -82,7 +82,7 @@ Other nations keep the same day and awaken at 10:00 on their own clocks, so the 
 | In Class XII but already awakened in 2043 | Sat the examination in 2043. A class can contain both |
 | Not in school: working, apprenticed, caring for someone | The nearest hall. The employer must give the paid day |
 | In hospital, disabled, in custody, at sea, living in care | A supervised place comes to them. Same hour, same content |
-| Ill or absent on the day | A make-up session at 09:00 on any day from 11 to 19 June. The examination does not move |
+| Ill or absent on the day | A make-up session at 09:00 on any day from 11 to 19 June, and the licence from that hour. The examination does not move |
 | Refuses | **It cannot be refused** (kept from 2026-09-25). Someone who hangs back still awakens |
 | Over 18 when the system began in 2036 | Mixed. Some awakened alone in the bad years 2026 to 2035, most never did |
 
@@ -116,11 +116,10 @@ Weekdays are **[CALC]**. School dates are **[PROPOSAL]**, as production assumpti
 | Fri 20 May 2044 | Board results |
 | Thu 2 June 2044 | Register day. The player signs their own name |
 | Thu 9 June 2044 | Last night before. The class wish is written down |
-| **Fri 10 June 2044, 09:00 to 10:00** | **Tutorial dungeon, then the national Awakening** |
+| **Fri 10 June 2044, 09:00 to 10:00** | **Tutorial dungeon, then the national Awakening. From 10:00 everybody awakened has the licence for the Tower and the Gates** |
 | Fri 10 June, 18:00 | The ten days begin |
 | Wed 15 June, 19:40 | A Gate breaks in the canal ward. The newly awakened help behind the cordon |
 | **Mon 20 June 2044, 06:00** | **The entrance examination** (doors shut at 07:00) |
-| **Tue 21 June 2044** | **The Tower's door opens to the new year** (`ENDLESS_TOWER.md`) |
 | Mon 27 June 2044 | National results |
 | Mon 4 to Fri 15 July 2044 | Offers, interviews, admission |
 | **Mon 1 Aug 2044** | **University, academy, apprenticeship or job begins** |
@@ -140,7 +139,9 @@ Weekdays are **[CALC]**. School dates are **[PROPOSAL]**, as production assumpti
 | 6 to 9 | Thu to Sun | Thu 16 to Sun 19 June | Relief shift, hall setup, route scouting, quiet day |
 | 10 | Mon 2 Feb | Mon 20 June | Examination, 06:00 |
 
-**What must be added** [PROPOSAL]: today the ten days are all preparation by ordinary means. An awakened eighteen-year-old expects to *use* the power. Each day gets one **first-power slot**, described below. **These ten days give no experience to anybody:** people learn to use what they have, and levels wait for the Tower. The free trial of classes runs on until after the door has opened. **The real Tower stays shut until the morning after the examination,** as `ENDLESS_TOWER.md` proposes, so that nobody can buy or borrow a head start. It is also the best reward for finishing: the longest wait in the game ends the next day.
+**What must be added** [PROPOSAL]: today the ten days are all preparation by ordinary means. An awakened eighteen-year-old expects to *use* the power. Each day gets one **first-power slot**, described below. **Training gives no experience to anybody:** people learn to use what they have, and levels come from the Tower. The free trial of classes runs on until a week after the examination.
+
+**The real Tower is open to them from the first evening [OWNER, 2027-01-01].** A visit takes one two-hour block and a ride, so it stands beside the slot, the friend, the shift at home and sleep as one more choice. An average newcomer stands on floor 2 or 3 when the examination comes **[E]**. **It gives no marks:** the examination does not count what the Tower gives (2.6a, head's reading). The game says this plainly once, on the first evening, so that nobody climbs because they think they must, and nobody stays away for fear of losing marks.
 
 **How the ten days train the class [PROPOSAL].** Class powers count in the examination, so these days matter more than before.
 
@@ -174,10 +175,12 @@ Weekdays are **[CALC]**. School dates are **[PROPOSAL]**, as production assumpti
 
 | Counts, at full strength | Does not count | Why not |
 |---|---|---|
-| Your class: basic attack, passive, all three signature skills at the rank you trained | **Level.** Everybody sits as level 1 | In 2044 everybody is level 1 anyway. A deferred candidate may have earned levels by work for a year |
+| Your class: basic attack, passive, all three signature skills at the rank you trained **in the hall**, 3 at most | **Level,** and the points that come with it. Everybody sits as level 1 | The Tower is open from the awakening. A climber may be at level 3 after ten days, and somebody who put the examination off far higher |
 | Your First Gift | **Your own gear.** The hall lends the plain first tool of your class | Gear can be bought and made. Money must not buy a rank |
 | What you learnt in the ten days, and the reserve it gives | **How well the class fits your life** | It would mark the past twice |
-| Your own hands and head | Fourth skills, roads, techniques | Nobody can have them before the Tower opens |
+| Your own hands and head | **Everything else the Tower gives:** techniques, roads, fourth skills, ranks bought with points, potions | Floor 1 already gives a technique. What only climbers can have must not make places |
+
+**Head's reading, 2027-01-01: why this is the answer to climbing before the examination.** The owner gives everybody the licence at the awakening, and it stays whole. So the examination has to be fair by itself. What the Tower gives **sleeps** for that one morning and wakes when the candidate leaves the hall. Nothing is lost. What remains is experience in one's own hands. The hall offers that too, free, every day, with the very tasks that are asked; and marks stop when a task is done, so more strength would earn nothing anyway. **Somebody who put the examination off** may climb for a year and sits under the same rule. Their year of practice, of study as much as of fighting, is the price of the one postponement the owner allows; the result is shown with its year.
 
 Somebody with "Class open" sits too, with basic strikes, the First Gift and the hall's tools, and must be able to reach the full score.
 
@@ -244,7 +247,7 @@ No class is tied to a cell. On each floor every class must have at least two of 
 | Saves store the names of choices and are replayed | A power task stores its inputs' digest and result, checked against its bounds. A sitting can be left and resumed between tasks, never undone |
 | 15 `tower_scenario` files | **Not touched.** They belong to old lives. New lives get their own set with new IDs, same nine routes |
 | `TowerTests`, `TowerSessionTests`, `WorldExam*Tests`, `P4xx` tests | All pass unedited on the old timeline |
-| New tests | The table of limits above; the class record survives save and load; level, own gear and fit change nothing; combat never beats its neighbour; every origin can reach all six ranks and the full reserve |
+| New tests | The table of limits above; the class record survives save and load; level, own gear and fit change nothing; combat never beats its neighbour; every origin can reach all six ranks and the full reserve; **the same inputs give the same marks, digest for digest, to a candidate of level 1 and to one of level 30 with techniques and roads** |
 
 **Old lives** that awakened in 2043 sit, or sat, by the old rules with the hall's standard tools. Nothing about their one sitting changes.
 
@@ -274,7 +277,7 @@ No class is tied to a cell. On each floor every class must have at least two of 
 | **2. Festival and winter** (18 Oct to 27 Feb) | Hall Day, 23 January; first loss to Rudrani Bagchi's team | The friendship that changes; sports day, 5 December | Trying for a small job: tea stall, print shop, clinic desk; the metro for the first time | Puja nights in the para; lights of Diwali; Christmas cake; Saraswati Puja at school | A guild star visits; a Gate drill sends everyone home |
 | **3. Heat 2043** (28 Feb to 7 June) | Night league on Banyan Maidan, Nabapara's own playing field (not the great Maidan, where nobody fights) | Annual examination; the class splits into streams of plans | First paid work; dawn ferry when the heat is worst | Bengali New Year, with new clothes and debts settled; a relative who needs you | A nation is accused of awakening children early |
 | **4. Monsoon 2043** (8 June to 2 Oct) | Flooded Court; you call the team | Class XII; younger students look up to you | A job with responsibility, or a course; the great flood day | 12 June: you hold the hand of someone who shakes; Eid | 22 August: a school drill turns into a true evacuation by the canal |
-| **5. Winter 2043** (3 Oct to 5 Feb) | League final, 4 December | What to do after school: money, family, distance | The far city: elevated metro, the Landing hall seen from outside, the real door closed | Second Puja, and this time you help to run something; winter picnic | Rudrani asks for a private bout; Kabir Sandhu's climb to floor 20 is on every phone; a brick from the canal, cut long before 2024, bears our own mark from the record board |
+| **5. Winter 2043** (3 Oct to 5 Feb) | League final, 4 December | What to do after school: money, family, distance | The far city: elevated metro, the Landing hall from the visitors' side; the real door, which is not for them yet | Second Puja, and this time you help to run something; winter picnic | Rudrani asks for a private bout; Kabir Sandhu's climb to floor 20 is on every phone; a brick from the canal, cut long before 2024, bears our own mark from the record board |
 | **6. Boards and the wait** (6 Feb to 9 June 2044) | The Whole School, the last practice floor | Boards, results, farewell | Last shift; what your wages bought | The evening the form is filled in | The Gates go quiet. Nobody knows why (`FOURTEEN_REALMS.md` 6, act 1) |
 
 **How the hall's monsters grow.** The coach and the hall's engineers bring out a new *edition* each season. Students have no levels, so the mock-ups grow in size, wit and number, never in endless health:
@@ -299,7 +302,7 @@ Warnings never go below the 0.48 seconds of the combat rules. The way without a 
 - Friends and neighbours of several faiths, and of none, each have their own day, shown by someone who lives it: cooking, cleaning, carrying, music, visiting, fasting, rest. Rites are seen from where a guest would stand, never turned into a mini-game.
 - Dates come from the almanac of each year. The 2043 set and both Eids need the reviewer (section 8). A reader from each community checks its scenes before they are recorded.
 
-**Family, work, rivals.** Family has the rota, one long worry and one good surprise a year, by origin; the children's home has the same number of scenes. Jobs are three small ones in Class XI and three with responsibility in Class XII, each with its own task and people, at most two shifts a week, always paid, never needed for the story. **Ten safe jobs around dungeons** (yard, sorting, labels, stone counting, records, canteen and others) can be chosen in their place (owner, 2027-01-01; `MONEY_AND_ESSENCE.md` section 6). Students may not enter a dungeon or climb. Rudrani Bagchi's team is met in seasons 1 (a name on a board), 2, 3, 5 and 6. She also has a life: one season she loses, and it matters what you say.
+**Family, work, rivals.** Family has the rota, one long worry and one good surprise a year, by origin; the children's home has the same number of scenes. Jobs are three small ones in Class XI and three with responsibility in Class XII, each with its own task and people, at most two shifts a week, always paid, never needed for the story. **Ten safe jobs around dungeons** (yard, sorting, labels, stone counting, records, canteen and others) can be chosen in their place (owner, 2027-01-01; `MONEY_AND_ESSENCE.md` section 6). Nobody may enter a dungeon or climb before the awakening. Rudrani Bagchi's team is met in seasons 1 (a name on a board), 2, 3, 5 and 6. She also has a life: one season she loses, and it matters what you say.
 
 **How long it takes** **[E]**, targets to build towards. Each order that writes a part times a rough version first.
 
@@ -317,13 +320,14 @@ Warnings never go below the 0.48 seconds of the combat rules. The way without a 
 | Awakening Day | 1 | 1 h 30 | 1 | 0 h 35 |
 | The ten days | 9 | 3 h 00 | 9 | 1 h 00 |
 | Examination and results | 2 | 1 h 30 | 2 | 0 h 45 |
-| **First real Tower floor after** | | **22 h 08** | | **6 h 13** |
+| **First real Tower floor: on the first evening** | | **17 h 38** | | **4 h 28** |
+| **The same, for somebody who waits until the examination is over** | | **22 h 08** | | **6 h 13** |
 
 - **The normal road is the one the game assumes.** The quick road is offered once, at the start, in one line, and can be taken or left at any evening. It plays the opening days, the headline days and every decision; the rest follows the orders the player gave.
 - **Every day lived** would take about 170 hours **[CALC: 739 days at 14 minutes]**. Nobody is expected to, and most of those days would be plain ones.
 - The normal road fits `GAME_PLAN.md`: 12 to 20 hours for the school year, 1 to 2 for Awakening Day, 2 to 4 for the ten days, 1 to 2 for the examination, and 22 to 38 for school through the board results.
 - **For test sessions only** there is a prepared short start of 35 to 45 minutes to the awakening, as the owner accepted on 9 December 2026. It is a tool for testers and is not shown to players.
-- The door opens on 21 June and results come on 27 June, so a climber can be on floor 1 while waiting for them.
+- The door is open from 10 June and results come on 27 June. A climber can be on the first floors during the ten days or while waiting for the results.
 - If a part runs long and people like it, it may stay long. If it drags, days are cut, not hurried.
 
 **Decisions with a date.** A skip always stops at these, on every road:
@@ -512,7 +516,7 @@ On the normal road four more days are lived between the first evening and the Bo
 | 10:01 | Status windows open, one after another. **Nobody can see another person's:** what the room sees is forty faces reading. Then the hall's old printer starts, and each student is handed a small **calibration slip** with name, class and one line | A sound like a held breath let go |
 | 10:20 | **First Light** (optional): ten minutes in the hall, with your new power, against everything you fought for two years | Cheering from other schools across the canal |
 | 12:00 | Lunch on the court. Everyone shows, or does not show, their slip | The first rain of the monsoon |
-| 15:00 | Home, or the children's home, where the table is already laid | Lists, rumours, first offers |
+| 15:00 | Home, or the children's home, where the table is already laid. **From now on the Tower's door would let you in** | Lists, rumours, first offers. The Landing hall fills with eighteen-year-olds, most of them only looking |
 | 18:00 | The ten days begin. The clock appears | **A lamp in the window of the hundredth floor** (section 4.5) |
 | 20:50 | The full moon over the river. A quiet scene with one person you choose | |
 
@@ -613,7 +617,7 @@ Every person here is invented. Two earlier names of the antagonist are dropped (
 
 | Stage | When | What the player sees | The big fight |
 |---|---|---|---|
-| **1. The knock** | Wed 15 June 2044 | The canal ward Gate opens. What comes out is rubble and iron with weight in it, and among the bricks lies a reed cape, dry, though it is raining | **Behind the cordon.** See below the table. The full fight for that road comes after 20 June, with a crew |
+| **1. The knock** | Wed 15 June 2044 | The canal ward Gate opens. What comes out is rubble and iron with weight in it, and among the bricks lies a reed cape, dry, though it is raining | **Behind the cordon.** See below the table. The full fight for that road comes later, with a booked crew |
 | **2. The bad night** | **Tue 1 Aug 2045** | The worst Gate night since 2038. Nobody knows why. Ishan writes four dates under one another: 2024, 2031, 2038, 2045. Behind the Wall of the Tower somebody answers when a climber knocks | The Goods Shed Gate, on the night when two neighbours' laws hold at once |
 | **3. Somebody falls through** | **Sat 22 Sept 2046** | **Span,** the 14-metre guardian of floor 10, steps out into Howrah rail yard in daylight, and a young stranger from another world falls out of the same tear | **A boss as tall as a signal bridge, on open tracks, with trains still moving.** Every climber has beaten it once, and never out here. Two peoples fight it side by side |
 | **4. The race** | Aug 2047 to 2051 | A quieter time at home. The other thirteen have names, faces and rent to pay. They want what we want | **Four years** of races, sieges and duels above floor 100, and Hall Games for everybody |
@@ -621,7 +625,7 @@ Every person here is invented. Two earlier names of the antagonist are dropped (
 
 How often Gates open follows one rule: up with the swing before a Tying, down with our height (`FOURTEEN_REALMS.md` 4.7).
 
-**The night of 15 June, five days after awakening.** The rules of `GATE_DUNGEONS.md` stand: no licence, no crew, no Gate. So the licensed crew holds the road, and the newly awakened who volunteer work behind the barrier: carrying people out, bracing a wall, keeping a lamp line lit, with powers they have had for five days. Then **one creature comes over the barrier**, and for ninety seconds there is nobody else near enough. An officer is beside the player and calls the moves. It can be fought, held or led back. It is the first real thing they have ever faced. **Nothing that happens that night can touch the examination:** at worst a strain with a sling, which today's rules already keep away from study and examinations. Those who stay away run the relief hall, and that has its own night.
+**The night of 15 June, five days after awakening.** Everybody awakened has the licence, but this is no dungeon visit: a Gate has broken open in a street, and a booked crew with a leader is already there. Five days of power do not make anybody part of it. So the crew holds the road, and the newly awakened who volunteer work behind the barrier: carrying people out, bracing a wall, keeping a lamp line lit, with powers they have had for five days. Then **one creature comes over the barrier**, and for ninety seconds there is nobody else near enough. An officer is beside the player and calls the moves. It can be fought, held or led back. It is the first real thing they have ever faced. **Nothing that happens that night can touch the examination:** at worst a strain with a sling, which today's rules already keep away from study and examinations. Those who stay away run the relief hall, and that has its own night.
 
 Dates are world time. They come whether or not the player is ready. If the player is a shopkeeper in 2046, Howrah still happens, others fight it, and the player's street feels it: prices, a cousin in hospital, an empty desk, and a stranger with long shins who is too tall for the tea stall. Preparation by anybody lowers the cost. The world never ends in a game-over.
 
@@ -838,8 +842,8 @@ Settled on 29 December 2026 while the four documents were made to agree. Each ru
 | Conduct | The school year and the tutorial dungeon each give an equal, bounded share **[OWNER, 9 December 2026]**. The practice hall writes none | `CLASSES_AND_STATUS.md` 3.1 |
 | How an already awakened old life gets a class | A late reading at a National Gate Authority office | `CLASSES_AND_STATUS.md` 7.2 |
 | Body inside the Tower, the plumb, no deaths | Yes, yes, none | `ENDLESS_TOWER.md` 2 |
-| The door | Tuesday 21 June 2044, only 18 and over, awakened, with school finished and the examination over (no students, owner 2027-01-01; `MONEY_AND_ESSENCE.md` 4.2); shut for a deferred candidate until their sitting is over | `ENDLESS_TOWER.md` 2.3 |
-| The examination | **Full class powers count [OWNER].** Level and own gear do not. Best and worst class within 1.5% | here, 2.6a |
+| The licence and the door | **[OWNER, 2027-01-01]** Before the awakening nobody; from Friday 10 June 2044, 10:00, everybody awakened, in the ten days, at school, and after putting the examination off as well | `MONEY_AND_ESSENCE.md` 4, `ENDLESS_TOWER.md` 2.3 |
+| The examination | **Full class powers count [OWNER].** Level, own gear and everything else from the Tower do not. Best and worst class within 1.5% | here, 2.6a |
 | What a defeat in the Tower costs | Ban, levels, gear [OWNER] | `ENDLESS_TOWER.md` 2.4 |
 | **The realms, the race above floor 100, acts and endings** | The owner's idea **[OWNER]**, worked out as a proposal | `FOURTEEN_REALMS.md` |
 | Public text about the Tower | Nobody built it; the doors were found from 2026. The marks are "calibration marks". Nothing of 5.2 in public | here, 5.1 |
@@ -856,6 +860,7 @@ Settled on 29 December 2026 while the four documents were made to agree. Each ru
 - **Code** by reading and searching this worktree at `c7151ee`. Nothing was built, run or tested, and no code was changed.
 - **Changed after two reviews on the same day:** the pace, the solo first day, the hall sessions, the rule behind the secret, the night of 15 June, the slip in place of visible windows, the save step, and the promise not to edit old content. Nobody has reviewed the changes.
 - **Changed on 30 December 2026** after the owner's answers: pace and lived days, ten-day training, the examination with class powers, and the fourteen realms in place of every earlier secret. Sums of the pace table by script. Nobody has reviewed these changes, and no bot has played the examination.
+- **Changed on 1 January 2027** after the owner's answer that the awakening gives everybody the licence: 2.2 to 2.7, 4.1, 5.4 and 7. Nobody has reviewed this.
 - **Not checked:** play times, file growth, the national number of eighteen-year-olds, the monsoon date, name clashes, cultural review.
 
 **Found on the way, not fixed:**
