@@ -3,14 +3,14 @@
   "id": "campus_layout.surjamukhi_academy",
   "name": "Surjamukhi Academy campus",
   "institution": "institution.surjamukhi_academy",
-  "style": "flower_court",
+  "style": "sun_petals",
   "sizeClass": "private",
-  "idea": "Six equal blocks make the petals of a sunflower, and everyone meets in the round court at its heart.",
+  "idea": "Six petal blocks open and close their shades with the sun, and everyone meets in the round court at the heart of the flower.",
   "seed": 88,
   "boundary": [0, 40, 60, 0, 352, 0, 352, 350, 0, 350],
   "gates": [
     {"id": "main_gate", "role": "main", "x": 106, "y": 0, "width": 9},
-    {"id": "bus_gate", "role": "bus", "x": 216, "y": 0, "width": 8},
+    {"id": "pod_gate", "role": "pod", "x": 216, "y": 0, "width": 8},
     {"id": "north_gate", "role": "side", "x": 226, "y": 350, "width": 4}
   ],
   "buildings": [
@@ -23,11 +23,13 @@
     {"id": "auditorium", "name": "Auditorium", "hall": true, "wings": [24, 58, 44, 30], "uses": ["auditorium"], "counts": [1]},
     {"id": "canteen", "name": "Canteen", "hall": true, "wings": [28, 104, 38, 24], "uses": ["canteen"], "counts": [1]},
     {"id": "sports_hall", "name": "Sports hall and gym", "hall": true, "wings": [124, 54, 56, 38], "uses": ["indoor_sports_hall", "gym"], "counts": [1, 1]},
-    {"id": "practice_hall", "name": "Practice hall", "hall": true, "wings": [126, 104, 54, 34], "uses": ["practice_hall"], "counts": [1]},
+    {"id": "practice_hall", "name": "Practice arena", "hall": true, "wings": [126, 104, 54, 34], "uses": ["practice_hall"], "counts": [1]},
+    {"id": "glasshouse", "name": "Gate-plant glasshouse", "hall": true, "wings": [44, 24, 26, 16], "uses": ["glasshouse"], "counts": [1]},
     {"id": "hostel", "name": "Hostel", "floors": 3, "wings": [22, 322, 120, 14], "uses": ["hostel_room"], "counts": [90]},
-    {"id": "workshop", "name": "Workshop", "hall": true, "wings": [158, 318, 44, 20], "uses": ["workshop"], "counts": [3]}
+    {"id": "workshop", "name": "Rune workshop", "hall": true, "wings": [158, 318, 44, 20], "uses": ["workshop", "rune_workshop"], "counts": [2, 1]}
   ],
   "grounds": [
+    {"id": "hover_court", "use": "hover_court", "shape": "rect", "box": [131, 18, 40, 22]},
     {"id": "forecourt", "use": "forecourt", "shape": "rect", "box": [84, 4, 44, 26]},
     {"id": "assembly_ground", "use": "assembly_ground", "shape": "oval", "box": [80, 200, 52, 52]},
     {"id": "running_track", "use": "running_track", "shape": "stadium", "box": [211, 66, 177, 93], "turn": 90},
@@ -36,7 +38,7 @@
     {"id": "swimming_pool", "use": "swimming_pool", "shape": "rect", "box": [189, 54, 58, 32], "turn": 90},
     {"id": "pond", "use": "pond", "shape": "oval", "box": [186, 200, 44, 38]},
     {"id": "garden", "use": "garden", "shape": "rect", "box": [184, 252, 46, 52]},
-    {"id": "bus_stand", "use": "bus_stand", "shape": "rect", "box": [184, 6, 60, 22]},
+    {"id": "pod_stop", "use": "pod_stop", "shape": "rect", "box": [184, 6, 60, 22]},
     {"id": "kitchen_garden", "use": "kitchen_garden", "shape": "rect", "box": [6, 140, 36, 40]}
   ],
   "paths": [
@@ -45,11 +47,21 @@
     {"id": "flower_walk", "kind": "walk", "width": 4, "ring": [106, 226, 74, 74]},
     {"id": "east_walk", "kind": "walk", "width": 4, "points": [106, 46, 190, 46, 190, 184, 176, 210]},
     {"id": "north_walk", "kind": "walk", "width": 4, "points": [106, 300, 106, 312, 226, 312, 226, 350]},
-    {"id": "bus_walk", "kind": "walk", "width": 4, "points": [185, 14, 127, 14]},
-    {"id": "bus_road", "kind": "road", "width": 7, "points": [216, 0, 216, 10]}
+    {"id": "pod_walk", "kind": "walk", "width": 4, "points": [185, 14, 127, 14]},
+    {"id": "pod_road", "kind": "road", "width": 7, "points": [216, 0, 216, 10]}
+  ],
+  "devices": [
+    {"id": "heart_spire", "kind": "heart_spire", "at": [106, 226], "radius": 3},
+    {"id": "bridge_1", "kind": "floating_bridge", "from": "petal_1", "to": "petal_2", "floor": 1, "at": [156, 248, 150, 258]},
+    {"id": "bridge_2", "kind": "floating_bridge", "from": "petal_2", "to": "petal_3", "floor": 1, "at": [112, 281, 100, 281]},
+    {"id": "bridge_3", "kind": "floating_bridge", "from": "petal_3", "to": "petal_4", "floor": 1, "at": [62, 258, 56, 248]},
+    {"id": "bridge_4", "kind": "floating_bridge", "from": "petal_4", "to": "petal_5", "floor": 1, "at": [56, 204, 62, 194]},
+    {"id": "bridge_6", "kind": "floating_bridge", "from": "petal_6", "to": "petal_1", "floor": 1, "at": [150, 194, 156, 204]},
+    {"id": "court_veil", "kind": "rain_veil", "ground": "assembly_ground"},
+    {"id": "field_veil", "kind": "rain_veil", "ground": "running_track"}
   ],
   "landmarkTree": "krishnachura",
-  "landmarkAt": [106, 226],
+  "landmarkAt": [94, 238],
   "avenueTrees": "debdaru",
   "boundaryTrees": "jarul",
   "groves": [

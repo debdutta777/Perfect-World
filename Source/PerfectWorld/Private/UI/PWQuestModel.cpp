@@ -2,6 +2,7 @@
 
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "PerfectWorldContentSubsystem.h"
 #include "PerfectWorldLaneLifeSubsystem.h"
 
@@ -54,6 +55,18 @@ PerfectWorld::QuestLogContext QwContextFor(const UObject* WorldContext)
         Context.Calendar = QwSchoolCache.Calendars.Find(Context.School->InstitutionId, Context.School->StageId);
     }
     return Context;
+}
+
+/** The player's own school: its name, and where its days take place while the Nabapara campus stands in for it. Empty without a list of schools. */
+FText QwOwnSchool(const UObject* WorldContext)
+{
+    const UWorld* World = WorldContext != nullptr ? WorldContext->GetWorld() : nullptr;
+    const UGameInstance* Instance = World != nullptr ? World->GetGameInstance() : nullptr;
+    const UPerfectWorldCharacterCreatorSubsystem* Creator = Instance != nullptr ? Instance->GetSubsystem<UPerfectWorldCharacterCreatorSubsystem>() : nullptr;
+    FPWSchoolView School;
+    if (Creator == nullptr || !Creator->GetChosenSchool(School)) return FText::GetEmpty();
+    if (School.bOwnCampus) return School.Name;
+    return FText::Format(NSLOCTEXT("PWQuest", "SchoolElsewhere", "{0}, for now at the Nabapara campus"), School.Name);
 }
 
 PerfectWorld::QuestLogView QwReadLog(const UPWLaneLifeSubsystem& Life, const UObject* WorldContext)
@@ -162,7 +175,15 @@ FPWQuestModel ReadModel(const UObject* WorldContext)
     {
         return FPWQuestModel();
     }
-    return BuildModel(QwReadLog(*Life, WorldContext), Life->GetClockText(), GetTrackedId());
+    const PerfectWorld::QuestLogView Log = QwReadLog(*Life, WorldContext);
+    FPWQuestModel Model = BuildModel(Log, Life->GetClockText(), GetTrackedId());
+    // The words name the neighbourhood's school; a pupil of another one reads their own.
+    if (const FText Own = QwOwnSchool(WorldContext); !Own.IsEmpty())
+        for (const auto* Items : {&Log.Today, &Log.Promises, &Log.Discoveries})
+            for (const PerfectWorld::QuestItem& Item : *Items)
+                if (Item.PlaceKey == "place.school")
+                    if (FPWQuestRow* Row = Model.FindRow(PWLaneLife::ToFString(Item.Id))) Row->Where = Own;
+    return Model;
 }
 
 FPWQuestTrackedLine ReadTrackedLine(const UObject* WorldContext)

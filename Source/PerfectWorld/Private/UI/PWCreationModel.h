@@ -48,6 +48,11 @@ public:
     FString SchoolReason;
     FPWOpeningHomePlan OpeningHome;
     FPWCreationSummary Summary;
+    /** The twelve schools with their answers to the character as they stand now. */
+    FPWSchoolChoiceView SchoolChoice;
+
+    /** Rises at every Refresh, so a page that builds its contents can tell that they are old. */
+    int32 Revision = 0;
 
     /** The last refusal from the core, shown on the active page; empty when there is none. */
     FText Message;

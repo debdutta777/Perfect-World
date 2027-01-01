@@ -22,6 +22,8 @@ void FPWCreationModel::Refresh()
     SchoolReason = Creator->GetSchoolReason();
     OpeningHome = Creator->GetOpeningHome();
     Summary = Creator->GetCreationSummary();
+    SchoolChoice = Creator->GetSchoolChoice();
+    ++Revision;
 }
 
 bool FPWCreationModel::Commit(bool bSucceeded)

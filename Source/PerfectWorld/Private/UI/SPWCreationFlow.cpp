@@ -10,6 +10,7 @@
 #include "UI/SPWHouseholdPage.h"
 #include "UI/SPWIdentityPage.h"
 #include "UI/SPWReviewPage.h"
+#include "UI/SPWSchoolPage.h"
 #include "UI/SPWStreamPage.h"
 #include "UI/SPWTraitsPage.h"
 #include "UI/PWForm.h"
@@ -56,8 +57,9 @@ FText CreationStepName(const int32 Step)
     {
     case 0: return LOCTEXT("StepHousehold", "Household");
     case 1: return LOCTEXT("StepTraits", "Traits");
-    case 2: return LOCTEXT("StepIdentity", "Identity");
-    case 3: return LOCTEXT("StepStream", "Stream");
+    case 2: return LOCTEXT("StepSchool", "School");
+    case 3: return LOCTEXT("StepIdentity", "Identity");
+    case 4: return LOCTEXT("StepStream", "Stream");
     default: return LOCTEXT("StepReview", "Review");
     }
 }
@@ -69,8 +71,9 @@ FText CreationHeading(const int32 Step)
     {
     case 0: return LOCTEXT("HeadHousehold", "Where did you grow up?");
     case 1: return LOCTEXT("HeadTraits", "What is your background?");
-    case 2: return LOCTEXT("HeadIdentity", "Who are you?");
-    case 3: return LOCTEXT("HeadStream", "Which stream will you study?");
+    case 2: return LOCTEXT("HeadSchool", "Which school will you attend?");
+    case 3: return LOCTEXT("HeadIdentity", "Who are you?");
+    case 4: return LOCTEXT("HeadStream", "Which stream will you study?");
     default: return LOCTEXT("HeadReview", "Ready to begin?");
     }
 }
@@ -81,8 +84,9 @@ FText CreationSubtitle(const int32 Step)
     {
     case 0: return LOCTEXT("SubHousehold", "Choose your starting household. This choice costs no points. Household Resources can change your opening home.");
     case 1: return LOCTEXT("SubTraits", "Spend exactly 1,000 points across twenty traits. You can change any choice before starting.");
-    case 2: return LOCTEXT("SubIdentity", "None of this costs points or changes your stats. You are 16 and in Class XI when the story opens in Kolkata on 2 June 2042.");
-    case 3: return LOCTEXT("SubStream", "A stream sets a timetable, not a destiny.");
+    case 2: return LOCTEXT("SubSchool", "Twelve schools in Kolkata. Your money, marks and trials decide which will take you. Three are always open.");
+    case 3: return LOCTEXT("SubIdentity", "None of this costs points or changes your stats. You are 16 and in Class XI when the story opens in Kolkata on 2 June 2042.");
+    case 4: return LOCTEXT("SubStream", "A stream sets a timetable, not a destiny.");
     default: return LOCTEXT("SubReview", "Everything you chose, in one place. You can still change any of it.");
     }
 }
@@ -136,6 +140,14 @@ void SPWCreationFlow::Construct(const FArguments& InArgs, UPerfectWorldCharacter
             {
                 if (PageBody.IsValid()) PageBody->ScrollDescendantIntoView(Target, false, EDescendantScrollDestination::TopOrLeft);
             }))]
+        + SWidgetSwitcher::Slot()[SAssignNew(SchoolPage, SPWSchoolPage, Model.ToSharedRef())
+            .FlowSize_Lambda([this]() { return CpFlowSpace(*this); })
+            .Viewport_Lambda([this]() { return PageBody.IsValid() ? PageBody->GetCachedGeometry() : FGeometry(); })
+            .OnReveal(FPWWidgetDelegate::CreateLambda([this](TSharedPtr<SWidget> Target)
+            {
+                if (PageBody.IsValid()) PageBody->ScrollDescendantIntoView(Target, false, EDescendantScrollDestination::TopOrLeft);
+            }))
+            .OnFocusFooter(FSimpleDelegate::CreateLambda([this]() { PWUI::FocusWhenReady(AsShared(), FooterControls); }))]
         + SWidgetSwitcher::Slot()[SNew(SPWIdentityPage, Model.ToSharedRef())]
         + SWidgetSwitcher::Slot()[SAssignNew(StreamPage, SPWStreamPage, Model.ToSharedRef())
             .NarrowLayout(NarrowLayout)
@@ -167,8 +179,12 @@ void SPWCreationFlow::Construct(const FArguments& InArgs, UPerfectWorldCharacter
     {
         return PWUI::MakeStepPath(StepNames, TAttribute<int32>::CreateLambda([this]() { return CurrentStep; }), [this](const int32 Step) { GoToStep(Step); },
             TAttribute<bool>::CreateLambda([this]() { return PWCreationPause::CreationRailNumbersOnly(static_cast<float>(CpFlowSpace(*this).X)); }),
-            // Every page but Traits starts with an answer that stands. The points must all be spent.
-            [this](const int32 Step) { return Step != static_cast<int32>(PWUI::ECreationStep::Traits) || Model->Summary.Remaining == 0; });
+            // Every page but Traits starts with an answer that stands. The points must all be spent, and a chosen school can close.
+            [this](const int32 Step)
+            {
+                if (Step == static_cast<int32>(PWUI::ECreationStep::School)) return Model->Summary.SchoolProblem.IsEmpty();
+                return Step != static_cast<int32>(PWUI::ECreationStep::Traits) || Model->Summary.Remaining == 0;
+            });
     };
     // The steps stand beside the heading when the window has room for both, and above it otherwise.
     const auto PathBeside = [this]() { return PWCreationPause::CreationPathBeside(static_cast<float>(CpFlowSpace(*this).X)); };
@@ -221,10 +237,16 @@ void SPWCreationFlow::Construct(const FArguments& InArgs, UPerfectWorldCharacter
     ConfirmButton->SetVisibility(TAttribute<EVisibility>::CreateLambda([this]() { return bConfirmingStart ? EVisibility::Visible : EVisibility::Collapsed; }));
 
     // What the core said last. In a wide window it stands in the footer over the points, so the page never moves for it.
-    const auto MessageLine = [this](const float Pixels)
+    // A chosen school that has closed is said on every page but its own and the review, which both say it themselves.
+    const auto FooterMessage = [this]()
+    {
+        const bool bSaidThere = CurrentStep == static_cast<int32>(PWUI::ECreationStep::School) || CurrentStep == static_cast<int32>(PWUI::ECreationStep::Review);
+        return Model->Message.IsEmpty() && !bSaidThere ? Model->Summary.SchoolProblem : Model->Message;
+    };
+    const auto MessageLine = [this, FooterMessage](const float Pixels)
     {
         return SNew(STextBlock)
-            .Text_Lambda([this]() { return Model->bMessageIsGood ? FText::Format(LOCTEXT("GoodFmt", "\u2713  {0}"), Model->Message) : Model->Message; })
+            .Text_Lambda([this, FooterMessage]() { return Model->bMessageIsGood ? FText::Format(LOCTEXT("GoodFmt", "\u2713  {0}"), Model->Message) : FooterMessage(); })
             .Font(PWUI::FontPx(Pixels, PWUI::EFontWeight::SemiBold))
             .ColorAndOpacity_Lambda([this]() { return FSlateColor(Model->bMessageIsGood ? PWUI::FStyle::Get().Good : PWUI::FStyle::Get().Danger); })
             .AutoWrapText(true).Justification(ETextJustify::Center);
@@ -241,7 +263,7 @@ void SPWCreationFlow::Construct(const FArguments& InArgs, UPerfectWorldCharacter
             SNew(SPWBackdrop).Soft(true)
             .Place_Lambda([this]()
             {
-                static const FName Places[PWUI::CreationStepCount] = {TEXT("court"), TEXT("soft"), TEXT("garden"), TEXT("path"), TEXT("water")};
+                static const FName Places[PWUI::CreationStepCount] = {TEXT("court"), TEXT("soft"), TEXT("court"), TEXT("garden"), TEXT("path"), TEXT("water")};
                 return Places[CurrentStep];
             })
         ]
@@ -301,14 +323,14 @@ void SPWCreationFlow::Construct(const FArguments& InArgs, UPerfectWorldCharacter
                 [
                     // It takes no room while there is nothing to say.
                     SNew(SBox)
-                    .Visibility_Lambda([this, Narrow]() { return Model->Message.IsEmpty() || IsConfirming() || !Narrow() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+                    .Visibility_Lambda([this, Narrow, FooterMessage]() { return FooterMessage().IsEmpty() || IsConfirming() || !Narrow() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
                     .Padding(FMargin(0.0f, 8.0f, 0.0f, 0.0f)).HAlign(HAlign_Center)
                     [MessageLine(18.0f)]
                 ]
                 + SVerticalBox::Slot().AutoHeight()
                 [
                     PWUI::MakeShown(SNew(SBox).Padding(FMargin(0.0f, 6.0f, 0.0f, 0.0f)).HAlign(HAlign_Center)[TraitsPage->BuildBudget()],
-                                    Shown([this, Compact]() { return CurrentStep == 1 && Compact(); }))
+                                    Shown([this, Compact]() { return CurrentStep == static_cast<int32>(PWUI::ECreationStep::Traits) && Compact(); }))
                 ]
                 + SVerticalBox::Slot().AutoHeight()
                 .Padding(TAttribute<FMargin>::CreateLambda([Compact, Narrow]() { return FMargin(0, Compact() ? 6 : Narrow() ? 12 : 20, 0, 0); }))
@@ -323,9 +345,9 @@ void SPWCreationFlow::Construct(const FArguments& InArgs, UPerfectWorldCharacter
                         [
                             SNew(SVerticalBox)
                             + SVerticalBox::Slot().AutoHeight()
-                            [PWUI::MakeShown(MessageLine(17.0f), Shown([this, Narrow]() { return !Model->Message.IsEmpty() && !IsConfirming() && !Narrow(); }))]
+                            [PWUI::MakeShown(MessageLine(17.0f), Shown([this, Narrow, FooterMessage]() { return !FooterMessage().IsEmpty() && !IsConfirming() && !Narrow(); }))]
                             + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-                            [PWUI::MakeShown(TraitsPage->BuildBudget(), Shown([this, Compact]() { return CurrentStep == 1 && !Compact(); }))]
+                            [PWUI::MakeShown(TraitsPage->BuildBudget(), Shown([this, Compact]() { return CurrentStep == static_cast<int32>(PWUI::ECreationStep::Traits) && !Compact(); }))]
                             + SVerticalBox::Slot().AutoHeight()
                             [
                                 PWUI::MakeShown(PWUI::MakePx(LOCTEXT("ConfirmPrompt", "Begin this life? Your choices are then fixed and the story starts."),
@@ -404,6 +426,7 @@ void SPWCreationFlow::GoToStep(int32 Step)
             {
             case PWUI::ECreationStep::Household: Point = EPWResumePoint::Appearance; break;
             case PWUI::ECreationStep::Traits: Point = EPWResumePoint::Allocation; break;
+            case PWUI::ECreationStep::School: Point = EPWResumePoint::School; break;
             case PWUI::ECreationStep::Identity: Point = EPWResumePoint::Identity; break;
             case PWUI::ECreationStep::Stream: Point = EPWResumePoint::Stream; break;
             case PWUI::ECreationStep::Review: Point = EPWResumePoint::Review; break;
@@ -413,6 +436,7 @@ void SPWCreationFlow::GoToStep(int32 Step)
     }
     Model->Refresh();
     if (TraitsPage.IsValid()) TraitsPage->DiscardProposal();
+    if (SchoolPage.IsValid() && CurrentStep == static_cast<int32>(PWUI::ECreationStep::School)) SchoolPage->Open();
     if (PageBody.IsValid()) PageBody->ScrollToStart();
     PWUI::PlayMotion(PageTransition, AsShared());
     FocusActivePage();
@@ -500,6 +524,7 @@ void SPWCreationFlow::FocusActivePage()
     TSharedPtr<SWidget> Target;
     if (CurrentStep == static_cast<int32>(PWUI::ECreationStep::Household)) Target = HouseholdPage->GetChosenDoor();
     else if (CurrentStep == static_cast<int32>(PWUI::ECreationStep::Stream)) Target = StreamPage->GetChosenCard();
+    else if (CurrentStep == static_cast<int32>(PWUI::ECreationStep::School)) Target = SchoolPage->GetFirstFocus();
     if (!Target.IsValid()) Target = Pages->GetWidget(CurrentStep);
     if (Target.IsValid()) PWUI::FocusWhenReady(AsShared(), Target);
 }
@@ -529,7 +554,7 @@ FReply SPWCreationFlow::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& 
         }
         else
         {
-            if (CurrentStep != 1 || !TraitsPage->CancelPendingProposal()) GoBack();
+            if (CurrentStep != static_cast<int32>(PWUI::ECreationStep::Traits) || !TraitsPage->CancelPendingProposal()) GoBack();
         }
         return FReply::Handled();
     }

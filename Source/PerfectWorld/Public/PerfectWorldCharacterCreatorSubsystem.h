@@ -5,7 +5,15 @@
 #include "CharacterCreation.h"
 #include "WorldSave.h"
 #include "PerfectWorldCreationViews.h"
+#include "PerfectWorldSchoolViews.h"
 #include "PerfectWorldCharacterCreatorSubsystem.generated.h"
+
+struct FPWSchoolBook;
+namespace PerfectWorld
+{
+struct CampusPlan;
+struct SchoolCatalogue;
+}
 
 /**
  * Mirrors PerfectWorld::CreationError by value, so the entries up to and
@@ -34,6 +42,9 @@ enum class EPWCreationError : uint8
     UnknownSchoolStream,
     InvalidSchoolReason,
     NothingToConfirm,
+    UnknownSchool,
+    SchoolNotAdmitted,
+    /** Unreal only: files and content. Always last, after every value of the core. */
     FileAccess
 };
 
@@ -49,7 +60,8 @@ enum class EPWResumePoint : uint8
     InWorld,
     Identity,
     Stream,
-    Review
+    Review,
+    School
 };
 
 /**
@@ -426,6 +438,19 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Perfect World|Creation")
     bool SetSchoolStream(FName StreamId, const FString& Reason);
 
+    // ---- The school (Docs/SCHOOLS.md). Plain C++, for the school page and for anything that names the player's school. ----
+
+    /** All twelve schools with their answers to the character as they stand now, and the figures those answers used. */
+    FPWSchoolChoiceView GetSchoolChoice() const;
+    /** The chosen school and its answer now. False when the school list cannot be read. */
+    bool GetChosenSchool(FPWSchoolView& Out) const;
+    /** The chosen school's institution ID alone, cheap enough to ask every frame. */
+    FName GetChosenSchoolId() const;
+    /** Refused, with the school's own reasons, when it does not admit the character now. */
+    bool ChooseSchool(FName InstitutionId);
+    /** The school's campus from the portable plan, drawn once and kept. Null when it has none. */
+    TSharedPtr<const PerfectWorld::CampusPlan> GetSchoolCampus(FName InstitutionId) const;
+
     /** Review page data, including the core's own explanation when Start Life is refused. */
     UFUNCTION(BlueprintPure, Category = "Perfect World|Creation")
     FPWCreationSummary GetCreationSummary() const;
@@ -459,6 +484,12 @@ public:
     bool StartLifeAndSaveToSlot(int32 SlotIndex);
 
 private:
+    const FPWSchoolBook* ReadSchoolBook() const;
+    const PerfectWorld::SchoolCatalogue* GetSchoolCatalogue() const;
+    /** Starts the life if the chosen school admits the character; the school is asked again here. */
+    PerfectWorld::OperationResult BeginLifeOf(PerfectWorld::CharacterCreator& Who) const;
+    mutable TSharedPtr<FPWSchoolBook> SchoolBook;
+
     bool RecordResult(const PerfectWorld::OperationResult& Result);
     bool RecordFileError(FText Message);
     static FString ToFString(std::string_view Value);

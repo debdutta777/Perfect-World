@@ -96,7 +96,7 @@ void CreationTextAppendProfile(std::string& out, const CharacterCreationSave& sa
 
     out += "  \"school\": {\n    ";
     CreationTextAppendStringField(out, "streamId", save.School.StreamId, ",\n    ");
-    if (save.School.InstitutionId == DefaultSchoolInstitutionId)
+    if (save.School.InstitutionId == DefaultSchoolInstitutionId && save.Resume != ResumePoint::School) // the same test as the version number
     {
         CreationTextAppendStringField(out, "reason", save.School.Reason, "\n  },\n");
     }

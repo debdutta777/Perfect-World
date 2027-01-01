@@ -4,7 +4,7 @@
   "institution": "institution.anweshan_science",
   "order": 9,
   "area": "Southern edge of the city",
-  "character": "A school that behaves like a research institute, observatory included.",
+  "character": "A school that behaves like a research institute, on one great ring with a particle of light running round it.",
   "strengths": [
     "Physics and mathematics",
     "Robotics",
@@ -35,7 +35,7 @@
   },
   "daily": {
     "travelMinutes": 55,
-    "travelBy": "metro and bus",
+    "travelBy": "metro and pod",
     "laboratoryWaitMinutes": 0,
     "libraryWaitMinutes": 0,
     "sportsWaitMinutes": 10,

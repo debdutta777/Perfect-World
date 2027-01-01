@@ -36,7 +36,8 @@ enum CellFlag : std::uint8_t
     CellNear = 4,    // close to one of those
     CellPaved = 8,   // a path, a paved ground or an arcade
     CellNoTree = 16,
-    CellReached = 32
+    CellReached = 32,
+    CellDeck = 64     // dry footing over water: a deck, an island or a floating building's apron
 };
 
 /** One cell per square metre over the site. */
@@ -50,6 +51,7 @@ public:
     [[nodiscard]] std::int32_t CellOf(CampusPoint point) const;
     [[nodiscard]] CampusPoint CentreOf(std::int32_t cell) const;
     [[nodiscard]] bool Has(std::int32_t cell, std::uint8_t flags) const { return (Cells_[static_cast<std::size_t>(cell)] & flags) != 0; }
+    void Clear(std::int32_t cell, std::uint8_t flags) { Cells_[static_cast<std::size_t>(cell)] &= static_cast<std::uint8_t>(~flags); }
     void Set(std::int32_t cell, std::uint8_t flags) { Cells_[static_cast<std::size_t>(cell)] |= flags; }
 
     /** Marks every cell whose centre is within `grow` centimetres of a convex outline. */
@@ -75,6 +77,9 @@ private:
     std::int32_t Height_ = 0;
     std::vector<std::uint8_t> Cells_;
 };
+
+/** The deck round a floating building. */
+constexpr std::int32_t GridApronCm = 400;
 
 /** Paints buildings, grounds, landmark beds and paths. Shared so the builder and the checker see one ground. */
 void PaintSolid(CampusGrid& grid, const CampusPlan& plan);

@@ -9,6 +9,7 @@
 #include "Misc/Paths.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "PerfectWorldFrontEndHUD.h"
+#include "PerfectWorldSchoolSamples.h"
 #include "UI/PWPieces.h"
 #include "UI/PWStyle.h"
 #include "UI/PWWidgets.h"
@@ -16,6 +17,7 @@
 #include "UI/SPWTraitWindow.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/SWindow.h"
@@ -188,6 +190,42 @@ FStepDef UlCheck(const FString& Name, TFunction<bool(const UPerfectWorldCharacte
     });
 }
 
+/** Makes the unfinished character someone else, through the core; the next page change reads it. */
+FStepDef UlBecome(const FString& Name, const PWSchoolSamples::FCharacter& Who)
+{
+    return UlStep(Name, [Who](UPWAcceptanceSubsystem& Sub, FStepRuntime&) -> FStepOutcome
+    {
+        auto* Creator = Sub.GetHud() ? Sub.GetHud()->GetCreator() : nullptr;
+        return Creator != nullptr && PWSchoolSamples::Become(*Creator, Who) ? FStepOutcome::Pass(Who.Name) : FStepOutcome::Fail(TEXT("the core refused this character"));
+    });
+}
+
+/** The chosen school, and whether it is open to the character now. */
+FStepDef UlSchool(const FString& Name, const TCHAR* Id, const EPWSchoolState State)
+{
+    return UlCheck(Name, [Id = FName(Id), State](const UPerfectWorldCharacterCreatorSubsystem& Creator)
+    { FPWSchoolView School; return Creator.GetChosenSchool(School) && School.Id == Id && School.State == State; });
+}
+
+/** Scrolls the page of the creation flow: 0 is its top, 1 its end. */
+FStepDef UlScroll(const FString& Name, const float Share)
+{
+    return UlStep(Name, [Share](UPWAcceptanceSubsystem&, FStepRuntime& Rt) -> FStepOutcome
+    {
+        if (Rt.Elapsed < 0.3) return FStepOutcome::Wait();
+        for (const TSharedRef<SWindow>& Window : FSlateApplication::Get().GetTopLevelWindows())
+            if (const TSharedPtr<SWidget> Flow = UlFindType(Window, TEXT("SPWCreationFlow")))
+                if (const TSharedPtr<SWidget> Found = UlFindType(Flow.ToSharedRef(), TEXT("SScrollBox")))
+                {
+                    const TSharedRef<SScrollBox> Page = StaticCastSharedRef<SScrollBox>(Found.ToSharedRef());
+                    if (Share >= 1.0f) Page->ScrollToEnd();
+                    else Page->SetScrollOffset(Page->GetScrollOffsetOfEnd() * Share);
+                    return FStepOutcome::Pass(FString::Printf(TEXT("%.0f of %.0f"), Page->GetScrollOffsetOfEnd() * Share, Page->GetScrollOffsetOfEnd()));
+                }
+        return FStepOutcome::Wait();
+    });
+}
+
 /** Every shared piece in every state it can be shown in, for comparing with the design. */
 TSharedRef<SWidget> UlSheet()
 {
@@ -345,6 +383,58 @@ void AppendUiNewLifeSteps(TArray<FStepDef>& OutSteps)
     OutSteps.Add(UlPress(TEXT("show_all_ranks"), TEXT("Show all ranks")));
     OutSteps.Add(UlShot(TEXT("12b_all_ranks")));
     OutSteps.Add(UlPress(TEXT("hide_all_ranks"), TEXT("Hide all ranks")));
+
+    // Four very different characters look for a school (Docs/SCHOOLS.md), and one of them loses theirs.
+    const auto School = [&OutSteps](const TCHAR* Who, const PWSchoolSamples::FCharacter& Character)
+    {
+        OutSteps.Add(UlBecome(FString(TEXT("become_")) + Who, Character));
+        OutSteps.Add(UlPress(FString(TEXT("next_school_")) + Who, TEXT("Next: School")));
+        OutSteps.Add(UlFocusIn(FString(TEXT("focus_in_school_")) + Who, TEXT("SPWSchoolPage")));
+    };
+    const auto Back = [&OutSteps](const TCHAR* Who)
+    {
+        OutSteps.Add(UlPress(FString(TEXT("back_to_traits_")) + Who, TEXT("Back")));
+        OutSteps.Add(UlFocusIn(FString(TEXT("focus_in_traits_")) + Who, TEXT("SPWTraitsPage")));
+    };
+    School(TEXT("care_home"), PWSchoolSamples::CareHome());
+    OutSteps.Add(UlShot(TEXT("20_school_care_home")));
+    OutSteps.Add(UlPress(TEXT("look_at_a_closed_school"), TEXT("Lalkuthi Government School")));
+    OutSteps.Add(UlSchool(TEXT("looking_chooses_nothing"), TEXT("institution.nabapara_vidyalaya"), EPWSchoolState::Scholarship));
+    OutSteps.Add(UlShot(TEXT("21_school_closed_and_why")));
+    OutSteps.Add(UlPress(TEXT("care_home_chooses"), TEXT("Jonaki Vidyapith")));
+    OutSteps.Add(UlSchool(TEXT("care_home_at_jonaki"), TEXT("institution.jonaki_vidyapith"), EPWSchoolState::Scholarship));
+    OutSteps.Add(UlSendKey(TEXT("arrow_to_the_next_school"), EKeys::Left));
+    OutSteps.Add(UlShot(TEXT("22_school_care_home_chosen")));
+    Back(TEXT("care_home"));
+
+    School(TEXT("rich"), PWSchoolSamples::Wealthy());
+    OutSteps.Add(UlPress(TEXT("rich_chooses"), TEXT("Rajhansa House School")));
+    OutSteps.Add(UlSchool(TEXT("rich_at_rajhansa"), TEXT("institution.rajhansa_house"), EPWSchoolState::Open));
+    OutSteps.Add(UlShot(TEXT("23_school_rich")));
+    OutSteps.Add(UlScroll(TEXT("scroll_a_little"), 0.33f));
+    OutSteps.Add(UlShot(TEXT("23b_school_rich_campus")));
+    OutSteps.Add(UlScroll(TEXT("scroll_to_the_end"), 1.0f));
+    OutSteps.Add(UlShot(TEXT("24_school_rich_details")));
+    Back(TEXT("rich"));
+
+    School(TEXT("lost"), PWSchoolSamples::CareHome());
+    OutSteps.Add(UlSchool(TEXT("the_choice_is_kept_but_closed"), TEXT("institution.rajhansa_house"), EPWSchoolState::Closed));
+    OutSteps.Add(UlShot(TEXT("25_school_no_longer_open")));
+    OutSteps.Add(UlPress(TEXT("show_open_schools"), TEXT("Show schools open to you")));
+    OutSteps.Add(UlShot(TEXT("26_school_open_ones")));
+    Back(TEXT("lost"));
+
+    School(TEXT("scholar"), PWSchoolSamples::Scholar());
+    OutSteps.Add(UlPress(TEXT("scholar_chooses"), TEXT("Lalkuthi Government School")));
+    OutSteps.Add(UlSchool(TEXT("scholar_at_lalkuthi"), TEXT("institution.lalkuthi_government"), EPWSchoolState::Scholarship));
+    OutSteps.Add(UlShot(TEXT("27_school_scholar")));
+    Back(TEXT("scholar"));
+
+    School(TEXT("athlete"), PWSchoolSamples::Athlete());
+    OutSteps.Add(UlPress(TEXT("athlete_chooses"), TEXT("Purbasha Sports School")));
+    OutSteps.Add(UlSchool(TEXT("athlete_at_purbasha"), TEXT("institution.purbasha_sports"), EPWSchoolState::Open));
+    OutSteps.Add(UlShot(TEXT("28_school_athlete")));
+
     OutSteps.Add(UlPress(TEXT("next_identity"), TEXT("Next: Identity")));
     OutSteps.Add(UlFocusIn(TEXT("focus_follows_next"), TEXT("SPWIdentityPage")));
     OutSteps.Add(UlPress(TEXT("pronouns"), TEXT("they/them")));
@@ -360,6 +450,8 @@ void AppendUiNewLifeSteps(TArray<FStepDef>& OutSteps)
     OutSteps.Add(UlPress(TEXT("next_review"), TEXT("Next: Review")));
     OutSteps.Add(UlFocusIn(TEXT("focus_in_review"), TEXT("SPWReviewPage")));
     OutSteps.Add(UlShot(TEXT("15_review")));
+    OutSteps.Add(UlScroll(TEXT("scroll_to_the_school"), 1.0f));
+    OutSteps.Add(UlShot(TEXT("15b_review_school")));
     OutSteps.Add(UlPress(TEXT("step_to_stream"), TEXT("Stream")));
     OutSteps.Add(UlFocusIn(TEXT("focus_follows_a_step"), TEXT("SPWStreamPage")));
     OutSteps.Add(UlPress(TEXT("review_again"), TEXT("Next: Review")));
@@ -368,6 +460,16 @@ void AppendUiNewLifeSteps(TArray<FStepDef>& OutSteps)
     OutSteps.Add(UlPress(TEXT("begin_this_life"), TEXT("Begin this life")));
     OutSteps.Add(UlCheck(TEXT("life_started"), [](const UPerfectWorldCharacterCreatorSubsystem& Creator) { return Creator.HasLifeStarted(); }));
     OutSteps.Add(UlStep(TEXT("let_the_morning_settle"), [](UPWAcceptanceSubsystem&, FStepRuntime& Rt) { return Rt.Elapsed < 6.0 ? FStepOutcome::Wait() : FStepOutcome::Pass(TEXT("six seconds of play")); }));
+    OutSteps.Add(UlSchool(TEXT("the_life_belongs_to_purbasha"), TEXT("institution.purbasha_sports"), EPWSchoolState::Open));
     OutSteps.Add(UlShot(TEXT("17_first_moment")));
+    OutSteps.Add(UlStep(TEXT("pause"), [](UPWAcceptanceSubsystem& Sub, FStepRuntime&) -> FStepOutcome
+    {
+        APerfectWorldFrontEndHUD* Hud = Sub.GetHud();
+        if (Hud == nullptr) return FStepOutcome::Fail(TEXT("no HUD"));
+        if (!Hud->IsPaused()) Hud->ToggleInWorldMenu();
+        return Hud->IsPaused() ? FStepOutcome::Pass(TEXT("paused")) : FStepOutcome::Wait();
+    }));
+    OutSteps.Add(UlPress(TEXT("open_quests"), TEXT("Quests")));
+    OutSteps.Add(UlShot(TEXT("18_first_day_names_the_school")));
 }
 } // namespace PWAcceptance

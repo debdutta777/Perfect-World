@@ -1,6 +1,6 @@
 """Makes every picture the Slate front end loads: cut-corner frames, diamonds, icons, corner work, logo sizes, backdrops.
 
-Run from anywhere:  python Tools/Art/ui/export_ui.py [frames] [icons] [creation] [logo] [backdrops] [app]     (no word: all of them)
+Run from anywhere:  python Tools/Art/ui/export_ui.py [frames] [icons] [creation] [crests] [logo] [backdrops] [app]     (no word: all of them)
 Colours and shapes come from screens.py and logo.py. Icons, corner work and logo go through headless Chrome (SVG to PNG);
 the rest is drawn here. Frames and diamonds come in two sizes, one and two pixels for each Slate unit: Slate's own nine-slice
 needs the first, and SPWPlate draws the second when the interface is scaled up, so the edges stay crisp from 720p to 4K.
@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 import creation_art
+import crest_art
 import screens
 from logo import lockup
 
@@ -148,10 +149,10 @@ def chrome(name, body, w, h, scale=1):
                     f'--window-size={max(w, 520)},{max(h, 200)}', f'--screenshot={png}', page.as_uri()], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return Image.open(png).convert('RGBA').crop((0, 0, w * scale, h * scale))
 
-def icons():
+def icons(only=None):
     """Every icon of screens.py as white line work on clear ground, in three sizes; the game tints it and picks the size."""
     LOOK.mkdir(parents=True, exist_ok=True)
-    shapes = {**screens.ICON, **creation_art.ICON}; names = list(shapes); cell = 48
+    shapes = {**screens.ICON, **creation_art.ICON}; names = list(only or shapes); cell = 48
     style = 'fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round'
     row = '<div style="display:flex">' + ''.join(f'<svg width={cell} height={cell} viewBox="0 0 48 48" style="{style}">{shapes[n]}</svg>' for n in names) + '</div>'
     sheet = chrome('icons', row, cell * len(names), cell, 8)
@@ -160,10 +161,19 @@ def icons():
         for px in (32, 64, 128, 192):
             a = Image.fromarray(big[..., 3]).resize((px, px), Image.LANCZOS)
             Image.merge('RGBA', [Image.new('L', (px, px), 255)] * 3 + [a]).save(LOOK / f'icon_{n}_{px}.png')
+    if only: return
     corner = screens.corner(120).split('</svg>')[0].split('>', 1)[1]
     big = chrome('corner', f'<svg width=120 height=120 viewBox="0 0 120 120" fill="none" stroke="#e0b566" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{corner}</svg>', 120, 120, 8)
     for px in (64, 88, 120, 168, 240): shrink(big, (px, px)).save(LOOK / f'corner_{px}.png')
     print('icons', *names)
+
+def crests():
+    """The twelve school crests in colour."""
+    LOOK.mkdir(parents=True, exist_ok=True)
+    for name in crest_art.CREST:
+        big = chrome(f'crest_{name}', crest_art.crest(name), 120, 120, 8)
+        for h in (48, 64, 104, 128, 192, 256): shrink(big, (h, h)).save(LOOK / f'crest_{name}_{h}.png', optimize=True)
+    print('crests', *crest_art.CREST)
 
 WINDOW_HEIGHTS, DOOR_HEIGHTS = (156, 233, 350, 466), (167, 250, 375, 500)     # 720p, 1080p, 1440p and twice 1080p
 def creation():
@@ -240,6 +250,6 @@ def app():
     logo = Image.open(BRAND / 'logo_stack_300.png'); base.alpha_composite(logo, ((W - logo.width) // 2, 28))
     (ROOT / 'Content/Splash').mkdir(exist_ok=True); base.convert('RGB').save(ROOT / 'Content/Splash/Splash.bmp')
 
-JOBS = {'frames': frames, 'icons': icons, 'creation': creation, 'logo': logos, 'backdrops': backdrops, 'app': app}
+JOBS = {'frames': frames, 'icons': icons, 'creation': creation, 'crests': crests, 'logo': logos, 'backdrops': backdrops, 'app': app}
 if __name__ == '__main__':
     for job in sys.argv[1:] or JOBS: JOBS[job]()

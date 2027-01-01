@@ -422,7 +422,7 @@ void TestMigration()
 void TestResumePoints()
 {
     const std::pair<ResumePoint, const char*> points[] = {
-        {ResumePoint::Identity, "identity"}, {ResumePoint::Stream, "stream"}, {ResumePoint::Review, "review"},
+        {ResumePoint::Identity, "identity"}, {ResumePoint::Stream, "stream"}, {ResumePoint::Review, "review"}, {ResumePoint::School, "school"},
         {ResumePoint::Appearance, "appearance"}, {ResumePoint::Allocation, "allocation"}, {ResumePoint::InWorld, "in_world"}};
     std::set<std::string_view> names;
     for (const auto& [point, name] : points)
@@ -439,7 +439,14 @@ void TestResumePoints()
         CharacterCreator back;
         Check(back.RestoreSave(record).Succeeded() && back.Resume() == point, "a resume point survives the text round trip");
     }
-    Check(names.size() == 6, "resume point texts are distinct");
+    Check(names.size() == 7, "resume point texts are distinct");
+    CharacterCreator choosing = ReadyCreator();
+    choosing.SetResumePoint(ResumePoint::School);
+    CharacterCreationSave onSchoolPage;
+    const std::string schoolPageText = SerializeCreationSave(choosing.CaptureSave());
+    Check(schoolPageText.find("schemaVersion\": 6") != std::string::npos && DeserializeCreationSave(schoolPageText, onSchoolPage).Succeeded() &&
+              onSchoolPage.School.InstitutionId == DefaultSchoolInstitutionId,
+          "a draft left on the school page is a version 6 record, because older readers do not know that page");
     ResumePoint untouched = ResumePoint::Allocation;
     Check(!ParseResumePoint("Identity", untouched) && !ParseResumePoint("", untouched) && untouched == ResumePoint::Allocation, "an unknown resume point is refused");
 

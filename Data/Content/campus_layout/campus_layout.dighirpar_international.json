@@ -3,18 +3,18 @@
   "id": "campus_layout.dighirpar_international",
   "name": "Dighirpar International School campus",
   "institution": "institution.dighirpar_international",
-  "style": "lake_shore",
+  "style": "lake_terraces",
   "sizeClass": "elite",
-  "idea": "Five long houses bend along the shore of the school's own lake, and the lake is the courtyard.",
+  "idea": "Five terraced houses step down to the school's own lake, and three classrooms float out on it.",
   "seed": 121,
   "boundary": [60, 0, 520, 0, 602, 90, 602, 360, 520, 424, 90, 424, 0, 330, 0, 70],
   "gates": [
     {"id": "main_gate", "role": "main", "x": 296, "y": 0, "width": 10},
-    {"id": "bus_gate", "role": "bus", "x": 344, "y": 0, "width": 8},
+    {"id": "pod_gate", "role": "pod", "x": 344, "y": 0, "width": 8},
     {"id": "east_gate", "role": "side", "x": 602, "y": 205, "width": 4}
   ],
   "buildings": [
-    {"id": "shore_1", "name": "West Shore", "floors": 3, "turn": 45, "wings": [126, 278, 64, 17], "uses": ["classroom", "staff_room"], "counts": [27, 1]},
+    {"id": "shore_1", "name": "West Shore", "floors": 3, "turn": 45, "wings": [126, 278, 64, 17], "uses": ["classroom", "staff_room"], "counts": [24, 1]},
     {"id": "shore_2", "name": "Language Shore", "floors": 3, "turn": 15, "wings": [194, 316, 64, 17], "uses": ["classroom", "seminar_room"], "counts": [23, 4]},
     {"id": "shore_3", "name": "Lake Centre", "floors": 3, "wings": [268, 326, 64, 17], "uses": ["medical_room", "offices", "staff_room", "computer_lab", "seminar_room"], "counts": [1, 4, 3, 4, 4]},
     {"id": "shore_4", "name": "Science Shore", "floors": 3, "turn": 345, "wings": [342, 316, 64, 17], "uses": ["science_lab", "classroom"], "counts": [7, 12]},
@@ -22,14 +22,19 @@
     {"id": "library", "name": "Lake Library", "round": true, "floors": 2, "wings": [122, 196, 42, 42], "uses": ["library", "seminar_room"], "counts": [2, 4]},
     {"id": "auditorium", "name": "Lakeside Theatre", "hall": true, "wings": [316, 72, 44, 30], "uses": ["auditorium"], "counts": [1]},
     {"id": "canteen", "name": "Dining Hall", "hall": true, "wings": [276, 356, 48, 26], "uses": ["canteen"], "counts": [1]},
-    {"id": "boathouse", "name": "Boathouse", "hall": true, "wings": [436, 206, 40, 20], "uses": ["boathouse", "changing_room"], "counts": [1, 2]},
+    {"id": "floating_class_1", "name": "Floating Classroom 1", "round": true, "floors": 1, "wings": [244, 244, 20, 20], "over": "lake", "uses": ["classroom"], "counts": [1]},
+    {"id": "floating_class_2", "name": "Floating Classroom 2", "round": true, "floors": 1, "wings": [291, 250, 20, 20], "over": "lake", "uses": ["classroom"], "counts": [1]},
+    {"id": "floating_class_3", "name": "Floating Classroom 3", "round": true, "floors": 1, "wings": [338, 244, 20, 20], "over": "lake", "uses": ["classroom"], "counts": [1]},
+    {"id": "boathouse", "name": "Glass Boathouse", "hall": true, "wings": [436, 206, 40, 20], "uses": ["boathouse", "changing_room"], "counts": [1, 2]},
     {"id": "sports_hall", "name": "Sports hall and gym", "hall": true, "wings": [518, 104, 56, 38], "uses": ["indoor_sports_hall", "gym"], "counts": [1, 1]},
-    {"id": "practice_hall", "name": "Practice hall", "hall": true, "wings": [520, 214, 54, 34], "uses": ["practice_hall"], "counts": [1]},
-    {"id": "workshop", "name": "Makers' Hall", "hall": true, "wings": [470, 330, 46, 22], "uses": ["workshop"], "counts": [3]},
+    {"id": "practice_hall", "name": "Practice arena", "hall": true, "wings": [520, 214, 54, 34], "uses": ["practice_hall"], "counts": [1]},
+    {"id": "workshop", "name": "Makers' Hall", "hall": true, "wings": [470, 330, 46, 22], "uses": ["workshop", "rune_workshop"], "counts": [2, 1]},
+    {"id": "glasshouse", "name": "Gate-plant glasshouse", "hall": true, "wings": [120, 6, 26, 16], "uses": ["glasshouse"], "counts": [1]},
     {"id": "hostel", "name": "North Boarding House", "floors": 3, "wings": [150, 384, 100, 14], "uses": ["hostel_room"], "counts": [90]},
     {"id": "hostel_east", "name": "East Boarding House", "floors": 3, "wings": [350, 384, 100, 14], "uses": ["hostel_room"], "counts": [90]}
   ],
   "grounds": [
+    {"id": "hover_court", "use": "hover_court", "shape": "rect", "box": [248, 36, 40, 22]},
     {"id": "forecourt", "use": "forecourt", "shape": "rect", "box": [272, 4, 44, 28]},
     {"id": "assembly_ground", "use": "assembly_ground", "shape": "rect", "box": [248, 112, 100, 26]},
     {"id": "running_track", "use": "running_track", "shape": "stadium", "box": [62, 26, 177, 93]},
@@ -40,7 +45,7 @@
     {"id": "pond", "use": "pond", "shape": "oval", "box": [34, 146, 56, 40]},
     {"id": "garden", "use": "garden", "shape": "rect", "box": [26, 206, 76, 62]},
     {"id": "kitchen_garden", "use": "kitchen_garden", "shape": "rect", "box": [46, 296, 62, 44]},
-    {"id": "bus_stand", "use": "bus_stand", "shape": "rect", "box": [324, 6, 48, 28]}
+    {"id": "pod_stop", "use": "pod_stop", "shape": "rect", "box": [324, 6, 48, 28]}
   ],
   "paths": [
     {"id": "avenue", "kind": "avenue", "width": 8, "points": [296, 0, 296, 114]},
@@ -50,11 +55,23 @@
     {"id": "west_walk", "kind": "walk", "width": 4, "points": [176, 217, 172, 150, 112, 136, 112, 290]},
     {"id": "east_walk", "kind": "walk", "width": 4, "points": [602, 205, 510, 205, 500, 197, 424, 197]},
     {"id": "north_walk", "kind": "walk", "width": 4, "points": [300, 350, 268, 350, 268, 404]},
-    {"id": "bus_walk", "kind": "walk", "width": 4, "points": [325, 18, 315, 18]},
-    {"id": "bus_road", "kind": "road", "width": 7, "points": [344, 0, 344, 10]}
+    {"id": "float_deck_1", "kind": "deck", "width": 4, "points": [254, 287, 254, 266]},
+    {"id": "float_deck_2", "kind": "deck", "width": 4, "points": [301, 292, 301, 272]},
+    {"id": "float_deck_3", "kind": "deck", "width": 4, "points": [348, 287, 348, 266]},
+    {"id": "pod_walk", "kind": "walk", "width": 4, "points": [325, 18, 315, 18]},
+    {"id": "pod_road", "kind": "road", "width": 7, "points": [344, 0, 344, 10]}
+  ],
+  "devices": [
+    {"id": "heart_spire", "kind": "heart_spire", "at": [298, 122], "radius": 3},
+    {"id": "bridge_1", "kind": "floating_bridge", "from": "shore_1", "to": "shore_2", "floor": 2, "at": [180, 308, 196, 314]},
+    {"id": "bridge_2", "kind": "floating_bridge", "from": "shore_2", "to": "shore_3", "floor": 2, "at": [257, 332, 268, 334]},
+    {"id": "bridge_3", "kind": "floating_bridge", "from": "shore_3", "to": "shore_4", "floor": 2, "at": [332, 334, 343, 332]},
+    {"id": "bridge_4", "kind": "floating_bridge", "from": "shore_4", "to": "shore_5", "floor": 2, "at": [404, 314, 420, 308]},
+    {"id": "court_veil", "kind": "rain_veil", "ground": "assembly_ground"},
+    {"id": "field_veil", "kind": "rain_veil", "ground": "running_track"}
   ],
   "landmarkTree": "rain_tree",
-  "landmarkAt": [272, 125, 324, 125],
+  "landmarkAt": [268, 125, 328, 125],
   "avenueTrees": "palm",
   "boundaryTrees": "debdaru",
   "groves": [

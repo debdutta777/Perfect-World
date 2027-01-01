@@ -327,6 +327,24 @@ struct FPWCreationSummary
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation")
     FText HomeCityText;
 
+    /** The chosen school: its institution ID, its name, and the place it offers with what it costs. */
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation")
+    FName SchoolId;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation")
+    FText SchoolName;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation")
+    FText SchoolPlaceText;
+
+    /** Where its days are played for now, while its own campus is not built; empty when it is. */
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation")
+    FText SchoolSiteNote;
+
+    /** Set when the chosen school no longer admits the character: why, and what to do. Start Life is refused until then. */
+    UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation")
+    FText SchoolProblem;
+
     UPROPERTY(BlueprintReadOnly, Category = "Perfect World|Creation")
     FText StreamName;
 

@@ -13,6 +13,7 @@
 
 #include <array>
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 namespace PerfectWorld
@@ -35,7 +36,7 @@ struct StreamPresentationEntry
     /** One sentence on the stream card. */
     std::string_view CardSummary;
     std::array<StreamSampleRow, StreamSampleRowCount> SampleDay{};
-    /** Under the sample-day heading: it is an illustration of a school, not a fixed schedule. */
+    /** Under the sample-day heading: it is an illustration of a school, not a fixed schedule. Names Nabapara Vidyalaya; see StreamSampleDayCaption. */
     std::string_view SampleDayCaption;
     /** After the sample-day rows: how much foreground play a school day needs. */
     std::string_view ClosingCaption;
@@ -49,6 +50,8 @@ struct StreamPresentationEntry
 
 /** All three streams, in SchoolStreams() order. */
 [[nodiscard]] PERFECTWORLDCORE_API const std::array<StreamPresentationEntry, SchoolStreamCount>& StreamPresentations() noexcept;
+/** The sample-day caption with the name of the school the character has chosen. */
+[[nodiscard]] PERFECTWORLDCORE_API std::string StreamSampleDayCaption(std::string_view schoolName);
 /** Null when the ID names no stream. */
 [[nodiscard]] PERFECTWORLDCORE_API const StreamPresentationEntry* StreamPresentation(std::string_view streamId) noexcept;
 } // namespace PerfectWorld

@@ -7,6 +7,7 @@
 #include "Components/PrimitiveComponent.h"
 #include "Engine/CollisionProfile.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -15,6 +16,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Math/RotationMatrix.h"
+#include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "PerfectWorldInteractionComponent.h"
 #include "PerfectWorldPersonAnim.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -169,6 +171,16 @@ void APerfectWorldPlayerCharacter::PaintBody()
         return;
     }
     BodyPaints.Reset();
+    // The school's own colours; without a list of schools the plain shirt and trousers stay.
+    FLinearColor Tints[UE_ARRAY_COUNT(BodyTints)];
+    for (int32 Index = 0; Index < static_cast<int32>(UE_ARRAY_COUNT(BodyTints)); ++Index) Tints[Index] = FLinearColor::FromSRGBColor(BodyTints[Index]);
+    const UGameInstance* Instance = GetGameInstance();
+    const UPerfectWorldCharacterCreatorSubsystem* Creator = Instance != nullptr ? Instance->GetSubsystem<UPerfectWorldCharacterCreatorSubsystem>() : nullptr;
+    if (FPWSchoolView School; Creator != nullptr && Creator->GetChosenSchool(School))
+    {
+        Tints[TintShirt] = School.UniformMain;
+        Tints[TintTrousers] = School.UniformSecond;
+    }
     for (int32 Index = 0; Index < BodyParts.Num() && Index < static_cast<int32>(UE_ARRAY_COUNT(BodySpecs)); ++Index)
     {
         UStaticMeshComponent* Part = BodyParts[Index];
@@ -177,12 +189,22 @@ void APerfectWorldPlayerCharacter::PaintBody()
             continue;
         }
         UMaterialInstanceDynamic* Paint = UMaterialInstanceDynamic::Create(BodyBaseMaterial, this);
-        const FLinearColor Linear = FLinearColor::FromSRGBColor(BodyTints[BodySpecs[Index].Tint]);
+        const FLinearColor Linear = Tints[BodySpecs[Index].Tint];
         Paint->SetVectorParameterValue(TEXT("Color"), Linear);
         Paint->SetVectorParameterValue(TEXT("BaseColor"), Linear);
         Part->SetMaterial(0, Paint);
         BodyPaints.Add(Paint);
     }
+}
+
+void APerfectWorldPlayerCharacter::WearSchoolUniform()
+{
+    const UGameInstance* Instance = GetGameInstance();
+    const UPerfectWorldCharacterCreatorSubsystem* Creator = Instance != nullptr ? Instance->GetSubsystem<UPerfectWorldCharacterCreatorSubsystem>() : nullptr;
+    const FName School = Creator != nullptr ? Creator->GetChosenSchoolId() : FName(NAME_None);
+    if (School == UniformSchool) return;
+    UniformSchool = School;
+    PaintBody();
 }
 
 void APerfectWorldPlayerCharacter::BeginPlay()
@@ -199,6 +221,7 @@ void APerfectWorldPlayerCharacter::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     TickSeat(DeltaSeconds);
     TickPerson(DeltaSeconds);
+    WearSchoolUniform();
 
     // Run is "held this frame": the input handlers set the flag, and a missed release can never leave the player running.
     const bool bRun = (bRunHeldThisFrame || bLegacyRunKeyDown) && !IsInputBlocked();

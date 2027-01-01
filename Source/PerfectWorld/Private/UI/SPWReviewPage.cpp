@@ -171,13 +171,35 @@ void SPWReviewPage::Construct(const FArguments& InArgs, const TSharedRef<FPWCrea
     ReasonText->SetVisibility(TAttribute<EVisibility>::CreateLambda(
         [this]() { return Model->Summary.StreamReason.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; }));
 
+    const TSharedRef<STextBlock> SiteNote = PWUI::MakePx(TAttribute<FText>::CreateLambda([this]() { return Model->Summary.SchoolSiteNote; }), 16, PWUI::EFontWeight::Regular, Style.TextSecondary, true);
+    SiteNote->SetVisibility(TAttribute<EVisibility>::CreateLambda([this]() { return Model->Summary.SchoolSiteNote.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; }));
+    const TSharedRef<SWidget> ChosenSchool =
+        SNew(SHorizontalBox)
+        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0.0f, 4.0f, 20.0f, 0.0f)
+        [
+            SNew(SPWPicture).Size(FVector2D(76.0, 76.0)).Path_Lambda([this]()
+            {
+                const FPWSchoolView* Chosen = Model->SchoolChoice.Selected();
+                return Chosen != nullptr ? Chosen->CrestPicture : FName(TEXT("Look/crest_nabapara_vidyalaya"));
+            })
+        ]
+        + SHorizontalBox::Slot().FillWidth(1.0f)
+        [
+            SNew(SVerticalBox)
+            + SVerticalBox::Slot().AutoHeight()
+            [PWUI::MakePx(TAttribute<FText>::CreateLambda([this]() { return Model->Summary.SchoolName; }), 26, PWUI::EFontWeight::Heading, Style.TextPrimary, true)]
+            + SVerticalBox::Slot().AutoHeight()
+            [PWUI::MakePx(TAttribute<FText>::CreateLambda([this]() { return Model->Summary.SchoolPlaceText; }), 18, PWUI::EFontWeight::SemiBold, Style.TextPrimary, true)]
+            + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)[SiteNote]
+        ];
+
     const TSharedRef<SWidget> School =
         SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight()
         [
             SNew(STextBlock)
             .Text_Lambda([this]() { return Model->Summary.StreamName; })
-            .Font(PWUI::FontPx(26.0f, PWUI::EFontWeight::Heading)).AutoWrapText(true)
+            .Font(PWUI::FontPx(24.0f, PWUI::EFontWeight::Heading)).AutoWrapText(true)
             .ColorAndOpacity(FSlateColor(Style.TextPrimary))
         ]
         + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)
@@ -233,6 +255,19 @@ void SPWReviewPage::Construct(const FArguments& InArgs, const TSharedRef<FPWCrea
                             : FText::Format(LOCTEXT("BeatCareFmt", "{0}. {1}"), Guardian, Data->Summary.CareNote);
                     }
                     return Guardian;
+                }))
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 10.0f)
+        [
+            CpMakeMorningBeat(TEXT("uniform"),
+                TAttribute<FText>::CreateLambda([Data]()
+                {
+                    return FText::Format(LOCTEXT("BeatSchoolFmt", "You start Class XI at {0}."), Data->Summary.SchoolName);
+                }),
+                TAttribute<FText>::CreateLambda([Data]()
+                {
+                    const FPWSchoolView* Chosen = Data->SchoolChoice.Selected();
+                    return Chosen != nullptr ? Chosen->UniformText : FText::GetEmpty();
                 }))
         ]
         + SVerticalBox::Slot().AutoHeight()
@@ -298,6 +333,8 @@ void SPWReviewPage::Construct(const FArguments& InArgs, const TSharedRef<FPWCrea
                 + SVerticalBox::Slot().AutoHeight()[FirstMorning]
                 + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 18.0f, 0.0f, 0.0f)
                 [BuildSection(LOCTEXT("WhoHeading", "Who you are"), static_cast<int32>(PWUI::ECreationStep::Identity), Who)]
+                + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 18.0f, 0.0f, 0.0f)
+                [BuildSection(LOCTEXT("ChosenSchoolHeading", "Your school"), static_cast<int32>(PWUI::ECreationStep::School), ChosenSchool)]
                 + SVerticalBox::Slot().AutoHeight().Padding(0.0f, 18.0f, 0.0f, 0.0f)
                 [
                     SNew(SHorizontalBox)

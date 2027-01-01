@@ -4,7 +4,7 @@
   "institution": "institution.purbasha_sports",
   "order": 5,
   "area": "Eastern edge of the city",
-  "character": "The state's sports school. Lessons fit around training, and nobody pays.",
+  "character": "The state's sports school, built as the rim of a stadium. Lessons fit around training, and nobody pays.",
   "strengths": [
     "Coaching in many sports",
     "Physiotherapy",
@@ -37,7 +37,7 @@
   },
   "daily": {
     "travelMinutes": 48,
-    "travelBy": "metro and bus",
+    "travelBy": "metro and pod",
     "laboratoryWaitMinutes": 15,
     "libraryWaitMinutes": 15,
     "sportsWaitMinutes": 0,

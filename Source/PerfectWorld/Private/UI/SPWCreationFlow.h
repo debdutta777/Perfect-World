@@ -14,10 +14,11 @@ class SBox;
 class SPWTraitsPage;
 class SPWHouseholdPage;
 class SPWStreamPage;
+class SPWSchoolPage;
 class UPerfectWorldCharacterCreatorSubsystem;
 
 /**
- * The character-creation flow: a step indicator, the five pages, and Back/Next
+ * The character-creation flow: a step indicator, the six pages, and Back/Next
  * (Start Life on the last page). It owns the model the pages read and holds no
  * rules itself; Start Life is enabled only when the core says it is ready.
  */
@@ -77,6 +78,7 @@ private:
     TSharedPtr<SPWTraitsPage> TraitsPage;
     TSharedPtr<SPWHouseholdPage> HouseholdPage;
     TSharedPtr<SPWStreamPage> StreamPage;
+    TSharedPtr<SPWSchoolPage> SchoolPage;
     TSharedPtr<SBox> AllocationModal;
     TSharedPtr<SScrollBox> ModalScroll;
     TSharedPtr<SWidget> ModalInvoker;

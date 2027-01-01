@@ -74,6 +74,9 @@ constexpr std::size_t MaxUndoDepth = 32;
  * (M0-18). They are appended after InWorld rather than placed in flow order,
  * because the Unreal mirror enum copies these values and the existing three
  * must keep theirs. Nothing orders resume points numerically.
+ *
+ * School is the page that chooses a school. Only version 6 readers know its text, so a
+ * draft left on that page is written as version 6 (CreationSaveSerialization.cpp).
  */
 enum class ResumePoint
 {
@@ -82,7 +85,8 @@ enum class ResumePoint
     InWorld,
     Identity,
     Stream,
-    Review
+    Review,
+    School
 };
 
 /** Stable text for the save file. Never renumber; the text is the contract. */

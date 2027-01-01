@@ -79,6 +79,7 @@ std::string_view ResumePointId(ResumePoint point) noexcept
     case ResumePoint::Identity: return "identity";
     case ResumePoint::Stream: return "stream";
     case ResumePoint::Review: return "review";
+    case ResumePoint::School: return "school";
     }
     return "appearance";
 }
@@ -91,6 +92,7 @@ bool ParseResumePoint(std::string_view id, ResumePoint& outPoint) noexcept
     if (id == "identity") { outPoint = ResumePoint::Identity; return true; }
     if (id == "stream") { outPoint = ResumePoint::Stream; return true; }
     if (id == "review") { outPoint = ResumePoint::Review; return true; }
+    if (id == "school") { outPoint = ResumePoint::School; return true; }
     return false;
 }
 

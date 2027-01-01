@@ -6,7 +6,7 @@
   "area": "Beside the old rail yard",
   "character": "Bright, new and friendly. Many students are the first in their family to reach Class XI.",
   "strengths": [
-    "New buildings",
+    "A solar roof that powers half the neighbourhood",
     "Commerce and accounts",
     "Volunteering"
   ],
@@ -35,7 +35,7 @@
   },
   "daily": {
     "travelMinutes": 32,
-    "travelBy": "bus",
+    "travelBy": "electric bus",
     "laboratoryWaitMinutes": 15,
     "libraryWaitMinutes": 15,
     "sportsWaitMinutes": 10,

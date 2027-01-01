@@ -3,26 +3,28 @@
   "id": "campus_layout.sonajhuri_government",
   "name": "Sonajhuri Government High School campus",
   "institution": "institution.sonajhuri_government",
-  "style": "covered_street",
+  "style": "solar_street",
   "sizeClass": "public",
-  "idea": "Five classroom wings stand like fingers on one long covered street, with a garden between each pair.",
+  "idea": "Five long wings share one golden solar roof, and the covered street below them is full of life.",
   "seed": 33,
   "boundary": [0, 14, 60, 0, 472, 0, 472, 216, 0, 216],
   "gates": [
     {"id": "main_gate", "role": "main", "x": 166, "y": 0, "width": 9},
-    {"id": "bus_gate", "role": "bus", "x": 92, "y": 0, "width": 8},
+    {"id": "pod_gate", "role": "pod", "x": 92, "y": 0, "width": 8},
     {"id": "yard_gate", "role": "side", "x": 0, "y": 104, "width": 4}
   ],
   "buildings": [
-    {"id": "street_block", "name": "The Covered Street", "floors": 3, "wings": [62, 112, 13, 58, 106, 112, 13, 58, 150, 112, 13, 58, 194, 112, 13, 58, 238, 112, 13, 58], "arcades": [56, 100, 204, 12], "uses": ["medical_room", "library", "offices", "staff_room", "science_lab", "computer_lab", "art_room", "music_room", "classroom"], "counts": [1, 1, 2, 3, 4, 3, 2, 2, 43]},
+    {"id": "street_block", "name": "The Solar Street", "floors": 3, "wings": [62, 112, 13, 58, 106, 112, 13, 58, 150, 112, 13, 58, 194, 112, 13, 58, 238, 112, 13, 58], "arcades": [56, 100, 204, 12], "uses": ["medical_room", "library", "offices", "staff_room", "science_lab", "computer_lab", "art_room", "music_room", "classroom"], "counts": [1, 1, 2, 3, 4, 3, 2, 2, 43]},
     {"id": "auditorium", "name": "Auditorium", "hall": true, "wings": [62, 54, 44, 30], "uses": ["auditorium"], "counts": [1]},
     {"id": "canteen", "name": "Canteen", "hall": true, "wings": [206, 52, 38, 26], "uses": ["canteen"], "counts": [1]},
-    {"id": "workshop", "name": "Workshop", "hall": true, "wings": [10, 60, 40, 20], "uses": ["workshop"], "counts": [3]},
-    {"id": "practice_hall", "name": "Practice hall", "hall": true, "turn": 90, "wings": [2, 133, 54, 34], "uses": ["practice_hall"], "counts": [1]},
+    {"id": "workshop", "name": "Rune workshop", "hall": true, "wings": [10, 60, 40, 20], "uses": ["workshop", "rune_workshop"], "counts": [2, 1]},
+    {"id": "practice_hall", "name": "Practice arena", "hall": true, "turn": 90, "wings": [2, 133, 54, 34], "uses": ["practice_hall"], "counts": [1]},
+    {"id": "glasshouse", "name": "Gate-plant glasshouse", "hall": true, "wings": [8, 184, 26, 16], "uses": ["glasshouse"], "counts": [1]},
     {"id": "hostel", "name": "Hostel", "floors": 3, "wings": [66, 188, 96, 14], "uses": ["hostel_room"], "counts": [80]},
     {"id": "sports_hall", "name": "Sports hall and gym", "hall": true, "wings": [276, 58, 56, 38], "uses": ["indoor_sports_hall", "gym"], "counts": [1, 1]}
   ],
   "grounds": [
+    {"id": "hover_court", "use": "hover_court", "shape": "rect", "box": [24, 14, 40, 22]},
     {"id": "forecourt", "use": "forecourt", "shape": "rect", "box": [144, 4, 44, 26]},
     {"id": "assembly_ground", "use": "assembly_ground", "shape": "rect", "box": [120, 54, 76, 38]},
     {"id": "running_track", "use": "running_track", "shape": "stadium", "box": [288, 118, 177, 93]},
@@ -31,7 +33,7 @@
     {"id": "swimming_pool", "use": "swimming_pool", "shape": "rect", "box": [278, 12, 58, 32]},
     {"id": "pond", "use": "pond", "shape": "oval", "box": [246, 178, 36, 32]},
     {"id": "garden", "use": "garden", "shape": "rect", "box": [200, 8, 66, 34]},
-    {"id": "bus_stand", "use": "bus_stand", "shape": "rect", "box": [66, 10, 62, 30]},
+    {"id": "pod_stop", "use": "pod_stop", "shape": "rect", "box": [66, 10, 62, 30]},
     {"id": "finger_garden_1", "use": "kitchen_garden", "shape": "rect", "box": [79, 116, 23, 50]},
     {"id": "finger_garden_2", "use": "garden", "shape": "rect", "box": [123, 116, 23, 50]},
     {"id": "finger_garden_3", "use": "garden", "shape": "rect", "box": [167, 116, 23, 50]},
@@ -43,8 +45,14 @@
     {"id": "north_walk", "kind": "walk", "width": 4, "points": [56, 177, 284, 174]},
     {"id": "west_walk", "kind": "walk", "width": 4, "points": [54, 106, 54, 206]},
     {"id": "east_walk", "kind": "walk", "width": 4, "points": [268, 108, 268, 50, 200, 47, 166, 47]},
-    {"id": "bus_walk", "kind": "walk", "width": 4, "points": [128, 22, 146, 22]},
-    {"id": "bus_road", "kind": "road", "width": 7, "points": [92, 0, 92, 12]}
+    {"id": "pod_walk", "kind": "walk", "width": 4, "points": [128, 22, 146, 22]},
+    {"id": "pod_road", "kind": "road", "width": 7, "points": [92, 0, 92, 12]}
+  ],
+  "devices": [
+    {"id": "heart_spire", "kind": "heart_spire", "at": [152, 66], "radius": 3},
+    {"id": "solar_canopy", "kind": "canopy", "box": [54, 96, 208, 80], "shape": "rect"},
+    {"id": "court_veil", "kind": "rain_veil", "ground": "assembly_ground"},
+    {"id": "field_veil", "kind": "rain_veil", "ground": "running_track"}
   ],
   "landmarkTree": "krishnachura",
   "landmarkAt": [140, 74, 184, 80],

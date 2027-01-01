@@ -63,7 +63,7 @@ bool UPerfectWorldCharacterCreatorSubsystem::StartLifeAndSaveToSlot(int32 SlotIn
 {
     if (!CanReplaceWorld()) return false;
     auto Started = Creator; // Preserve the entire draft and undo history on failure.
-    if (!RecordResult(Started.StartLife())) return false;
+    if (!RecordResult(BeginLifeOf(Started))) return false;
     const FString Path = GetSaveSlotPath(SlotIndex);
     auto* Life = UPWLaneLifeSubsystem::Get(this);
     if (Path.IsEmpty() || Life == nullptr)

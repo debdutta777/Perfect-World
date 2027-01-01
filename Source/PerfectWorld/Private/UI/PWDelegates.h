@@ -11,11 +11,12 @@ enum class ECreationStep : int32
 {
     Household = 0,
     Traits = 1,
-    Identity = 2,
-    Stream = 3,
-    Review = 4
+    School = 2,
+    Identity = 3,
+    Stream = 4,
+    Review = 5
 };
-constexpr int32 CreationStepCount = 5;
+constexpr int32 CreationStepCount = 6;
 } // namespace PWUI
 
 /** An action that can be refused: returns empty text on success, otherwise the message to show the player. */

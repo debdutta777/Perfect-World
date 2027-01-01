@@ -5,6 +5,7 @@
 #include "Misc/DateTime.h"
 #include "PerfectWorldCharacterCreatorSubsystem.h"
 #include "StreamPresentation.h"
+#include "UI/PWSchoolWords.h"
 
 #define LOCTEXT_NAMESPACE "PerfectWorldCreationFlow"
 
@@ -136,6 +137,8 @@ bool UPerfectWorldCharacterCreatorSubsystem::SetPrimaryLanguage(const FString& P
 TArray<FPWStreamView> UPerfectWorldCharacterCreatorSubsystem::GetSchoolStreams() const
 {
     TArray<FPWStreamView> Result;
+    FPWSchoolView School;
+    const bool bSchool = GetChosenSchool(School);
     for (const PerfectWorld::SchoolStreamDefinition& Stream : PerfectWorld::SchoolStreams())
     {
         FPWStreamView& View = Result.AddDefaulted_GetRef();
@@ -152,7 +155,8 @@ TArray<FPWStreamView> UPerfectWorldCharacterCreatorSubsystem::GetSchoolStreams()
                 Sample.Description = FText::FromString(PWCreatorFlow::FromUtf8(Row.Description));
             }
             View.bSampleDayUnavailableFromCore = View.SampleDay.IsEmpty();
-            View.SampleDayCaption = FText::FromString(PWCreatorFlow::FromUtf8(Presentation->SampleDayCaption));
+            View.SampleDayCaption = FText::FromString(PWCreatorFlow::FromUtf8(bSchool
+                ? PerfectWorld::StreamSampleDayCaption(PWCreatorFlow::ToUtf8(School.Name.ToString())) : std::string(Presentation->SampleDayCaption)));
             View.ClosingCaption = FText::FromString(PWCreatorFlow::FromUtf8(Presentation->ClosingCaption));
             View.RouteHeading = FText::FromString(PWCreatorFlow::FromUtf8(Presentation->RouteHeading));
             View.RouteFlexibilityText = FText::FromString(PWCreatorFlow::FromUtf8(Presentation->RouteFlexibilityText));
@@ -193,11 +197,32 @@ FPWCreationSummary UPerfectWorldCharacterCreatorSubsystem::GetCreationSummary() 
     if (!Review.ReadyToStart)
     {
         PerfectWorld::CharacterCreator Probe = Creator;
-        const PerfectWorld::OperationResult Verdict = Probe.StartLife();
+        const PerfectWorld::OperationResult Verdict = BeginLifeOf(Probe);
         if (!Verdict.Succeeded())
         {
             Summary.BlockingMessage = FText::FromString(PWCreatorFlow::FromUtf8(Verdict.Message));
         }
+    }
+
+    // The chosen school is asked again every time: a change of traits can close it. The choice itself is never changed here.
+    FPWSchoolView School;
+    if (GetChosenSchool(School))
+    {
+        Summary.SchoolId = School.Id;
+        Summary.SchoolName = School.Name;
+        Summary.SchoolPlaceText = PWSchoolWords::PlaceLine(School);
+        Summary.SchoolSiteNote = School.bOwnCampus ? FText::GetEmpty() : PWSchoolWords::SiteNote(School);
+        if (!Review.HasStarted && School.State == EPWSchoolState::Closed)
+        {
+            Summary.SchoolProblem = PWSchoolWords::NoLongerOpen(School);
+            if (Summary.bReadyToStart || Summary.BlockingMessage.IsEmpty()) Summary.BlockingMessage = Summary.SchoolProblem;
+            Summary.bReadyToStart = false;
+        }
+    }
+    else
+    {
+        Summary.SchoolId = GetChosenSchoolId();
+        Summary.SchoolName = NSLOCTEXT("PWCreation", "NeighbourhoodSchool", "Nabapara Vidyalaya");
     }
 
     const FString Given = PWCreatorFlow::FromUtf8(Identity.GivenName).TrimStartAndEnd();
