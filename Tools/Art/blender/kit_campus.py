@@ -385,7 +385,8 @@ def portal(k, x, y, z, turn, w=2.3, h=2.45, deep=.34, top=None):
     M = T(x, y, z, turn)
     for s in (-1, 1):
         k.box((0, 0, 0), (.14, deep, h + .14), "ms_bronze", bev=.02, matrix=M @ Matrix.Translation((s * (w / 2 + .07), 0, (h + .14) / 2)))
-        k.box((0, 0, 0), (.02, deep + .01, h - .3), "ms_teal_soft", bev=.003, matrix=M @ Matrix.Translation((s * (w / 2 + .145), 0, h / 2)))
+        for e in (-1, 1):
+            k.box((0, 0, 0), (.022, .012, h - .3), "ms_teal_soft", bev=.003, matrix=M @ Matrix.Translation((s * (w / 2 + .07), e * deep / 2, h / 2)))
     k.box((0, 0, 0), (w + .28, deep, .14), "ms_bronze", bev=.02, matrix=M @ Matrix.Translation((0, 0, h + .07)))
     k.box((0, 0, 0), (w, deep * .7, .02), "ms_bronze", bev=.004, matrix=M @ Matrix.Translation((0, 0, .008)))
     if top and top > h + .3:
@@ -501,6 +502,23 @@ def light_board(w=5.0, h=1.95, kind=0):
             k.tube(np.c_[np.cos(a) * r - w * .2, np.zeros(48), np.sin(a) * r + 2.0], .005, "ms_teal", 5, True)
         for i in range(7):
             k.tube([(w * .08, 0, 2.7 - i * .2), (w * (.40 - .07 * (i * 5 % 3)), 0, 2.7 - i * .2)], .006, "ms_core" if i % 3 else "ms_warm", 5)
+    elif kind in (4, 6):  # a wing in the wind: its section, the streams over it, the forces
+        for h in np.linspace(-.62, .78, 9):
+            k.tube([(x, 0, 2.0 + h + .46 * math.exp(-(x / 1.0) ** 2) * (1 - .7 * abs(h)) * (1 if h > -.05 else -.35)) for x in X], .007, "ms_core" if h > 0 else "ms_teal", 5)
+        t = np.linspace(0, 1, 30)
+        up = np.c_[-1.1 + 2.3 * t, 2.0 + .62 * np.sqrt(t) * (1 - t) ** .9 + .05 * (1 - t)]
+        low = np.c_[-1.1 + 2.3 * t, 2.0 - .10 * np.sin(math.pi * t) + .05 * (1 - t)]
+        k.tube([(x, -.01, z) for x, z in np.vstack([up, low[::-1]])], .014, "ms_warm", 6, True)
+        for x, d in ((-.35, .62), (.1, .44), (.55, .26)):
+            k.tube([(x, -.02, 2.3), (x, -.02, 2.3 + d)], .010, "ms_warm", 5)
+            k.tube([(x - .05, -.02, 2.22 + d), (x, -.02, 2.31 + d), (x + .05, -.02, 2.22 + d)], .010, "ms_warm", 5)
+    elif kind in (5, 7):  # a crystal of the Tower's stone: its cells and how light runs through them
+        P = [(i * .62 + (j % 2) * .31 - 1.5, 1.32 + j * .42) for j in range(4) for i in range(6)]
+        for i, p in enumerate(P):
+            k.ball((p[0], 0, p[1]), .05 if i % 5 else .08, "ms_warm" if i % 5 == 0 else "ms_core", 8)
+            for q in P[i + 1:]:
+                if math.dist(p, q) < .64:
+                    k.tube([(p[0], 0, p[1]), (q[0], 0, q[1])], .005, "ms_teal", 5)
     else:            # a map of water: the river and its branches
         for s, r in ((0, .020), (1, .010), (-1, .010), (2, .007), (-2, .007)):
             k.tube([(x, 0, 2.0 + .22 * math.sin(x * 1.7) + s * .22 * max(0, (x + .6)) ** .8) for x in X if s == 0 or x > -.6], r, "ms_core" if s == 0 else "ms_teal", 5)

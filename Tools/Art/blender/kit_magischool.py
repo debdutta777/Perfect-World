@@ -774,10 +774,10 @@ def alpona(k, at, rings, z=.062, edge="ms_bronze", light="ms_marble"):
             q = rot(petal(r, r + length, w, 14), TAU * (i + .5 * (n % 3 == 0)) / n) + at
             k.flat(q, z, m)
             c = q.mean(0)
-            k.flat(c + (q - c) * .5, z + .003, light)
-            k.bar(np.c_[q, np.full(len(q), z + .003)], .08, .012, edge, closed=True, bev=.002)
+            k.flat(c + (q - c) * .5, z + .014, light)
+            k.bar(np.c_[q, np.full(len(q), z + .008)], .10, .022, edge, closed=True, bev=.002)
         a = np.arange(97)[:-1] / 96 * TAU
-        k.bar(np.c_[at[0] + np.cos(a) * (r - .35), at[1] + np.sin(a) * (r - .35), np.full(96, z)], .12, .012, edge, closed=True, bev=.002)
+        k.bar(np.c_[at[0] + np.cos(a) * (r - .35), at[1] + np.sin(a) * (r - .35), np.full(96, z)], .14, .022, edge, closed=True, bev=.002)
 
 
 def veil_masts(line, n, h=11.0):

@@ -80,6 +80,14 @@ bool FPWCampusPeopleTest::RunTest(const FString&)
         TestEqual(TEXT("On the first floor"), Plan.Stays[1].At.Z, 430.0);
         TestTrue(TEXT("The old short line still works"), Plan.Stays[2].Kind.IsEmpty() && Plan.Stays[2].Yaw == 3.0);
     }
+    PWPlaceLife::FPlan Hall;
+    TestTrue(TEXT("A plan of a practice class is read"), PWPlaceLife::Read(TEXT("stay pupil train 100 200 20 45"), Hall));
+    TestEqual(TEXT("One who trains"), Hall.Stays.Num(), 1);
+    if (Hall.Stays.Num() == 1)
+    {
+        TestEqual(TEXT("On guard"), Hall.Stays[0].Pose, FString(TEXT("train")));
+        TestEqual(TEXT("On the floor of the hall"), Hall.Stays[0].At.Z, 20.0);
+    }
     PWPlaceLife::FPlan Wrong;
     TestFalse(TEXT("A floor for a way that is not there is refused"), PWPlaceLife::Read(TEXT("walk a 0 0 0 300 0 0\nway b 430 pupil"), Wrong));
     return true;

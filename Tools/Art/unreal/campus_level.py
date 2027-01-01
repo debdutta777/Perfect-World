@@ -169,8 +169,9 @@ class Campus(base.Builder):
             text.append(f"walk {w['name']} " + " ".join(f"{p[0]} {p[1]} 0" for p in w["at"]))
             text.append(f"way {w['name']} {w['z'] + 40} {w['body']}")
         for x, y, z, yaw, who in self.data["stand"]:
-            talk = who == "pupil" or who == "librarian"
-            text.append(f"stay {who} {'talk' if talk else 'stand'} {x} {y} {z + 40} {(yaw + 180) % 360 - 180:.1f}")
+            who, _, pose = who.partition(":")
+            pose = pose or ("talk" if who in ("pupil", "librarian") else "stand")
+            text.append(f"stay {who} {pose} {x} {y} {z + 40} {(yaw + 180) % 360 - 180:.1f}")
         used, seated = set(), 0
         for (x0, x1, y0, y1), low, high, count in SET["seated"] or ():
             free = [i for i, s in enumerate(self.data["sit"]) if i not in used and x0 <= s[0] / 100 <= x1 and y0 <= -s[1] / 100 <= y1 and low <= s[2] / 100 <= high]
@@ -180,15 +181,16 @@ class Campus(base.Builder):
             for i, s in enumerate(self.data["sit"]):
                 cells.setdefault((int(s[0] // 2500), int(s[1] // 2500), int(s[2] // 380)), []).append(i)
             for free in cells.values():
-                used.update(free[1::max(2, len(free) // 7)][:7])
+                used.update(free[len(free) // 3::max(2, len(free) // 16)][:15])
+            used.update(i for i, s in enumerate(self.data["sit"]) if len(s) > 4)
         for i in sorted(used):
-            x, y, z, yaw = self.data["sit"][i]
+            x, y, z, yaw = self.data["sit"][i][:4]
             text.append(f"stay pupil sit {x} {y} {z} {yaw}")
             seated += 1
         people = f"{plan.ROOT}/People"
         actor = self.spawn(unreal.PWPlaceLife, "Life")
         colour = lambda c: unreal.LinearColor(*c, 1)
-        actor.set_editor_properties(dict(plan="\n".join(text), moves=self.need(f"{people}/DA_people_moves"), road_z=0.0, uniform=True, uniform_top=colour(SET["top"]), uniform_low=colour(SET["low"]), uniform_accent=colour(TEAL), walkers=64,
+        actor.set_editor_properties(dict(plan="\n".join(text), moves=self.need(f"{people}/DA_people_moves"), road_z=0.0, uniform=True, uniform_top=colour(SET["top"]), uniform_low=colour(SET["low"]), uniform_accent=colour(TEAL), walkers=64 if KEY == "lalkuthi" else 120,
                                          bodies=[self.need(f"{people}/SK_people_{n}") for n in ("student", "office", "kurta", "casual", "saree", "salwar", "schoolgirl")], umbrella=self.need(f"{people}/SM_people_umbrella")))
         return dict(walks=len(self.data["walks"]), stand=len(self.data["stand"]), seated=seated)
 

@@ -138,14 +138,14 @@ def island():
     k.plate(el(46, 29), -.1, .62, "ms_marble", "ms_white_edge", "ms_white", [(-.12, 0), (0, .1), (0, .45), (-.5, 1)])
     k.bar(np.c_[el(45.4, 28.4), np.full(128, .30)], .03, .03, "ms_teal", closed=True)
     M = lambda q: q + (CX, 228)
-    for r, n, w, m in ((6.2, 16, 1.0, "ms_paving_warm"), (11.2, 24, 1.25, "ms_paving_dark"), (16.6, 32, 1.45, "ms_paving_warm")):
+    for r, n, w, m in ((6.2, 16, 1.0, "ms_paving_warm"), (11.2, 24, 1.25, "ms_teal_stone"), (16.6, 32, 1.45, "ms_paving_warm"), (22.2, 40, 1.55, "ms_paving_dark")):
         for i in range(n):
             q = M(S.rot(S.petal(r, r + 4.4, w * .8, 12), TAU * i / n))
             if all(((x - CX) / 44.5) ** 2 + ((y - 235) / 27.5) ** 2 < 1 for x, y in q):
-                k.flat(q, .626, m)
+                k.flat(q, .634, m)
                 c = q.mean(0)
-                k.flat(c + (q - c) * .5, .630, "ms_marble")
-                k.bar(np.c_[q, np.full(len(q), .630)], .08, .012, "ms_gold", closed=True, bev=.002)
+                k.flat(c + (q - c) * .5, .648, "ms_marble")
+                k.bar(np.c_[q, np.full(len(q), .642)], .10, .022, "ms_gold", closed=True, bev=.002)
     for s in (-1, 1):  # gardens at both ends of the island, with the two great trees
         t = np.linspace(-.95, .95, 24)
         o = np.c_[CX + s * 43.5 * np.cos(t), 235 + 26.5 * np.sin(t)]
@@ -207,12 +207,13 @@ def jewel():
     k.put("SM_magischool_rajhansa_jewel", sharp=5)
 
 
-def gate():
+def gate(back=0.0):
     """Two white wings rise at the sides and lean over the avenue, four feathers each: they frame the lake and give the gate its shade."""
     k = Kit(55)
     for s in (-1, 1):
         for j in range(4):
             q = bezier([(CX + s * (23 + j * .7), 3 + j * .8, .6), (CX + s * (31 + j * 1.2), 4 + j, 9.0 - j * .8), (CX + s * (19 + j * 2.6), 5 + j * .8, 20.5 - 3.1 * j), (CX + s * (2.6 + j * 4.6), 4 + j * .4, 17.6 - 2.9 * j)], 50)
+            q = q + (0, back, 0)
             u = np.linspace(0, 1, 50)
             w = 2.6 * np.sin(math.pi * np.clip(u * .97 + .025, 0, 1)) ** 1.1 + .06
             t = np.gradient(q, axis=0)
@@ -222,7 +223,7 @@ def gate():
             up = np.cross(t, side) * -s
             k.shell(np.stack([q + side * (w * v)[:, None] + up * (-(v * v) * .5 * w / 2.7)[:, None] for v in np.linspace(-1, 1, 11)]), .16, "ms_white", "ms_bamboo_pale", "ms_white_edge", taper=np.tile(1 - .75 * u ** 4, (11, 1)))
             k.sweep(q + up * .04, np.array([(-.06, -.05), (.06, -.05), (.06, .08), (-.06, .08)]), "ms_gold", scale=1 - .7 * u ** 3)
-        k.lathe([(1.9, 0), (1.9, .5), (1.4, .75), (.8, 1.3)], "ms_marble", (CX + s * 24, 4, 0), 40)
+        k.lathe([(1.9, 0), (1.9, .5), (1.4, .75), (.8, 1.3)], "ms_marble", (CX + s * 24, 4 + back, 0), 40)
         for i in range(8):
             place(S.once("screen_white_low", lambda: S.screen("lotus", 3.0, 2.0, "ms_white_edge")), T(CX + s * (29.5 + i * 3.1), 1.0, .5))
         k.box((CX + s * 40.4, 1.0, .25), (25.2, .7, .5), "ms_marble", bev=.05)

@@ -33,7 +33,7 @@ struct FLine
 struct FStay
 {
     FString Kind; // pupil, teacher, guard, cook, librarian; empty is anybody
-    FString Pose; // stand, talk, sit
+    FString Pose; // stand, talk, sit, train
     FVector At = FVector::ZeroVector;
     double Yaw = 0.0;
 };
@@ -119,6 +119,8 @@ private:
         bool bUmbrella = false;
         bool bSits = false;
         bool bTalks = false;
+        bool bTrains = false;
+        bool bPlaced = false;    // somebody who stays is put down once
         bool bDry = false;       // stands where no rain falls
         double NextRoof = 0.0;
         double Held = 0.0;       // seconds breast to breast with the player

@@ -140,7 +140,7 @@ bool FPWPersonAnimProxy::Evaluate(FPoseContext& Output)
         return false;
     }
     Output.Pose.NormalizeRotations();
-    if (Motion.Sit > 0.5f || Motion.Talk > 0.5f)
+    if (Motion.Sit > 0.5f || Motion.Talk > 0.5f || Motion.Train > 0.5f)
     {
         SitAndTalk(Output);
     }
@@ -245,6 +245,31 @@ void FPWPersonAnimProxy::SitAndTalk(FPoseContext& Output) const
             Aim(TEXT("foot") + End, TEXT("ball") + End, FVector(Side * 0.15, 1.0, -0.42), 1.0f);
             Aim(TEXT("upperarm") + End, TEXT("lowerarm") + End, FVector(Side * 0.16, 0.34 + Lean, -0.92), 1.0f);
             Aim(TEXT("lowerarm") + End, TEXT("hand") + End, FVector(Side * -0.34, 0.92, -0.10), 1.0f);
+        }
+    }
+    if (Motion.Train > 0.5f)
+    {
+        // On guard, one foot before the other; every few seconds two strikes, left and right, and back to guard.
+        if (const FCompactPoseBoneIndex Pelvis = Find(TEXT("pelvis")); Pelvis != INDEX_NONE)
+        {
+            const FCompactPoseBoneIndex Parent = Output.Pose.GetParentBoneIndex(Pelvis);
+            const FTransform Above = Parent == INDEX_NONE ? FTransform::Identity : Whole(Parent);
+            FVector At = Above.TransformPosition(Output.Pose[Pelvis].GetTranslation());
+            At.Z -= 7.0 + 1.2 * FMath::Sin(Clock * 2.9f);
+            Output.Pose[Pelvis].SetTranslation(Above.InverseTransformPosition(At));
+        }
+        const float Round = FMath::Frac(Clock / 3.4f) * 3.4f;
+        const auto Strike = [Round](const float Begin) { return FMath::SmoothStep(Begin, Begin + 0.14f, Round) * (1.0f - FMath::SmoothStep(Begin + 0.24f, Begin + 0.62f, Round)); };
+        for (const float Side : {-1.0f, 1.0f})
+        {
+            const FString End = Side < 0.0f ? TEXT("_r") : TEXT("_l");
+            const bool bFront = Side > 0.0f;
+            Aim(TEXT("thigh") + End, TEXT("calf") + End, bFront ? FVector(Side * 0.25, 0.45, -0.89) : FVector(Side * 0.25, -0.25, -0.95), 1.0f);
+            Aim(TEXT("calf") + End, TEXT("foot") + End, bFront ? FVector(Side * 0.05, -0.25, -0.97) : FVector(Side * 0.05, -0.45, -0.89), 1.0f);
+            Aim(TEXT("foot") + End, TEXT("ball") + End, FVector(Side * 0.30, 1.0, -0.42), 1.0f);
+            const double Out = Strike(bFront ? 0.4f : 0.95f);
+            Aim(TEXT("upperarm") + End, TEXT("lowerarm") + End, FMath::Lerp(FVector(Side * 0.30, 0.42, -0.86), FVector(Side * -0.05, 0.98, -0.10), Out), 1.0f);
+            Aim(TEXT("lowerarm") + End, TEXT("hand") + End, FMath::Lerp(FVector(Side * -0.30, 0.55, 0.78), FVector(Side * -0.16, 0.98, 0.04), Out), 1.0f);
         }
     }
     if (Motion.Talk > 0.5f)

@@ -198,7 +198,7 @@ void APWPlaceLife::Dress(FPerson& Person, const int32 Body, const int32 Number, 
     Mesh->SetCustomPrimitiveDataVector4(8, FVector4(Accent.R, Accent.G, Accent.B, 1.0));
     Kept.Add(Capsule);
     Kept.Add(Mesh);
-    Person.bUmbrella = Umbrella != nullptr && Number % 3 != 1 && !Person.bSits;
+    Person.bUmbrella = Umbrella != nullptr && Number % 3 != 1 && !Person.bSits && !Person.bTrains;
     if (Person.bUmbrella)
     {
         UStaticMeshComponent* const Shade = NewObject<UStaticMeshComponent>(this);
@@ -218,7 +218,7 @@ void APWPlaceLife::Dress(FPerson& Person, const int32 Body, const int32 Number, 
 void APWPlaceLife::MakePeople()
 {
     const int32 Asked = CVarPeople.GetValueOnGameThread();
-    const int32 Wanted = Asked <= 0 ? 0 : Walkers >= 0 ? FMath::Min(Ways.Stays.Num() + Walkers, 190) : FMath::Min(Asked, 60);
+    const int32 Wanted = Asked <= 0 ? 0 : Walkers >= 0 ? FMath::Min(Ways.Stays.Num() + Walkers, 480) : FMath::Min(Asked, 60);
     FRandomStream Dice(27);
     double Whole = 0.0;
     for (const PWPlaceLife::FLine& Line : Ways.Walks)
@@ -234,8 +234,10 @@ void APWPlaceLife::MakePeople()
         }
         FPerson Person;
         Person.bSits = Place.Pose == TEXT("sit");
+        Person.bTrains = Place.Pose == TEXT("train");
         Person.bTalks = Place.Pose == TEXT("talk") || (Person.bSits && Number % 3 == 0);
         Dress(Person, Place.Kind.IsEmpty() ? Number * 2 + 1 : BodyFor(Place.Kind, Number), Number, Place.Kind);
+        Person.Mesh->SetCullDistance(Person.bSits ? 9000.0f : 14000.0f); // a full school: who is a few pixels high is left out
         const FVector2D At(Place.At);
         Person.Z = Person.WantZ = Person.bSits ? Place.At.Z : Ground(At, Place.At.Z);
         Person.Yaw = Place.Yaw;
@@ -394,6 +396,7 @@ void APWPlaceLife::MovePeople(const float DeltaSeconds, const FVector& Player, c
         const bool bShade = bRain && Person.bUmbrella && !Person.bDry; // nobody holds an umbrella in a room or under the veil
         Motion.Umbrella = bShade ? 1.0f : 0.0f;
         Motion.Sit = Person.bSits ? 1.0f : 0.0f;
+        Motion.Train = Person.bTrains ? 1.0f : 0.0f;
         Motion.Talk = Person.bTalks && Motion.Umbrella < 0.5f ? 1.0f : 0.0f;
         FVector2D At(Person.Body->GetComponentLocation());
         if (Ways.Walks.IsValidIndex(Person.Line))
@@ -479,7 +482,11 @@ void APWPlaceLife::MovePeople(const float DeltaSeconds, const FVector& Player, c
             }
             Person.Z = FMath::FInterpTo(Person.Z, Person.WantZ, DeltaSeconds, 9.0);
         }
-        Person.Body->SetWorldLocationAndRotation(FVector(At, Person.Z + BodyHalf), FRotator(0.0, Person.Yaw, 0.0));
+        if (Person.Line != INDEX_NONE || !Person.bPlaced)
+        {
+            Person.Body->SetWorldLocationAndRotation(FVector(At, Person.Z + BodyHalf), FRotator(0.0, Person.Yaw, 0.0));
+            Person.bPlaced = true;
+        }
         if (UPWPersonAnim* const Anim = Person.Anim.Get())
         {
             Anim->Motion = Motion;
