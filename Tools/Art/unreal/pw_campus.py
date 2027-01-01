@@ -36,8 +36,7 @@ def coded(g, title, code, size, inputs, x, y):
 def seen(g, src, x, y):
     """A brightness that stays the same on the screen whatever the eye is used to: 1 is as bright as white paper there."""
     n = g.node(unreal.MaterialExpressionEyeAdaptationInverse, x, y)
-    g.wire(src, "", n, "LightValue")
-    g.wire(g.node(unreal.MaterialExpressionConstant, x - 150, y + 90, r=1.0), "", n, "Alpha")
+    g.wire(src, "", n, "LightValueInput")  # left alone, its second pin means the whole conversion
     return n
 
 
