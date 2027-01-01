@@ -202,7 +202,7 @@ Balance rule: every ability is one limited, defensive or informational tool of s
 | Tower | Virtual. Defeat costs rank, never life or injury | `Docs/AWAKENING_AND_EXAM.md:77`, `:108` |
 | Real Gates | Lethal-feeling, no respawn or rank, "must never be balanced like the tower"; harm up to hospitalisation, **no permadeath** | `AWAKENING_AND_EXAM.md:109-111`, `:119` |
 | Player's age | Exactly 16. Hazardous employment is unavailable to a minor | `Docs/CHARACTER_CREATION.md:19` |
-| Hunters | Guilds contract "licensed adult Hunters". At 16-18 the F trainee demonstrates withdrawal, rescue and communication; independent field assessment is 18-23 | `Docs/INDIA_WORLD_BIBLE.md:126`; `PATHS_AND_PROGRESSION.md:40-41` |
+| Hunters | Guilds contract "licensed adult Hunters". At 16-18 practice hall and outside work only, no entry (owner, 2027-01-01); from 18 the F trainee demonstrates withdrawal, rescue and communication; independent field assessment is 18-23 | `Docs/INDIA_WORLD_BIBLE.md:126`; `PATHS_AND_PROGRESSION.md:40-41` |
 | Tutorial | "You do not have to fight ... no failure or injury penalty"; students have no powers there | `tutorial.awakening.json` (announcement.safety); `AWAKENING_AND_EXAM.md:67` |
 | Weapons | Traits never grant a weapon. No firearm, blade or weapon list exists anywhere; the only named implement is a sentinel's baton | `CHARACTER_CREATION.md:140`; `phase2_a7.json` |
 | Bystanders | Crowds are never "disposable combat scenery" | `INDIA_WORLD_BIBLE.md:152` |

@@ -19,6 +19,8 @@ This structure gives players an immediately legible region while keeping the str
 | Fictional school | Nabapara Vidyalaya | Plain, locally legible, and tied to the neighborhood; affiliation and school details remain research-dependent. |
 | Display location | Nabapara, Kolkata, West Bengal | Preferred first-use form in maps, save summaries, and production briefs. |
 
+**Added 2027-01-01, all without search or clearance** (`MONEY_AND_ESSENCE.md`): energy stone; Stone House (পাথর ঘর, Pathor Ghar); field card; Para Somobay; potions Spring, Shade, Mend, Anchor, Deep Mend, Second Wind, Clear Morning. **AMRITO** (অমৃত) is the owner's name for the ultimate potion. The word is sacred to many people: Hindu, Sikh, Buddhist and Bengali readers, and a legal look at product names, before use.
+
 Stable internal IDs should remain descriptive and independent from display-name changes. For example, `region_kolkata`, `district_nabapara`, and `school_nabapara_vidyalaya` can be migrated separately if clearance requires new player-facing names.
 
 ## Later real-city candidates

@@ -1,6 +1,6 @@
-# Living city: build orders for LC-1, LC-2, LC-3a and LC-3b
+# Living city: build orders for LC-1, LC-2 and the mall: LC-3.0, 3a, 3b, 3c
 
-2027-01-01. **Ready to use, not started.** Plan and reasons: `LIVING_CITY.md`. Map: `D:/PWWork/living/AREA_MAP.png`. Marks [M] [C] [E] [P] as there.
+2027-01-01. **Ready to use, not started.** Plan and reasons: `LIVING_CITY.md`. Maps: `D:/PWWork/living/AREA_MAP.png` and `MALL_SITE.png`. **Changed for the owner's choice of Chittaranjan Avenue:** one short step before the mall (LC-3.0) and one for its outside (LC-3c). The numbers of LC-3a and LC-3b keep their meaning, because other documents use them. Marks [M] [C] [E] [P] as there.
 
 ## 0. Rules for all steps
 
@@ -9,7 +9,7 @@
 **Worktree:** `D:\PWWork\worktrees\w-living`, branch `core/living-city`. Results: `D:\PWWork\results\living\<step>\<sub-step>\`. Working files: `D:\PWWork\living\`.
 
 **How a sub-step survives a power cut**
-1. One sub-step is one job with its own script in `Scripts/pipeline/<metro|life|jhulbagan>/`.
+1. One sub-step is one job with its own script in `Scripts/pipeline/<metro|life|metro_a|jhulbagan>/`.
 2. On success it writes `D:\PWWork\living\state\<sub-step>.done` with the commit, the time and a hash of its inputs. A starting job reads these and does only what is missing or has changed inputs.
 3. Every output is written as `*.part` and renamed when complete.
 4. Test runs add one line for each ride, walk or window to `runs.jsonl`. The next start reads how many passed **with this same build** and continues. A new build starts the count again.
@@ -47,7 +47,7 @@
 
 | From | Take | Do not take |
 |---|---|---|
-| `kit_metro*.py`, `D:/PWWork/artlab/fbx/metro/` | `hall_bay_600`, `stair_flight` (rise 3.0, run 5.7, 2.4 wide), `landing`, `escalator`, `gate_lane`, `gate_wide`, `gate_flap*`, `tunnel_ring_600`, `well_*`, `bench`, car interior layout | Tiled columns, slatted ceiling, murals, outside of the train, `track_bay_600` and `bogie` (1.676 m), all rust and grime |
+| `kit_metro*.py`, `D:/PWWork/artlab/fbx/metro/` | `hall_bay_600`, `stair_flight` (rise 3.0, run 5.7, 2.4 wide), `landing`, `escalator`, `gate_lane`, `gate_wide`, `gate_flap*`, `tunnel_ring_600`, `well_*`, `bench`, car interior layout | Tiled columns, slatted ceiling, murals, outside of the train, `track_bay_600` and `bogie` (1.676 m; LC-3.0 uses them), all rust and grime |
 | `deck/deck_metro.json` | Walking floor, seats, blockers and door gaps. Floor 1.13 and platform 1.10 above the rail, track centre 5.95 m from the middle, cars 19.5 m [M] | - |
 | `PerfectWorldPlaceLife` | Bodies, walking, giving way, sitting | Its own choice of where to go |
 | `PerfectWorldPlaceMood` | Light for the entrance in all three moods | - |
@@ -68,7 +68,7 @@
 | **1.3** | Unreal | Copy `Content/PW` (2.0 GB), `Content/Characters`, `Content/_Staging` from `w-renew` with a checked list of hashes; scripts take `-Worktree`; build the editor once. Repair `church_kerb`. Repair the tank view (18.6 to 19.6 ms). **Stress test** at Lal Dighi: 12 full figures; plus 40 simple; plus 150 far; plus 20 vehicles; each 2 minutes, frame parts and memory of the game process alone | `round` 45 of 45; every `tank` order under 17 ms at the same setting; the table of `LIVING_CITY.md` 5.4 corrected with the measured numbers |
 | **1.4** | Blender | One finished 12 m piece of the station with the front of the train behind the glass; one picture from eye height in the same place as the owner's picture. **Show the owner. Wait for the yes** | Owner's yes, written in `STATUS.md` |
 | **1.5** | Blender, four jobs | (a) lining, arches with river, loom, kite and tram reliefs, lamps; (b) glass doors: 24 door places and fixed panes, 1.435 m track and wheels; (c) train refit; (d) entrance, hall finish, two kiosks (`kit_shop*` parts) | Each sheet looked at and passed; openings line up with car doors within 2 cm; deck check by rays passes |
-| **1.6** | Unreal | Bake, then `metro_level.py`: both stations and the tunnel at their true places; hole under the stairs in ground picture **and** in what the body meets; "opening soon" gate at the Esplanade stairs and at the walkway to the Line A hall (LC-3a opens it); street unloaded while below | Player walks street, hall, platform, train, platform, hall without a loading screen |
+| **1.6** | Unreal | Bake, then `metro_level.py`: both stations and the tunnel at their true places; hole under the stairs in ground picture **and** in what the body meets; "opening soon" gate at the Esplanade stairs and at the passage to the Line A hall (LC-3.0 opens it); street unloaded while below | Player walks street, hall, platform, train, platform, hall without a loading screen |
 | **1.7** | Unreal | `PerfectWorldPlaceRide` and `PerfectWorldPlaceCommuters`: clock at 17:30; 20 commuters asked from `TransitPlan`; two keepers who pour, hand over, wipe, rest; boards, chime, tunnel wind, announcements as text with the sound | Routes below |
 | **1.8** | tests, pictures, `PLAY_METRO.cmd` | All routes, 40 rides, pictures, speed, independent check | Finish line |
 
@@ -122,7 +122,7 @@ No other branch may change `WorldSave.*` while 2c is open. The head confirms thi
 | **2a clock and place bridge** | The place says its free-walking rate: 100 milli-minutes a second for city places, 1,000 only in tests of the old behaviour. **Nabapara changes too,** by the owner's decision. The bridge starts a place with a life in it, and takes the life back out. Nothing is saved yet | 10 real minutes of walking are 60 game minutes, at 30 and at 144 frames a second; rate cannot be set from a screen; a pause stops it; Nabapara walks at the new rate, and for the same game minute its people, shops and lessons give the same results as before |
 | **2b schedule loader** | Any well-formed person record loads: known place, no gap, no overlap, possible travel time. The fixed list in C++ stays as a list of people who **must** exist | The 18 old people give the same place for every minute of 14 days, before and after (compare by hash). 12 kinds of bad record are refused with a clear message |
 | **2c the save** | `LivingCity` section `pw.living/1`: event log (last 4,096 and all that a memory needs), identities, relationships, known people, pass, slip, place. Written and hashed only when not empty. Working version name; the head gives the number at merging | **Every old save in the test set loads, with the same hash.** An old world saved again has the same bytes except the version. Damaged section: load refused, file never changed. 10,000 random lives survive save and load. Size after one played year under 300 KB |
-| **2d receipts** | Kinds **fare** and **service**; `pw.commerce/2` only when one exists. Wage is left for LC-3b. The form leaves room for the second purse of `MONEY_AND_ESSENCE.md` section 6, and adds nothing of it before the owner has chosen. The check "all income is allowance" stays true | Money in equals money out plus what is left, for 10,000 random weeks; quote equals charge; no money gives the pay-later slip once a day; old commerce text keeps its bytes |
+| **2d receipts** | Kinds **fare** and **service**; `pw.commerce/2` only when one exists. Wage is left for LC-3b. There is no second purse: the rupee is the only money. The form leaves room for later kinds (wage, stone sale; `MONEY_AND_ESSENCE.md` section 9). The check "all income is allowance" stays true | Money in equals money out plus what is left, for 10,000 random weeks; quote equals charge; no money gives the pay-later slip once a day; old commerce text keeps its bytes |
 | **2e three people** | **Tapati Hazra** (tea stall, 07:05 to 18:30), **Nirupam Sanyal** (bench, tank walk, tea), **Sahil Gazi** (station helper at Esplanade, tells about delays). 12 short lines each for hour, rain and how well you know them, one longer talk each, one small thing each wants. Cards at the metro gate now cost 5 rupees for a student | The written days of `LIVING_CITY.md` 8.1 come out of the schedules; play test below. **First packaged build**, started outside the editor |
 
 **Walk routes**
@@ -139,27 +139,50 @@ No other branch may change `WorldSave.*` while 2c is open. The head confirms thi
 
 ---
 
-## LC-3a. The way below, and the food hall
+## LC-3.0. One stop more
 
-**Goal.** Get off at Esplanade, walk a bright 245 m under the tram lawn and Chowringhee, and come out in a busy food hall: six counters, 120 seats, steam, voices, people who know each other. Eat, share a table, go back to the train. The great hall above is seen through its stair, lit but still closed.
+**Goal.** Get off Line B at Esplanade, walk a bright 105 m to the Line A hall, ride one stop, and get off at **Chandni**. Through the gates and 25 m on stands a wide glass and brass door with light behind it and a board: "food hall opens next". It is the first change of trains in the game, and it brings the player to the mall's door.
 
-**Needs from the owner:** open question 1, site and height, and a yes to the three pictures of 3a.5. **Needs a photo:** the hotel block and the corner row (`LIVING_CITY.md` 10, picture 3). Without the photo everything below the street may still be built, because it fits the second site too except for the walkway.
+**Needs from the owner:** nothing. The look is the one he approves in 1.4.
 
-**Place.** Floor at -6.0. Walkway points on the level: Line B hall (7194, 102482), Line A hall (15794, 108582), lower door (17310, 120530) [C]. Width 5 m in the walkway, 12 m in the Line A hall, height 3.2 m. Level -1 of the mall lies inside these corners: (16805, 123183), (17721, 118369), (22439, 119254), (21523, 124068) [C]. Line A has no trains yet: its platforms are seen behind a glass wall, dark and clean, with "not open yet" on the board.
+**Place** [C]. Line B hall, level (7194, 102482). Line A hall at Esplanade (15794, 108582), platform centre (15794, 107882). Chandni platform centre (55334, 66792), under the avenue; its hall lies between the four real street gates. Mall's lower door (56464, 68922). Hall floor -6, platform -12, as on Line B. Curve of the tunnel from the map, 620 m. Same speeds as LC-1 give 62 s. One fare covers both lines within the trip.
 
-**So that 245 m is never dull:** a change every 40 m. River arch, loom arch, a bench with a map of the trams, a violin player's corner with no begging bowl, a window onto the sleeping Line A platform, the gate to the bus ground (closed until LC-5), then the smell and light of the food hall.
+**Exact reuse:** `TransitPlan`, `TransitRide`, `PerfectWorldPlaceRide`, `PerfectWorldPlaceCommuters`; lining, arches, lamps, glass doors, kiosk parts and train of LC-1. `track_bay_600`, `bogie` and the platform edge of `kit_metro*.py` are made for this line's wide rails (1.676 m), so here they **are** used, cleaned of rust and grime. The reliefs differ: river and loom at Esplanade, shop signs, scissors and kites at Chandni.
+
+**Files owned:** `Data/Content/transit_line/line.kolkata.metro_a.json`, `Tests/TransitChangeTests.cpp`, `kit_metro_a_station.py`, `kit_metro_a_passage.py`, `Tools/Art/landmarks/metro_a.json`, `Tools/Art/unreal/metro_a_level.py`, `Scripts/pipeline/metro_a/*`, `PLAY_ONE_STOP_MORE.cmd`.
+
+| # | Kind | Work | Done when |
+|---|---|---|---|
+| **3.0.1** | core | Line A data, two stops. A trip with a change: walk, wait, one fare | 10,000 random trips: no wrong state, nobody pays twice, a late first train moves the change; LC-1 tests unchanged |
+| **3.0.2** | Unreal, grey | Passage, two halls, two platforms, curved tunnel as boxes; the ride on its curve | 20 rides, each saved; feet within 1 cm; no step over 20 cm |
+| **3.0.3** | Blender, two jobs | (a) passage and Esplanade platform; (b) Chandni hall, platform and covered way with the mall's door | Each sheet looked at and passed; no light leak |
+| **3.0.4** | Blender | Wide wheels and track, cleaned; the train of LC-1 on them | Doors line up with the glass doors within 2 cm |
+| **3.0.5** | Unreal | Bake, level, loading by parts; 15 commuters change trains. Stairs to the street: clean shutter, "opening soon" | Lal Dighi to the mall's door without a loading screen |
+| **3.0.6** | tests, pictures, `.cmd` | `change_out`, `change_back`, `push`, `miss_second` (let the second train go) | 20 rides each way on one build, common finish line, LC-1 and LC-2 walks still pass |
+
+**So that the passage is never dull:** a change every 35 m: river arch, a bench with a map of the trams, a violin player's corner with no begging bowl.
+
+---
+
+## LC-3a. The food hall
+
+**Goal.** Get off at Chandni, go through the gates and 25 m on through the mall's lower door, into a busy food hall: six counters, 120 seats, steam, voices, people who know each other. Eat, share a table, go back to the train. The great hall above is seen through its stair, lit but still closed.
+
+**Needs from the owner:** a yes to the pictures of 3a.5. The place is answered; 100 m and the name are the head's reading. **Needs a photo:** the building on the plot (`LIVING_CITY.md` 10, picture 3). Grey boxes may be built without it; nothing finer.
+
+**Place.** Floor at -6.0, height 3.2 m. Lower door at level (56464, 68922). The food hall lies under the street base, whose corners on the level are (54244, 69862), (59024, 67342), (59934, 68222), (61454, 70242), (57874, 73542), (55644, 72512) [C]. Everything stays at least 18 m from the nearer metro track, except the covered way itself. The train line, hall and covered way are those of LC-3.0.
 
 **Files owned**
 
 | Kind | Files |
 |---|---|
-| Core | `CityWeather.*`, `DailyLife.*`, daily stock in `WorldCommerce.*`, `StreetGraph` data for walkway and hall, tests for each |
+| Core | `CityWeather.*`, `DailyLife.*`, daily stock in `WorldCommerce.*`, `StreetGraph` data for the hall, tests for each |
 | Data | 6 counters, about 18 foods, 8 keepers and helpers, 30 regulars' settings, short talk |
 | Models | `kit_jhulbagan_below.py`, `surfaces_jhulbagan.json` |
 | Unreal | `jhulbagan_level.py`, `PerfectWorldPlaceCrowd.*`, `/Game/_Staging/Jhulbagan/` |
 | Scripts | `Scripts/pipeline/jhulbagan/*`, `PLAY_FOOD_HALL.cmd` |
 
-**Exact reuse for 3a and 3b:** lining, lamps and arches of LC-1; `kit_shop*` shelves, counters, shutters; `kit_renewshop` fronts (export again, no folder exists); `kit_renewtrees` and `kit_trees`; `kit_people_umbrella`; `kit_landmark_esplanade*` for the domed store seen from the doors; rain and wet stone of `PerfectWorldPlaceMood`; `PerfectWorldDoorActor`; bake scripts of Mahakaran; the choice rule as tried in `D:/PWWork/living/day_choice_paper_test.py`, which is an example, not code to copy.
+**Exact reuse for 3a and 3b:** lining, lamps and arches of LC-1; `kit_shop*` shelves, counters, shutters; `kit_renewshop` fronts (export again, no folder exists); `kit_renewtrees` and `kit_trees`; `kit_people_umbrella`; rain and wet stone of `PerfectWorldPlaceMood`; `PerfectWorldDoorActor`; bake scripts of Mahakaran; the choice rule as tried in `D:/PWWork/living/day_choice_paper_test.py`, which is an example, not code to copy.
 
 **Sub-steps**
 
@@ -168,32 +191,32 @@ No other branch may change `WorldSave.*` while 2c is open. The head confirms thi
 | **3a.1** | core | `CityWeather`: one of six kinds for each 3 hours from seed, date, season | Same answer every time; July has rain on 15 to 24 days and January on at most 3, over 200 seeds; no change inside a 3-hour part |
 | **3a.2** | core | `DailyLife`: needs, likes, purse, score, ties, fixed meals, keepers' short breaks, "not yesterday again" | The three written people on dry, rain and late days give sensible days, and the keeper who is late is found late by others; the test against walking dolls passes for 60 people and 30 days; one day's plans under 10 ms in all |
 | **3a.3** | core | Daily stock | Player and regulars draw from one number; the last one is sold once; needed goods never run out for the player |
-| **3a.4** | Blender + Unreal, grey | **Whole mall in grey**: walkway, level -1, hall, all floors as boxes, stairs, lifts. Then the **glass test**: the three kinds of glass of `LIVING_CITY.md` 3.4 in the grey hall and on the grey outside, 40 simple people, rain, night | `walk_all` in grey: no step over 20 cm, no gap, two ways out of every room, a wheelchair way to everything. Glass: table of see-through, reflection and whole frame time, by the seats, in the lift and from the street. Over a limit: cut in the order of 3.4, measure again. **If it still fails, stop and report; no fine glass is made** |
-| **3a.5** | Blender | Three pictures: the outside from across Chowringhee; the hall from the seats; the food hall. **Show the owner** | Owner's yes, written in `STATUS.md` |
-| **3a.6** | Blender, two jobs | (a) walkway and Line A hall strip; (b) food hall: six counters, no two alike, seats, toilets, water, charging shelf | Each sheet looked at and passed; no light leak at any opening |
-| **3a.7** | Unreal | Bake, level, loading by parts; stair to the hall ends at a clear glass door with a board | Player goes train, walkway, food hall, train, without a loading screen |
+| **3a.4** | Blender + Unreal, grey | **Whole mall in grey**: level -1, hall, garden body, tower to 100 m, all floors as boxes, stairs, lifts, sky lift to 85 m with a map-tile city below. Then the **glass test**: the three kinds of glass of `LIVING_CITY.md` 3.4 in the grey hall, on the whole grey outside seen from the avenue, and at the edge of the grey sky floor; 40 simple people, rain, night | `walk_all` in grey: no step over 20 cm, no gap, two ways out of every room, a wheelchair way to everything. Glass: table of see-through, reflection and whole frame time, by the seats, in the lift, from the street and from 85 m. Over a limit: cut in the order of 3.4, measure again. **If it still fails, stop and report; no fine glass is made** |
+| **3a.5** | Blender | Four pictures: the tower from the far footpath of Chittaranjan Avenue; the hall from the seats; the food hall; the sky floor at dusk. **Show the owner** | Owner's yes, written in `STATUS.md` |
+| **3a.6** | Blender, two jobs | (a) hall shell: floor, pillars, stairs, toilets; (b) six counters, no two alike, seats, water, charging shelf | Each sheet looked at and passed; no light leak at any opening |
+| **3a.7** | Unreal | Bake, level, loading by parts; stair to the hall ends at a clear glass door with a board | Player goes train, covered way, food hall, train, without a loading screen |
 | **3a.8** | Unreal | People: counters open, serve, rest, close; regulars come by metro only, queue, eat, talk, clear their plate | Windows below |
 | **3a.9** | tests, pictures, `PLAY_FOOD_HALL.cmd` | Everything | Finish line |
 
 **Counters** (names are proposals): Roddur Cabin (tea and cutlets), rice and fish, rolls made to order, dosa, sweets, and one with a full plate for 90 rupees. Free water. No real chain.
 
-**Walk routes:** `walk_below` (every counter, seat, toilet and both ends); `eat` (quote, plate, receipt, clear the table); `last_plate` (buy until the keeper says "two left", watch a regular take a second choice); `push` (counters, glass wall, stair rails); `closing` (counters shut in order, people leave by real ways, walkway open until 22:45).
+**Walk routes:** `walk_below` (every counter, seat and toilet); `eat` (quote, plate, receipt, clear the table); `last_plate` (buy until the keeper says "two left", watch a regular take a second choice); `push` (counters, glass wall, stair rails); `closing` (counters shut in order, people leave by real ways, the covered way is open until 22:45).
 
 **Watching:** 13:15 and 19:30, 5 minutes each, saved on their own. Nobody appears or vanishes in view; at least 6 different actions; at least one meeting of people who know each other; no counter open without its keeper.
 
-**Finish line.** Routes and windows on one build. Common finish line. `LC-1` and `LC-2` walks still pass. The owner double-clicks and eats lunch there.
+**Finish line.** Routes and windows on one build. Common finish line. Walks of LC-1, LC-2 and LC-3.0 still pass. The owner double-clicks and eats lunch there.
 
 ---
 
 ## LC-3b. The great hall
 
-**Goal.** Up the stair or in a glass lift, and the building opens above you: eight floors of hanging gardens, a tree in a pond, seats as steps, rain running down brass chains. Eight shops on two floors, a print shop where one can work, up to 60 regulars living their afternoon.
+**Goal.** Up the stair or in a glass lift, and the building opens above you: a hall 41 m high with hanging gardens on every floor, a tree in a pond, seats as steps, rain running down brass chains. Eight shops on two floors, a print shop where one can work, up to 60 regulars living their afternoon.
 
-**Needs from the owner:** nothing new if 3a.5 was approved. Pay needs his answer to question 2 of `MONEY_AND_ESSENCE.md`; 3b.1 can be written before it, because the rate is data.
+**Needs from the owner:** nothing new if 3a.5 was approved. Pay is settled by his answers of 2027-01-01 (`MONEY_AND_ESSENCE.md` sections 5 and 6); the rate is data.
 
-**Place.** Ground floor 0, first floor +6.0, upper floors at +11, +16, +23, +31, +36, +41, roof 54. Pond and tall opening 20 x 16 m, centre at map (-1898, 822), level (20294, 121482) [C]. Floors 2 to 7 are built here only as what is seen from below.
+**Place.** Ground floor 0, first floor +6.0, upper floors at +11, +16, +23, +31, +36, glass roof of the hall at +41. Pond and tall opening 20 x 16 m, long side along the avenue, centre at map (-1521.7, 1332.7), level (57924, 70412) [C]. Floors 2 to 7 are built here only as what is seen from below.
 
-**How far one may go outside.** Out of the doors, under the arcade, and 3 m of pavement along the front. The kerb has its blue and white railing, and a paving crew works at both ends of it until LC-5 opens the street. Beyond it stand, finished to look at: Chowringhee with its trees, the column, the Maidan edge, the old corner row and the domed store.
+**How far one may go outside.** Out of the doors and under the arcade, to a teak railing at its edge. A paving crew works on the footpath beyond it until LC-3c opens the street. Through the arches one sees the avenue, its trees and the old houses opposite, as one painted far view.
 
 **Files owned**
 
@@ -201,7 +224,7 @@ No other branch may change `WorldSave.*` while 2c is open. The head confirms thi
 |---|---|
 | Core | `PlaceWork.*`, wage receipts in `Commerce.*`, `StreetGraph` data for two floors and lifts, tests |
 | Data | 8 shops, about 40 items, 10 keepers and helpers, 30 more regulars, short talk |
-| Models | `kit_jhulbagan_hall.py`, `kit_jhulbagan_shops.py`, `kit_jhulbagan_garden.py`, `kit_esplanade_view.py` |
+| Models | `kit_jhulbagan_hall.py`, `kit_jhulbagan_shops.py`, `kit_jhulbagan_garden.py`, `kit_avenue_view.py` |
 | Unreal | `jhulbagan_level.py` (second part), `PerfectWorldPlaceLift.*` |
 | Scripts | `PLAY_JHULBAGAN.cmd` |
 
@@ -209,17 +232,17 @@ No other branch may change `WorldSave.*` while 2c is open. The head confirms thi
 
 | # | Kind | Work | Done when |
 |---|---|---|---|
-| **3b.1** | core | `PlaceWork`: shift, limits, wage as rate x step. Rate, needs and weekly limits are read from data as in `MONEY_AND_ESSENCE.md` 3.2; no number in code. Opened by the story, and by a test switch until then | A third shift in a week, a second one on a free day, a shift past 20:00 and one in school time are refused with a reason; no week passes the limit in the data; pay slip adds up; a skipped shift pays the same |
+| **3b.1** | core | `PlaceWork`: shift, limits, wage as rate x step. Rate, needs and weekly limits are read from data as in `MONEY_AND_ESSENCE.md` section 6; no number in code. Two jobs here: print shop, and **label maker** for dungeon crews' tags and cards. Opened by the story, and by a test switch until then | A third shift in a week, a second one on a free day, a shift past 20:00 and one in school time are refused with a reason; no week passes the limit in the data; pay slip adds up; a skipped shift pays the same |
 | **3b.2** | Unreal, grey | The lift: calling, doors, moving floor by the method of LC-1, two stops (0 and +6) and the way down to -1 | 50 rides each saved, feet within 1 cm of the floor, nobody caught by a door; a stair leads everywhere the lift does |
 | **3b.3** | Blender | (a) hall: pillars, verandas, iron and teak railings, arches, glass by the measured rules | Sheet passed; at most two see-through layers from 20 eye points |
 | **3b.4** | Blender | (b) garden: tree, pond, seats, planters, rain chains, lift rod | Sheet passed; pond edge safe, water 25 cm deep |
-| **3b.5** | Blender | (c) eight shops, no two alike | Sheet passed |
-| **3b.6** | Blender | (d) upper floors as seen from below; (e) arcade, pavement strip and far view | No unfinished edge from 30 eye points in the hall and 10 at the doors |
-| **3b.7** | Unreal | Bake, level, chains that run when it rains, sound, light by day, evening, night | Player goes train, walkway, food hall, hall, first floor, arcade and back without a loading screen; glass limits hold |
+| **3b.5** | Blender | (c) eight shops, no two alike. The **gear shop** sells plain goods now and shows graded pieces in a closed case with the maker's card; it sells none before gear exists in the rules | Sheet passed; every price comes from data; no graded piece can be bought by anybody |
+| **3b.6** | Blender | (d) upper floors as seen from below; (e) arcade and far view | No unfinished edge from 30 eye points in the hall and 10 at the doors |
+| **3b.7** | Unreal | Bake, level, chains that run when it rains, sound, light by day, evening, night | Player goes train, covered way, food hall, hall, first floor, arcade and back without a loading screen; glass limits hold |
 | **3b.8** | Unreal | Keepers and regulars on two floors; the print shop shift; rain fills the hall and the arcade | Windows below |
 | **3b.9** | tests, pictures, `PLAY_JHULBAGAN.cmd` | Everything | Finish line |
 
-**Shops** (names are proposals). Ground: Khata Ghar (books and paper), flowers, a small tea counter, art supplies. First floor: Bunon (cloth), Kathbiral (games and toys), a sport shop, and the print shop with Dipten Rakshit's sound bench and the phone bench Tarjontro in its corner.
+**Shops** (names are proposals). Ground: Khata Ghar (books and paper), flowers, a small tea counter, **Shaan Ghar (gear)**. First floor: Bunon (cloth), Kathbiral (games and toys), art supplies, and the print shop with Dipten Rakshit's sound bench and the phone bench Tarjontro in its corner.
 
 **Walk routes**
 1. `walk_all`: every shop, seat, toilet, stair, lift and both doors.
@@ -227,16 +250,44 @@ No other branch may change `WorldSave.*` while 2c is open. The head confirms thi
 3. `rain`: rain begins; the chains run within 20 seconds; people at the front step under the arcade; umbrellas are shaken and closed at the door; nobody stands in heavy rain.
 4. `shift`: one shift at the print shop, pay by the data, a third one in the week refused.
 5. `forty_rupees`: a full afternoon for 40 rupees or less.
-6. `push`: railings, glass, pond edge, lift doors, kerb railing.
+6. `push`: railings, glass, pond edge, lift doors, arcade railing.
 7. `closing`: 21:45 to 22:05. Lights go down in order, people leave by real ways.
 
 **Watching:** five windows of 5 minutes: 10:30, 13:15, 17:45 in rain, 19:30, 21:45. Each saved on its own. Same conditions as in LC-3a.
 
-**Pictures:** the approved views again from the game; hall in day, golden evening, rain, night; each shop front; from the lift; the front from the pavement strip; the print shop shift; one keeper in four moments of the day.
+**Pictures:** the approved views again from the game; hall in day, golden evening, rain, night; each shop front; from the lift; the avenue through the arches; the print shop shift; one keeper in four moments of the day.
 
 **Finish line.** All routes and windows on one build. Common finish line with the number of people that LC-1 measured, and the glass table of 3a.4 repeated in the finished hall. Packaged build plays it. All earlier walks still pass. The owner spends an afternoon there.
 
-**Not in this step:** outside of the tower, first garden and sky garden (LC-5); mending, clinic, play and study floors (LC-9); cinema and makers' floor (after LC-12).
+**Not in this step:** outside of the tower, first garden and equipment yard (LC-3c); sky lift, wind garden, sky floor and stone desk (LC-5c); mending, clinic, play and study floors (LC-9); cinema, makers' floor and everything above 47 m except the sky floor (after LC-12).
+
+---
+
+## LC-3c. The tower from the street
+
+**Goal.** Walk out of the great hall's doors and look up. 110 m of Chittaranjan Avenue, both footpaths, the garden corner with its rain pond, old houses opposite, and the whole tower by day, in golden evening and on a wet night. Then the lift to the first garden, 16 m up. And one real shift in the equipment yard.
+
+**Needs from the owner:** nothing new if 3a.5 was approved. **Needs photos:** picture 3 of `LIVING_CITY.md` section 10 and the city's list of protected buildings. Without them nothing of the outside is modelled finely.
+
+**How far one may go.** Both footpaths from Madan Street to the cross street at the east end, and the zebra crossing between them. Beyond: road works with a working crew on one side, a parked lorry being unloaded on the other. Beyond those, finished to look at: about 120 m of street each way. Cars drive past by the simple way of Lal Dighi, without turning. The bus bay is there, with a board "line C1 begins in spring"; LC-7 brings the bus.
+
+**Files owned:** `kit_jhulbagan_outside.py`, `kit_jhulbagan_yard.py`, `kit_avenue_chandni.py`, `avenue_level.py`; data for the yard: 2 keepers, kit lists, the job record `packer`; `PLAY_TOWER.cmd`.
+
+| # | Kind | Work | Done when |
+|---|---|---|---|
+| **3c.1** | Unreal, grey | Grey tower at its true place inside Lal Dighi's far view and the grey avenue. The views of `LIVING_CITY.md` 2.3 that can already be reached | Angles agree with the table within half a degree; no gap between tower and sky from the avenue |
+| **3c.2** | Blender | (a) street base, arcade, back lane | Sheet passed; no blank wall over 6 m; cornice by photo |
+| **3c.3** | Blender | (b) garden body, tower, crown, hanging plants: three distances of one shell | Nearest under the triangle limit of the Mahakaran kit; farthest under 5,000; no jump seen at a change |
+| **3c.4** | Blender | (c) garden corner and first garden; (d) six house fronts opposite and beside, each restored, no two alike | Sheets passed |
+| **3c.5** | Blender + data | (e) equipment yard: shelves, trolley, blue line, green tags. **Packer shift** through `PlaceWork`: five kits from a picture list, one in five checked | Every limit and danger rule of `MONEY_AND_ESSENCE.md` section 6 is obeyed by the data; the shift can also be done by routine with the same pay |
+| **3c.6** | Unreal | Level, light in three moods, hall lift to +16, change between inside and outside at the doors | Hall, street, first garden, yard without a loading screen; tower under 2 ms of the frame [E] |
+| **3c.7** | tests, pictures, `.cmd` | `street`, `corner_rain`, `garden`, `yard_shift`, `push`; windows at 08:30, 17:30 and 20:00 in rain | Finish line |
+
+**Pictures:** the owner's approved view from the same point; looking straight up from the bay; from Madan Street along the avenue; the tower from Lal Dighi; wet night with the teal spark of the lift; the yard at work.
+
+**Finish line.** Common finish line, all earlier walks pass, packaged build plays it. The owner walks out of the door and looks up.
+
+**Not here:** the sky lift, wind garden, sky floor and stone desk (**LC-5c**, when there is a finished city to look at); the avenue down to Esplanade (LC-5c); mending, clinic, play and study rooms (LC-9).
 
 ---
 

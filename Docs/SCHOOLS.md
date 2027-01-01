@@ -166,7 +166,7 @@ Every campus also has the facilities of 2042. A school can be small or crowded, 
 |---|---|---|
 | **Heart spire** | Holds the school's energy and shows the time; the meeting point | Exactly one, on open ground that can be reached from the gate |
 | **Lift discs** | Open lift platforms; no floor needs stairs | In every building of two floors or more |
-| **Rune workshop** | Energy looms, repair benches, making tools | At least 220 square metres |
+| **Rune workshop** | Energy looms, repair benches, making tools. Pupils make and mend ordinary things only: nobody makes or repairs gear with stats, or potions, before a making talent awakens at 18 (`MONEY_AND_ESSENCE.md` section 7) | At least 220 square metres |
 | **Gate-plant glasshouse** | Safe plants from beyond the Gates | At least 360 square metres, on the ground floor |
 | **Hover court** | Ball games on low floating boards | At least 36 by 20 metres |
 | **Rain veil** | A thin field that keeps rain off and lets air through | Over the assembly ground and over the running track |

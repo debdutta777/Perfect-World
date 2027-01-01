@@ -202,14 +202,14 @@ Only the owner can settle these. Work can start on the default.
 |---|---|---|
 | Q1 | Is a "dungeon gate tower" a real structure standing over each Gate? | Yes: Gate spire inside NGA containment (C1) |
 | Q2 | How many, and may there be higher ranks (A or S) in Kolkata? | Ten, none above B |
-| Q3 | May the 16-year-old enter one? | Only a supervised F-rank visit; otherwise adults |
+| Q3 | May the 16-year-old enter one? | **Answered by the owner, 2027-01-01: no.** No student enters a Gate or the Tower. They may work outside (`../MONEY_AND_ESSENCE.md` 4 and 6) |
 | Q4 | Where is Nabapara, seen on a real map? | Invented parcel near the Chitpur canal mouth |
 | Q5 | OpenStreetMap with on-screen credit and its share-alike terms? | Yes, credited; keep derived map data separate and publishable. Licence survey to confirm |
 | Q6 | Size: whole municipal area, or a dense core first? | Core plus Nabapara corridor first, then rings outward |
 | Q7 | Does the clock slow down outdoors? | No change; travel scenes |
 | Q8 | Name and place of Kolkata's certified examination hall | Working label only, not committed as an ID |
 | Q9 | May real landmarks appear by name (bridges, monuments, parks)? | Yes for geography and monuments; buildings used by real institutions appear unnamed |
-| Q10 | What comes out of a Gate? Still undefined, along with content rating | Nothing shown |
+| Q10 | What comes out of a Gate? Still undefined, along with content rating | **Answered 2027-01-01: energy stones** (`../MONEY_AND_ESSENCE.md` 2). Content rating still open |
 | Q11 | Bengali cultural reviewer | Needed before release, not before building |
 
 ## 7. Not checked

@@ -17,7 +17,7 @@ The game never states this. It simply lets the player live those sixteen years' 
 | Phase | What the player does | Length |
 |---|---|---|
 | **Latent life** | Ordinary school life in Nabapara. No powers. Every meaningful action feeds latent stats. The projection terminal shows what they are becoming. | The bulk of the game *(note, 2026-09-23: under `GAME_PLAN.md` §4 the game is a full life, roughly 60–120 hours; the Class XI latent-life year is one phase of it, roughly 12–20 hours. "The bulk of the game" described this document's own three/four-phase scope, not the whole life that now follows the examination — see `GAME_PLAN.md` §4 Phases 6–10.)* |
-| **The tutorial dungeon** | A supervised, sanctioned F-rank instance in the school. Completing it triggers awakening. Latent stats plus conduct inside decide the awakened profile. | One day |
+| **The tutorial dungeon** | A supervised, sanctioned F-rank instance in the school. It is a hall and not a real dungeon, so the rule that students may not enter dungeons (owner, 2027-01-01) does not touch it. Completing it triggers awakening. Latent stats plus conduct inside decide the awakened profile. | One day |
 | **The ten days** | A hard countdown. Awakened but untrained, with a fixed deadline and everything still to lose. | Exactly ten in-game days |
 | **The examination** | The tower climb. Then the results, and the doors they open or close. | One event, then consequences |
 

@@ -255,7 +255,7 @@ Result: 5 F, 5 E, 2 D, 1 C, 1 B. Sites 2, 3, 6, 7, 8, 13 and 14 moved after the 
 ### 6.5 Entry order
 
 1. **Stages 1-2:** outside only, for everyone.
-2. **Stage 6, first entry: Canal Works (F).** An invited, supervised NGA visit: public hall, collar walk, viewing gallery, then one short, stable chamber made of Nabapara's own lane pulled upward. No fight. Refusing costs nothing.
+2. **Stage 6, first entry: Canal Works (F).** **From 18, with field card and crew course; students may not enter (owner, 2027-01-01) and can work in the yard outside instead** (`MONEY_AND_ESSENCE.md` sections 4 and 6). A supervised NGA visit: public hall, collar walk, viewing gallery, then one short, stable chamber made of Nabapara's own lane pulled upward. No fight. Refusing costs nothing.
 3. **Next:** Old Tram Yard (F), then Wetland (F), supervised.
 4. **Adults with a licence:** E and D. River Warehouse opens to the Deep Realm when the realm streamer (M1-28) exists.
 5. **Not enterable:** C until canon defines it; B is sealed.
@@ -376,7 +376,7 @@ Twenty landmarks, every finished tower site with cordon and daily life, the new 
 - **Files:** bridge, landmark and gatetower kits, `city_site` data, site rules. **Time:** agent 28-39 h, machine 5-8 h.
 
 ### Stage 6. First door into a Gate
-The supervised Canal Works visit (section 6.5) and the first 300-500 generated interiors.
+The supervised Canal Works visit for adults with a card (section 6.5) and the first 300-500 generated interiors.
 
 - **Done when:** the visit can be accepted, refused or left at any time without penalty; it saves and reloads at every step; it is available only by the permitted route; all generated rooms are reachable in tests.
 - **Files:** `GateVisit.*`+, `InteriorLayout.*`+, shop and hall kits. **Time:** agent 15-22 h, machine 3-5 h.
@@ -422,7 +422,7 @@ Each has a recommendation. Stage 0 can start without any of them.
 | 7 | One real second is one game minute, so a 1 km walk costs about 12 game hours. Slow the clock outdoors? | **Yes: one game minute per 10 real seconds while walking freely outdoors**, so 1 km costs about 70 minutes. Travel scenes cover the rest. Until answered, no change | Stage 2 |
 | 8 | Is Howrah part of this map, with its own character? | **Yes**, as its own district, not a backdrop | Stage 2b |
 | 9 | "Bigger than any other game" cannot be done honestly. Accept "larger than any city map we know of in a walkable open-world game", said only once all 854 km² are open? | **Yes** | Stage 2c |
-| 10 | This plan ends with one guided visit inside a tower. Start designing real dungeons now: what lives inside, age rating, injury rules? And may the 16-year-old go in? | **Start the design on paper now, build it as Stage 8.** At 16, only invited, supervised visits to F towers; higher ranks as a licensed adult | Design now; Stage 6 |
+| 10 | This plan ends with one guided visit inside a tower. Start designing real dungeons now: what lives inside, age rating, injury rules? And may the 16-year-old go in? | **Start the design on paper now, build it as Stage 8.** ~~At 16, only invited, supervised visits to F towers~~ **Answered 2027-01-01: no student goes in, at any rank;** licensed adults only | Design now; Stage 6 |
 | 11 | Who can read Bengali signs for us: about 250 words, an hour or two? | **You or someone you know** | Stage 3 |
 | 12 | The whole city looks plain first and one area looks finished first. Is that order right? | **Yes** | Stage 2a |
 | 13 | Can you take photos in Kolkata, and may we use a private store for the originals? | **Items 3, 2 and 12 first** (section 13); a private repository you create | Stage 3 |

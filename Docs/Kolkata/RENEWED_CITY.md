@@ -16,19 +16,19 @@ A warm city of lime, brick, iron and trees, twenty years after people decided to
 1. **2024-2030, the shaking.** When the Gates opened, the ground trembled. Many concrete frames cracked. Thick lime-and-brick houses with timber floors moved and settled. People slept in the old courtyards. The city learnt that the old houses were worth something.
 2. **The Old House Compact, 2028.** Every front older than sixty years stays. The family or tenant stays too, at the old rent. In return the owner may build one light room on the roof, or sell the unused height to a tower plot elsewhere. That is why towers are few and slim and lanes are still full of the same people.
 3. **The Lime Guilds** (চুন-সুরকির দল). Masons, joiners, shutter makers and iron founders, many of them from the lanes they repaired, trained in each ward. They restored the houses. A small lime-white hand mark, 6 cm, by a door shows a finished house. It is a craft mark, not an award.
-4. **The Gate share.** Licensed crews bring residue out of contained Gates. A fixed share of its sale goes to the ward that lives beside the risk. It paid for drains first, then trees, then fronts. Beauty came with the bill for danger, and people argue about it at every tea stall.
+4. **The Gate share.** Climbers bring energy stones out of the Tower, and licensed crews bring stones and residue out of contained Gates. A fixed share of the price of both goes to the ward that lives beside the risk. It paid for drains first, then trees, then fronts. Beauty came with the bill for danger, and people argue about it at every tea stall.
 
 **What Gate residue really made possible.** One material, three uses, all practical:
 
 | Name | What it is | What changed in the street |
 |---|---|---|
-| **Still-glass** (স্থির কাচ, *sthir kanch*) | Residue fused into glass. It holds electric charge for weeks | Trams, buses and lamps carry their own power. Wires came down. Lamps stay lit when the grid fails |
+| **Still-glass** (স্থির কাচ, *sthir kanch*) | Residue fused into glass. It **stores** electric charge for weeks, and makes none. The charge comes from **energy stones** (`MONEY_AND_ESSENCE.md` section 2) | Trams, buses and lamps carry their own power. Wires came down. Lamps stay lit when the grid fails |
 | **Slow lime** (ধীর চুন, *dhir chun*) | One part residue dust in two hundred parts lime | Damp no longer climbs. Lime paint keeps its colour through nine or ten monsoons |
 | **Settling beads** | Pea-sized beads in a filter bed | Silt and filth sink. Tanks and ponds are clear to about 1.2 m; the river stays brown because it is a river |
 
 **And the creatures.** Some Gate creatures leave a hard shell behind when a licensed crew clears a Gate. Cleaned and graded, **horn-plate** (শিং-পাত, *shing pat*) is light and does not burn. The city uses it where heat and wear are worst: tram brake shoes, lamp cowls, the ferry's fender, tool handles. It looks like dark buffalo horn, not bone or meat. At three places a whole cleaned shell stands in a glass case with a plain label: what it was, which Gate, which crew, what it became. Children press their noses to it. Every case is inert, still and lit like a museum piece. This is the monster side of these four places; there is no live creature, blood or fight in any of them.
 
-**The honest limits.** A Gate is still a wound. The rift does not power the city; residue carried out by hand does. Nobody touches raw residue. Still-glass goes dull after some years and is collected like old batteries. No house of worship uses any of it for show, ever.
+**The honest limits.** A Gate is still a wound. The rift does not power the city; energy stones carried out by hand do. Nobody touches raw residue, and only adults with a field card touch a fresh stone. Fresh stones have milk-white lines, settled ones teal, never violet. Still-glass goes dull after some years and is collected like old batteries. No house of worship uses any of it for show, ever.
 
 ### 1.1 Still Kolkata, not a heritage park
 
@@ -69,7 +69,7 @@ Measured as share of picture area at a hero view, sky and road left out.
 |---|---|
 | Added storey on a kept house | One at most, 3.2 m high, timber or thin steel. Setback from the front parapet = 3.2 x D / (P - 1.65), where D is the distance from the opposite footpath to the front and P the parapet height; then it is hidden from that footpath. Example: D 20 m, P 8.4 m gives 9.5 m. If the plot is too shallow, there is a roof garden and no room |
 | New infill in a gap | Same cornice height as the lower neighbour, within 0.4 m. Same bay width. Plain lime or brick, deep windows, no fake columns |
-| Slim tower | Only on a plot where the map already has a building of 60 m or more. At least 120 m from landmarks A, B and the column. Plan 24 x 24 m or smaller above a podium that keeps the street's cornice height |
+| Slim tower | Only on a plot where the map already has a building of 60 m or more. At least 120 m from landmarks A, B and the column. Plan 24 x 24 m or smaller above a podium that keeps the street's cornice height. One exception, chosen by the owner: the mall on Chittaranjan Avenue, `LIVING_CITY.md` 2.3 and 2.4 |
 | Tower skin | Terracotta fins (168, 98, 72), pale lime concrete (196, 188, 170), clear low-iron glass. Sky gardens every 6 to 8 floors, solar glass on the south side. No mirror glass, no logo crown |
 | Tower lights at night | Garden floors 6 cd/m² warm, 18 to 30% of rooms lit, one red obstacle lamp. No façade show |
 
@@ -333,7 +333,7 @@ Lime white (220, 214, 198), roughness 0.82. Leave the wreath panel without words
 
 | Building | Fixed by the map [M] | Seen in photos [P], sizes [E] |
 |---|---|---|
-| **Domed corner store**, Dipantar House, t26_25 `6bcdc6404e5e` | 118 x 53 m; west front 39.3 m, north front 110.7 m; cut corner of 14.6 m at the **north-west** (22.56396, 88.35147); 18.5 m to parapet | Cream front. Round corner bay carrying an open belfry stage and a **gilded dome with clock dials and a ball**, top about 34 m. Two smaller gilded domes at the far ends of the fronts, top about 26 m. Pediments between, arcaded loggia on the top floor, reddish stone ground floor. Gilding (176, 134, 58), metallic 1, roughness 0.38: no mirror shine. New name, new crest |
+| **Domed corner store**, Dipantar House, t26_25 `6bcdc6404e5e` | 118 x 53 m; west front 39.3 m on Chowringhee; **south front 91 m on S. N. Banerjee Road**, the long street front; the north edge, 110.7 m, has no street. The round clock corner is at the **south-west** (22.56351, 88.35140); a smaller bay stands at the north-west (22.56395, 88.35145). 18.5 m to parapet. *(Corrected 2027-01-01 from outline, street lines and photos; before, this row said north-west and north front.)* | Cream front. Round corner bay carrying an open belfry stage and a **gilded dome with clock dials and a ball**, top about 34 m. Two smaller gilded domes at the far ends of the fronts, top about 26 m. Pediments between, arcaded loggia on the top floor, reddish stone ground floor. Gilding (176, 134, 58), metallic 1, roughness 0.38: no mirror shine. New name, new crest |
 | **Curved mansions**, t26_25 `dcea0ecc6c77` | 56 x 55 m, 22.56649, 88.34891. **The coordinate in `landmarks.md` row 16 (22.5655, 88.3505) points to the wrong building.** The outline here, 141 points, already holds the curved bays | White, with an ochre arcaded ground floor (196, 156, 84). Central round tower of six balconied floors under a ribbed dome, top about 36 m, two shorter turrets beside it; wings step down to 20 m and end in small domed bays. Raster 26 m is only an average |
 | **New Market**, t27_26 `fda5d77f5db7` | 186 x 160 m; west side 186.3 m; 12 m to eaves | Red brick (146, 56, 46); stepped gables with small arched openings; brick piers topped by pale stone spikes about 3 m tall; wide low white arches with **green louvred hoods** (42, 104, 74). Clock tower not seen in any photo here: position and size are from memory, **confirm before modelling.** The map also has a loose 58 m² block, `1e5acad0cba7`, in front: check and hide |
 | **Arcade fronts of Chowringhee** | outlines as mapped | Kit pieces with 4.2 m arcade bays |
@@ -488,7 +488,7 @@ All: height 1.65 m, horizontal view 65° unless given, 1920 x 1080, no HUD. Came
 
 | # | Place and look | Tile | Camera lat, lon (game X, Y) | Look at (game X, Y) | Yaw, pitch | Old | New | Gate-made |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | **A. Esplanade crossing**, golden, 2 Feb 16:45 | t26_25 | 22.56363, 88.35080 (-190970, 520820) | Store corner (-184490, 517610), 72 m | -26, +8 | Domed store, arcade row | Planted median, metro entrance, buses | Lamp necks, disc in the paving, charging pillar far right if in frame |
+| 1 | **A. Esplanade crossing**, golden, 2 Feb 16:45 | t26_25 | 22.56363, 88.35080 (-190970, 520820) | Store's clock corner, south-west (-184850, 522100), 62 m *(corrected 2027-01-01; the picture from here has not been tested again)* | 12, +8 | Domed store, arcade row | Planted median, metro entrance, buses | Lamp necks, disc in the paving, charging pillar far right if in frame |
 | 2 | **A. Tram terminus and column**, golden, 2 Feb 17:10. Sun 2.4° stands almost behind the column | t26_25 | 22.56325, 88.35025 (-196628, 525028) | Column (-207119, 529345), 113 m | 158, +7 | Column, old shelter, banyan | Grass track, canopies | **Charging pillar** and the glass case beside it |
 | 3 | **A. Curved mansions**, morning, 2 Feb 08:00 | t26_25 | 22.56600, 88.34905 (-208965, 494573) | (-210199, 490143), 46 m | -106, +13 | Balconies, bays, shutters | Tram lawn, garden, roof room | Bead on the tram door |
 | 4 | **A. New Market in rain**, monsoon evening, 19 Jul 18:45. View 75° | t26_26 | 22.55945, 88.35200 (-178634, 567110) | (-172463, 564343), 68 m | -24, +6 | Brick gables, clock | Glass rain walk, wet setts | Lamp necks mirrored in puddles |

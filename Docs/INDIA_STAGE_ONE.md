@@ -20,7 +20,7 @@ Travel between them is by rail and air, as scenes with declared time costs (`WOR
 
 - **City Gates.** Each city has registered Gate sites (`Data/Content/city/`), each with a rank from F to S. Most are F–D and contained by the National Gate Authority; a few higher-rank sites are sealed zones. Onsets are scheduled world events; consequences depend on preparation (`GAME_PLAN.md` §2).
 - **India's home region of the Deep Realm.** Under the shared-realm decision (`WORLD_SCALE.md` §7, W3), India's Gates open into one home region of floor 1. Each city's major Gate is an **anchor**: a fixed, surveyed entry point in the realm. Anchors are close to each other in the realm even though the cities are far apart on Earth, which makes the realm India's fastest shared frontier and a reason for inter-city rivalry.
-- **Every school's tutorial dungeon** is a supervised F-rank instance, the same for every student (`AWAKENING_AND_EXAM.md`). It is not part of the Deep Realm.
+- **Every school's tutorial dungeon** is a supervised F-rank instance, the same for every student (`AWAKENING_AND_EXAM.md`). It is a hall, not a real dungeon: no stones, no danger, and no permission for anything else (`MONEY_AND_ESSENCE.md` 4.3). It is not part of the Deep Realm.
 - **The Tower Examination** is virtual and run centrally from Delhi, with a certified hall in every stage-one city.
 
 ## 3. The education ladder
@@ -90,7 +90,7 @@ Rules: a stratum is a starting position, not a verdict. It never sets intelligen
 | **Household budget and reserve** | Household | Absorbs repairs and fees; not lootable (`INDIA_WORLD_BIBLE.md`) |
 | **Credentials** | Personal | Board results, tower rank, degrees, grades, licences |
 | **Relationships and reputation** | Social | Four records (`GAME_PLAN.md` §2) |
-| **Gate materials** | Economy | Cores, residues and crystals graded F to S by the Gate they came from; licensed collection only; traded, researched and manufactured into instruments, medicine and containment |
+| **Energy stones and Gate materials** | Economy | Stones only from the Tower and Gates, graded F to S; they make the electricity and are bought for rupees at a posted price (`MONEY_AND_ESSENCE.md`). Also residues graded by the Gate they came from; licensed collection only; traded, researched and manufactured into instruments, medicine and containment |
 | **Public goods** | City | Transit, hospitals, schools, Gate defences; their quality depends on city and national spending, which Country Level reflects |
 
 ## 5. Awakening in India

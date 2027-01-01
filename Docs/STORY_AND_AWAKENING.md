@@ -299,7 +299,7 @@ Warnings never go below the 0.48 seconds of the combat rules. The way without a 
 - Friends and neighbours of several faiths, and of none, each have their own day, shown by someone who lives it: cooking, cleaning, carrying, music, visiting, fasting, rest. Rites are seen from where a guest would stand, never turned into a mini-game.
 - Dates come from the almanac of each year. The 2043 set and both Eids need the reviewer (section 8). A reader from each community checks its scenes before they are recorded.
 
-**Family, work, rivals.** Family has the rota, one long worry and one good surprise a year, by origin; the children's home has the same number of scenes. Jobs are three small ones in Class XI and three with responsibility in Class XII, each with its own task and people, at most two shifts a week, always paid, never needed for the story. Rudrani Bagchi's team is met in seasons 1 (a name on a board), 2, 3, 5 and 6. She also has a life: one season she loses, and it matters what you say.
+**Family, work, rivals.** Family has the rota, one long worry and one good surprise a year, by origin; the children's home has the same number of scenes. Jobs are three small ones in Class XI and three with responsibility in Class XII, each with its own task and people, at most two shifts a week, always paid, never needed for the story. **Ten safe jobs around dungeons** (yard, sorting, labels, stone counting, records, canteen and others) can be chosen in their place (owner, 2027-01-01; `MONEY_AND_ESSENCE.md` section 6). Students may not enter a dungeon or climb. Rudrani Bagchi's team is met in seasons 1 (a name on a board), 2, 3, 5 and 6. She also has a life: one season she loses, and it matters what you say.
 
 **How long it takes** **[E]**, targets to build towards. Each order that writes a part times a rough version first.
 
@@ -838,7 +838,7 @@ Settled on 29 December 2026 while the four documents were made to agree. Each ru
 | Conduct | The school year and the tutorial dungeon each give an equal, bounded share **[OWNER, 9 December 2026]**. The practice hall writes none | `CLASSES_AND_STATUS.md` 3.1 |
 | How an already awakened old life gets a class | A late reading at a National Gate Authority office | `CLASSES_AND_STATUS.md` 7.2 |
 | Body inside the Tower, the plumb, no deaths | Yes, yes, none | `ENDLESS_TOWER.md` 2 |
-| The door | Tuesday 21 June 2044, only 18 and over; shut for a deferred candidate until their sitting is over | `ENDLESS_TOWER.md` 2.3 |
+| The door | Tuesday 21 June 2044, only 18 and over, awakened, with school finished and the examination over (no students, owner 2027-01-01; `MONEY_AND_ESSENCE.md` 4.2); shut for a deferred candidate until their sitting is over | `ENDLESS_TOWER.md` 2.3 |
 | The examination | **Full class powers count [OWNER].** Level and own gear do not. Best and worst class within 1.5% | here, 2.6a |
 | What a defeat in the Tower costs | Ban, levels, gear [OWNER] | `ENDLESS_TOWER.md` 2.4 |
 | **The realms, the race above floor 100, acts and endings** | The owner's idea **[OWNER]**, worked out as a proposal | `FOURTEEN_REALMS.md` |

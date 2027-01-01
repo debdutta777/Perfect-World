@@ -9,6 +9,8 @@ Every figure is a proposal unless it is marked:
 - **[E]** an estimate nobody has measured;
 - **canon** means an existing document says it. Everything this document invents is listed in section 13.
 
+> **Changed by the owner on 2027-01-01; this note wins over everything below.** (1) **Students may not enter a dungeon.** The supervised visit at 16 or 17 is withdrawn. The player first goes inside at 18 or later, with a field card and the crew course (`MONEY_AND_ESSENCE.md` section 4); before that they may work in the yard outside. Sections 4 to 6 and 9 still speak to a sixteen-year-old and have to be rewritten for an adult. (2) **Energy stones grow in seams behind the last room** and are gathered by the licensed crew after the Gate is eased. Still no drop, no chest and no pay for a fight. (3) The crew is paid (same file, 5.3).
+
 Order of authority: owner decisions in [GAME_PLAN.md](GAME_PLAN.md) section 10, then the other canon documents, then this one.
 
 ---
@@ -79,7 +81,7 @@ These follow from canon and from [REALISM_AND_COMBAT_PLAN.md](REALISM_AND_COMBAT
 4. **The best result never needs a fight, an ability or a particular Tattva.**
 5. **The team can always leave.** Until the last step, the way back is open and lit. Leaving costs nothing but the afternoon.
 6. **Nobody is left behind.** An adult always stands between the player and the worst of it. A stranded person is always stable and in contact by radio.
-7. **No kill reward**, no drop, no chest. What comes out is information, repaired places, standing and trust.
+7. **No kill reward**, no drop, no chest. What comes out is information, repaired places, standing and trust, and the energy stones of the seam, which belong to the operation and not to whoever struck a blow.
 8. **Warnings use shape, sound and timing.** Colour only repeats them. Text pauses the clock.
 9. **No gore, nothing sexual, no religious image, no blade or firearm.** Tools are blunt: a padded setting pole, a rope, a wedge, a lamp.
 
@@ -380,8 +382,8 @@ The aim is that failing matters and nobody is mocked or trapped by it.
 - **A permission**: trainee, level 1, supervised F operations. Refusing the visit never closes this door.
 - **People:** Jaya, Soma, Haradhan and the stall holders remember specific acts.
 - **A study case:** the water rule becomes a stock-and-flow problem the player can write up at school, in the format eight such cases already use.
-- **Refund of the bus fare and a meal.** A sixteen-year-old is not paid for hazardous work.
-- **No material.** Gate materials may be collected only by licensed adults (canon). The sample goes to the NGA registry. The player may read its card.
+- **Operation pay** like everybody on the crew, 10,000 rupees at rank F (`MONEY_AND_ESSENCE.md` 5.3). Nobody under 18 is here.
+- **No private material.** The crew hands stones and materials to the yard scales. The sample goes to the NGA registry. The player may read its card.
 
 ### 7.2 For Nabapara: where the water goes
 
@@ -424,7 +426,7 @@ With an agreement from 5.4 the first two costs shrink: stalls moved up onto tres
 
 | Gate | Smallest team (proposal) | Leader | Members (canon rule) | Youngest |
 |---|---|---|---|---|
-| F | 4 | E licence (canon needs F or higher) | F trainee or better | 16, invited and supervised, if the owner agrees |
+| F | 4 | E licence (canon needs F or higher) | F trainee or better | 18, with a field card. No students (owner, 2027-01-01) |
 | E | 4 | E licence | F or better | 18 |
 | D | 6 in two groups | D licence | E or better | 18 |
 | C | 8 in three groups | C licence | D or better | adult; closed until canon defines it |
@@ -436,7 +438,7 @@ A licence is never above the holder's grade. Grade E needs a rating of 150, ever
 
 ### 8.2 How an invitation comes
 
-The player is asked, once, by Amit, after any three of these: the Stage 6 visit; good attendance at school; practice at Udaan Fitness Hall; a first-aid afternoon at the clinic; helping Debashis Pal; talking with Haradhan. None requires fighting.
+*(Since 2027-01-01 only from 18, with card and course; yard shifts count as one of the three. No parent's consent is needed then.)* The player is asked, once, by Amit, after any three of these: the Stage 6 visit; good attendance at school; practice at Udaan Fitness Hall; a first-aid afternoon at the clinic; helping Debashis Pal; talking with Haradhan. None requires fighting.
 
 Consent comes from the parent or guardian, or **the care home's staff on equal terms**. They may ask questions, and one honest answer is enough. A refusal by the player is accepted the first time and does not come back unless the player raises it.
 
@@ -452,7 +454,7 @@ Consent comes from the parent or guardian, or **the care home's staff on equal t
 - At most **one operation in 14 days** while at school.
 - It costs a real Saturday morning: the repair workshop, study or a friend are given up for it.
 - That evening the household reacts. Tiredness follows the normal rules. A player who also skipped homework hears about it at school.
-- **First possible date:** the first free Saturday after the examination results and the post-examination week. The rule is written as conditions, not as a date.
+- **First possible date:** the first booked operation after 21 June 2044 for which the player holds card and crew course. The rule is written as conditions, not as a date. The limits above for school pupils fall away: no pupil goes in.
 - The fixed 180 minutes never overlap a compulsory lesson.
 
 ---
@@ -615,7 +617,7 @@ Only the idea of each. All need their own full design before anybody builds them
 |---|---|---|
 | 1 | **Age rating.** What audience do these dungeons aim at? | Aim for **a 12-13 style rating**: threat and mild physical contact, no blood, no death shown. This is a target, not a promise. Only the rating boards decide |
 | 2 | **Injury and death.** How bad can it get? | Yes to a small injury system. F: strain only, 3 to 7 days. E and D: up to a hospital stay and a lasting but workable effect, always announced beforehand. **Nobody dies inside an F dungeon. The player never dies.** This makes rank F gentler than the canon line that the real world is "ordinary-feeling and lethal"; accept that for F only, and let E and D carry the danger |
-| 3 | **What may a sixteen-year-old do?** | May enter supervised **F** Gates by invitation, with consent. May help in every role. **May turn aside a non-living minder with a padded pole, with an adult beside them.** E and higher only from 18, licensed. If this is refused, the adult does it and nothing else changes |
+| 3 | **What may a sixteen-year-old do?** **Answered 2027-01-01: not enter at all; safe work outside.** | *(Old recommendation, declined:)* May enter supervised **F** Gates by invitation, with consent. May help in every role. **May turn aside a non-living minder with a padded pole, with an adult beside them.** E and higher only from 18, licensed. If this is refused, the adult does it and nothing else changes |
 | 4 | **Creatures.** What lives in Gates? | **Nothing living: minders**, equipment that keeps a job going and settles rather than dies. This fits a story without killing, and keeps every site different. **The alternative is already written and also waits for your approval:** `Docs/Realism/art_inventory.md` 5.2 proposes five moving-debris creatures (Silt-walker, Stack, Lintel, Draught, Kiln-heart). Choose one or the other for city Gates. With minders, those five are dropped or kept for the Deep Realm |
 
 If decision 3 or 4 is no, order D5 is dropped or redrawn and nothing else changes.

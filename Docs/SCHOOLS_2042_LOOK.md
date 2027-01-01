@@ -17,17 +17,17 @@
 
 ## Magitech that pupils use every day
 
-Energy from tamed Gates runs the campus. Tamed energy is **teal**; violet stays only for wild rifts. In schools teal may be bold and clearly visible, day and night: this widens the "one thin thread" rule of `RENEWED_CITY.md` for school campuses only. About a tenth of a view at most; the rest is daylight, warm light and material.
+Electricity made from settled **energy stones** runs the campus, stored in still-glass (`MONEY_AND_ESSENCE.md` section 2; about one plain fist of stone a day for a large campus). No school has a Gate, a dungeon or a stone that a pupil can touch. Tamed energy is **teal**; violet stays only for wild rifts. In schools teal may be bold and clearly visible, day and night: this widens the "one thin thread" rule of `RENEWED_CITY.md` for school campuses only. About a tenth of a view at most; the rest is daylight, warm light and material.
 
 | Thing | What it does |
 |---|---|
-| **Heart spire** | The campus energy core in a glass shaft at the centre. Its rings turn slowly and show the school's load; it powers everything below |
+| **Heart spire** | The campus energy store, a great still-glass core in a glass shaft at the centre. Its rings turn slowly and show the school's load; it powers everything below |
 | **Lift discs and floating bridges** | Step-free movement between floors without cables, with rails and a visible safety field |
 | **Light boards and desk projections** | Lessons in the air: a cell, a bridge, a map that the class can walk around. Desks are single, curved and movable |
 | **Rain veil** | A field over the sports ground and courtyard that turns the monsoon into a shining curtain at the edge |
 | **Practice arena** | Floor tiles that rise into terrain, projected monsters, shield walls, viewing ring. The same rules in every school |
 | **Rune workshop** | Where circuits, metal and energy script are joined: printers, engraving arms, test benches |
-| **Gate-plant glasshouse** | Glowing but harmless plants from tamed Gates, with labels and care robots |
+| **Gate-plant glasshouse** | Glowing but harmless plants, grown from seed that licensed crews brought out of Gates, with labels and care robots |
 | **Living library** | Stacks several floors high, book carriers that glide, quiet floating reading decks, real paper books |
 | **Hover court** | A sport on low floating plates, beside football, cricket, track and pool |
 | **Pod stop** | Quiet driverless school pods and bikes instead of a bus shed |

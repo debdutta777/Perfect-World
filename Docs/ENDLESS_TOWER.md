@@ -24,7 +24,7 @@ And for the city's fourteen Gates:
 - **The Tower joins fourteen realms, and above floor 100 humanity competes with the thirteen others [O].** They have names, faces and reasons (`FOURTEEN_REALMS.md`). Their signs begin on the first evening, with a lamp in the hundredth window (2.2).
 - **Humanity's record is floor 21, by the USA; India, China, France and Russia stand at 20 [O].** Floor 21 is **the Wall**: five times as hard as floor 20 **[C]**. *To beat the Wall* always means floor 21. *The first new record* always means floor 22 (3.8).
 - **Growth is massive.** Five class levels make you hit twice as hard and shrug off twice as much. The first tier makes you about three and a half times as strong, and from floor 21 on **every tier makes you sixteen times as strong [C]** (3.5).
-- **A floor is a place, not a corridor.** It has one straight way to the boss and two to six **side ways**. Each way and each boss pays once, for ever. Growth comes from what is new, never from repeating. There is no kill experience and nothing to farm.
+- **A floor is a place, not a corridor.** It has one straight way to the boss and two to six **side ways**. Each way and each boss gives growth once, for ever. (Its seam of energy stones fills again in 28 days, with a third of what it held: 3.6.) Growth comes from what is new, never from repeating. There is no kill experience and nothing to farm.
 - You are really inside. When you are beaten, a brass weight drops and pulls you out alive. **Every defeat costs [O]:** the Tower shuts to you for days, you lose levels, and part of your gear stays behind. The higher you fall, the more it costs. All of it can be won back, except the time (section 2.4).
 - One visit, a side way or a boss, takes 10 to 18 real minutes **[E]**. You can stop after any of them and start again there.
 - **How long it is [C from guessed visit times]:** an average climber with a job or studies beside the Tower clears floor 10 after 12 weeks of game time, beats the Wall after a year and a half, reaches floor 50 after not quite three years and **floor 100 after five, three years before the night of the Tying.** In real time that is about 32, 59, 86 and 126 hours from New Game (3.7).
@@ -65,7 +65,7 @@ And for the city's fourteen Gates:
 
 | Rule | Detail |
 |---|---|
-| **Age** | 18 and awakened. No exception, no licence, no fee. School practice is open earlier |
+| **Age and card** | 18 and awakened. No exception, no licence, no fee. **Students may not climb (owner, 2027-01-01):** a free field card with three lines, 18 and awakened, school finished, examination over (`MONEY_AND_ESSENCE.md` section 4). School practice is open earlier, because it is an imitation |
 | **Opening day** | **The door opens to a new cohort on the morning after the examination** (Tuesday 21 June 2044 with the story document's proposed dates). Nobody can climb during the days between awakening and the examination, so money, distance and a brave friend buy no advantage. This protects the owner's "everyone fair chance" |
 | **Same start** | Floor 1 is made for class level 1, and everybody awakens at level 1. A modest awakening never locks a door |
 | **Declined, missed, finished** | The door opens on the same morning for them |
@@ -102,7 +102,7 @@ On the first day every climber is cast a **plumb**: a small brass builder's weig
 
 - **Days** end at 06:00. A fall on Monday on floor 15 opens the door again on the next Monday at 06:00. The ban holds at all fifty doors. **Side ways and bosses of a floor cost the same.**
 - **Levels.** You also lose the progress inside your present level. A lost level takes its dimension points and skill points with it: they sleep, in the order you placed them, and wake when the level returns. Skills, techniques, roads, great steps, cleared floors, mastery and your certified grade stay.
-- **Gear.** The pieces are drawn from what you wear: main tool, second tool, coat, boots, two fittings. Each has the same chance, so one piece in three is the main tool or the coat, the two that hurt most. **What counts is what you wore when the fight began,** and nothing can be changed during a fight, so good gear cannot be slipped off at the last moment. The draw is fixed by the life's seed, so loading again gives the same pieces. If you wear nothing that can drop, half of your field kit goes. All materials found on this visit are gone too.
+- **Gear.** The pieces are drawn from what you wear: main tool, second tool, coat, boots, two fittings. Each has the same chance, so one piece in three is the main tool or the coat, the two that hurt most. **What counts is what you wore when the fight began,** and nothing can be changed during a fight, so good gear cannot be slipped off at the last moment. The draw is fixed by the life's seed, so loading again gives the same pieces. If you wear nothing that can drop, half of your field kit goes. All energy stones and materials found on this visit are gone too. Stones already at the scales or in the locker are safe.
 - **A defeat by a rival crew above floor 100 costs exactly this table,** as a defeat by a monster does. The one exception is a duel on the white circle: there only the stake agreed beforehand is lost. Rivals pay by the same table, and nobody dies on either side.
 - **Why it is so, in the story:** you are tied to your world, and when you fall, everybody at home is on the other end. The jerk takes your newest levels, tears off what carries load, and the strand has to rest. That is the ban. The rules need no reason; the player is told it at floor 100.
 - **The table stops growing above floor 150.** The Tower does not end, but a ban longer than six weeks would only empty a life.
@@ -380,7 +380,7 @@ In the rules this is an integer table, not floating-point arithmetic. **Every fi
 - A technique offer always shows three the class can use. The number that must be written is in the class document, section 4.6.
 - **It is visible.** Better gear, light on the hands, and heads turning in the lane.
 
-**Against the grind:** no kill rewards; no experience for repeating; repeated floors give full materials once a day, then half, then a tenth; no floor asks for a number of anything. **Easy floors are not a wage:** materials lose a tenth of their amount for each level the floor is below you, down to a tenth, and the Landing buys low-tier materials only up to a weekly limit. The test: a week of old, easy floors must earn less than the same hours in the lowest-paid job of the game. The rupee figures are set in ET-3 against the job data, not guessed here.
+**Against the grind:** no kill rewards; no experience for repeating; a repeated floor or way pays a third of a first clear for each block, once in 28 days; no floor asks for a number of anything. **Easy floors are not a wage:** materials lose a tenth of their amount for each level the floor is below you, down to a tenth, and from five levels below you a block pays at most 150 rupees. The test: a week of old, easy floors must earn less than the same hours in the lowest-paid job of the game. The rupee figures are in `MONEY_AND_ESSENCE.md` 5.2: four fifths of a haul are energy stones, bought at the posted price.
 
 **Grades.** The grade borders of `AwakenedProgression.cpp` fall next to these bosses. Beating that boss counts as the field part of the assessment.
 
@@ -439,7 +439,7 @@ Grade S comes after about 98 weeks all in and 144 mixed. The numbers sit in thre
 
 - A rested, fed climber starts with full stamina. A tired one does not. This is the existing `Condition` rule, nothing new.
 - University, work and people have their own ladders that no floor replaces.
-- Climbing pays in materials and money, about a skilled wage up to floor 20 and more above. A job pays every month.
+- Climbing pays in energy stones and materials, and **more than any other work** (owner, 2027-01-01): a good wage in the first year, several times a doctor's after the fifth, with gear, bans and lean months in between (`MONEY_AND_ESSENCE.md` 5.2). A job pays every month.
 - Family and friends notice absence, by the existing obligation and relationship rules.
 - **People who never climb touch the Tower too:** forge and loom workshops, net crew, medics, reporters, researchers, the tea stall by the door.
 
@@ -458,7 +458,7 @@ Grade S comes after about 98 weeks all in and 144 mixed. The numbers sit in thre
 | **A floor pays once.** When the way was safe and four would have been enough, the lower floors had nothing left to give them | 3.6 |
 | **They had a country to guard.** The same people hold the rank B Gates. A ban or three lost levels in the wrong week means a street without its best crew. So they try the Wall about once a year, and walk out early | A year of plans after each try |
 
-So they stand before the Wall at about level 32, ten levels too low, with nothing left below that pays. **The USA beat it once,** on 9 March 2041, after eleven months in which a whole nation worked for four people. Nobody has repeated it.
+So they stand before the Wall at about level 32, ten levels too low, with nothing left below that makes them grow. **The USA beat it once,** on 9 March 2041, after eleven months in which a whole nation worked for four people. Nobody has repeated it.
 
 **The world's height.** It is **the floor that five nations hold:** 20 when the player begins. Work and training outside the Tower carry a person up to **ten floors behind it, and never less than level 30.** So a nurse, a builder or a teacher can always reach level 30, and as the fifth nation climbs, they can grow on. Three things follow:
 
@@ -876,7 +876,7 @@ They fall apart into ordinary rubble, which someone then has to sweep up.
 
 | Site | Rank | Now | Proposed |
 |---|---|---|---|
-| Canal Works | F | One optional minder | **As it is for a visit at 16 or 17, with no fight for the student.** From 18, the sluice minder fight is on, and two packs of three Silt-walkers come out of the culvert |
+| Canal Works | F | One optional minder | **No visit at 16 or 17 any more:** students may not enter (owner, 2027-01-01). They can work in the yard outside. From 18, the sluice minder fight is on, and two packs of three Silt-walkers come out of the culvert |
 | Old Tram Yard | F | None | Three Silt-walkers and a runaway points lever |
 | Cold Store | F | None | Two frost-stiff Silt-walker packs: slow, hard, brittle |
 | Wetland Edge, Pond Para | F | None | **No change.** Two quiet places are worth keeping |
@@ -892,7 +892,7 @@ They fall apart into ordinary rubble, which someone then has to sweep up.
 
 ### 9.5 Age, and what this needs
 
-- Awakening is now at 18 [O], so **nobody under 18 fights in a real Gate.** This removes the hard question in that document's decision 3. A 16 or 17 year old may still make the supervised rank F visit, as observer and helper.
+- Awakening is now at 18 [O], so **nobody under 18 fights in a real Gate.** This removes the hard question in that document's decision 3. **The supervised rank F visit at 16 or 17 is withdrawn:** students may not enter a dungeon at all (owner, 2027-01-01). They can work outside it (`MONEY_AND_ESSENCE.md` section 6).
 - E and D need: 18, a licence, a crew, the injury system, and the wider combat rules of ET-1.
 - Work order D5 there becomes "minder and Silt-walkers". The order to build would be Canal Works, then **Foundry** second instead of Old Tram Yard, because it is the best fight.
 
@@ -904,7 +904,8 @@ Grade letters can be earned by work or by climbing, so a letter alone does not s
 |---|---|
 | **Fighting or leading** | A **field** licence for the rank, and a level no more than five below the Gate's level (E 8, D 15, C 22, B 28) |
 | **Engineer, medic, coordinator, scout** | A licence in their own field for the rank. No level. The crew must include enough field licences to protect them |
-| **Under 18** | Rank F only, invited, as observer and helper |
+| **Everybody** | A field card (`MONEY_AND_ESSENCE.md` 4.2) and the crew course |
+| **Students and under 18** | **Nobody, at any rank.** Yard work outside the blue line only |
 
 ---
 
