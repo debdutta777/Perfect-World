@@ -109,6 +109,8 @@ FText NoLongerOpen(const FPWSchoolView& School)
 
 FText SiteNote(const FPWSchoolView& School)
 {
+    if (School.bCanVisit)
+        return FText::Format(LOCTEXT("VisitFmt", "You can visit the campus of {0} with the schools start file. Your school days are not played there yet: for now they take place at the Nabapara campus."), School.Name);
     return FText::Format(LOCTEXT("SiteFmt", "The campus of {0} is not built in the game yet. For now your school days take place at the Nabapara campus."), School.Name);
 }
 

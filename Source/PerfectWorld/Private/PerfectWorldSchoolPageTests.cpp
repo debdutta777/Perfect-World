@@ -203,7 +203,10 @@ bool FStPageTest::RunTest(const FString& Parameters)
         TestEqual(*(Name + TEXT(": looking changes nothing")), Scene.Creator->GetChosenSchoolId(), StNabapara);
         TestTrue(*(Name + TEXT(": strengths, day, campus, uniform")), StSays(Flow, Closed->Strengths[0].ToString()) && StSays(Flow, Closed->Drawbacks[0].ToString())
                  && StSays(Flow, TEXT("of homework")) && StSays(Flow, TEXT("hectares")) && StSays(Flow, Closed->UniformText.ToString()));
-        TestTrue(*(Name + TEXT(": and says where school days are played for now")), StSays(Flow, TEXT("not built in the game yet")));
+        TestTrue(*(Name + TEXT(": and says where school days are played for now")), StSays(Flow, PWSchoolWords::SiteNote(*Closed).ToString()) && StSays(Flow, TEXT("Nabapara campus")));
+        for (const FPWSchoolView& School : View.Schools)
+            if (!School.bOwnCampus && !School.bCanVisit)
+                TestTrue(*(School.Name.ToString() + TEXT(" is said not to be built")), PWSchoolWords::SiteNote(School).ToString().Contains(TEXT("not built in the game yet")));
 
         // The filters keep what they say.
         int32 Open = 0;

@@ -497,13 +497,25 @@ namespace
 // The old secretariat at Lal Dighi: front entrance, two rooms off its hall, the way to the court, the gates to the rear street.
 // Nobody lives there and no visiting hours are written for it yet, so its working doors are open to all.
 constexpr std::string_view Secretariat = "location.lal_dighi.secretariat";
-constexpr std::array<DoorDef, 5> PlaceDoorTable{{
+// The schools of 2042 that can be visited: the rooms and halls that are furnished. They stand open to every pupil at any hour, as no school hours are
+// played there yet. Every school has these twelve; a school with more adds them behind.
+#define PW_CAMPUS_DOOR(Key, Name) DoorDef{"door." Key "." Name, "location." Key ".campus"}
+#define PW_CAMPUS_DOORS(Key) \
+    PW_CAMPUS_DOOR(Key, "class_xi"), PW_CAMPUS_DOOR(Key, "laboratory"), PW_CAMPUS_DOOR(Key, "library_south"), PW_CAMPUS_DOOR(Key, "library_north"), \
+    PW_CAMPUS_DOOR(Key, "assembly_south"), PW_CAMPUS_DOOR(Key, "assembly_north"), PW_CAMPUS_DOOR(Key, "canteen_south"), PW_CAMPUS_DOOR(Key, "canteen_north"), \
+    PW_CAMPUS_DOOR(Key, "sports_south_west"), PW_CAMPUS_DOOR(Key, "sports_north_west"), PW_CAMPUS_DOOR(Key, "arena_south_west"), PW_CAMPUS_DOOR(Key, "arena_south_east")
+constexpr DoorDef PlaceDoorTable[] = {
     {"door.lal_dighi.secretariat_front", Secretariat},
     {"door.lal_dighi.secretariat_enquiry", Secretariat},
     {"door.lal_dighi.secretariat_reading", Secretariat},
     {"door.lal_dighi.secretariat_court", Secretariat},
     {"door.lal_dighi.secretariat_rear", Secretariat},
-}};
+    PW_CAMPUS_DOORS("lalkuthi"),
+    PW_CAMPUS_DOOR("lalkuthi", "library_bridge"),
+    PW_CAMPUS_DOORS("rajhansa"),
+};
+#undef PW_CAMPUS_DOORS
+#undef PW_CAMPUS_DOOR
 } // namespace
 
 std::span<const DoorDef> PlaceDoors() noexcept

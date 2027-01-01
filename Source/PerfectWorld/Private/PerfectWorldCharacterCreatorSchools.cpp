@@ -129,7 +129,9 @@ FPWSchoolView CsSchool(const FPWSchoolBook& Book, const PerfectWorld::SchoolProf
     View.UniformText = CsWords(Profile.Uniform.Description);
     View.UniformMain = FLinearColor::FromSRGBColor(FColor::FromHex(CsText(Profile.Uniform.MainColour)));
     View.UniformSecond = FLinearColor::FromSRGBColor(FColor::FromHex(CsText(Profile.Uniform.SecondColour)));
-    View.bOwnCampus = PerfectWorld::ResolveSchoolSite(Profile.InstitutionId).IsOwnCampus;
+    const PerfectWorld::SchoolSite Site = PerfectWorld::ResolveSchoolSite(Profile.InstitutionId);
+    View.bOwnCampus = Site.IsOwnCampus;
+    View.bCanVisit = Site.CanVisit;
     return View;
 }
 } // namespace

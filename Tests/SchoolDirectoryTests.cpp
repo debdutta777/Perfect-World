@@ -2,6 +2,7 @@
 // lived as a student of each school.
 #include "SchoolDirectory.h"
 #include "CreationSaveSerialization.h"
+#include "Doors.h"
 #include "P2CTestSupport.h"
 #include "SchoolAdmissions.h"
 #include "WorldSave.h"
@@ -270,6 +271,8 @@ void SdPlayable(const P2CFixture& fixture, const SchoolCatalogue& schools)
         SdExpect(site.SiteInstitutionId == DefaultSchoolInstitutionId && site.IsOwnCampus == (school.InstitutionId == DefaultSchoolInstitutionId),
                  "until a campus is built the Nabapara site stands in, and says so");
         own += site.IsOwnCampus ? 1 : 0;
+        const std::string key = school.InstitutionId.substr(12, school.InstitutionId.find('_') - 12);
+        SdExpect(site.CanVisit == (FindPlaceDoor("door." + key + ".class_xi") != nullptr), school.Name + " can be visited exactly when its doors work");
     }
     SdExpect(own == 1, "one site is built");
     SdExpect(!ResolveSchoolTimetable(schools, fixture.Bells, fixture.Calendars, "institution.nowhere", "science").Ok() &&

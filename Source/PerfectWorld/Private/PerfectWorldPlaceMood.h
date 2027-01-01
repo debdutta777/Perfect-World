@@ -71,6 +71,8 @@ public:
     virtual void Tick(float DeltaSeconds) override;
 
     static APWPlaceMood* Get(const UWorld* World);
+    /** No drop falls at this point: a roof or a rain veil is over it. */
+    bool IsDry(const FVector& Point) const { return PWPlaceMood::IsUnderRoof(Rooms, RoomTurn, RoomTop, Point) || PWPlaceMood::IsUnderRoof(Veils, RoomTurn, RoomTop, Point); }
     /** One key: day, golden evening, rainy night, day. */
     void NextMood();
     void SetAllEffects(bool bOn);

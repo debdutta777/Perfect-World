@@ -194,7 +194,8 @@ class Site:
         self.sit.append(self.at(x, y, z, turn))
 
     # ---- the end
-    def write(self, fbx, plan, only=None):
+    def write(self, fbx, plan, only=None, key=None, slots=None, shared=(), extra=None):
+        """key: the school whose own meshes get its name; slots: its colours for the kit's; shared: meshes of the first campus that are used as they are."""
         import pwkit
         os.makedirs(fbx, exist_ok=True)
         rows, listing, meshes = {}, [], {}
@@ -216,9 +217,17 @@ class Site:
             meshes.setdefault(m["mesh"].name, m["mesh"])
         for ob in list(bpy.data.objects):  # a name still in use would be exported with a number behind it
             bpy.data.objects.remove(ob)
-        pieces, names = {}, {}
+        pieces, names, slots = {}, {}, slots or {}
         for name, me in meshes.items():
             new = name.replace("SM_magischool_", "SM_campus_").replace(".", "_")
+            if key:
+                same = me in S.MESH.values() and new in shared and not any(m.name.split(".")[0] in slots for m in me.materials)
+                if same:
+                    names[name] = [new] + ([new + "_glass"] if new + "_glass" in shared else [])
+                    continue
+                for i, m in enumerate(me.materials):
+                    me.materials[i] = S.slot(slots.get(m.name.split(".")[0], m.name.split(".")[0]))
+                new = new.replace("SM_campus_", f"SM_campus_{key}_", 1)
             used = {me.materials[i].name.split(".")[0] for i in {p.material_index for p in me.polygons}}
             clear = used & GLASS
             parts = [(new, None)] if not clear or clear == used else [(new, False), (new + "_glass", True)]
@@ -234,15 +243,16 @@ class Site:
                 bpy.context.scene.collection.objects.link(ob)
                 pwkit.export_fbx(ob, fbx)
                 bpy.data.objects.remove(ob)
-        json.dump(listing, open(f"{fbx}/kit_campus.json", "w"), indent=0)
+        json.dump(listing, open(f"{fbx}/kit_campus{'_' + key if key else ''}.json", "w"), indent=0)
         items = []
         for name, r in sorted(rows.items()):
             for p in names.get(name, [name]):
                 items.append(dict(asset=p, at=r))
         for m in self.movers:
             m["art"] = names[m.pop("mesh").name]
-        out = dict(about="Written by Tools/Art/blender/kit_campus.py. Centimetres, Unreal axes.", items=items, solids=["SM_campus_solid_" + n for n in self.solid], doors=self.doors, locked=self.locked,
+        out = dict(about="Written by Tools/Art/blender/kit_campus.py. Centimetres, Unreal axes.", items=items, solids=[f"SM_campus_{key + '_' if key else ''}solid_" + n for n in self.solid], doors=self.doors, locked=self.locked,
                    lights=self.lights, looks=self.looks, movers=self.movers, lifts=self.lifts, sit=self.sit, stand=self.stand, walks=self.walks)
+        out.update(extra or {})
         with open(plan, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(out).replace('}, {', '},\n{'))
         tris = {r["asset"]: r["tris"] for r in listing}
@@ -261,14 +271,14 @@ def part(me, name, want):
         gone = [f for f in bm.faces if (slots[f.material_index] in GLASS) != want]
         bmesh.ops.delete(bm, geom=gone, context="FACES")
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
-    used = sorted({f.material_index for f in bm.faces})
+    looks = list(dict.fromkeys(slots[i] for i in sorted({f.material_index for f in bm.faces})))      # one slot for each look, also when two slots got the same one
     for f in bm.faces:
-        f.material_index = used.index(f.material_index)
+        f.material_index = looks.index(slots[f.material_index])
     new = bpy.data.meshes.new(name)
     bm.to_mesh(new)
     bm.free()
-    for i in used:
-        new.materials.append(S.slot(slots[i]))
+    for n in looks:
+        new.materials.append(S.slot(n))
     new.name = name
     return new
 
@@ -382,13 +392,13 @@ def portal(k, x, y, z, turn, w=2.3, h=2.45, deep=.34, top=None):
         k.box((0, 0, 0), (w + .28, .10, top - h - .14), "ms_bamboo_v", bev=.01, matrix=M @ Matrix.Translation((0, 0, (top + h + .14) / 2)))
 
 
-def hall(site, name, cx, cy, L, D, H, doors, walls="lotus", top="ms_ceramic", low="ms_bamboo_v", inner=None):
+def hall(site, name, cx, cy, L, D, H, doors, walls="lotus", top="ms_ceramic", low="ms_bamboo_v", inner=None, roof=None):
     """A tall room under a leaf roof, hollow, with working or shut doors in its long sides. doors: (side, x, id or None, message)."""
     k = Kit(len(name))
     x, y, F = L / 2, D / 2, .14
     k.plate([(-x, -y), (x, -y), (x, y), (-x, y)], 0, F, "ms_floor", "ms_lime", "ms_lime")
     k.plate([(-x - 1.6, -y - 1.8), (x + 1.6, -y - 1.8), (x + 1.6, y + 1.8), (-x - 1.6, y + 1.8)], -.02, .08, "ms_paving", "ms_lime", "ms_lime")
-    S.leaf_roof(k, L, D, H - 2.2, top=top)
+    (roof or S.leaf_roof)(k, L, D, H - 2.2, top=top)
     zone, wall, wy, wx = "hall_" + name, H - 1.2, y - .9, x - .9
     site.floor(zone, [(cx - x - 1.6, cy - y - 1.8), (cx + x + 1.6, cy - y - 1.8), (cx + x + 1.6, cy + y + 1.8), (cx - x - 1.6, cy + y + 1.8)], .08)
     site.floor(zone, [(cx - x, cy - y), (cx + x, cy - y), (cx + x, cy + y), (cx - x, cy + y)], F)
@@ -418,8 +428,12 @@ def hall(site, name, cx, cy, L, D, H, doors, walls="lotus", top="ms_ceramic", lo
         k.band([(s * wx, -wy), (s * wx, wy)], 3.7, wall + 1.6, "ms_glass")
         site.wall(zone, [(cx + s * wx, cy - wy), (cx + s * wx, cy + wy)], 0, 5, thick=.34)
         n = max(3, int(L / 5))
-        for i in range(n + 1):
+        posts = []
+        for i in range(n + 1):                             # no column stands before a door: it moves to the side of it
             px = -x + .6 + i * (L - 1.2) / n
+            g = min(gaps, key=lambda v: abs(v - px), default=99)
+            posts += [px] if abs(px - g) >= 2.1 else [g - 2.2, g + 2.2] if abs(px - g) < .6 else [g + math.copysign(2.2, px - g)]
+        for px in posts:
             for d in (-1, 1):
                 k.tube(bezier([(px, s * (y - .25), .1), (px, s * (y - .2), wall * .5), (px + d * L / n * .30, s * (y - .1), wall + .55)], 9), .13, "ms_bronze", 10, scale=np.linspace(1.1, .6, 9))
             site.post(zone, cx + px, cy + s * (y - .25), .14)

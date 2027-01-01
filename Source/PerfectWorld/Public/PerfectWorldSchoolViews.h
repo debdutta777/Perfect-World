@@ -110,6 +110,8 @@ struct FPWSchoolView
     FLinearColor UniformSecond = FLinearColor::White;
     /** False while the Nabapara campus stands in for this one. The interface must say so. */
     bool bOwnCampus = false;
+    /** The campus can be walked from the schools start file, but school days are not played there yet. */
+    bool bCanVisit = false;
 };
 
 /** One place counted from the plan: "42 classrooms". */

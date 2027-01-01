@@ -13,6 +13,8 @@ namespace
 {
 /** Institutions whose own campus can be walked in Unreal. See ResolveSchoolSite. */
 constexpr std::string_view SchoolSitesBuilt[] = {DefaultSchoolInstitutionId};
+/** Campuses that stand as places of their own (Tools/Art/unreal/campus_level.py), walked and tested. No lessons, clock or quests there yet. */
+constexpr std::string_view SchoolSitesToVisit[] = {"institution.lalkuthi_government", "institution.rajhansa_house"};
 
 constexpr std::string_view DirStage = "stage.higher_secondary";
 constexpr std::size_t DirMaxListItems = 6;
@@ -191,7 +193,7 @@ SchoolSite ResolveSchoolSite(std::string_view institutionId) noexcept
 {
     for (const std::string_view built : SchoolSitesBuilt)
         if (built == institutionId) return {built, true};
-    return {DefaultSchoolInstitutionId, false};
+    return {DefaultSchoolInstitutionId, false, std::ranges::find(SchoolSitesToVisit, institutionId) != std::ranges::end(SchoolSitesToVisit)};
 }
 
 std::int32_t SchoolDailyMinutesOutsideClass(const SchoolProfile& profile) noexcept

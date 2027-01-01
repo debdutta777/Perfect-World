@@ -6,6 +6,7 @@ import functools
 import hashlib
 import json
 import os
+import shutil
 import re
 
 ROOT = "/Game/PW"
@@ -294,10 +295,21 @@ class State:
 
     def __init__(self, path, content):
         self.path, self.content = path, content
-        try:
-            self.done = read_json(path)
-        except (OSError, ValueError):
-            self.done = {}
+        self.done = {}
+        for source in (path, path + ".bak"):  # a power cut can leave the newest list empty; the one before it is then used
+            try:
+                self.done = read_json(source)
+                break
+            except (OSError, ValueError):
+                continue
+
+    @staticmethod
+    def whole(path):
+        """A package starts and ends with Unreal's tag; a file that a power cut left full of zeros does not."""
+        with open(path, "rb") as f:
+            head = f.read(4)
+            f.seek(-4, os.SEEK_END)
+            return head == f.read(4) == b"\xc1\x83\x2a\x9e"
 
     def file(self, asset):
         return os.path.join(self.content, *asset.split("/")[2:]) + ".uasset"
@@ -306,10 +318,20 @@ class State:
         """True only when this exact source was baked and the saved file is still whole."""
         entry = self.done.get(asset)
         try:
-            return bool(entry) and entry["stamp"] == mark and entry["bytes"] == os.path.getsize(self.file(asset)) > 0
+            return bool(entry) and entry["stamp"] == mark and entry["bytes"] == os.path.getsize(self.file(asset)) > 0 and self.whole(self.file(asset))
         except OSError:
             return False
 
     def finish(self, asset, mark):
+        with open(self.file(asset), "rb+") as f:  # really on the disk before the list says so
+            os.fsync(f.fileno())
         self.done[asset] = dict(stamp=mark, bytes=os.path.getsize(self.file(asset)))
+        if os.path.exists(self.path) and len(self.done) % 10 == 0:
+            try:
+                read_json(self.path)
+                shutil.copyfile(self.path, self.path + ".bak")
+            except (OSError, ValueError):
+                pass
         write_json(self.path, self.done)
+        with open(os.path.join(os.path.dirname(self.path), "finished.txt"), "a", encoding="utf8") as f:
+            f.write(asset + "\n")

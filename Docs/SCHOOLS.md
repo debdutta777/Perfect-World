@@ -220,8 +220,17 @@ This document fixes only the plan: where things stand, how big they are and how 
 - **Changing school**, with these rules: moves happen at the end of a term; the Class X marks stay as they were and a later move looks at current school results, the current trials and current money; every award is reviewed once a year, with a full term's notice before it can end; when a family's money falls, the present term is safe and hardship help is asked for first; and a place at one of the three open schools is always there.
 - Boarding. Every campus has a hostel, but nobody can live in it yet. It will remove most of the travel time of the far schools, so their other costs must be looked at again then.
 - School-specific teachers, clubs, scenes and people. Existing scenes were written for Nabapara and are played with its cast.
-- The campuses in Unreal.
-- The devices at work. The plan says where a spire, veil, bridge or lift disc stands; nothing opens, moves or carries anyone yet.
+- Eleven of the twelve campuses in Unreal, and the link from a started life to the built campus. Section 8.1 tells what stands.
+
+### 8.1 The campus that stands: Lalkuthi
+
+Level `/Game/_Staging/Schools/L_Lalkuthi`, built by `Scripts/pipeline/schools/campus/all.ps1` from the plan in `campus_layout` and `Tools/Art/blender/kit_campus_lalkuthi.py`. Start it with `Scripts/pipeline/schools/campus/PLAY_LALKUTHI.cmd`. It is a place to walk in, not yet a place where a school day is played.
+
+**Open:** the tower hall, the hanging stair and both lift discs to all eight floors and the roof garden, every deck, the class XI room, the laboratory, three floors of the library, the assembly hall, the canteen, the practice arena, the sports hall, the bridges, the track and field, cricket nets, courts, pool edge, pond and garden.
+
+**Shut, with a message:** the other rooms of the tower, both classroom wings, the rune workshop, the glasshouse, the hostel, the boarders' house, the old gatehouse, a few side doors of the halls, and the pod gate.
+
+**What the devices do:** the lifts carry the player. The spire's rings turn. The veil shows when it rains and keeps the court dry. The lesson and the arena beast are moving pictures: nobody can use them yet. No device gives a bonus.
 
 ## 9. Old saves
 

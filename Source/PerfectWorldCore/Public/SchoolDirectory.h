@@ -174,6 +174,8 @@ struct SchoolSite
     std::string_view SiteInstitutionId;
     /** False while the Nabapara site stands in. The interface must say so. */
     bool IsOwnCampus = false;
+    /** The campus stands and can be walked from the schools start file, though school days are not played there yet. */
+    bool CanVisit = false;
 };
 
 [[nodiscard]] PERFECTWORLDCORE_API SchoolSite ResolveSchoolSite(std::string_view institutionId) noexcept;

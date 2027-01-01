@@ -1,3 +1,14 @@
+# 2027-01-01: Lalkuthi Government School stands and can be walked (`core/schools`)
+
+| Work | Rung reached |
+|---|---|
+| The whole campus of Lalkuthi as one level: gate, court and spire, garden tower with eight floors and a roof garden, library, halls, arena, grounds (`SCHOOLS.md` section 8.1). 13 working doors, 2 working lifts, 88 shut doors with a message | Uncooked editor build in `-game` mode, off screen, 1920x1080. **Not a packaged game** |
+| Ten scripted walks through every open route, 889 orders | 0 stuck, 0 falls, 0 failed orders. Two walks (grounds, stairs) ran on the last level; the other eight on the one before, which differed only in two notice boards and one group of pupils |
+| Pupils, teachers and guards walk, sit and talk. Nobody holds an umbrella under a roof or veil, and a walker who stands in the player's way steps aside | Same runs |
+| `PlaceDoorTable` has 13 doors more, with a changed count in `DoorsTests` | Portable CTest, fresh build: **256 of 256**. Unreal editor build passed. 21 automation tests passed without graphics, 4 of them `PerfectWorld.Campus` |
+
+**Not done:** no packaged run. The level is not linked to a started life, so a school day is still played at Nabapara. Nobody can use the lesson, the laboratory or the arena beast. `SM_campus_street` reports 24 triangles without area at import.
+
 # 2027-01-01: the school page in New Life (`core/schools`)
 
 | Work | Rung reached |

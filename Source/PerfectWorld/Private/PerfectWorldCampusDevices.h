@@ -119,6 +119,9 @@ public:
     double GateWide = 170.0;
     UPROPERTY(EditAnywhere, Category = "Campus")
     int32 Start = 0;
+    /** What the highest floor is called; empty: it is a floor like the others. */
+    UPROPERTY(EditAnywhere, Category = "Campus")
+    FString TopName = TEXT("the roof garden");
     /** The light of a closed gate. */
     UPROPERTY(EditAnywhere, Category = "Campus")
     TObjectPtr<UMaterialInterface> Field;

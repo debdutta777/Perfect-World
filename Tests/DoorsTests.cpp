@@ -3,6 +3,7 @@
 
 #include <cstdlib>
 #include <iostream>
+#include <map>
 #include <set>
 #include <string>
 using namespace PerfectWorld;
@@ -476,11 +477,28 @@ void TestVisiting()
 void TestPlaceDoors()
 {
     const auto places = PlaceDoors();
-    Expect(places.size() == 5, "the secretariat has five working doors");
+    std::size_t secretariat = 0;
+    std::map<std::string_view, std::size_t> campuses;
+    for (const DoorDef& door : places)
+    {
+        secretariat += door.LocationId == "location.lal_dighi.secretariat" && door.Id.starts_with("door.lal_dighi.");
+        if (!door.LocationId.ends_with(".campus")) continue;
+        const std::string_view key = door.LocationId.substr(9, door.LocationId.size() - 9 - 7);
+        Expect(door.Id.substr(5, key.size() + 1) == std::string(key) + ".", "a campus door is named after its own campus");
+        ++campuses[key];
+    }
+    Expect(secretariat == 5, "the secretariat has five working doors");
+    std::size_t known = secretariat;
+    for (const auto& [key, count] : campuses)
+    {
+        known += count;
+        Expect(count == (key == "lalkuthi" ? 13u : 12u), "a campus has its twelve working doors, Lalkuthi a bridge more");
+    }
+    Expect(campuses.contains("lalkuthi") && campuses.contains("rajhansa") && places.size() == known, "there is no other place");
     for (std::size_t i = 0; i < places.size(); ++i)
     {
         const DoorDef& door = places[i];
-        Expect(IsDoorDefinitionValid(door) && door.LocationId == "location.lal_dighi.secretariat", "well formed, one place");
+        Expect(IsDoorDefinitionValid(door), "well formed");
         Expect(FindPlaceDoor(door.Id) == &door && FindDoor(door.Id) == nullptr, "found among the places only, so no save can hold it");
         for (std::size_t j = 0; j < i; ++j)
             Expect(places[j].Id != door.Id, "ids are unique");

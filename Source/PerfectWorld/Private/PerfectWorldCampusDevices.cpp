@@ -202,16 +202,17 @@ void APWCampusLift::BeginPlay()
     UStaticMesh* const Sheet = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
     for (const double Z : Stops)
     {
-        // A hand's breadth on the building's side of the edge, so that a closed gate never touches the disc.
-        const FVector At(Gate.X, Gate.Y + FMath::Sign(Gate.Y - Middle.Y) * 14.0, Z);
-        Gates.Add(CampusBox(*this, *GetRootComponent(), FVector(GateWide * 0.5 + 10.0, 5.0, 130.0), At + FVector(0.0, 0.0, 130.0), FRotator::ZeroRotator));
+        // A hand's breadth on the building's side of the edge, so that a closed gate never touches the disc. The gate looks from the disc to the building.
+        const FRotator Face(0.0, ToGate - 90.0, 0.0);
+        const FVector At = FVector(Gate.X, Gate.Y, Z) + Face.RotateVector(FVector(0.0, 14.0, 0.0));
+        Gates.Add(CampusBox(*this, *GetRootComponent(), FVector(GateWide * 0.5 + 10.0, 5.0, 130.0), At + FVector(0.0, 0.0, 130.0), Face));
         if (Field != nullptr && Sheet != nullptr)
         {
             UStaticMeshComponent* const Curtain = CampusPiece(*this, *GetRootComponent(), Sheet);
             Curtain->SetMaterial(0, Field);
             Curtain->SetCastShadow(false);
             Curtain->SetCullDistance(6000.0f);
-            Curtain->SetRelativeTransform(FTransform(FRotator(0.0, 0.0, 90.0), At + FVector(0.0, 0.0, 62.0), FVector(GateWide * 0.01, 1.12, 1.0)));
+            Curtain->SetRelativeTransform(FTransform(FRotator(0.0, ToGate - 90.0, 90.0), At + FVector(0.0, 0.0, 62.0), FVector(GateWide * 0.01, 1.12, 1.0)));
             Curtains.Add(Curtain);
         }
     }
@@ -277,9 +278,9 @@ int32 NextFloor(const APawn& By, const int32 From, const int32 Count)
     return Pitch < -28.0 ? (From > 0 ? From - 1 : From + 1) : From < Count - 1 ? From + 1 : From - 1;
 }
 
-FText FloorName(const int32 Stop, const int32 Count)
+FText FloorName(const int32 Stop, const int32 Count, const FString& Top)
 {
-    return Stop == 0 ? LOCTEXT("Ground", "the ground") : Stop == Count - 1 ? LOCTEXT("Roof", "the roof garden") : FText::Format(LOCTEXT("Floor", "floor {0}"), Stop);
+    return Stop == 0 ? LOCTEXT("Ground", "the ground") : Stop == Count - 1 && !Top.IsEmpty() ? FText::FromString(Top) : FText::Format(LOCTEXT("Floor", "floor {0}"), Stop);
 }
 } // namespace
 
@@ -292,7 +293,7 @@ FText APWCampusLift::GetInteractionVerb(const APawn* const By) const
     if (IsAboard(*By))
     {
         const int32 Next = NextFloor(*By, Goal, Stops.Num());
-        return FText::Format(Next > Goal ? LOCTEXT("Up", "Ride up to {0}") : LOCTEXT("Down", "Ride down to {0}"), FloorName(Next, Stops.Num()));
+        return FText::Format(Next > Goal ? LOCTEXT("Up", "Ride up to {0}") : LOCTEXT("Down", "Ride down to {0}"), FloorName(Next, Stops.Num(), TopName));
     }
     const int32 Here = PWCampus::NearestStop(Stops, By->GetActorLocation().Z - 90.0);
     return Here == Goal ? FText::GetEmpty() : LOCTEXT("Call", "Call the lift disc");
@@ -326,7 +327,7 @@ void APWCampusLift::Interact(APawn* const By)
         SendTo(NextFloor(*By, Goal, Stops.Num()));
         if (Words != nullptr)
         {
-            Words->ShowNotice(FText::Format(LOCTEXT("Riding", "The disc goes to {0}. E again: one floor farther. Look down and press E: down. Number keys 0 to {1}: choose a floor."), FloorName(Goal, Stops.Num()), Stops.Num() - 1));
+            Words->ShowNotice(FText::Format(LOCTEXT("Riding", "The disc goes to {0}. E again: one floor farther. Look down and press E: down. Number keys 0 to {1}: choose a floor."), FloorName(Goal, Stops.Num(), TopName), Stops.Num() - 1));
         }
         return;
     }

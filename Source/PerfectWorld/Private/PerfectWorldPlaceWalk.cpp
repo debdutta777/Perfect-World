@@ -347,6 +347,8 @@ void APWPlaceWalk::RunOrder(const FOrder& Order, float)
                 Finish(false, TEXT("no room to stand there"));
                 return;
             }
+            StartedAt = To; // a later fall brings the body back here, and the way down from where it was before is no fall
+            bInAir = false;
             Player->SetControlRotation(FRotator(0.0, FCString::Atod(*Order.Args[3]), 0.0));
         }
         else if (Elapsed > 0.25)
