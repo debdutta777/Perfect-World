@@ -33,7 +33,7 @@ struct FLine
 struct FStay
 {
     FString Kind; // pupil, teacher, guard, cook, librarian; empty is anybody
-    FString Pose; // stand, talk, sit
+    FString Pose; // stand, talk, sit, train
     FVector At = FVector::ZeroVector;
     double Yaw = 0.0;
 };
@@ -119,6 +119,12 @@ private:
         bool bUmbrella = false;
         bool bSits = false;
         bool bTalks = false;
+        bool bTrains = false;
+        bool bFar = false;       // moved every fourth frame
+        bool bRests = false;     // too far to be seen: its body does not tick
+        bool bShaded = false;    // holds the umbrella up
+        float Owed = 0.0f;       // seconds since it was last moved
+        bool bPlaced = false;    // somebody who stays is put down once
         bool bDry = false;       // stands where no rain falls
         double NextRoof = 0.0;
         double Held = 0.0;       // seconds breast to breast with the player
@@ -156,6 +162,8 @@ private:
 
     PWPlaceLife::FPlan Ways;
     TArray<FPerson> People;
+    TArray<FVector2D> Places; // where everybody is in this frame
+    int32 Beat = 0;
     TArray<FCar> Fleet;
     UPROPERTY(Transient)
     TArray<TObjectPtr<UObject>> Kept;

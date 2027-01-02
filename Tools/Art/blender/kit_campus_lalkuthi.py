@@ -487,6 +487,9 @@ def book_bay():
     return k
 
 
+LAB_BOARD, LAB_PUPILS = 1, False
+
+
 def laboratory(k, poly, at, face, z, top, half):
     """The rune and science laboratory: benches for four, a safe ring for the demonstration, cupboards under lock."""
     for v in (2.9, 5.4, 7.9):
@@ -500,6 +503,11 @@ def laboratory(k, poly, at, face, z, top, half):
                 for s in (-1,):
                     q = p + np.array([math.cos(face), math.sin(face)]) * d + np.array([math.sin(face), -math.cos(face)]) * .85
                     place(S.once("stool", C.stool), T(*q, z))
+                    if LAB_PUPILS and round(d * 10 + v * 10 + u) % 3:
+                        q = q + np.array([math.cos(face), math.sin(face)]) * .34
+                        site.stand.append(site.at(*q, z, face + math.pi / 2) + ["pupil:talk" if d > 0 else "pupil:stand"])
+    if LAB_PUPILS:
+        site.stand.append(site.at(*at(1.6, 1.3), face - math.pi / 2) + ["teacher"])
     hang_work(at, face, half, lambda u: u > -half + 4.5, 3)
     me = Kit(8)                                            # the demonstration: a caged flame inside three rings of light
     me.lathe([(1.0, 0), (1.0, .12), (.9, .20), (.3, .24), (.26, .8), (.34, .86), (.001, .86)], "ms_bronze", sides=56)
@@ -516,7 +524,7 @@ def laboratory(k, poly, at, face, z, top, half):
             b = TAU * j / 8
             q.ball((math.cos(b) * rr, math.sin(b) * rr, 0), .026, "ms_warm", 8)
         site.mover(q.mesh(f"SM_campus_lab_orbit_{i}"), *at(0, 1.55, 1.55), "spin", 0, 1.0, speed=sp, tilt=ti)
-    place(S.once("light_board_1", lambda: C.light_board(kind=1)), T(*at(-half + 2.6, .55), face, (.62, 1, 1)))
+    place(S.once("light_board_1", lambda: C.light_board(kind=LAB_BOARD)), T(*at(-half + 2.6, .55), face, (.62, 1, 1)))
     site.lamp(*at(0, 2.2, 2.9), 2600, 4200, 9, "always", shadow=True)
     site.lamp(*at(0, 6.4, 2.9), 2200, 4200, 9, "always")
     site.look(*at(0, 5.2)[:2], z + 1.7, (half + 1.0, 5.6, 1.9), face, (8.6, 11.0, .3))

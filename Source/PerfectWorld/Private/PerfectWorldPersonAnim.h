@@ -49,6 +49,7 @@ struct FMotion
     float Umbrella = 0.0f; // 1 holds the right hand up before the chest
     float Sit = 0.0f;      // 1 sits on a seat 45 cm high
     float Talk = 0.0f;     // 1 uses the hands now and then, as one who speaks does
+    float Train = 0.0f;    // 1 stands on guard with bent knees and strikes now and then, as in a practice hall
     float Size = 1.0f;     // of the person against the mannequin (180 cm): shorter legs, shorter steps
 };
 /** Length of one double step in centimetres for a speed in centimetres a second. */

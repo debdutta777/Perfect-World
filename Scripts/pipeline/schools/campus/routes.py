@@ -9,7 +9,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-D = json.load(open(os.path.join(HERE, "..", "..", "..", "..", "Tools", "Art", "landmarks", "lalkuthi_place.json"), encoding="utf-8"))
+D = json.load(open(os.path.join(HERE, "..", "..", "..", "..", "Tools", "Art", "landmarks", os.environ.get("PW_SCHOOL", "lalkuthi") + "_place.json"), encoding="utf-8"))
 OUT = "D:/PWWork/schools/campus"
 DOORS = {d["id"].split(".")[-1]: d for d in D["doors"]}
 TAU, CX, CY, A, B, Z0, FH = math.tau, 150.0, 156.0, 34.0, 22.0, .30, 4.0
@@ -350,9 +350,16 @@ def moods():
 
 
 PARTS = dict(front=front, stairs=stairs, lifts=lifts, rooms=rooms, library=library, halls=halls, grounds=grounds_, locked=locked, pushes=pushes, moods=moods)
-for part in sys.argv[1:] or PARTS:
-    R.clear()
-    PARTS[part]()
-    with open(f"{OUT}/route_{part}.txt", "w", encoding="ascii", newline="\n") as f:
-        f.write("\n".join(R) + "\nleave KEYS end\n")
-    print(part, len(R), "orders")
+
+
+def write(parts, before=""):
+    for part in sys.argv[1:] or parts:
+        R.clear()
+        parts[part]()
+        with open(f"{OUT}/route_{before}{part}.txt", "w", encoding="ascii", newline="\n") as f:
+            f.write("\n".join(R) + "\nleave KEYS end\n")
+        print(part, len(R), "orders")
+
+
+if __name__ == "__main__":
+    write(PARTS)

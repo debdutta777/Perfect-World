@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit_campus as C  # noqa: E402
 import kit_campus_any as A  # noqa: E402
 import kit_campus_lalkuthi as Q  # noqa: E402
+import kit_campus_rajhansa_b as F  # noqa: E402
 import kit_magischool as S  # noqa: E402
 import kit_magischool_rajhansa as W  # noqa: E402
 import kit_magischool_rooms as R  # noqa: E402
@@ -21,10 +22,11 @@ from kit_magischool_lib import TAU, Kit, T, bezier, offset, place, smooth, walk 
 
 HALF, CX, CY, RAD, Z0 = math.pi / 2, W.CX, W.CY, W.R, W.Z0
 SLOTS = {"ms_bronze": "ms_champagne", "ms_gold": "ms_champagne", "ms_terracotta": "ms_white_edge", "ms_terracotta_deep": "ms_white_edge", "ms_ceramic": "ms_white", "ms_ceramic_edge": "ms_white_edge", "ms_cloth_rust": "ms_cloth_navy",
-         "ms_paving": "ms_paving_pale", "ms_paving_warm": "ms_paving_cream", "ms_court": "ms_court_navy", "ms_track": "ms_track", "ms_glaze_accent": "ms_white_edge", "ms_lime": "ms_white", "ms_bamboo": "ms_bamboo_pale"}
+         "ms_paving": "ms_paving_pale", "ms_paving_warm": "ms_paving_cream", "ms_court": "ms_court_navy", "ms_track": "ms_track", "ms_glaze_accent": "ms_white_edge", "ms_lime": "ms_white", "ms_bamboo": "ms_bamboo_pale", "ms_marble": "ms_pearl", "ms_floor": "ms_floor_walnut", "ms_bamboo_v": "ms_wall_navy"}
 camp = A.Campus("rajhansa", "rajhansa_house", SLOTS, dict(roof="feather", walls="lotus", back="white", edge="trough", top="ms_white", under="ms_bamboo_pale", fence="white"))
 site = camp.site
-camp.look.update(lesson="wing")
+camp.look.update(lesson="wing", ceiling="feather", board=4)
+Q.LAB_BOARD, Q.LAB_PUPILS, Q.hang_work = 5, True, F.works
 
 
 # ------------------------------------------------------------------ the two wings
@@ -157,7 +159,7 @@ def island():
     k = Kit(4)
     k.bar(np.c_[el(45.5, 28.5), np.full(96, .66)], .34, .12, "ms_white_edge", closed=True, bev=.03)
     k.put("SM_campus_island_edge")
-    A.spire(camp, CX, 228, 1.0, .62, bed=True)
+    F.swan(camp, CX, 228, .62)
     lake = camp.ground("mirror_lake")
     A.water(camp, lake, still=True, rim="ms_white_edge", avoid=lambda x, y: ((x - CX) / 50) ** 2 + ((y - 235) / 33) ** 2 < 1 or abs(x - CX) < 12 or abs(y - 262) < 7 or abs(math.hypot(x - CX, y - CY) - RAD) < 13 and y > CY)
     k = Kit(34)
@@ -219,7 +221,7 @@ def library():
     sq = lambda u, v, p: np.c_[x + np.sign(np.cos(a)) * np.abs(np.cos(a)) ** p * u, y + np.sign(np.sin(a)) * np.abs(np.sin(a)) ** p * v]
     wall, hole = sq(L / 2 - 1.9, D / 2 - 1.9, .28), sq(14.0, 4.7, .30)
     with camp.frame(0, 0):
-        gaps = A.helix(camp, "library", x - 8.5, y - 4.7 - .14 + .30 + 2.8, -HALF, 3, z0, .30, roof=None)
+        gaps = A.helix(camp, "library", x - 8.5, y - 4.7 - .14 + .30 + 2.8, -HALF, 3, z0, .30, roof=None, stone=False)
     shelf = S.once("shelf", R.shelf)
     for f in range(4):
         k, g, z, top, zone = Kit(50 + f), Kit(60 + f), z0 + f * 4.0, z0 + f * 4.0 + 3.5, "great_library"
@@ -285,6 +287,16 @@ def library():
             site.lamp(*p, z + 3.0, 3600, 3000, 11, "always")
             for u in (-9, 3, 12):
                 site.lamp(x + u, y + e * 8.2, z + 3.0, 3600, 3100, 11, "always", shadow=f == 0 and u == 3 and e > 0)
+        rim, far = offset(hole, .5), offset(wall, -.5)            # fine ribs run from the great opening to the glass, a small lamp on every third
+        for i in range(0, n, 4):
+            e, o = rim[i], far[i]
+            if np.linalg.norm(o - e) > 2:
+                k.bar([(*(e + (o - e) * t), top - .07 - .05 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 8)], .07, .20, "ms_timber_dark", bev=.01)
+                if i % 12 == 0:
+                    c = e + (o - e) * .55
+                    k.tube([(*c, top - .1), (*c, top - .62)], .008, "ms_bronze", 4)
+                    k.lathe([(.03, .16), (.20, 0), (.18, 0), (.02, .14)], "ms_bronze", (*c, top - .78), 20)
+                    k.lathe([(.16, .02), (.001, .03)], "ms_warm", (*c, top - .78), 16)
         for q in (7.6, 9.6):
             k.bar(np.c_[sq(14 + q - 4.7, q, .3), np.full(n, top - .02)], .14, .05, "ms_day", closed=True)
         g.put(f"SM_campus_great_library_panes_{f}")
@@ -292,7 +304,7 @@ def library():
     k = Kit(70)
     k.plate(sq(3.6, 3.2, .6) + (7.5, 0), z0, z0 + .5, "ms_soil", "ms_white_edge", "ms_lime", [(-.10, .10), (-.08, 0), (0, 0), (.02, .15), (-.10, .95), (-.10, 1)])
     site.floor("great_library", sq(3.6, 3.2, .6) + (7.5, 0), z0 + .5, thick=.5)
-    C.tree("rain_tree", 10.5, (x + 7.5, y, z0 + .45), 5)
+    C.tree("rain_tree", 8.2, (x + 7.5, y, z0 + .45), 5)
     for i in range(34):
         b, r = i * 2.4, .8 + 2.1 * ((i * .37) % 1)
         place(C.plant(("fern", "gold", "flower", "shrub2")[i % 4]), T(x + 7.5 + math.cos(b) * r, y + math.sin(b) * r, z0 + .46, b, .55))
@@ -320,7 +332,7 @@ def jewel():
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
     k, r, gx, gy = Kit(44), random.Random(3), 357.0, 167.0
-    M = {v.index: np.array((gx + v.co.x * 43 * (1 + r.uniform(-.03, .03)), gy + v.co.y * 31.5 * (1 + r.uniform(-.03, .03)), max(.05, v.co.z * 22 * (1 + r.uniform(-.04, .04))))) for v in bm.verts}
+    M = {v.index: np.array((gx + v.co.x * 43 * (1 + r.uniform(-.03, .03)), gy + v.co.y * 31.5 * (1 + r.uniform(-.03, .03)), max(.05, v.co.z * 27.5 * (1 + r.uniform(-.04, .04))))) for v in bm.verts}
     way = lambda c: abs(c[0] - gx) < 21 and abs(c[1] - gy) > 14 and c[2] < 5.4
     open_ = set()
     for f in bm.faces:
@@ -447,12 +459,12 @@ def terraces():
 
 def approach():
     """The gate, the avenue with its mirror pool, clipped edges and raised gardens under the white wings."""
-    W.gate()
+    W.gate(25.0)
     for s in (-1, 1):
-        site.post("gate", CX + s * 24, 4, 1.9, 0, 3)
+        site.post("gate", CX + s * 24, 29, 1.9, 0, 3)
         site.wall("gate", [(CX + s * 25, 1.0), (CX + s * 53.5, 1.0)], 0, 3.2, thick=.7)
-        site.lamp(CX + s * 27, 9, 1.2, 5200, 3000, 24, cone=55, aim=(-s * .25, -.1, 1))
-        site.lamp(CX + s * 15, 10, 9.5, 3200, 3000, 16, cone=60)
+        site.lamp(CX + s * 27, 33, 1.2, 5200, 3000, 24, cone=55, aim=(-s * .25, -.1, 1))
+        site.lamp(CX + s * 15, 33, 9.5, 3200, 3000, 16, cone=60)
     A.fence(camp, "white", (250, 0), 53.0, 0, 53.0)
     A.street(camp, (250, 0), 0, 320)
     pond = camp.ground("pond")
@@ -507,7 +519,12 @@ def main():
     wings()
     island()
     library()
-    camp.halls()
+    plain = F.soft_halls(camp)
+    camp.halls(kinds=dict(practice_hall="flat"))
+    C.hall = plain
+    F.theatre_more(camp)
+    F.practice_class(camp)
+    F.company(camp)
     jewel()
     water_hall()
     w = camp.wings("arts_house")[0]
@@ -519,7 +536,7 @@ def main():
     terraces()
     approach()
     A.grounds(camp, skip=("assembly_ground", "mirror_lake", "pond", "pond_lawn"))
-    camp.ground("running_track")
+    F.grandstand(camp)
     A.sport(camp)
     A.pod_stop(camp)
     veil = camp.ground("assembly_ground")
@@ -527,7 +544,8 @@ def main():
     Q.veil(CX, 235, 47, 31, 9.6, "court", False)
     camp.veils.append((CX, 235, 44, 28))
     A.extras(camp, boards=((238, 52, .5), (262, 52, -.5), (236, 190, .4), (264, 190, -.4), (228, 343, 0), (272, 343, 0)), taps=((112, 190, 0), (388, 190, 0), (245, 389, math.pi)), racks=((30, 226, 0), (36, 226, 0)), flag=(250, 62.5))
-    A.planting(camp, trees=120, share=.40, keep=lambda t: not t["great"] and not (t["kind"] == "debdaru" and abs(t["at"][0] - CX) < 45) and not (abs(t["at"][0] - 128) < 36 and abs(t["at"][1] - 165) < 28))
+    F.gardens(camp)
+    A.planting(camp, trees=90, share=.40, keep=lambda t: not t["great"] and not (t["kind"] == "debdaru" and abs(t["at"][0] - CX) < 45) and not (abs(t["at"][0] - 128) < 36 and abs(t["at"][1] - 165) < 28))
     A.lamps(camp, skip=lambda x, y: abs(x - CX) < 23 and y < 192)
     camp.look["drones"] = ((250, 235, 14, 30), (250, 90, 10, 24), (150, 165, 12, 30), (340, 330, 12, 34), (110, 80, 13, 50))
     A.life(camp, crowd=((244, 31, 3), (258, 37, 3), (238, 193.5, 3), (262, 214, 3), (240, 246, 2), (246.5, 284, 3), (254, 281, 2), (300, 193, 2), (182, 343, 3), (318, 343, 3), (250, 344.5, 2), (343, 147.5, 2), (70, 204, 2), (150, 419, 3)))
@@ -537,7 +555,11 @@ def main():
     for i in range(len(site.cams)):                      # the picture of the gate stands a little back: the avenue is long
         if site.cams[i][0] == "gate":
             site.cams[i] = ["gate", 247.5, -11.6, 1.65, 250, 120, 21, 88]
-    camp.finish(A.only())
+    for look in site.looks:                              # glass rooms in full sun: the eye closes enough to see the wood
+        look["ev"] = (look["ev"][0] + .4, 13.2, -.15)
+    F.full_house(camp)
+    F.edge_of_the_city(camp)
+    camp.finish(A.only(), city=False)
 
 
 if __name__ == "__main__":

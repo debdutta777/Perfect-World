@@ -32,12 +32,18 @@ def campus(ident, master, tint, see=False, **scalars):
 TEAL = (47, 209, 196)
 # The other eleven schools' own colours (kit_campus_any.py puts them where Lalkuthi has terracotta and bronze)
 plain("ms_champagne", (206, 194, 172), .30, 1.0)
-cover("ms_paving_pale", "campus_slab", 2.4, (206, 200, 188), macro=.08)
-cover("ms_paving_cream", "campus_slab", 1.8, (196, 178, 150), macro=.10)
-cover("ms_teal_stone", "campus_slab", 1.2, (112, 150, 148), macro=.10)
+cover("ms_paving_pale", "campus_slab", 2.4, (176, 169, 156), macro=.12)
+cover("ms_pearl", "renew_terrazzo", 1.2, (184, 177, 164), macro=.10)
+cover("ms_floor_walnut", "campus_bamboo", 2.4, (134, 94, 64), coat=(.45, .18), macro=.10)
+cover("ms_walnut", "campus_bamboo_v", 1.2, (112, 76, 52), macro=.08)
+cover("ms_wall_navy", "campus_bamboo_v", 1.2, (50, 62, 88), macro=.06)
+plain("ms_drape", (27, 33, 58), .92)
+plain("ms_linen", (206, 196, 176), .95)
+cover("ms_paving_cream", "campus_slab", 1.8, (168, 146, 116), macro=.10)
+cover("ms_teal_stone", "campus_slab", 1.2, (88, 126, 124), macro=.10)
 cover("ms_sand", "campus_ceramic", 2.4, (196, 170, 128), macro=.20)
 cover("ms_court_navy", "campus_glaze", 1.2, (52, 84, 128), macro=.12)
-for name, tint in dict(navy=(38, 52, 92), green=(56, 96, 70), indigo=(62, 66, 128), mint=(132, 176, 150), graphite=(72, 78, 84), sky=(104, 146, 182), orange=(192, 92, 52)).items():
+for name, tint in dict(navy=(32, 42, 68), green=(56, 96, 70), indigo=(62, 66, 128), mint=(132, 176, 150), graphite=(72, 78, 84), sky=(104, 146, 182), orange=(192, 92, 52)).items():
     plain("ms_cloth_" + name, tint, .9)
 for name, tint in dict(green=(92, 132, 92), teal=(58, 124, 126), gold=(222, 172, 78), indigo=(74, 80, 142), graphite=(86, 94, 100), orange=(208, 98, 54), steel=(122, 144, 160), mint=(156, 194, 172), sky=(126, 166, 194), rose=(196, 112, 122), plum=(112, 74, 118)).items():
     cover("ms_glaze_" + name, "campus_glaze", 1.2, tint, macro=.12)

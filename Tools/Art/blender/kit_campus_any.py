@@ -496,7 +496,7 @@ class Line:
         return math.atan2(g[1], g[0])
 
 
-def helix(camp, name, x, y, toward, floors, z0, tongue=.35, roof="leaf", edge=None, mast=True, foot=0.0):
+def helix(camp, name, x, y, toward, floors, z0, tongue=.35, roof="leaf", edge=None, mast=True, foot=0.0, stone=True):
     """A ribbon stair that hangs beside a building: one turn for each floor. toward: the angle from its middle to the building. tongue(f): how far the floor
     is from the stair. Returns the places (x, y, radius) where the building's rail opens, one for each floor from 1."""
     site, k, r, zone = camp.site, Kit(3), 2.0, "stairs"
@@ -507,7 +507,8 @@ def helix(camp, name, x, y, toward, floors, z0, tongue=.35, roof="leaf", edge=No
     if z0 - foot > .2:
         k.plate(disc(4.3), foot, foot + (z0 - foot) / 2, "ms_paving", "ms_ceramic_edge", "ms_lime")
         site.floor(zone, disc(4.3), foot + (z0 - foot) / 2, thick=.4)
-    k.plate(disc(3.7), foot, z0, "ms_paving", "ms_ceramic_edge", "ms_lime")
+    if stone:                                    # not where the stair stands on a floor of its building
+        k.plate(disc(3.7), foot, z0, "ms_paving", "ms_ceramic_edge", "ms_lime")
     site.floor(zone, disc(3.7), z0, thick=.4)
     top = z0 + floors * FH
     if mast:
@@ -627,7 +628,25 @@ def teach(camp, k, zone, poly, p0, p1, door, z, top, kind, seed=0, step_=1.55):
     lo, hi = min(q @ n for q in poly), max(q @ n for q in poly)
     fine = kind in ("main", "lab", "library")
     step = .22 if fine else .62
-    for j in range(int((hi - lo) / step)):       # the ceiling: laths in one slow wave
+    barbs = camp.look.get("ceiling") == "feather"
+    if barbs:                                    # the ceiling as the inside of a wing: broad white barbs that fall to both sides of a pale metal quill
+        for j in range(int((hi - lo) / .46)):
+            v = lo + (j + .5) * .46
+            hit = Q.chords(offset(poly, -.16), n, v)
+            if hit is None or hit[1] - hit[0] < .8:
+                continue
+            u = np.linspace(*hit, 16)
+            q = (u - (hit[0] + hit[1]) / 2) / (hit[1] - hit[0]) * 2
+            line = lambda w, h: np.c_[np.outer(np.full(len(u), v + w), n) + np.outer(u, m), top - .12 - .30 * np.abs(q) ** 1.8 + h]
+            k.bar(line(0, 0), .37, .05, "ms_canvas", bev=.012)
+            if j % 5 == 2:
+                k.bar(line(.23, .03), .05, .04, "ms_day")
+            elif j % 5 == 4:
+                k.bar(line(.23, .0), .03, .09, "ms_bronze")
+        a = [Q.chords(offset(poly, -.16), n, v) for v in (lo + .7, hi - .7)]
+        if all(a):
+            k.bar([(*(n * v + m * (h[0] + h[1]) / 2), top - .19) for v, h in zip((lo + .7, hi - .7), a)], .16, .07, "ms_bronze", bev=.02)
+    for j in [] if barbs else range(int((hi - lo) / step)):       # the ceiling: laths in one slow wave
         v = lo + (j + .5) * step
         hit = Q.chords(offset(poly, -.16), n, v)
         if hit is None or hit[1] - hit[0] < .8:
@@ -670,13 +689,13 @@ def teach(camp, k, zone, poly, p0, p1, door, z, top, kind, seed=0, step_=1.55):
                     i += 1
                     if i % 2:
                         site.seat(*e, z, turn + HALF)
-        place(S.once(f"light_board_{seed % 4}", lambda: C.light_board(kind=seed % 4)), T(*at(-.2, .62), face, (min(1.0, (half * 2 - 1.4) / 5.2), 1, 1)))
+        place(S.once(f"light_board_{seed % 4}", lambda: C.light_board(kind=seed % 4 + camp.look.get("board", 0))), T(*at(-.2, .62), face, (min(1.0, (half * 2 - 1.4) / 5.2), 1, 1)))
         for v in np.arange(2, deep, 4.5):
             site.lamp(*at(0, v, 2.9), 2600, 3200, 9, "always")
         look()
         camp.cam("library", at(half * .6, deep - 1.2, 1.65), at(-half * .5, 1.5, 1.2), 92)
         return
-    place(S.once(f"light_board_{seed % 4}", lambda: C.light_board(kind=seed % 4)), T(*at(-.2, .62), face, (min(1.0, (half * 2 - 1.4) / 5.2), 1, 1)))
+    place(S.once(f"light_board_{seed % 4}", lambda: C.light_board(kind=seed % 4 + camp.look.get("board", 0))), T(*at(-.2, .62), face, (min(1.0, (half * 2 - 1.4) / 5.2), 1, 1)))
     if kind in ("lab2", "computer"):
         for v in np.arange(3.0, deep - 1.0, 2.6):
             for u in (-half * .5, half * .5):
@@ -857,6 +876,7 @@ class Block:
         r = 2.8 if what == "helix" else 1.84
         p = l.at(s, out + r + .30)
         gap = lambda f: out + .30 - edge(f)
+        camp.look.setdefault("nav", []).append(dict(block=self.name, what=what, x=round(float(p[0]), 3), y=round(float(p[1]), 3), ang=round(ang, 4), gaps=[round(float(gap(f)), 3) for f in range(self.n)], z0=self.z0))
         fn = helix if what == "helix" else lift
         for f, q in enumerate(fn(camp, self.name, *p, ang, self.n - 1, self.z0, gap, foot=self.foot), 1):
             self.cuts[f].append(q)
