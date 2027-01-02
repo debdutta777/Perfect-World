@@ -73,7 +73,7 @@ def soft_halls(camp):
                     if theatre:
                         panel(k, px, yy, s, w - .5, 6.4, motif=i % 2 == 0)
                         drape(k, (px + w / 2 - .25, yy), (px + w / 2 + .25, yy), .16, 9.6, "ms_drape")
-                        k.box((px, s * (y - .16), 8.3), (w, .05, 3.0), "ms_timber_dark", bev=.01)
+                        k.box((px, s * (y - .16), 8.3), (w, .05, 3.0), "ms_walnut", bev=.01)
                     elif i % 2 == (0 if name != "canteen" else 1):
                         panel(k, px, yy, s, w - .3, 3.9 if name != "arena" else 3.4, motif=name != "arena")
                     elif name != "arena":
@@ -81,7 +81,7 @@ def soft_halls(camp):
                             drape(k, (px + e * (w / 2 - .15), yy), (px + e * (w / 2 - .8), yy), .16, 4.0, "ms_linen")
                 if theatre:          # above and beside the doors the room stays dark too
                     for g in gaps:
-                        k.box((g, s * (y - .16), 6.3), (w + 3.0, .05, 7.0), "ms_timber_dark", bev=.01)
+                        k.box((g, s * (y - .16), 6.3), (w + 3.0, .05, 7.0), "ms_walnut", bev=.01)
                         for e in (-1, 1):
                             drape(k, (g + e * 1.5, s * (y - .3)), (g + e * 2.5, s * (y - .3)), .16, 5.6, "ms_drape")
             if theatre:
@@ -173,6 +173,106 @@ def practice_class(camp):
         if abs(y) > 13 and abs(x) < 22 and i % 5 != 2 and not (17 > abs(x) > 5 and x * y > 0):
             site.stand.append(site.at(gx + x, gy + y, 4.7, math.atan2(-y, -x * .4)) + ["pupil:" + ("talk" if i % 2 else "stand")])
     print("practice class", n)
+
+
+def reading_hall(camp, x=250.0, y=361.0, z=.30):
+    """The ground floor of the great library: carpets, the librarians' ring, low shelves, cases with treasures, and people who read, search and ask."""
+    site, zone, a = camp.site, "great_library", np.arange(96) / 96 * TAU
+    sq = lambda cx, cy, u, v, p=.5: np.c_[cx + np.sign(np.cos(a)) * np.abs(np.cos(a)) ** p * u, cy + np.sign(np.sin(a)) * np.abs(np.sin(a)) ** p * v]
+    k = Kit(71)
+    for cx, cy, u, v, arms in ((x - 16.4, y, 4.1, 4.6, 22), (x + 16.4, y, 4.1, 4.6, 22), (x - 8.5, y - 1.74, 4.3, 4.4, 26), (x + 1.0, y, 2.7, 3.3, 18)):        # carpets: a wreath of feathers in pale thread on deep blue
+        k.plate(sq(cx, cy, u, v), z, z + .016, "ms_drape", "ms_linen", "ms_drape", [(0, 0), (0, 1)])
+        k.bar(np.c_[sq(cx, cy, u - .22, v - .22), np.full(96, z + .018)], .07, .004, "ms_linen", closed=True, bev=.001)
+        for i in range(arms):
+            b = TAU * i / arms
+            d = np.array((math.cos(b), math.sin(b)))
+            n = np.array((-d[1], d[0]))
+            e = np.array((u, v)) * .86 / max(u, v) * max(u, v)
+            line = [np.array((cx, cy)) + d * e * t + n * .34 * math.sin(t * 2.6) for t in np.linspace(.50, .98, 9)]
+            k.bar([(*q, z + .018) for q in line], .05, .004, "ms_linen", bev=.001)
+    k.put("SM_campus_library_carpets")
+    k = Kit(72)                          # the librarians' ring: a curved counter round one clear post of light
+    cx, cy = x + 1.0, y
+    for b0, b1 in ((-1.15, 1.15), (math.pi - 1.15, math.pi + 1.15)):
+        t = np.linspace(b0, b1, 30)
+        arc = lambda r: np.c_[cx + np.cos(t) * r, cy + np.sin(t) * r]
+        line = np.vstack([arc(1.62), arc(1.02)[::-1]])
+        k.plate(line, z + .10, z + .98, "ms_walnut", "ms_walnut", "ms_dark", [(-.05, 0), (0, .05), (0, 1)])
+        k.plate(offset(line, .05), z + .98, z + 1.03, "ms_marble", "ms_white_edge", "ms_white", [(0, 0), (0, 1)])
+        k.bar(np.c_[arc(1.665), np.full(30, z + .90)], .012, .03, "ms_bronze", bev=.003)
+        k.bar(np.c_[arc(1.64), np.full(30, z + .13)], .02, .03, "ms_warm_soft", bev=.003)
+        for q in np.linspace(b0 + .1, b1 - .1, 15):
+            k.box((cx + math.cos(q) * 1.64, cy + math.sin(q) * 1.64, z + .52), (.03, .05, .70), "ms_bronze", q, .004)
+        site.wall(zone, arc(1.32), z, z + 1.05, thick=.62)
+        for q, w in ((b0 + .5, .30), (b0 + 1.5, .42)):        # returned books in two small piles
+            for i in range(4 if w < .4 else 6):
+                k.box((cx + math.cos(q) * 1.3, cy + math.sin(q) * 1.3, z + 1.05 + i * .035), (.16, .23, .03), ("ms_cloth_navy", "ms_linen", "ms_cloth_teal", "ms_ochre")[i % 4], q + .12 * math.sin(i * 5), .003)
+    k.put("SM_campus_library_desk")
+    site.stand.append(site.at(cx - .1, cy + .45, z, 2.6) + ["librarian"])
+    site.stand.append(site.at(cx + .1, cy - .45, z, -.4) + ["librarian"])
+
+    def low_shelf():
+        """Waist high, books on both faces, a stone top: one sees over it to the stair."""
+        k, r = Kit(73), random.Random(5)
+        for e in (-1.2, 1.2):
+            k.box((e, 0, .56), (.05, .62, 1.12), "ms_walnut", bev=.01)
+        k.box((0, 0, .06), (2.4, .56, .12), "ms_timber_dark", bev=.01)
+        k.box((0, 0, 1.14), (2.5, .68, .05), "ms_marble", bev=.012)
+        k.box((0, 0, .60), (2.36, .03, 1.0), "ms_walnut", bev=.004)
+        k.box((0, 0, .62), (2.36, .56, .03), "ms_walnut", bev=.004)
+        for s in (-1, 1):
+            k.bar([(-1.15, s * .29, 1.10), (1.15, s * .29, 1.10)], .02, .015, "ms_warm_soft", bev=.003)
+            for zz in (.12, .635):
+                u = -1.14
+                while u < 1.08:
+                    w, h = r.uniform(.022, .05), r.uniform(.27, .40)
+                    if r.random() < .93:
+                        k.box((u + w / 2, s * .16, zz + h / 2), (w, r.uniform(.17, .21), h), r.choice(("ms_cloth_navy", "ms_linen", "ms_cloth_teal", "ms_white_edge", "ms_ochre", "ms_timber_dark", "ms_cloth_navy")), bev=.002)
+                    u += w + .003
+        return k
+
+    def case():
+        """A treasure under glass: a cut stone from the first floors of the Tower that still gives a little light."""
+        k = Kit(74)
+        k.lathe([(.46, 0), (.46, .04), (.30, .10), (.26, .80), (.52, .90), (.52, .95), (.001, .95)], "ms_white_edge", sides=40)
+        k.lathe([(.525, .915), (.53, .925), (.525, .935)], "ms_bronze", sides=40)
+        k.lathe([(.47, .95), (.47, 1.62), (.44, 1.68), (.001, 1.70)], "ms_glass", sides=40)
+        for i, (u, v, h) in enumerate(((0, 0, .42), (.13, .06, .26), (-.12, .05, .30), (.02, -.13, .20), (-.06, .15, .18))):
+            k.lathe([(.001, .95), (.055, .97), (.06, .95 + h * .7), (.001, .95 + h)], "ms_core" if i % 2 == 0 else "ms_teal_soft", (u, v, 0), 6)
+        return k
+    for px, py, t in ((x - 12.9, y + 3.5, 0), (x - 9.6, y + 4.0, 0), (x - 3.6, y + 2.7, HALF), (x - 2.9, y - 3.1, 0), (x + 13.0, y - 2.9, HALF), (x + 13.0, y + 2.9, HALF), (x - 13.2, y - 2.2, HALF)):
+        place(S.once("low_shelf", low_shelf), T(px, py, z, t))
+        site.block(zone, (px, py, z + .58), (2.5, .68, 1.16), t)
+    for px, py in ((x - 6.2, y + 4.1), (x + 2.6, y + 4.4), (x + 2.6, y - 4.4)):
+        place(S.once("library_case", case), T(px, py, z))
+        site.post(zone, px, py, .5, z, z + 1.7)
+        site.lamp(px, py, z + 2.9, 1500, 3800, 5, "always", cone=40)
+    face = lambda px, py, qx, qy: math.atan2(qy - py, qx - px)
+    for px, py, qx, qy, who in ((x - 2.1, y - .7, cx, cy, "pupil:talk"), (x - 2.3, y + .5, cx, cy, "pupil:stand"), (x - 12.6, y + 2.5, x - 12.6, y + 4, "pupil:stand"), (x - 9.2, y + 3.0, x - 9.2, y + 5, "pupil:stand"), (x - 14.5, y - 2.0, x - 13, y - 2.2, "pupil:stand"),
+                                (x - 6.7, y + 3.1, x - 6.2, y + 4.1, "pupil:talk"), (x - 5.4, y + 3.2, x - 6.2, y + 4.1, "pupil:stand"), (x + 1.8, y - 3.6, x + 2.6, y - 4.4, "pupil:talk"), (x + 3.5, y - 3.6, x + 2.6, y - 4.4, "pupil:talk"), (x + 11.9, y + 2.6, x + 13, y + 2.6, "pupil:stand"),
+                                (x + 11.9, y - 3.2, x + 13, y - 3.2, "pupil:talk"), (x - 2.6, y - 2.1, x - 2.6, y - 4, "pupil:stand"), (x - 13.9, y - 6.9, x - 13, y - 8, "teacher"), (x + 4.2, y + 3.7, x + 2.6, y + 4.4, "pupil:stand")):
+        site.stand.append(site.at(px, py, z, face(px, py, qx, qy)) + [who])
+    for f in (1, 2, 3):                  # on the galleries somebody leans at the rail or looks along a shelf
+        for px, py, t in ((x + 3.2, y + 5.6, -HALF), (x + 4.1, y + 5.7, -HALF - .5), (x - 15.2, y + 1.5, .1), (x + 15.3, y - 1.0, math.pi), (x - 1.5, y - 10.1, -HALF), (x + 9.2, y - 10.2, -HALF)):
+            if (int(px) + f) % 3:
+                site.stand.append(site.at(px, py, z + 4.0 * f, t) + ["pupil:" + ("talk" if f % 2 else "stand")])
+
+
+def games(camp):
+    """The courts at play: a game at every hoop and net, a coach, and friends who watch."""
+    site, (x, y), r = camp.site, camp.ground("courts")["at"], random.Random(31)
+    for i, u in enumerate((-30, -10, 10, 30)):
+        if i % 2 == 0:
+            spots = [(-3.4, -5.6), (-1.0, -7.4), (1.6, -5.2), (3.9, -7.9), (.3, -4.0), (-4.6, -8.8), (2.2, -9.8)]
+            for j, (px, py) in enumerate(spots):
+                for s in ((1, -1) if i == 0 else (1,)):
+                    site.stand.append(site.at(x + u + px * s, y + py * s, .07, math.atan2(-11.5 * s - py * s, -px * s) + r.uniform(-.5, .5)) + ["pupil:train" if j % 3 else "pupil:stand"])
+        else:
+            for px, py in ((-2.6, -2.4), (2.4, -2.0), (0, -6.4), (-3.0, 2.2), (2.8, 2.6), (.4, 6.2)):
+                site.stand.append(site.at(x + u + px, y + py, .07, -math.copysign(HALF, py) + r.uniform(-.3, .3)) + ["pupil:train"])
+        site.stand.append(site.at(x + u + 7.9, y + 3.0, .07, math.pi) + ["teacher"])
+    for u, v, t in ((-34, 22.4, -HALF), (-33, 22.6, -HALF - .4), (-14, 22.4, -HALF), (-13.1, 22.6, -HALF - .3), (6, 22.4, -HALF), (26, 22.4, -HALF), (26.8, 22.7, -2.0)):
+        site.stand.append(site.at(x + u, y + v, .02, t) + ["pupil:talk"])
 
 
 # ------------------------------------------------------------------ the heart of the school
@@ -287,17 +387,28 @@ def company(camp):
 
 
 # ------------------------------------------------------------------ the stand at the track
+AISLES = (-15.0, 8.0)
+
+
 def grandstand(camp, x=112.0, y=129.6, L=66.0, rows=6):
     site, k = camp.site, Kit(91)
     for i in range(rows):
         h, yy = .42 * (i + 1), y + i * .95 + .5
         k.box((x, yy + .0, h / 2), (L, .97, h), "ms_white", bev=.02)
-        k.box((x, yy - .20, h + .035), (L - .3, .46, .07), "ms_bamboo_pale", bev=.012)
+        ends = [x - L / 2 + .15, *(x + e + s * .95 for e in AISLES for s in (-1, 1)), x + L / 2 - .15]
+        for a, b in zip(ends[::2], ends[1::2]):
+            k.box(((a + b) / 2, yy - .20, h + .035), (b - a, .46, .07), "ms_bamboo_pale", bev=.012)
         k.bar([(x - L / 2 + .1, yy - .50, h - .05), (x + L / 2 - .1, yy - .50, h - .05)], .02, .03, "ms_warm_soft", bev=.004)
         site.block("sport", (x, yy, h / 2), (L, .97, h))
         for j, q in enumerate(np.arange(x - L / 2 + 1.2, x + L / 2 - 1, 1.15)):
-            if (j * 5 + i * 3) % 8 == 0 or (abs(q - x) < 9 and (j + i) % 3 == 0):
+            if min(abs(q - x - e) for e in AISLES) > 1.4 and ((j * 5 + i * 3) % 8 == 0 or (abs(q - x) < 9 and (j + i) % 3 == 0)):
                 site.seat(q, yy - .30, h - .45 + .07, -HALF)
+    for q in AISLES:             # two stairs of half steps lead up through the rows
+        for i in range(rows):
+            yy, h = y + i * .95 + .5 - .485 - .21, .42 * i + .21
+            k.box((x + q, yy, h - .105), (1.7, .42, .21), "ms_white", bev=.012)
+            site.block("sport", (x + q, yy, h - .105), (1.7, .42, .21))
+            k.bar([(x + q - .8, yy - .19, h + .004), (x + q + .8, yy - .19, h + .004)], .05, .012, "ms_bronze", bev=.002)
     top, back = .42 * rows, y + rows * .95
     k.band([(x - L / 2, back + .05), (x + L / 2, back + .05)], top, top + 1.1, "ms_glass_rail")
     k.tube([(x - L / 2, back + .05, top + 1.12), (x + L / 2, back + .05, top + 1.12)], .03, "ms_bronze", 8)
@@ -334,7 +445,7 @@ def grandstand(camp, x=112.0, y=129.6, L=66.0, rows=6):
 def full_house(camp):
     """The theatre hears a rehearsal, the dining hall is half full, two classes train, the track has its runners."""
     site = camp.site
-    for (x0, x1, y0, y1), count in (((160, 204, 344, 378), 130), ((295, 341, 344, 378), 70), ((75, 150, 127, 137), 40)):
+    for (x0, x1, y0, y1), count in (((160, 204, 344, 378), 168), ((295, 341, 344, 378), 70), ((75, 150, 127, 137), 40), ((226, 274, 347, 375), 84)):
         free = [s for s in site.sit if x0 < s[0] / 100 < x1 and y0 < -s[1] / 100 < y1 and len(s) == 4]
         step = max(1, len(free) / count)
         for i in range(min(count, len(free))):
@@ -345,6 +456,8 @@ def full_house(camp):
             for j in range(cols):
                 site.stand.append(site.at(cx + (j - cols / 2) * 2.1 + (i % 2), cy - i * 2.3, z, turn) + ["pupil:train"])
         site.stand.append(site.at(cx, cy + 3.4, z, -turn) + ["teacher"])
+    for px, py, t in ((29.2, 152.2, HALF), (32.0, 153.2, HALF), (30.6, 150.6, HALF), (29.0, 158.8, -HALF), (32.3, 157.6, -HALF), (31.0, 160.4, -HALF), (45.6, 149.4, .2), (47.2, 149.9, math.pi + .2)):
+        site.stand.append(site.at(px, py, .15, t) + ["pupil:train"])
     for lane, name in ((36.5, "a"), (41.5, "b"), (39, "c")):
         t = np.linspace(0, TAU, 49)
         line = np.c_[108.5 + np.where(np.cos(t) > 0, 1, -1) * np.minimum(1, np.abs(np.cos(t)) * 3) * 42 + np.cos(t) * lane, 80.5 + np.sin(t) * lane]
@@ -392,27 +505,40 @@ def gardens(camp):
     for s in (-1, 1):
         M = lambda line: [(250 + s * (x - 250), y) for x, y in line]
         wave_bed(camp, M(wave(297, 3.0, 62, 116)), 3.4, warm, 3 + s, "krishnachura")
-        wave_bed(camp, M(wave(304, 3.4, 74, 130, .8)), 2.6, cool, 5 + s)
-        wave_bed(camp, M(wave(298, 2.6, 132, 184, 2.0)), 3.2, mix, 8 + s, "radhachura")
+        wave_bed(camp, M(wave(304, 3.4, 74, 124, .8)), 2.6, cool, 5 + s)
+        wave_bed(camp, M(wave(298, 2.6, 135, 184, 2.0)), 3.2, mix, 8 + s, "radhachura")
         wave_bed(camp, M([(x, 199.0 + 1.3 * math.sin(x * .09)) for x in np.linspace(300, 348, 40)]), 1.9, warm, 11 + s)
         wave_bed(camp, M([(x, 189.4 + .7 * math.sin(x * .11)) for x in np.linspace(292, 322, 40)]), 2.0, mix, 12 + s)
         wave_bed(camp, M([(x, 199.7 + .5 * math.sin(x * .2)) for x in np.linspace(258, 294, 40)]), 1.5, mix, 13 + s)
-    b = np.radians(np.linspace(196, 262, 44))          # the jewel's front garden
+    for x0, y0, x1, y1, seed, tree in ((400, 141.6, 476, 141.6, 51, "palm"), (482, 148, 482, 186, 52, "krishnachura")):      # the courts
+        t = np.linspace(0, 1, 50)
+        q = np.c_[x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]
+        q[:, 1 if x1 != x0 else 0] += .5 * np.sin(t * 15)
+        wave_bed(camp, q, 2.4, warm if seed % 2 else mix, seed, tree)
+    b = np.radians(np.linspace(194, 234, 40))          # the jewel's front garden
     wave_bed(camp, np.c_[357 + 49.5 * np.cos(b), 167 + 37.5 * np.sin(b)], 3.4, warm, 21)
-    b = np.radians(np.linspace(204, 250, 44))
+    b = np.radians(np.linspace(190, 220, 36))
     wave_bed(camp, np.c_[357 + 57 * np.cos(b), 167 + 44.5 * np.sin(b)], 2.6, cool, 22, "krishnachura")
     b = np.radians(np.linspace(278, 318, 36))
     wave_bed(camp, np.c_[357 + 49.5 * np.cos(b), 167 + 37.5 * np.sin(b)], 3.0, mix, 23)
     for x0, y0, x1, y1, seed in ((100, 236, 116, 255, 31), (384, 236, 400, 255, 32), (94, 276, 116, 330, 33), (384, 276, 406, 330, 34), (92, 402, 124, 412, 35), (376, 402, 408, 412, 36)):
         t = np.linspace(0, 1, 36)
         wave_bed(camp, np.c_[x0 + (x1 - x0) * t + 2.4 * np.sin(t * 7 + seed), y0 + (y1 - y0) * t], 3.0, (warm, cool, mix)[seed % 3], seed, ("radhachura", "krishnachura")[seed % 2])
+    for s in (-1, 1):          # the long walk to the north garden, and the lawns before the houses
+        for i, (y0, y1, tree) in enumerate(((393, 422, "palm"), (426, 458, None), (490, 516, None), (519, 546, "palm"))):
+            wave_bed(camp, [(250 + s * (255.2 + .5 * math.sin(y * .22) - 250), y) for y in np.linspace(y0, y1, 36)], 2.3, (warm, mix, cool, warm)[i], 61 + i + s, tree)
+        for i, (y0, y1) in enumerate(((268, 318), (326, 376), (396, 452))):
+            wave_bed(camp, [(250 + s * (79.0 + .8 * math.sin(y * .13) - 250), y) for y in np.linspace(y0, y1, 50)], 2.6, (mix, warm, cool)[i], 71 + i + s, "krishnachura" if i % 2 else None)
     for s in (-1, 1):          # the forecourt: a row of palms over flowers, and a thread of water beside the way in
         wave_bed(camp, [(250 + s * 17.0, y) for y in np.linspace(25, 56, 40)], 2.1, warm, 44 + s, "palm")
-        k, x = Kit(46), 250 + s * 6.6
-        k.flat([(x - .34, 35), (x + .34, 35), (x + .34, 54), (x - .34, 54)], .066, "ms_water_still")
-        for e in (-.40, .40):
-            k.bar([(x + e, 34.9, .062), (x + e, 54.1, .062)], .12, .03, "ms_white_edge", bev=.006)
-        k.bar([(x - .30, 34.9, .07), (x - .30, 54.1, .07)], .03, .02, "ms_warm_soft", bev=.004)
+        k, x = Kit(46), 250 + s * 7.9
+        ring = [(x - .62, 34.6), (x + .62, 34.6), (x + .62, 54.4), (x - .62, 54.4)]
+        k.flat(ring, .17, "ms_water_still")
+        k.bar(np.c_[np.array(ring), np.full(4, .11)], .26, .24, "ms_white_edge", closed=True, bev=.02)
+        for y in np.linspace(36.4, 52.6, 6):          # low clear jets
+            k.tube(bezier([(x, y, .17), (x, y + .1, .95), (x, y + .5, .95), (x, y + .62, .17)], 12), .016, "ms_glass_dense", 5)
+        camp.site.wall("gate", ring, 0, .3, True, .2)
+        camp.keep += [(x, y, 1.3) for y in np.arange(34, 56, 1.2)]
         k.put("SM_campus_runnel")
     # a low fan of flowers closes the mirror pool towards the gate, and the mast stands in it
     a = np.radians(np.linspace(200, 340, 40))

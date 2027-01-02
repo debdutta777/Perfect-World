@@ -56,7 +56,7 @@ def through(name, here, label, picture=None):
         p, q = q, p
     i = DOORS[name]["id"]
     if picture:                                            # from a few steps back, where a visitor first sees the door
-        far = side(name, 1, 3.0 if name in ("class_xi", "laboratory") else 6.0), side(name, -1, 3.0 if name in ("class_xi", "laboratory") else 6.0)
+        far = side(name, 1, 2.5 if os.environ.get("PW_SCHOOL") == "rajhansa" else 3.0 if name in ("class_xi", "laboratory") else 6.0), side(name, -1, 2.5 if os.environ.get("PW_SCHOOL") == "rajhansa" else 3.0 if name in ("class_xi", "laboratory") else 6.0)
         e = min(far, key=lambda v: math.dist(v, here))
         go(*e, label + "_approach")
         shot(e, q, picture, 4)

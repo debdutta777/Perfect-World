@@ -98,7 +98,7 @@ def wings():
 
 def terrace(b, s):
     """Beyond the last room every floor ends as an open garden over the lake."""
-    l, rnd = b.l, random.Random(4)
+    l, rnd, k = b.l, random.Random(4), Kit(48)
     for f in range(4):
         z = Z0 + f * A.FH
         for d in np.arange(61, b.long(f) * .86, 7.5):
@@ -115,11 +115,22 @@ def terrace(b, s):
                 place(C.plant(("shrub", "flower", "gold", "fern", "shrub2", "flower")[(j + f) % 6]), T(p[0] + (j - 2.5) * .55 * math.cos(ang), p[1] + (j - 2.5) * .55 * math.sin(ang), z + .45, j, rnd.uniform(.55, .8)))
             if int(d) % 2:
                 C.tree("small", 3.0, (*p, z + .4), int(d))
-            p = l.at(q + 3.6, w * .25)
-            place(S.once("bench", S.bench), T(*p, z, ang, (.8, 1, 1)))
-            site.block("terrace", (*p, z + .24), (3.4, .6, .48), ang)
-            site.seat(*p, z, ang - HALF)
+            i = int(round((d - 61) / 7.5))
+            p = l.at(q + 3.6, -.4 if i % 2 == 0 and w > 4.6 else w * .25)
+            clear = f or not any(math.dist(p, c[:2]) < c[2] + 3 for c in b.cuts[0])
+            if i % 2 == 0 and w > 4.6 and clear:          # a round sofa under a small tree, a rug, and friends beside it
+                k.lathe([(3.1, z), (3.1, z + .014), (.001, z + .014)], "ms_drape", (*p, 0), 48)
+                k.lathe([(2.96, z + .015), (2.90, z + .018), (2.84, z + .015)], "ms_linen", (*p, 0), 48)
+                A.sofa(camp, *p, z, ang, "terrace")
+                for j in range(2 + (i // 2 + f) % 2):
+                    t = ang + 2.2 + j * .9 + f
+                    site.stand.append(site.at(p[0] + 2.75 * math.cos(t), p[1] + 2.75 * math.sin(t), z, t + math.pi) + ["pupil:" + ("talk" if j % 2 == 0 else "stand")])
+            elif clear:
+                place(S.once("bench", S.bench), T(*p, z, ang, (.8, 1, 1)))
+                site.block("terrace", (*p, z + .24), (3.4, .6, .48), ang)
+                site.seat(*p, z, ang - HALF)
             site.lamp(*l.at(q, 0), z + 2.9, 1800, 2900, 10)
+    k.put("SM_campus_terrace_rugs")
 
 
 # ------------------------------------------------------------------ lake, island, causeways
@@ -512,7 +523,7 @@ def approach():
             site.mover(S.once("pod", S.pod), x, 126, .22, "line", HALF if x < 250 else -HALF, 1.0, radius=60, speed=3.2, phase=i * .4)
     for i, t in enumerate(t for t in camp.plan["tree"] if t["kind"] == "debdaru" and 9 < abs(t["at"][0] - CX) < 45):
         C.tree("debdaru", 5.6, t["at"], i)        # kept low: the wings must show over them
-    camp.cam("avenue", (244.5, 64, 1.7), (252, 240, 13), 62)
+    camp.cam("avenue", (239.6, 69, 1.7), (256, 240, 13), 64)
 
 
 def main():
@@ -525,6 +536,8 @@ def main():
     F.theatre_more(camp)
     F.practice_class(camp)
     F.company(camp)
+    F.reading_hall(camp)
+    F.games(camp)
     jewel()
     water_hall()
     w = camp.wings("arts_house")[0]
@@ -548,13 +561,15 @@ def main():
     A.planting(camp, trees=90, share=.40, keep=lambda t: not t["great"] and not (t["kind"] == "debdaru" and abs(t["at"][0] - CX) < 45) and not (abs(t["at"][0] - 128) < 36 and abs(t["at"][1] - 165) < 28))
     A.lamps(camp, skip=lambda x, y: abs(x - CX) < 23 and y < 192)
     camp.look["drones"] = ((250, 235, 14, 30), (250, 90, 10, 24), (150, 165, 12, 30), (340, 330, 12, 34), (110, 80, 13, 50))
-    A.life(camp, crowd=((244, 31, 3), (258, 37, 3), (238, 193.5, 3), (262, 214, 3), (240, 246, 2), (246.5, 284, 3), (254, 281, 2), (300, 193, 2), (182, 343, 3), (318, 343, 3), (250, 344.5, 2), (343, 147.5, 2), (70, 204, 2), (150, 419, 3)))
+    A.life(camp, crowd=((244, 31, 3), (263, 38, 3), (238, 193.5, 3), (262, 214, 3), (240, 246, 2), (246.5, 284, 3), (254, 281, 2), (300, 193, 2), (178.3, 342.6, 3), (314.3, 342.6, 3), (246.6, 345, 2), (339.6, 146.4, 2), (70, 204, 2), (150, 419, 3)))
     camp.cam("wing_tip", (160, 258.5, 9.9), (236, 262, 10.5), 88)
     camp.cam("above", (226, -58, 96), (252, 205, 0), 62)
     camp.cam("houses", (82, 300, 1.7), (40, 318, 5), 84)
     for i in range(len(site.cams)):                      # the picture of the gate stands a little back: the avenue is long
         if site.cams[i][0] == "gate":
             site.cams[i] = ["gate", 247.5, -11.6, 1.65, 250, 120, 21, 88]
+        if site.cams[i][0] == "courts":
+            site.cams[i] = ["courts", 400.5, 148.5, 1.75, 440, 172, 1.4, 82]
     for look in site.looks:                              # glass rooms in full sun: the eye closes enough to see the wood
         look["ev"] = (look["ev"][0] + .4, 13.2, -.15)
     F.full_house(camp)
